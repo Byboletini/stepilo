@@ -1,0 +1,986 @@
+{
+  "Økonomi": [
+    "Finance",
+    "Wirtschaft",
+    "Économie",
+    "Economía",
+    "Ekonomi"
+  ],
+  "Finans": [
+    "Finance",
+    "Finanzen",
+    "Finanzas",
+    "Financa"
+  ],
+  "Regnskap": [
+    "Accounting",
+    "Buchhaltung",
+    "Comptabilité",
+    "Contabilidad",
+    "Kontabilitet"
+  ],
+  "Analyse": [
+    "Analysis",
+    "Analyse",
+    "Análisis",
+    "Analizë"
+  ],
+  "Økonomirådgiver": [
+    "Financial advisor",
+    "Wirtschaftsberater",
+    "Conseiller financier",
+    "Asesor económico",
+    "Këshilltar ekonomik"
+  ],
+  "Controller": [
+    "Financial controller",
+    "Controller",
+    "Contrôleur de gestion",
+    "Controller financiero",
+    "Kontrollues financiar"
+  ],
+  "Analytiker": [
+    "Analyst",
+    "Analyste",
+    "Analista",
+    "Analist"
+  ],
+  "Regnskapsfører": [
+    "Accountant",
+    "Buchhalter",
+    "Comptable",
+    "Contable",
+    "Kontabilist"
+  ],
+  "Revisor": [
+    "Auditor",
+    "Wirtschaftsprüfer",
+    "Auditeur",
+    "Auditues"
+  ],
+  "Finansrådgiver": [
+    "Financial advisor",
+    "Finanzberater",
+    "Conseiller financier",
+    "Asesor financiero",
+    "Këshilltar financiar"
+  ],
+  "Innkjøper": [
+    "Purchasing officer",
+    "Einkäufer",
+    "Acheteur",
+    "Técnico de compras",
+    "Specialist i blerjeve"
+  ],
+  "Prosjektcontroller": [
+    "Project controller",
+    "Projektcontroller",
+    "Contrôleur de gestion de projet",
+    "Controller de proyectos",
+    "Kontrollues financiar projektesh"
+  ],
+  "Lønnsmedarbeider": [
+    "Payroll administrator",
+    "Lohnbuchhalter",
+    "Gestionnaire de paie",
+    "Administrativo de nóminas",
+    "Specialist i pagave"
+  ],
+  "Saksbehandler": [
+    "Case officer",
+    "Sachbearbeiter",
+    "Gestionnaire de dossiers",
+    "Gestor de expedientes",
+    "Specialist i trajtimit të çështjeve"
+  ],
+  "Rådgiver": [
+    "Advisor",
+    "Berater",
+    "Conseiller",
+    "Asesor",
+    "Këshilltar"
+  ],
+  "Konsulent": [
+    "Consultant",
+    "Consultor",
+    "Konsulent"
+  ],
+  "Prosjektleder": [
+    "Project manager",
+    "Projektleiter",
+    "Chef de projet",
+    "Responsable de proyectos",
+    "Menaxher projektesh"
+  ],
+  "Avdelingsleder": [
+    "Department manager",
+    "Abteilungsleiter",
+    "Responsable de service",
+    "Responsable de departamento",
+    "Drejtues departamenti"
+  ],
+  "Teamleder": [
+    "Team leader",
+    "Teamleiter",
+    "Responsable d’équipe",
+    "Responsable de equipo",
+    "Drejtues ekipi"
+  ],
+  "HR-rådgiver": [
+    "HR advisor",
+    "Personalreferent",
+    "Conseiller en ressources humaines",
+    "Asesor de recursos humanos",
+    "Këshilltar i burimeve njerëzore"
+  ],
+  "Rekrutterer": [
+    "Recruiter",
+    "Chargé de recrutement",
+    "Técnico de selección de personal",
+    "Specialist rekrutimi"
+  ],
+  "Administrasjonsmedarbeider": [
+    "Administrative assistant",
+    "Verwaltungsmitarbeiter",
+    "Assistant administratif",
+    "Auxiliar administrativo",
+    "Punonjës administrativ"
+  ],
+  "Kundeservicemedarbeider": [
+    "Customer service representative",
+    "Kundenservicemitarbeiter",
+    "Conseiller clientèle",
+    "Agente de atención al cliente",
+    "Punonjës i shërbimit ndaj klientit"
+  ],
+  "Selger": [
+    "Sales representative",
+    "Vertriebsmitarbeiter",
+    "Commercial",
+    "Comercial",
+    "Shitës"
+  ],
+  "Key Account Manager": [
+    "Key account manager",
+    "Key Account Manager",
+    "Responsable grands comptes",
+    "Gestor de grandes cuentas",
+    "Menaxher i klientëve kryesorë"
+  ],
+  "Markedsfører": [
+    "Marketing specialist",
+    "Marketingmitarbeiter",
+    "Chargé de marketing",
+    "Especialista en marketing",
+    "Specialist marketingu"
+  ],
+  "Innholdsprodusent": [
+    "Content creator",
+    "Content Creator",
+    "Créateur de contenu",
+    "Creador de contenido",
+    "Krijues përmbajtjeje"
+  ],
+  "Butikkmedarbeider": [
+    "Retail assistant",
+    "Verkäufer im Einzelhandel",
+    "Employé de magasin",
+    "Dependiente de tienda",
+    "Punonjës dyqani"
+  ],
+  "Butikksjef": [
+    "Store manager",
+    "Filialleiter",
+    "Responsable de magasin",
+    "Responsable de tienda",
+    "Menaxher dyqani"
+  ],
+  "Utvikler": [
+    "Developer",
+    "Entwickler",
+    "Développeur",
+    "Desarrollador",
+    "Zhvillues"
+  ],
+  "Frontendutvikler": [
+    "Frontend developer",
+    "Frontend-Entwickler",
+    "Développeur frontend",
+    "Desarrollador frontend",
+    "Zhvillues frontend"
+  ],
+  "Backendutvikler": [
+    "Backend developer",
+    "Backend-Entwickler",
+    "Développeur backend",
+    "Desarrollador backend",
+    "Zhvillues backend"
+  ],
+  "Fullstackutvikler": [
+    "Full stack developer",
+    "Fullstack-Entwickler",
+    "Développeur full stack",
+    "Desarrollador full stack",
+    "Zhvillues full stack"
+  ],
+  "Dataanalytiker": [
+    "Data analyst",
+    "Datenanalyst",
+    "Analyste de données",
+    "Analista de datos",
+    "Analist të dhënash"
+  ],
+  "Data engineer": [
+    "Data engineer",
+    "Data Engineer",
+    "Ingénieur de données",
+    "Ingeniero de datos",
+    "Inxhinier të dhënash"
+  ],
+  "Data scientist": [
+    "Data scientist",
+    "Data Scientist",
+    "Científico de datos",
+    "Shkencëtar të dhënash"
+  ],
+  "IT-konsulent": [
+    "IT consultant",
+    "IT-Berater",
+    "Consultant informatique",
+    "Consultor informático",
+    "Konsulent IT"
+  ],
+  "IT-support": [
+    "IT support",
+    "IT-Support",
+    "Support informatique",
+    "Soporte informático",
+    "Mbështetje IT"
+  ],
+  "UX-designer": [
+    "UX designer",
+    "UX-Designer",
+    "Designer UX",
+    "Diseñador UX",
+    "Dizajner UX"
+  ],
+  "Grafisk designer": [
+    "Graphic designer",
+    "Grafikdesigner",
+    "Graphiste",
+    "Diseñador gráfico",
+    "Dizajner grafik"
+  ],
+  "Produktleder": [
+    "Product manager",
+    "Produktmanager",
+    "Chef de produit",
+    "Responsable de producto",
+    "Menaxher produkti"
+  ],
+  "Ingeniør": [
+    "Engineer",
+    "Ingenieur",
+    "Ingénieur",
+    "Ingeniero",
+    "Inxhinier"
+  ],
+  "Prosjektingeniør": [
+    "Project engineer",
+    "Projektingenieur",
+    "Ingénieur de projet",
+    "Ingeniero de proyectos",
+    "Inxhinier projektesh"
+  ],
+  "Elektroingeniør": [
+    "Electrical engineer",
+    "Elektroingenieur",
+    "Ingénieur électricien",
+    "Ingeniero eléctrico",
+    "Inxhinier elektrik"
+  ],
+  "Mekaniker": [
+    "Mechanic",
+    "Mechaniker",
+    "Mécanicien",
+    "Mecánico",
+    "Mekanik"
+  ],
+  "Elektriker": [
+    "Electrician",
+    "Elektriker",
+    "Électricien",
+    "Electricista",
+    "Elektricist"
+  ],
+  "Rørlegger": [
+    "Plumber",
+    "Installateur für Sanitärtechnik",
+    "Plombier",
+    "Fontanero",
+    "Hidraulik"
+  ],
+  "Tømrer": [
+    "Carpenter",
+    "Zimmerer",
+    "Charpentier",
+    "Carpintero",
+    "Marangoz"
+  ],
+  "Byggeleder": [
+    "Construction manager",
+    "Bauleiter",
+    "Conducteur de travaux",
+    "Jefe de obra",
+    "Drejtues kantieri"
+  ],
+  "Arkitekt": [
+    "Architect",
+    "Architekt",
+    "Architecte",
+    "Arquitecto",
+    "Arkitekt"
+  ],
+  "Sykepleier": [
+    "Nurse",
+    "Pflegefachkraft",
+    "Infirmier",
+    "Enfermero",
+    "Infermier"
+  ],
+  "Helsefagarbeider": [
+    "Healthcare assistant",
+    "Pflegeassistent",
+    "Aide-soignant",
+    "Auxiliar de enfermería",
+    "Ndihmës i kujdesit shëndetësor"
+  ],
+  "Lege": [
+    "Doctor",
+    "Arzt",
+    "Médecin",
+    "Médico",
+    "Mjek"
+  ],
+  "Fysioterapeut": [
+    "Physiotherapist",
+    "Physiotherapeut",
+    "Kinésithérapeute",
+    "Fisioterapeuta",
+    "Fizioterapist"
+  ],
+  "Psykolog": [
+    "Psychologist",
+    "Psychologe",
+    "Psychologue",
+    "Psicólogo",
+    "Psikolog"
+  ],
+  "Lærer": [
+    "Teacher",
+    "Lehrer",
+    "Enseignant",
+    "Profesor",
+    "Mësues"
+  ],
+  "Barnehagelærer": [
+    "Preschool teacher",
+    "Erzieher im Kindergarten",
+    "Enseignant en maternelle",
+    "Maestro de educación infantil",
+    "Mësues parashkollor"
+  ],
+  "Barne- og ungdomsarbeider": [
+    "Child and youth care worker",
+    "Kinder- und Jugendbetreuer",
+    "Animateur enfance et jeunesse",
+    "Técnico de atención a la infancia y juventud",
+    "Punonjës i kujdesit për fëmijët dhe të rinjtë"
+  ],
+  "Forsker": [
+    "Researcher",
+    "Forscher",
+    "Chercheur",
+    "Investigador",
+    "Studiues"
+  ],
+  "Jurist": [
+    "Legal counsel",
+    "Jurist",
+    "Juriste",
+    "Jurista"
+  ],
+  "Logistikkmedarbeider": [
+    "Logistics assistant",
+    "Logistikmitarbeiter",
+    "Agent logistique",
+    "Auxiliar de logística",
+    "Punonjës logjistike"
+  ],
+  "Lagerarbeider": [
+    "Warehouse worker",
+    "Lagermitarbeiter",
+    "Magasinier",
+    "Mozo de almacén",
+    "Punonjës magazine"
+  ],
+  "Sjåfør": [
+    "Driver",
+    "Fahrer",
+    "Chauffeur",
+    "Conductor",
+    "Shofer"
+  ],
+  "Kokk": [
+    "Chef",
+    "Koch",
+    "Cuisinier",
+    "Cocinero",
+    "Kuzhinier"
+  ],
+  "Servitør": [
+    "Waiter",
+    "Servicekraft",
+    "Serveur",
+    "Camarero",
+    "Kamarier"
+  ],
+  "Resepsjonist": [
+    "Receptionist",
+    "Empfangsmitarbeiter",
+    "Réceptionniste",
+    "Recepcionista",
+    "Recepsionist"
+  ],
+  "Renholder": [
+    "Cleaner",
+    "Reinigungskraft",
+    "Agent d’entretien",
+    "Personal de limpieza",
+    "Punonjës pastrimi"
+  ],
+  "Produksjonsmedarbeider": [
+    "Production worker",
+    "Produktionsmitarbeiter",
+    "Opérateur de production",
+    "Operario de producción",
+    "Punonjës prodhimi"
+  ],
+  "Sikkerhetsvakt": [
+    "Security guard",
+    "Sicherheitsmitarbeiter",
+    "Agent de sécurité",
+    "Vigilante de seguridad",
+    "Roje sigurie"
+  ],
+  "Bonde": [
+    "Farmer",
+    "Landwirt",
+    "Agriculteur",
+    "Agricultor",
+    "Fermer"
+  ],
+  "Agronom": [
+    "Agronomist",
+    "Agronom",
+    "Agronome",
+    "Agrónomo"
+  ],
+  "Gartner": [
+    "Gardener",
+    "Gärtner",
+    "Jardinier",
+    "Jardinero",
+    "Kopshtar"
+  ],
+  "Skogsarbeider": [
+    "Forestry worker",
+    "Forstwirt",
+    "Ouvrier forestier",
+    "Trabajador forestal",
+    "Punonjës pyjor"
+  ],
+  "Fisker": [
+    "Fisher",
+    "Fischer",
+    "Pêcheur",
+    "Pescador",
+    "Peshkatar"
+  ],
+  "Havbruksarbeider": [
+    "Aquaculture worker",
+    "Aquakulturmitarbeiter",
+    "Ouvrier aquacole",
+    "Trabajador de acuicultura",
+    "Punonjës akuakulture"
+  ],
+  "Matros": [
+    "Deckhand",
+    "Matrose",
+    "Matelot",
+    "Marinero",
+    "Marinar"
+  ],
+  "Styrmann": [
+    "Deck officer",
+    "Nautischer Offizier",
+    "Officier de pont",
+    "Oficial de puente",
+    "Oficer kuverte"
+  ],
+  "Maskinist": [
+    "Marine engineer",
+    "Schiffsmaschinist",
+    "Officier mécanicien",
+    "Oficial de máquinas",
+    "Mekanik anijesh"
+  ],
+  "Pilot": [
+    "Pilot",
+    "Pilote",
+    "Piloto"
+  ],
+  "Flygeleder": [
+    "Air traffic controller",
+    "Fluglotse",
+    "Contrôleur aérien",
+    "Controlador aéreo",
+    "Kontrollor i trafikut ajror"
+  ],
+  "Lokfører": [
+    "Train driver",
+    "Lokführer",
+    "Conducteur de train",
+    "Maquinista de tren",
+    "Makinist treni"
+  ],
+  "Bussjåfør": [
+    "Bus driver",
+    "Busfahrer",
+    "Conducteur de bus",
+    "Conductor de autobús",
+    "Shofer autobusi"
+  ],
+  "Lastebilsjåfør": [
+    "Truck driver",
+    "Lkw-Fahrer",
+    "Chauffeur routier",
+    "Conductor de camión",
+    "Shofer kamioni"
+  ],
+  "Bud": [
+    "Courier",
+    "Kurier",
+    "Livreur",
+    "Mensajero",
+    "Korrier"
+  ],
+  "Byggdrifter": [
+    "Facilities technician",
+    "Gebäudetechniker",
+    "Technicien de maintenance des bâtiments",
+    "Técnico de mantenimiento de edificios",
+    "Teknik i mirëmbajtjes së ndërtesave"
+  ],
+  "Vaktmester": [
+    "Caretaker",
+    "Hausmeister",
+    "Gardien d’immeuble",
+    "Conserje",
+    "Kujdestar ndërtese"
+  ],
+  "Eiendomsmegler": [
+    "Real estate agent",
+    "Immobilienmakler",
+    "Agent immobilier",
+    "Agente inmobiliario",
+    "Agjent imobiliar"
+  ],
+  "Murer": [
+    "Bricklayer",
+    "Maurer",
+    "Maçon",
+    "Albañil",
+    "Murator"
+  ],
+  "Taktekker": [
+    "Roofer",
+    "Dachdecker",
+    "Couvreur",
+    "Techador",
+    "Punues çatie"
+  ],
+  "Maler": [
+    "Painter",
+    "Maler",
+    "Peintre en bâtiment",
+    "Pintor",
+    "Bojaxhi"
+  ],
+  "Flislegger": [
+    "Tiler",
+    "Fliesenleger",
+    "Carreleur",
+    "Alicatador",
+    "Shtrues pllakash"
+  ],
+  "Heismontør": [
+    "Elevator technician",
+    "Aufzugsmonteur",
+    "Ascensoriste",
+    "Técnico de ascensores",
+    "Teknik ashensorësh"
+  ],
+  "Sveiser": [
+    "Welder",
+    "Schweißer",
+    "Soudeur",
+    "Soldador",
+    "Saldator"
+  ],
+  "Industrimekaniker": [
+    "Industrial mechanic",
+    "Industriemechaniker",
+    "Mécanicien industriel",
+    "Mecánico industrial",
+    "Mekanik industrial"
+  ],
+  "CNC-operatør": [
+    "CNC operator",
+    "CNC-Maschinenbediener",
+    "Opérateur CNC",
+    "Operador de CNC",
+    "Operator CNC"
+  ],
+  "Prosessoperatør": [
+    "Process operator",
+    "Anlagenfahrer",
+    "Opérateur de procédés",
+    "Operador de procesos",
+    "Operator procesesh"
+  ],
+  "Maskinfører": [
+    "Machine operator",
+    "Baumaschinenführer",
+    "Conducteur d’engins",
+    "Operador de maquinaria",
+    "Operator makinerish"
+  ],
+  "Automatiker": [
+    "Automation technician",
+    "Automatisierungstechniker",
+    "Technicien en automatisme",
+    "Técnico en automatización",
+    "Teknik automatizimi"
+  ],
+  "Servicetekniker": [
+    "Service technician",
+    "Servicetechniker",
+    "Technicien de maintenance",
+    "Técnico de mantenimiento",
+    "Teknik shërbimi"
+  ],
+  "Bilmekaniker": [
+    "Automotive mechanic",
+    "Kfz-Mechatroniker",
+    "Mécanicien automobile",
+    "Mecánico de automóviles",
+    "Mekanik automjetesh"
+  ],
+  "Dekkmontør": [
+    "Tyre fitter",
+    "Reifenmonteur",
+    "Monteur de pneus",
+    "Montador de neumáticos",
+    "Montues gomash"
+  ],
+  "Frisør": [
+    "Hairdresser",
+    "Friseur",
+    "Coiffeur",
+    "Peluquero",
+    "Parukier"
+  ],
+  "Hudpleier": [
+    "Beauty therapist",
+    "Kosmetiker",
+    "Esthéticien",
+    "Esteticista",
+    "Estetist"
+  ],
+  "Treningsinstruktør": [
+    "Fitness instructor",
+    "Fitnesstrainer",
+    "Coach sportif",
+    "Monitor de fitness",
+    "Instruktor fitnesi"
+  ],
+  "Hotellmedarbeider": [
+    "Hotel employee",
+    "Hotelmitarbeiter",
+    "Employé d’hôtel",
+    "Empleado de hotel",
+    "Punonjës hoteli"
+  ],
+  "Reiselivsmedarbeider": [
+    "Tourism assistant",
+    "Tourismusmitarbeiter",
+    "Agent de tourisme",
+    "Técnico de turismo",
+    "Punonjës turizmi"
+  ],
+  "Kantinemedarbeider": [
+    "Canteen assistant",
+    "Kantinenmitarbeiter",
+    "Employé de restauration collective",
+    "Auxiliar de comedor",
+    "Punonjës mense"
+  ],
+  "Oppvaskmedarbeider": [
+    "Kitchen porter",
+    "Spülkraft",
+    "Plongeur",
+    "Friegaplatos",
+    "Larës enësh"
+  ],
+  "Baker": [
+    "Baker",
+    "Bäcker",
+    "Boulanger",
+    "Panadero",
+    "Bukëpjekës"
+  ],
+  "Slakter": [
+    "Butcher",
+    "Fleischer",
+    "Boucher",
+    "Carnicero",
+    "Kasap"
+  ],
+  "Tannlege": [
+    "Dentist",
+    "Zahnarzt",
+    "Dentiste",
+    "Dentista"
+  ],
+  "Tannhelsesekretær": [
+    "Dental assistant",
+    "Zahnmedizinischer Fachangestellter",
+    "Assistant dentaire",
+    "Auxiliar de clínica dental",
+    "Asistent dentar"
+  ],
+  "Farmasøyt": [
+    "Pharmacist",
+    "Apotheker",
+    "Pharmacien",
+    "Farmacéutico",
+    "Farmacist"
+  ],
+  "Radiograf": [
+    "Radiographer",
+    "Medizinischer Technologe für Radiologie",
+    "Manipulateur en radiologie",
+    "Técnico en radiología",
+    "Teknik radiologjie"
+  ],
+  "Bioingeniør": [
+    "Biomedical scientist",
+    "Biomedizinischer Analytiker",
+    "Technicien en analyses biomédicales",
+    "Técnico de laboratorio biomédico",
+    "Specialist i laboratorit biomjekësor"
+  ],
+  "Laborant": [
+    "Laboratory technician",
+    "Laborant",
+    "Technicien de laboratoire",
+    "Técnico de laboratorio",
+    "Teknik laboratori"
+  ],
+  "Ergoterapeut": [
+    "Occupational therapist",
+    "Ergotherapeut",
+    "Ergothérapeute",
+    "Terapeuta ocupacional",
+    "Ergoterapist"
+  ],
+  "Vernepleier": [
+    "Social care worker",
+    "Heilerziehungspfleger",
+    "Éducateur spécialisé",
+    "Educador de apoyo social",
+    "Punonjës i kujdesit social"
+  ],
+  "Sosionom": [
+    "Social worker",
+    "Sozialarbeiter",
+    "Assistant social",
+    "Trabajador social",
+    "Punonjës social"
+  ],
+  "Barnevernspedagog": [
+    "Child welfare officer",
+    "Sozialpädagoge in der Jugendhilfe",
+    "Éducateur en protection de l’enfance",
+    "Educador de protección de menores",
+    "Specialist i mbrojtjes së fëmijëve"
+  ],
+  "Veterinær": [
+    "Veterinarian",
+    "Tierarzt",
+    "Vétérinaire",
+    "Veterinario",
+    "Veteriner"
+  ],
+  "Dyrepleier": [
+    "Veterinary nurse",
+    "Tiermedizinischer Fachangestellter",
+    "Auxiliaire vétérinaire",
+    "Auxiliar veterinario",
+    "Asistent veterinar"
+  ],
+  "Politi": [
+    "Police officer",
+    "Polizist",
+    "Policier",
+    "Policía",
+    "Polic"
+  ],
+  "Brannkonstabel": [
+    "Firefighter",
+    "Feuerwehrmann",
+    "Pompier",
+    "Bombero",
+    "Zjarrfikës"
+  ],
+  "Fengselsbetjent": [
+    "Prison officer",
+    "Justizvollzugsbeamter",
+    "Surveillant pénitentiaire",
+    "Funcionario de prisiones",
+    "Punonjës i policisë së burgjeve"
+  ],
+  "Offiser": [
+    "Military officer",
+    "Offizier",
+    "Officier militaire",
+    "Oficial militar",
+    "Oficer ushtarak"
+  ],
+  "Soldat": [
+    "Soldier",
+    "Soldat",
+    "Soldado",
+    "Ushtar"
+  ],
+  "Advokat": [
+    "Lawyer",
+    "Rechtsanwalt",
+    "Avocat",
+    "Abogado",
+    "Avokat"
+  ],
+  "Forsikringsrådgiver": [
+    "Insurance advisor",
+    "Versicherungsberater",
+    "Conseiller en assurance",
+    "Asesor de seguros",
+    "Këshilltar sigurimesh"
+  ],
+  "Bærekraftsrådgiver": [
+    "Sustainability advisor",
+    "Nachhaltigkeitsberater",
+    "Conseiller en développement durable",
+    "Asesor de sostenibilidad",
+    "Këshilltar për qëndrueshmërinë"
+  ],
+  "Miljøkonsulent": [
+    "Environmental consultant",
+    "Umweltberater",
+    "Consultant en environnement",
+    "Consultor medioambiental",
+    "Konsulent mjedisor"
+  ],
+  "Renovatør": [
+    "Waste collection worker",
+    "Müllwerker",
+    "Éboueur",
+    "Operario de recogida de residuos",
+    "Punonjës i grumbullimit të mbetjeve"
+  ],
+  "Bibliotekar": [
+    "Librarian",
+    "Bibliothekar",
+    "Bibliothécaire",
+    "Bibliotecario",
+    "Bibliotekar"
+  ],
+  "Journalist": [
+    "Journalist",
+    "Journaliste",
+    "Periodista",
+    "Gazetar"
+  ],
+  "Fotograf": [
+    "Photographer",
+    "Fotograf",
+    "Photographe",
+    "Fotógrafo"
+  ],
+  "Skuespiller": [
+    "Actor",
+    "Schauspieler",
+    "Acteur",
+    "Aktor"
+  ],
+  "Musiker": [
+    "Musician",
+    "Musiker",
+    "Musicien",
+    "Músico",
+    "Muzikant"
+  ],
+  "Lydtekniker": [
+    "Sound engineer",
+    "Tontechniker",
+    "Technicien du son",
+    "Técnico de sonido",
+    "Teknik zëri"
+  ],
+  "Tolk": [
+    "Interpreter",
+    "Dolmetscher",
+    "Interprète",
+    "Intérprete",
+    "Përkthyes gojor"
+  ],
+  "Oversetter": [
+    "Translator",
+    "Übersetzer",
+    "Traducteur",
+    "Traductor",
+    "Përkthyes"
+  ],
+  "Prest": [
+    "Priest",
+    "Pfarrer",
+    "Prêtre",
+    "Sacerdote",
+    "Prift"
+  ],
+  "Lærling": [
+    "Apprentice",
+    "Auszubildender",
+    "Apprenti",
+    "Aprendiz",
+    "Praktikant në formim profesional"
+  ],
+  "Sommerjobb": [
+    "Summer job",
+    "Sommerjob",
+    "Emploi d’été",
+    "Trabajo de verano",
+    "Punë verore"
+  ]
+}

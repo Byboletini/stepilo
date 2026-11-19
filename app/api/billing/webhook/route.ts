@@ -1,0 +1,3 @@
+import {failure,HttpError,json} from '@/lib/server';
+import {handleBillingWebhook} from '@/lib/stripe-billing';
+export async function POST(request:Request){try{if(Number(request.headers.get('content-length')||0)>256000)throw new HttpError(413,'Innholdet er for stort.');const raw=await request.text();if(raw.length>256000)throw new HttpError(413,'Innholdet er for stort.');const signature=request.headers.get('stripe-signature');if(!signature)throw new HttpError(400,'Betalingsbekreftelsen kunne ikke verifiseres.');return json(await handleBillingWebhook(raw,signature));}catch(error){return failure(error);}}

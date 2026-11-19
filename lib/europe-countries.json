@@ -1,0 +1,402 @@
+[
+  {
+    "code": "NO",
+    "name": "Norge",
+    "enName": "Norway",
+    "localName": "Arbeidsplassen",
+    "localUrl": "https://arbeidsplassen.nav.no/stillinger",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "SE",
+    "name": "Sverige",
+    "enName": "Sweden",
+    "localName": "Platsbanken",
+    "localUrl": "https://arbetsformedlingen.se/platsbanken/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "DK",
+    "name": "Danmark",
+    "enName": "Denmark",
+    "localName": "Jobnet",
+    "localUrl": "https://jobnet.dk/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "FI",
+    "name": "Finland",
+    "enName": "Finland",
+    "localName": "Job Market Finland",
+    "localUrl": "https://tyomarkkinatori.fi/en/personal-customers/vacancies",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "IS",
+    "name": "Island",
+    "enName": "Iceland",
+    "localName": "Alfreð",
+    "localUrl": "https://alfred.is/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "DE",
+    "name": "Tyskland",
+    "enName": "Germany",
+    "localName": "Bundesagentur für Arbeit",
+    "localUrl": "https://www.arbeitsagentur.de/jobsuche/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "AT",
+    "name": "Østerrike",
+    "enName": "Austria",
+    "localName": "AMS",
+    "localUrl": "https://www.ams.at/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "CH",
+    "name": "Sveits",
+    "enName": "Switzerland",
+    "localName": "jobs.ch",
+    "localUrl": "https://www.jobs.ch/en/vacancies/?term=",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "LI",
+    "name": "Liechtenstein",
+    "enName": "Liechtenstein",
+    "localName": "AMS Liechtenstein",
+    "localUrl": "https://www.ams.li/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "NL",
+    "name": "Nederland",
+    "enName": "Netherlands",
+    "localName": "Nationale Vacaturebank",
+    "localUrl": "https://www.nationalevacaturebank.nl/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "BE",
+    "name": "Belgia",
+    "enName": "Belgium",
+    "localName": "VDAB",
+    "localUrl": "https://www.vdab.be/vindeenjob",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "LU",
+    "name": "Luxembourg",
+    "enName": "Luxembourg",
+    "localName": "ADEM JobBoard",
+    "localUrl": "https://adem.public.lu/en/jobboard.html",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "FR",
+    "name": "Frankrike",
+    "enName": "France",
+    "localName": "France Travail",
+    "localUrl": "https://candidat.francetravail.fr/rechercheoffre/emploi",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "ES",
+    "name": "Spania",
+    "enName": "Spain",
+    "localName": "Empléate",
+    "localUrl": "https://www.empleate.gob.es/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "PT",
+    "name": "Portugal",
+    "enName": "Portugal",
+    "localName": "IEFP Online",
+    "localUrl": "https://iefponline.iefp.pt/IEFP/index2.jsp",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "IT",
+    "name": "Italia",
+    "enName": "Italy",
+    "localName": "Cliclavoro",
+    "localUrl": "https://www.cliclavoro.gov.it/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "GR",
+    "name": "Hellas",
+    "enName": "Greece",
+    "localName": "DYPA",
+    "localUrl": "https://www.dypa.gov.gr/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "CY",
+    "name": "Kypros",
+    "enName": "Cyprus",
+    "localName": "Public Employment Service",
+    "localUrl": "https://www.pescps.dl.mlsi.gov.cy/CPSWeb/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "MT",
+    "name": "Malta",
+    "enName": "Malta",
+    "localName": "Jobsplus",
+    "localUrl": "https://jobsplus.gov.mt/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "IE",
+    "name": "Irland",
+    "enName": "Ireland",
+    "localName": "JobsIreland",
+    "localUrl": "https://jobsireland.ie/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "GB",
+    "name": "Storbritannia",
+    "enName": "United Kingdom",
+    "localName": "Find a job",
+    "localUrl": "https://www.gov.uk/find-a-job",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "PL",
+    "name": "Polen",
+    "enName": "Poland",
+    "localName": "ePraca",
+    "localUrl": "https://oferty.praca.gov.pl/portal",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "CZ",
+    "name": "Tsjekkia",
+    "enName": "Czechia",
+    "localName": "Jobs.cz",
+    "localUrl": "https://www.jobs.cz/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "SK",
+    "name": "Slovakia",
+    "enName": "Slovakia",
+    "localName": "Služby zamestnanosti",
+    "localUrl": "https://www.sluzbyzamestnanosti.gov.sk/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "HU",
+    "name": "Ungarn",
+    "enName": "Hungary",
+    "localName": "Virtuális Munkaerőpiac Portál",
+    "localUrl": "https://vmp.munka.hu/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "RO",
+    "name": "Romania",
+    "enName": "Romania",
+    "localName": "ANOFM",
+    "localUrl": "https://www.anofm.ro/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "BG",
+    "name": "Bulgaria",
+    "enName": "Bulgaria",
+    "localName": "Employment Agency",
+    "localUrl": "https://www.az.government.bg/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "HR",
+    "name": "Kroatia",
+    "enName": "Croatia",
+    "localName": "HZZ Burza rada",
+    "localUrl": "https://burzarada.hzz.hr/default.aspx?AspxAutoDetectCookieSupport=1",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "SI",
+    "name": "Slovenia",
+    "enName": "Slovenia",
+    "localName": "Employment Service of Slovenia",
+    "localUrl": "https://www.ess.gov.si/iskalci-zaposlitve/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "EE",
+    "name": "Estland",
+    "enName": "Estonia",
+    "localName": "Töötukassa",
+    "localUrl": "https://www.tootukassa.ee/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "LV",
+    "name": "Latvia",
+    "enName": "Latvia",
+    "localName": "NVA CV/Vacancies",
+    "localUrl": "https://cvvp.nva.gov.lv/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "LT",
+    "name": "Litauen",
+    "enName": "Lithuania",
+    "localName": "Užimtumo tarnyba",
+    "localUrl": "https://uzt.lt/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "AL",
+    "name": "Albania",
+    "enName": "Albania",
+    "localName": "duapune",
+    "localUrl": "https://duapune.com/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "BA",
+    "name": "Bosnia-Hercegovina",
+    "enName": "Bosnia and Herzegovina",
+    "localName": "MojPosao.ba",
+    "localUrl": "https://www.mojposao.ba/en/job-search",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "RS",
+    "name": "Serbia",
+    "enName": "Serbia",
+    "localName": "Poslovi Infostud",
+    "localUrl": "https://poslovi.infostud.com/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "ME",
+    "name": "Montenegro",
+    "enName": "Montenegro",
+    "localName": "Zaposli.me",
+    "localUrl": "https://zaposli.me/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "MK",
+    "name": "Nord-Makedonia",
+    "enName": "North Macedonia",
+    "localName": "Vrabotuvanje",
+    "localUrl": "https://www.vrabotuvanje.com.mk/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "XK",
+    "name": "Kosovo",
+    "enName": "Kosovo",
+    "localName": "Portal Pune",
+    "localUrl": "https://portalpune.com/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "MD",
+    "name": "Moldova",
+    "enName": "Moldova",
+    "localName": "Rabota.md",
+    "localUrl": "https://www.rabota.md/ro/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "UA",
+    "name": "Ukraina",
+    "enName": "Ukraine",
+    "localName": "robota.ua",
+    "localUrl": "https://robota.ua/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "BY",
+    "name": "Belarus",
+    "enName": "Belarus",
+    "localName": "Praca.by",
+    "localUrl": "https://praca.by/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "RU",
+    "name": "Russland",
+    "enName": "Russia",
+    "localName": "HeadHunter",
+    "localUrl": "https://hh.ru/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "TR",
+    "name": "Tyrkia",
+    "enName": "Turkey",
+    "localName": "İŞKUR",
+    "localUrl": "https://www.iskur.gov.tr/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "GE",
+    "name": "Georgia",
+    "enName": "Georgia",
+    "localName": "Jobs.ge",
+    "localUrl": "https://jobs.ge/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "AM",
+    "name": "Armenia",
+    "enName": "Armenia",
+    "localName": "Staff.am",
+    "localUrl": "https://staff.am/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "AZ",
+    "name": "Aserbajdsjan",
+    "enName": "Azerbaijan",
+    "localName": "Boss.az",
+    "localUrl": "https://boss.az/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "AD",
+    "name": "Andorra",
+    "enName": "Andorra",
+    "localName": "Buscofeina",
+    "localUrl": "https://www.buscofeina.ad/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "MC",
+    "name": "Monaco",
+    "enName": "Monaco",
+    "localName": "Emploi Monaco",
+    "localUrl": "https://www.emploi-monaco.com/en/offers",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "SM",
+    "name": "San Marino",
+    "enName": "San Marino",
+    "localName": "Ufficio del Lavoro",
+    "localUrl": "https://www.ufficiodellavoro.sm/on-line/home/politiche-attive-del-lavoro/ricerca-lavoro.html",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "VA",
+    "name": "Vatikanstaten",
+    "enName": "Holy See (Vatican City State)",
+    "localName": "Work in Vatican",
+    "localUrl": "https://www.spe.va/en/lavora-in-vaticano.html",
+    "verifiedAt": "2026-11-11"
+  }
+]

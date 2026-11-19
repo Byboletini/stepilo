@@ -1,0 +1,1 @@
+export function applicationTarget(url:string){try{const u=new URL(url);const match=u.pathname.match(/^\/o\/([a-zA-Z0-9_-]{1,200})(?:\/|$)/);if(u.protocol!=='https:'||u.port||u.username||u.password||!/^[-a-z0-9]+\.recruitee\.com$/i.test(u.hostname)||!match)return null;return {origin:u.origin,slug:match[1]};}catch{return null;}}

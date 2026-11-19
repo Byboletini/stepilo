@@ -1,0 +1,24 @@
+{
+  "project_id": "appgprj_6af3a11b9bf48191b7a2d2b49b9a48d7",
+  "revision": 3,
+  "recorded_on": "2026-11-19",
+  "values_included": false,
+  "entries": [
+    {
+      "key": "APP_OPERATOR_USER_ID",
+      "is_secret": true
+    },
+    {
+      "key": "CREDENTIAL_ENCRYPTION_KEY",
+      "is_secret": true
+    },
+    {
+      "key": "VAPID_PRIVATE_JWK",
+      "is_secret": true
+    },
+    {
+      "key": "VAPID_PUBLIC_KEY",
+      "is_secret": true
+    }
+  ]
+}

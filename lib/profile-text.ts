@@ -1,0 +1,3 @@
+import type {Profile} from './model';
+import {translate,type Locale} from './i18n';
+export function localizedProfileText(p:Profile,locale:Locale){const t=(text:string)=>translate(locale,text).toLocaleUpperCase(locale);return [p.name,p.headline,[p.email,p.phone,p.location].filter(Boolean).join(' · '),p.summary&&t('Profil')+'\n'+p.summary,p.experience.length&&t('Arbeidserfaring')+'\n'+p.experience.map(e=>`${e.title} | ${e.organization}\n${e.period}\n${e.description}`).join('\n\n'),p.education.length&&t('Utdanning')+'\n'+p.education.map(e=>`${e.title} | ${e.organization}\n${e.period}\n${e.description}`).join('\n\n'),p.skills&&t('Kompetanse')+'\n'+p.skills,p.languages&&t('Språk')+'\n'+p.languages].filter(Boolean).join('\n\n');}

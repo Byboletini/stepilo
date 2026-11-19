@@ -1,0 +1,902 @@
+{
+  "checkedAt": "2026-11-13T22:55:48.551Z",
+  "boards": 18,
+  "countries": [
+    {
+      "code": "NO",
+      "observedBoards": [
+        "JYSK",
+        "AccorHotel",
+        "Securitas",
+        "SopraSteria1"
+      ]
+    },
+    {
+      "code": "SE",
+      "observedBoards": [
+        "JYSK",
+        "HMGroup",
+        "Securitas",
+        "AECOM2",
+        "SopraSteria1",
+        "ServiceNow"
+      ]
+    },
+    {
+      "code": "DK",
+      "observedBoards": [
+        "JYSK",
+        "HMGroup"
+      ]
+    },
+    {
+      "code": "FI",
+      "observedBoards": [
+        "Securitas"
+      ]
+    },
+    {
+      "code": "IS",
+      "observedBoards": []
+    },
+    {
+      "code": "DE",
+      "observedBoards": [
+        "JYSK",
+        "AccorHotel",
+        "HMGroup",
+        "BoschGroup",
+        "Eurofins",
+        "Securitas",
+        "SopraSteria1",
+        "Experian",
+        "ServiceNow"
+      ]
+    },
+    {
+      "code": "AT",
+      "observedBoards": [
+        "BoschGroup",
+        "Securitas"
+      ]
+    },
+    {
+      "code": "CH",
+      "observedBoards": [
+        "Swissquote",
+        "SwissMedicalNetwork1",
+        "CERN",
+        "JYSK",
+        "HMGroup",
+        "BoschGroup",
+        "Eurofins",
+        "VeoliaEnvironnementSA",
+        "Securitas",
+        "SyngentaGroup",
+        "ServiceNow"
+      ]
+    },
+    {
+      "code": "LI",
+      "observedBoards": [
+        "BoschGroup"
+      ]
+    },
+    {
+      "code": "NL",
+      "observedBoards": [
+        "JYSK",
+        "HMGroup",
+        "BoschGroup",
+        "SGS",
+        "Securitas",
+        "SopraSteria1",
+        "SyngentaGroup",
+        "ServiceNow"
+      ]
+    },
+    {
+      "code": "BE",
+      "observedBoards": [
+        "JYSK",
+        "HMGroup",
+        "SGS",
+        "Securitas",
+        "SopraSteria1",
+        "ServiceNow"
+      ]
+    },
+    {
+      "code": "LU",
+      "observedBoards": [
+        "Swissquote",
+        "VeoliaEnvironnementSA"
+      ]
+    },
+    {
+      "code": "FR",
+      "observedBoards": [
+        "SwissMedicalNetwork1",
+        "JYSK",
+        "AccorHotel",
+        "HMGroup",
+        "BoschGroup",
+        "Eurofins",
+        "SGS",
+        "VeoliaEnvironnementSA",
+        "TurnerTownsend",
+        "SopraSteria1",
+        "SyngentaGroup"
+      ]
+    },
+    {
+      "code": "ES",
+      "observedBoards": [
+        "JYSK",
+        "HMGroup",
+        "Eurofins",
+        "SGS",
+        "VeoliaEnvironnementSA",
+        "TurnerTownsend",
+        "AECOM2",
+        "SopraSteria1",
+        "SyngentaGroup",
+        "ServiceNow"
+      ]
+    },
+    {
+      "code": "PT",
+      "observedBoards": [
+        "JYSK",
+        "AccorHotel",
+        "BoschGroup",
+        "SGS",
+        "VeoliaEnvironnementSA"
+      ]
+    },
+    {
+      "code": "IT",
+      "observedBoards": [
+        "JYSK",
+        "AccorHotel",
+        "BoschGroup",
+        "AECOM2",
+        "SopraSteria1",
+        "Experian",
+        "ServiceNow"
+      ]
+    },
+    {
+      "code": "GR",
+      "observedBoards": [
+        "JYSK",
+        "HMGroup"
+      ]
+    },
+    {
+      "code": "CY",
+      "observedBoards": [
+        "Swissquote"
+      ]
+    },
+    {
+      "code": "MT",
+      "observedBoards": [
+        "Swissquote"
+      ]
+    },
+    {
+      "code": "IE",
+      "observedBoards": [
+        "JYSK",
+        "Eurofins",
+        "SGS",
+        "VeoliaEnvironnementSA",
+        "Securitas",
+        "AECOM2",
+        "ServiceNow"
+      ]
+    },
+    {
+      "code": "GB",
+      "observedBoards": [
+        "Swissquote",
+        "JYSK",
+        "AccorHotel",
+        "HMGroup",
+        "BoschGroup",
+        "Eurofins",
+        "SGS",
+        "Securitas",
+        "TurnerTownsend",
+        "AECOM2",
+        "SyngentaGroup",
+        "Experian",
+        "Wise",
+        "ServiceNow"
+      ]
+    },
+    {
+      "code": "PL",
+      "observedBoards": [
+        "JYSK",
+        "HMGroup",
+        "Eurofins",
+        "SGS",
+        "Securitas",
+        "TurnerTownsend",
+        "SopraSteria1"
+      ]
+    },
+    {
+      "code": "CZ",
+      "observedBoards": [
+        "JYSK",
+        "HMGroup",
+        "BoschGroup"
+      ]
+    },
+    {
+      "code": "SK",
+      "observedBoards": [
+        "JYSK"
+      ]
+    },
+    {
+      "code": "HU",
+      "observedBoards": [
+        "JYSK",
+        "HMGroup",
+        "BoschGroup",
+        "SyngentaGroup",
+        "Wise"
+      ]
+    },
+    {
+      "code": "RO",
+      "observedBoards": [
+        "Swissquote",
+        "JYSK",
+        "HMGroup",
+        "BoschGroup",
+        "SopraSteria1"
+      ]
+    },
+    {
+      "code": "BG",
+      "observedBoards": [
+        "SGS",
+        "Experian"
+      ]
+    },
+    {
+      "code": "HR",
+      "observedBoards": [
+        "JYSK"
+      ]
+    },
+    {
+      "code": "SI",
+      "observedBoards": [
+        "JYSK"
+      ]
+    },
+    {
+      "code": "EE",
+      "observedBoards": [
+        "BoschGroup",
+        "Wise"
+      ]
+    },
+    {
+      "code": "LV",
+      "observedBoards": [
+        "BoschGroup"
+      ]
+    },
+    {
+      "code": "LT",
+      "observedBoards": [
+        "SGS"
+      ]
+    },
+    {
+      "code": "AL",
+      "observedBoards": [
+        "BoschGroup"
+      ]
+    },
+    {
+      "code": "BA",
+      "observedBoards": [
+        "JYSK"
+      ]
+    },
+    {
+      "code": "RS",
+      "observedBoards": [
+        "JYSK"
+      ]
+    },
+    {
+      "code": "ME",
+      "observedBoards": []
+    },
+    {
+      "code": "MK",
+      "observedBoards": [
+        "HMGroup"
+      ]
+    },
+    {
+      "code": "XK",
+      "observedBoards": []
+    },
+    {
+      "code": "MD",
+      "observedBoards": []
+    },
+    {
+      "code": "UA",
+      "observedBoards": [
+        "SyngentaGroup"
+      ]
+    },
+    {
+      "code": "BY",
+      "observedBoards": []
+    },
+    {
+      "code": "RU",
+      "observedBoards": [
+        "SyngentaGroup"
+      ]
+    },
+    {
+      "code": "TR",
+      "observedBoards": [
+        "JYSK"
+      ]
+    },
+    {
+      "code": "GE",
+      "observedBoards": []
+    },
+    {
+      "code": "AM",
+      "observedBoards": []
+    },
+    {
+      "code": "AZ",
+      "observedBoards": [
+        "AccorHotel"
+      ]
+    },
+    {
+      "code": "AD",
+      "observedBoards": []
+    },
+    {
+      "code": "MC",
+      "observedBoards": [
+        "AccorHotel"
+      ]
+    },
+    {
+      "code": "SM",
+      "observedBoards": []
+    },
+    {
+      "code": "VA",
+      "observedBoards": []
+    }
+  ],
+  "additionalChecks": [
+    {
+      "country": "IS",
+      "found": false,
+      "attempted": [
+        {
+          "board": "JYSK",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "AccorHotel",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "SGS",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "BoschGroup",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "HMGroup",
+          "status": 200,
+          "total": 0
+        }
+      ]
+    },
+    {
+      "country": "LI",
+      "found": true,
+      "attempted": [
+        {
+          "board": "JYSK",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "AccorHotel",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "SGS",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "BoschGroup",
+          "status": 200,
+          "total": 7
+        }
+      ]
+    },
+    {
+      "country": "SI",
+      "found": true,
+      "attempted": [
+        {
+          "board": "JYSK",
+          "status": 200,
+          "total": 13
+        }
+      ]
+    },
+    {
+      "country": "LV",
+      "found": true,
+      "attempted": [
+        {
+          "board": "JYSK",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "AccorHotel",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "SGS",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "BoschGroup",
+          "status": 200,
+          "total": 1
+        }
+      ]
+    },
+    {
+      "country": "LT",
+      "found": true,
+      "attempted": [
+        {
+          "board": "JYSK",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "AccorHotel",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "SGS",
+          "status": 200,
+          "total": 1
+        }
+      ]
+    },
+    {
+      "country": "AL",
+      "found": true,
+      "attempted": [
+        {
+          "board": "JYSK",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "AccorHotel",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "SGS",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "BoschGroup",
+          "status": 200,
+          "total": 1
+        }
+      ]
+    },
+    {
+      "country": "RS",
+      "found": true,
+      "attempted": [
+        {
+          "board": "JYSK",
+          "status": 200,
+          "total": 12
+        }
+      ]
+    },
+    {
+      "country": "ME",
+      "found": false,
+      "attempted": [
+        {
+          "board": "JYSK",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "AccorHotel",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "SGS",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "BoschGroup",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "HMGroup",
+          "status": 200,
+          "total": 0
+        }
+      ]
+    },
+    {
+      "country": "MK",
+      "found": true,
+      "attempted": [
+        {
+          "board": "JYSK",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "AccorHotel",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "SGS",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "BoschGroup",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "HMGroup",
+          "status": 200,
+          "total": 2
+        }
+      ]
+    },
+    {
+      "country": "XK",
+      "found": false,
+      "attempted": [
+        {
+          "board": "JYSK",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "AccorHotel",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "SGS",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "BoschGroup",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "HMGroup",
+          "status": 200,
+          "total": 0
+        }
+      ]
+    },
+    {
+      "country": "MD",
+      "found": false,
+      "attempted": [
+        {
+          "board": "JYSK",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "AccorHotel",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "SGS",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "BoschGroup",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "HMGroup",
+          "status": 200,
+          "total": 0
+        }
+      ]
+    },
+    {
+      "country": "BY",
+      "found": false,
+      "attempted": [
+        {
+          "board": "JYSK",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "AccorHotel",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "SGS",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "BoschGroup",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "HMGroup",
+          "status": 200,
+          "total": 0
+        }
+      ]
+    },
+    {
+      "country": "TR",
+      "found": true,
+      "attempted": [
+        {
+          "board": "JYSK",
+          "status": 200,
+          "total": 17
+        }
+      ]
+    },
+    {
+      "country": "GE",
+      "found": false,
+      "attempted": [
+        {
+          "board": "JYSK",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "AccorHotel",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "SGS",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "BoschGroup",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "HMGroup",
+          "status": 200,
+          "total": 0
+        }
+      ]
+    },
+    {
+      "country": "AM",
+      "found": false,
+      "attempted": [
+        {
+          "board": "JYSK",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "AccorHotel",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "SGS",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "BoschGroup",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "HMGroup",
+          "status": 200,
+          "total": 0
+        }
+      ]
+    },
+    {
+      "country": "AZ",
+      "found": true,
+      "attempted": [
+        {
+          "board": "JYSK",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "AccorHotel",
+          "status": 200,
+          "total": 17
+        }
+      ]
+    },
+    {
+      "country": "AD",
+      "found": false,
+      "attempted": [
+        {
+          "board": "JYSK",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "AccorHotel",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "SGS",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "BoschGroup",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "HMGroup",
+          "status": 200,
+          "total": 0
+        }
+      ]
+    },
+    {
+      "country": "MC",
+      "found": true,
+      "attempted": [
+        {
+          "board": "JYSK",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "AccorHotel",
+          "status": 200,
+          "total": 10
+        }
+      ]
+    },
+    {
+      "country": "SM",
+      "found": false,
+      "attempted": [
+        {
+          "board": "JYSK",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "AccorHotel",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "SGS",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "BoschGroup",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "HMGroup",
+          "status": 200,
+          "total": 0
+        }
+      ]
+    },
+    {
+      "country": "VA",
+      "found": false,
+      "attempted": [
+        {
+          "board": "JYSK",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "AccorHotel",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "SGS",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "BoschGroup",
+          "status": 200,
+          "total": 0
+        },
+        {
+          "board": "HMGroup",
+          "status": 200,
+          "total": 0
+        }
+      ]
+    }
+  ],
+  "failures": []
+}

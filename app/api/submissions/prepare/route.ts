@@ -1,0 +1,2 @@
+import {z} from 'zod';import {owner,json,jsonBody,sameOrigin,failure} from '@/lib/server';import {prepareSubmission} from '@/lib/submissions';
+export async function POST(request:Request){try{sameOrigin(request);const id=await owner();const input=z.object({jobId:z.string().max(120),fields:z.record(z.union([z.string().max(4000),z.boolean(),z.array(z.string().max(1000)).max(50)])).default({})}).parse(await jsonBody(request));return json({submission:await prepareSubmission(id,input.jobId,input.fields)});}catch(e){return failure(e);}}

@@ -1,0 +1,5 @@
+import {owner,json,failure,sameOrigin,jsonBody} from '@/lib/server';import {browserConfigSchema,connectBrowser,browserReady,isOperator,disconnectBrowser} from '@/lib/portal-browser';
+export async function GET(){try{const id=await owner();return json({ready:await browserReady(),operator:isOperator(id)});}catch(e){return failure(e);}}
+export async function PUT(request:Request){try{sameOrigin(request);const id=await owner();const parsed=browserConfigSchema.safeParse(await jsonBody(request));if(!parsed.success)return json({error:parsed.error.issues.map(i=>i.path[0]==='key'?'Kontroller API-nøkkelen. Kopier hele nøkkelen uten mellomrom eller linjeskift.':i.path[0]==='projectId'?'Prosjekt-ID må være en UUID fra Browserbase, ikke prosjektnavnet.':'Godkjenn lagringen av tilkoblingen.').join(' ')},400);await connectBrowser(id,parsed.data);return json({connected:true});}catch(e){return failure(e);}}
+
+export async function DELETE(request:Request){try{sameOrigin(request);await disconnectBrowser(await owner());return json({disconnected:true});}catch(e){return failure(e);}}

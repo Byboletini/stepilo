@@ -1,0 +1,26 @@
+declare namespace Cloudflare {
+  interface Env {
+    DB?: D1Database;
+    BUCKET?: R2Bucket;
+    OPENAI_API_KEY?: string;
+    OPENAI_MODEL?: string;
+    CREDENTIAL_ENCRYPTION_KEY?: string;
+    NAV_FEED_TOKEN?: string;
+    VAPID_PUBLIC_KEY?: string;
+    VAPID_PRIVATE_JWK?: string;
+    RECRUITEE_TOKENS?: string;
+    APP_OPERATOR_USER_ID?: string;
+    BILLING_ENABLED?: string;
+    BILLING_PUBLIC_WEBHOOK?: string;
+    STRIPE_TAX_READY?: string;
+    STRIPE_SECRET_KEY?: string;
+    STRIPE_WEBHOOK_SECRET?: string;
+    STRIPE_PRICE_BASIC?: string;
+    STRIPE_PRICE_PLUS?: string;
+    STRIPE_PRICE_UNLIMITED?: string;
+    STRIPE_PORTAL_CONFIGURATION?: string;
+    STRIPE_EXPECT_LIVE?: string;
+    APP_URL?: string;
+
+  }
+}

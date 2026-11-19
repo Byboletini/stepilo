@@ -1,0 +1,84 @@
+# Stepilo
+
+Private first release of a Norwegian job-seeking workspace. Built with React, TypeScript, Vinext and a Cloudflare Worker, using D1 for per-user persistence. Hosted identity is supplied by Sites / Sign in with ChatGPT.
+
+## Implemented
+
+- Structured profile and job preferences, protected per authenticated user.
+- CV creation from scratch, live preview, editable experience and education.
+- Print/PDF export and Word-compatible HTML `.doc` export. PDF uses the browser print dialog; Word export is not a native `.docx` file.
+- Manually saved job adverts, local search, editable application drafts.
+- Approval stores a snapshot of the saved profile and exact application text. Editing resets approval. Approval does not mean submission.
+- Export and deletion of workspace records.
+- Server-only OpenAI text generation routes with bounded inputs, daily usage limit, and explicit errors when credentials are missing. AI output is proposed for review, never silently adopted.
+
+## Search and application generation (v0.2)
+
+- NAV feed ingestion, incremental cursor/ETag handling, bounded batches, deduplication and removal of inactive records.
+- A three-day initial update window, then incremental updates. The candidate pool is bounded to the latest 3,000 cached active headers; this is not a complete archive of all active NAV jobs.
+- Rule-based matching of roles, locations and requested workplace/employment filters, with visible reasons. No fabricated match probability.
+- Verify NAV status again before opening a matched job for application drafting.
+- Opt-in monitoring and opt-in automatic application drafts, at most two new drafts per profile per run and 30 AI requests per profile per day. Existing drafts are never regenerated automatically. All applications remain unsent.
+- User-supplied OpenAI key connection through the signed-in app. Keys are checked with OpenAI and stored using AES-GCM with a server-side secret and owner ID as authenticated additional data. No plaintext key is returned, exported or logged.
+- Tone selection, requirement/evidence mapping, unresolved questions, explicit review and profile snapshots.
+- Private Site MCP tools `refresh_jobs` and `job_search_status` for connected visitors, plus a dedicated authenticated REST updater for unattended execution. See AUTOMATION.md. Hosting access must remain owner-private. Scheduling is linked through Sites after hosted writer verification.
+
+## Writing and geography (v0.3)
+
+- Field-level AI proposals for CV headlines, experience, education, skills, rewriting, shortening, proofreading, translation and application-form questions, with Norwegian/English output and tone selection. Proposals are reviewed before insertion, and insertion is blocked if the original text changed during generation.
+- Additional application questions/answers are stored in the same owner-scoped application snapshot and included in text download. No automatic delivery is introduced.
+- Structured country, Norwegian county/municipality and approximate radius preferences. Radius uses municipality reference points rather than addresses or driving distance. Unknown or ambiguous municipalities are excluded from a radius match.
+- Geographic reference data: Kartverket Administrative units API, fetched 2026-11-11 from `https://ws.geonorge.no/kommuneinfo/v1/fylkerkommuner`. The compact snapshot in `lib/norway-geography.json` contains 357 municipality records with county IDs and EPSG:4258 reference points. Refresh it from the same source after administrative boundary changes.
+- FINN/LinkedIn external searches seeded with role and location, manual advert import, source labels and canonical-URL deduplication. These are **not automatic FINN/LinkedIn feeds**. NAV alone supplies the unattended search.
+- FINN's normal API only grants access to ads owned/managed by the client; broad discovery requires a separate arrangement. LinkedIn's documented Talent Solutions APIs require approval and are not an open job-search feed. No scraping, portal credentials, or undisclosed third-party providers were added.
+
+## In-app applications and alerts (v0.4)
+
+- Server-side, Unicode-capable PDF generation for an application-specific CV and letter. Private R2 document vault, protected previews and reuse of uploaded PDF/PNG/JPEG attachments.
+- Recruitee Careers API adapter: discover actual questions, collect explicit answers, prepare an immutable application package, verify its hash and the current form, and submit only on a same-origin authenticated approval request. A 201 response with candidate reference records a provider-confirmed receipt. Timeouts/ambiguous responses retain a submission lock and are never replayed automatically. Unknown required fields, required location selection, auth requirements and unsupported form types block sending explicitly.
+- Recruitee's announced Careers token requirement applies from 10 February 2027. `RECRUITEE_TOKENS` is an optional server-side JSON map from tenant host to an employer-authorized token; this is not universal access to employer accounts.
+- Optional Browserbase portal browser: a separate 15-minute browser session per application, embedded interactive live view, user-controlled login/final submission, explicit consent before contact/letter/CV autofill, and no automatic acceptance of terms or invented answers. The autofill helper fills recognized visible fields on the original approved origin only, skips password forms, leaves existing values intact, and never clicks Submit. Standard session recording, logs, automatic CAPTCHA handling and stealth features are disabled. Keep-alive requires a provider plan supporting it.
+- The site operator alone connects Browserbase under Settings. `APP_OPERATOR_USER_ID` identifies that operator; the shared service key is encrypted in `service_credentials` and never returned. CDP URLs are encrypted per visitor. Live view URLs are short-lived bearer access and are returned only to the owning visitor, never included in workspace export. No Browserbase key has been connected by the developer; live portal sessions remain unverified until the operator connects their account.
+- Manual completion in the portal is recorded as `reported` (confirmed by the user), separate from an API provider receipt. No generic success-page heuristic is used to fabricate a confirmed submission.
+- Persistent match inbox and opt-in Web Push, delivered by the existing unattended NAV writer. Alerts are deduplicated by owner and source job ID. VAPID keys are server-side runtime configuration; messages are encrypted using RFC 8291 and signed using RFC 8292. Push endpoints are restricted to recognized browser push providers. The service worker caches no private data. Push delivery to an actual user device requires that visitor to opt in.
+- Browser support is a domain allowlist (Webcruiter, Jobbnorge, Recruitee, Teamtailor, ReachMee, Greenhouse, Lever, Workday, Workable, SmartRecruiters, Ashby and EasyCruit), not a claim of successful end-to-end testing for every provider. Custom domains and unsupported fields need additional adapters.
+
+### Validation of this release
+
+`node tests/core.mjs`, `node tests/submissions.mjs`, `node tests/portal.mjs`, `npx tsc --noEmit`, a read-only live NAV probe and visual inspection of one-page and multi-page PDFs. Submission and Browserbase tests use synthetic candidates and simulated provider/transport responses; no application has been sent to a real employer. The portal test executes the actual autofill code against a synthetic DOM and verifies that unknown answers and consent are left untouched. Hosted visitor login, a live provider receipt and device push delivery remain separate checks.
+
+## Remaining integrations
+
+The user must connect their real OpenAI key in the app before live generation can be verified. NAV public experimental access is used for this private pilot; a registered consumer token is required before broader launch. FINN vacancies are not included in this feed. FINN and LinkedIn adverts can be added manually; automated access to those sources remains unconnected. Universal application automation is not implemented. Direct Recruitee submission has bounded form coverage; Browserbase must be connected before portal sessions can be used. Subscriptions and email notifications remain unimplemented.
+
+## Configuration
+
+Runtime secrets belong in the hosting service, never in source or client code. See `.env.example` for names only. `OPENAI_API_KEY` is server-only. `OPENAI_MODEL` can select a supported model. Do not put keys in chat, screenshots or ordinary logs. CREDENTIAL_ENCRYPTION_KEY is a stable secret in the hosting environment. Do not rotate it without re-encrypting stored user keys. Users connect their own existing OpenAI keys in the private app; the checkbox and save action explicitly authorize storage and API usage.
+
+## Validation
+
+- `npx tsc --noEmit`
+- `node tests/core.mjs` exercises actual API handlers against in-memory SQLite with test-only auth and environment boundaries. It checks authentication, owner isolation, cross-origin protection, input validation, approval snapshots and reset, missing credentials and deletion. It also checks new writing actions, saved additional answers, geography, legacy profile compatibility and source deduplication. It makes no provider calls.
+- Build via the Sites build helper. Browser QA uses the managed Sites preview.
+
+D1 schema is in `db/schema.ts`; migrations are in `drizzle/`. Local and hosted D1 instances are separate. Generate new migrations for later schema changes; do not edit applied migration history.
+
+## Before broader release
+
+Connect and verify AI, choose and validate a permitted job-data integration, prove one ATS submission flow in a test environment, set up background execution and support, and complete the operational privacy and security review. Add portal-specific submission receipts and duplicate-submission protection before presenting a "sent" state.
+
+## Direct employer sources and account help
+
+The direct employer registry starts with Swissquote, Swiss Medical Network and CERN, verified through their published career sites and live SmartRecruiters Posting API reads on 2026-11-11. It is extended from supported ATS links found in matched jobs; it is not a universal web search. Greenhouse, Ashby and Recruitee mappings are available for discovered boards, but unknown location eligibility is excluded. Lists/details are shared cached and progress is bounded per profile. Public API documentation: https://developers.smartrecruiters.com/docs/posting-api, https://developers.ashbyhq.com/docs/public-job-posting-api, https://docs.greenhouse.io/job-board.
+
+Settings → Kontoer hos jobbportalene configures a job-search email, generated unique per-host passwords, and existing accounts. Passwords are AES-GCM encrypted using the existing runtime key with owner+host associated data; plaintext is available only through an explicit, owner-authorized same-origin reveal action. Workspace export omits all portal secrets. Deleting the workspace deletes the vault.
+
+The existing Browserbase connection is reused. Standard, recognized HTML account and application forms can be reviewed and executed through short-lived per-action approval hashes. This is an initial conservative form adapter, not an autonomous agent for every portal. Workday and other custom multi-step portals may require manual work in the embedded browser. No page-provided instructions are executed; only fixed field/button mappings are used. Required legal checkboxes, email verification, OTPs and CAPTCHA remain user steps. Application approval binds visible field values and the exact CV SHA-256; unknown delivery is locked against retry. `tests/portal-automation.mjs` uses synthetic DOMs and mocked Browserbase/CDP, so it does not establish production compatibility with a particular employer’s form. No real application or external account was created during validation.
+
+## European countries and unrestricted occupations
+
+The registry includes 15 verified public employer boards, 12 of which are international: JYSK, Accor, H&M Group, Bosch, Eurofins, SGS, Veolia, Securitas, Turner & Townsend, AECOM, Sopra Steria and Syngenta. There is no profession or industry allowlist. The role picker provides broad occupational suggestions and accepts arbitrary user-defined titles. Each profile retains its own saved roles/countries; expanding product coverage does not change those preferences.
+
+All 50 catalogue countries can be sent as search criteria to international boards. This does not imply complete local coverage. `lib/employer-coverage.json` records the dated live source audit: workplace-country postings were observed in 41 countries on 2026-11-11. The app distinguishes this observed evidence from international search availability and from external local-portal links. `scripts/probe-employer-coverage.mjs --write` refreshes the registry/audit using public job-listing GET requests only.
+
+SmartRecruiters requests include one saved country code, with per-owner country, page and detail cursors. A bounded source queue rotates across the entire selected registry and never permanently drops the tail. Source failures preserve both previous hits and the current cursor. Other list feeds also page past the first 100 rows. ISO alpha-3 locations are recognized for all catalogue countries. Source ingestion still never opens account/application forms or submits applications.

@@ -1,0 +1,2 @@
+import {z} from 'zod';import {owner,json,jsonBody,sameOrigin,failure} from '@/lib/server';import {submitApplication} from '@/lib/submissions';
+export async function POST(request:Request){try{sameOrigin(request);const id=await owner();const input=z.object({id:z.string().uuid(),hash:z.string().regex(/^[a-f0-9]{64}$/),confirm:z.literal(true)}).parse(await jsonBody(request));return json({submission:await submitApplication(id,input.id,input.hash)});}catch(e){return failure(e);}}

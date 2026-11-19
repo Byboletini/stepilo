@@ -1,0 +1,28 @@
+'use client';
+import {useI18n} from '@/app/components/i18n';
+import {useEffect,useRef,useState} from 'react';
+import {Check,LoaderCircle,Send,X} from 'lucide-react';
+import {approvalHash} from '@/lib/approval';
+import type {Job,Profile,PortalSession} from '@/lib/model';
+type Plan={hash:string;target:string;fields?:{label:string;value:string}[]};
+type Reply={session?:PortalSession&{liveUrl?:string};plan?:Plan;error?:string};
+export default function ApplicationContinuation({job,profile,sessionId,message,uncertain,onClose,onRefresh,onRestart}:{job:Job;profile:Profile;sessionId:string;message:string;uncertain?:boolean;onClose:()=>void;onRefresh:()=>Promise<void>;onRestart:()=>void}){ const i18n=useI18n();
+ const dialog=useRef<HTMLDialogElement>(null);const [session,setSession]=useState<Reply['session']>();const [plan,setPlan]=useState<Plan>();const [busy,setBusy]=useState('open');const [error,setError]=useState('');const [expired,setExpired]=useState(false);
+ useEffect(()=>{dialog.current?.showModal();},[]);
+ async function api(body:unknown){const r=await fetch('/api/portal',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json() as Reply;if(!r.ok){if(r.status===410){setExpired(true);if(uncertain)throw Error('Portaløkten er utløpt, og mottak er fortsatt uavklart. Kontroller bekreftelsen hos arbeidsgiveren før du gjør noe mer.');}throw Error(d.error||i18n.t("Kunne ikke fortsette. Prøv igjen om litt."));}return d;}
+ useEffect(()=>{let active=true;api({action:'resume',id:sessionId}).then(d=>{if(active)setSession(d.session);}).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setBusy('');});return()=>{active=false;};},[sessionId]);
+ const status=session?.delivery?.status||(uncertain?'unknown':undefined);
+ async function run(action:'continue'|'send-execute'|'delivery'){
+  if(busy)return;setBusy(action);setError('');
+  try{const d=await api({action,id:sessionId,...(action==='continue'?{hash:await approvalHash(job,profile),confirm:true}:action==='send-execute'?{hash:plan?.hash,confirm:true}:{})});if(d.session){const next=d.session;setSession(old=>({...old,...next}));}setPlan(d.plan);await onRefresh();}catch(e){setPlan(undefined);setError((e as Error).message);await onRefresh();}finally{setBusy('');}
+ }
+ return <dialog ref={dialog} className="continuation-dialog" onCancel={e=>{e.preventDefault();onClose();}} aria-labelledby="continuation-title"><header className="continuation-heading"><div><span className="eyebrow">{i18n.t("SØKNADEN DIN")}</span><h2 id="continuation-title">{status==='submitted'?i18n.t("Søknaden er mottatt"):plan?i18n.t("Se over og send"):i18n.t("Fullfør det siste steget")}</h2><p>{job.title} · {job.company}</p></div><button className="icon-button" aria-label={i18n.t("Lukk")} onClick={onClose}><X size={20}/></button></header>
+ {busy==='open'?<p role="status"><LoaderCircle className="spin" size={18}/> {i18n.t(" Åpner den lagrede søknaden …")}</p>:status==='submitted'?<div className="inline-note" role="status"><Check size={20}/> {i18n.t(" Søknad og CV er mottatt. Du er ferdig.")}</div>:<>
+ {status?<p className="inline-note" role="status">{i18n.t("Mottak er ikke bekreftet ennå. Stepilo sender ikke på nytt. Kontroller bekreftelsen i vinduet.")}</p>:<p className="continuation-instruction">{plan?i18n.t("Svarene dine er lagt til. Kontroller opplysningene nedenfor og godkjenn innsendingen."):message} {!plan&&i18n.t("Søknad og CV er klargjort. Fullfør bare det portalen ber deg om.")}</p>}
+ {error&&<p role="alert" className="inline-note search-error">{i18n.t(error)}</p>}
+ {plan?<><p>{i18n.t("Sendes til ")}<strong>{new URL(plan.target).hostname}</strong></p><dl className="portal-field-review">{plan.fields?.map((field,i)=><div key={i}><dt>{field.label||i18n.t("Felt")}</dt><dd>{field.value||i18n.t("Ikke utfylt")}</dd></div>)}</dl></>:session?.liveUrl&&<iframe className="portal-live-view" src={session.liveUrl} title={i18n.t("Fullfør sikkerhetskontroll eller manglende felt")} sandbox="allow-same-origin allow-scripts" allow="clipboard-read; clipboard-write" referrerPolicy="no-referrer"/>}
+ {!expired&&session&&<p className="small muted">{new URL(session.target).hostname} {i18n.t(" · Økten varer til ")}{i18n.date(new Date(session.expiresAt),{hour:'2-digit',minute:'2-digit'})}{i18n.t(". Du løser sikkerhetskontroller selv.")}</p>}
+ </>}
+ <footer className="continuation-actions">{status==='submitted'?<button className="button primary" onClick={onClose}>{i18n.t("Ferdig")}</button>:expired?(!uncertain&&<button className="button primary" onClick={onRestart}>{i18n.t("Start søknadsøkten på nytt")}</button>):status?<button className="button primary" disabled={!!busy} onClick={()=>run('delivery')}>{i18n.t("Sjekk mottak")}</button>:plan?<><button className="button primary" disabled={!!busy} onClick={()=>run('send-execute')}>{busy?<LoaderCircle className="spin" size={16}/>:<Send size={16}/>}{i18n.t("Godkjenn og send")}</button><button className="text-button" disabled={!!busy} onClick={()=>setPlan(undefined)}>{i18n.t("Tilbake til skjemaet")}</button></>:session?<button className="button primary" disabled={!!busy} onClick={()=>run('continue')}>{busy?<LoaderCircle className="spin" size={16}/>:<Send size={16}/>} {busy?i18n.t("Kontrollerer søknaden …"):i18n.t("Ferdig – fortsett og send")}</button>:null}{status!=='submitted'&&<button className="text-button" onClick={onClose}>{i18n.t("Fortsett senere")}</button>}</footer>
+ </dialog>;
+}

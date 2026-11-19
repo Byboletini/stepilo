@@ -1,0 +1,2052 @@
+[
+  {
+    "code": "AW",
+    "alpha3": "ABW",
+    "name": "Aruba",
+    "enName": "Aruba",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "AF",
+    "alpha3": "AFG",
+    "name": "Afghanistan",
+    "enName": "Afghanistan",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "AO",
+    "alpha3": "AGO",
+    "name": "Angola",
+    "enName": "Angola",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "AI",
+    "alpha3": "AIA",
+    "name": "Anguilla",
+    "enName": "Anguilla",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "AX",
+    "alpha3": "ALA",
+    "name": "Åland",
+    "enName": "Åland Islands",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "AL",
+    "alpha3": "ALB",
+    "name": "Albania",
+    "enName": "Albania",
+    "localName": "duapune",
+    "localUrl": "https://duapune.com/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "AD",
+    "alpha3": "AND",
+    "name": "Andorra",
+    "enName": "Andorra",
+    "localName": "Buscofeina",
+    "localUrl": "https://www.buscofeina.ad/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "AE",
+    "alpha3": "ARE",
+    "name": "De forente arabiske emirater",
+    "enName": "United Arab Emirates",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "AR",
+    "alpha3": "ARG",
+    "name": "Argentina",
+    "enName": "Argentina",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "AM",
+    "alpha3": "ARM",
+    "name": "Armenia",
+    "enName": "Armenia",
+    "localName": "Staff.am",
+    "localUrl": "https://staff.am/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "AS",
+    "alpha3": "ASM",
+    "name": "Amerikansk Samoa",
+    "enName": "American Samoa",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "AQ",
+    "alpha3": "ATA",
+    "name": "Antarktis",
+    "enName": "Antarctica",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "TF",
+    "alpha3": "ATF",
+    "name": "De franske sørterritorier",
+    "enName": "French Southern Territories",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "AG",
+    "alpha3": "ATG",
+    "name": "Antigua og Barbuda",
+    "enName": "Antigua & Barbuda",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "AU",
+    "alpha3": "AUS",
+    "name": "Australia",
+    "enName": "Australia",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "AT",
+    "alpha3": "AUT",
+    "name": "Østerrike",
+    "enName": "Austria",
+    "localName": "AMS",
+    "localUrl": "https://www.ams.at/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "AZ",
+    "alpha3": "AZE",
+    "name": "Aserbajdsjan",
+    "enName": "Azerbaijan",
+    "localName": "Boss.az",
+    "localUrl": "https://boss.az/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "BI",
+    "alpha3": "BDI",
+    "name": "Burundi",
+    "enName": "Burundi",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "BE",
+    "alpha3": "BEL",
+    "name": "Belgia",
+    "enName": "Belgium",
+    "localName": "VDAB",
+    "localUrl": "https://www.vdab.be/vindeenjob",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "BJ",
+    "alpha3": "BEN",
+    "name": "Benin",
+    "enName": "Benin",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "BQ",
+    "alpha3": "BES",
+    "name": "Karibisk Nederland",
+    "enName": "Caribbean Netherlands",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "BF",
+    "alpha3": "BFA",
+    "name": "Burkina Faso",
+    "enName": "Burkina Faso",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "BD",
+    "alpha3": "BGD",
+    "name": "Bangladesh",
+    "enName": "Bangladesh",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "BG",
+    "alpha3": "BGR",
+    "name": "Bulgaria",
+    "enName": "Bulgaria",
+    "localName": "Employment Agency",
+    "localUrl": "https://www.az.government.bg/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "BH",
+    "alpha3": "BHR",
+    "name": "Bahrain",
+    "enName": "Bahrain",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "BS",
+    "alpha3": "BHS",
+    "name": "Bahamas",
+    "enName": "Bahamas",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "BA",
+    "alpha3": "BIH",
+    "name": "Bosnia-Hercegovina",
+    "enName": "Bosnia and Herzegovina",
+    "localName": "MojPosao.ba",
+    "localUrl": "https://www.mojposao.ba/en/job-search",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "BL",
+    "alpha3": "BLM",
+    "name": "Saint-Barthélemy",
+    "enName": "St. Barthélemy",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "BY",
+    "alpha3": "BLR",
+    "name": "Belarus",
+    "enName": "Belarus",
+    "localName": "Praca.by",
+    "localUrl": "https://praca.by/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "BZ",
+    "alpha3": "BLZ",
+    "name": "Belize",
+    "enName": "Belize",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "BM",
+    "alpha3": "BMU",
+    "name": "Bermuda",
+    "enName": "Bermuda",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "BO",
+    "alpha3": "BOL",
+    "name": "Bolivia",
+    "enName": "Bolivia",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "BR",
+    "alpha3": "BRA",
+    "name": "Brasil",
+    "enName": "Brazil",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "BB",
+    "alpha3": "BRB",
+    "name": "Barbados",
+    "enName": "Barbados",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "BN",
+    "alpha3": "BRN",
+    "name": "Brunei",
+    "enName": "Brunei",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "BT",
+    "alpha3": "BTN",
+    "name": "Bhutan",
+    "enName": "Bhutan",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "BV",
+    "alpha3": "BVT",
+    "name": "Bouvetøya",
+    "enName": "Bouvet Island",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "BW",
+    "alpha3": "BWA",
+    "name": "Botswana",
+    "enName": "Botswana",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "CF",
+    "alpha3": "CAF",
+    "name": "Den sentralafrikanske republikk",
+    "enName": "Central African Republic",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "CA",
+    "alpha3": "CAN",
+    "name": "Canada",
+    "enName": "Canada",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "CC",
+    "alpha3": "CCK",
+    "name": "Kokosøyene",
+    "enName": "Cocos (Keeling) Islands",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "CH",
+    "alpha3": "CHE",
+    "name": "Sveits",
+    "enName": "Switzerland",
+    "localName": "jobs.ch",
+    "localUrl": "https://www.jobs.ch/en/vacancies/?term=",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "CL",
+    "alpha3": "CHL",
+    "name": "Chile",
+    "enName": "Chile",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "CN",
+    "alpha3": "CHN",
+    "name": "Kina",
+    "enName": "China",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "CI",
+    "alpha3": "CIV",
+    "name": "Elfenbenskysten",
+    "enName": "Côte d’Ivoire",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "CM",
+    "alpha3": "CMR",
+    "name": "Kamerun",
+    "enName": "Cameroon",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "CD",
+    "alpha3": "COD",
+    "name": "Kongo",
+    "enName": "Congo - Kinshasa",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "CG",
+    "alpha3": "COG",
+    "name": "Kongo-Brazzaville",
+    "enName": "Congo - Brazzaville",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "CK",
+    "alpha3": "COK",
+    "name": "Cookøyene",
+    "enName": "Cook Islands",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "CO",
+    "alpha3": "COL",
+    "name": "Colombia",
+    "enName": "Colombia",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "KM",
+    "alpha3": "COM",
+    "name": "Komorene",
+    "enName": "Comoros",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "CV",
+    "alpha3": "CPV",
+    "name": "Kapp Verde",
+    "enName": "Cape Verde",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "CR",
+    "alpha3": "CRI",
+    "name": "Costa Rica",
+    "enName": "Costa Rica",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "CU",
+    "alpha3": "CUB",
+    "name": "Cuba",
+    "enName": "Cuba",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "CW",
+    "alpha3": "CUW",
+    "name": "Curaçao",
+    "enName": "Curaçao",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "CX",
+    "alpha3": "CXR",
+    "name": "Christmasøya",
+    "enName": "Christmas Island",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "KY",
+    "alpha3": "CYM",
+    "name": "Caymanøyene",
+    "enName": "Cayman Islands",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "CY",
+    "alpha3": "CYP",
+    "name": "Kypros",
+    "enName": "Cyprus",
+    "localName": "Public Employment Service",
+    "localUrl": "https://www.pescps.dl.mlsi.gov.cy/CPSWeb/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "CZ",
+    "alpha3": "CZE",
+    "name": "Tsjekkia",
+    "enName": "Czechia",
+    "localName": "Jobs.cz",
+    "localUrl": "https://www.jobs.cz/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "DE",
+    "alpha3": "DEU",
+    "name": "Tyskland",
+    "enName": "Germany",
+    "localName": "Bundesagentur für Arbeit",
+    "localUrl": "https://www.arbeitsagentur.de/jobsuche/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "DJ",
+    "alpha3": "DJI",
+    "name": "Djibouti",
+    "enName": "Djibouti",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "DM",
+    "alpha3": "DMA",
+    "name": "Dominica",
+    "enName": "Dominica",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "DK",
+    "alpha3": "DNK",
+    "name": "Danmark",
+    "enName": "Denmark",
+    "localName": "Jobnet",
+    "localUrl": "https://jobnet.dk/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "DO",
+    "alpha3": "DOM",
+    "name": "Den dominikanske republikk",
+    "enName": "Dominican Republic",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "DZ",
+    "alpha3": "DZA",
+    "name": "Algerie",
+    "enName": "Algeria",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "EC",
+    "alpha3": "ECU",
+    "name": "Ecuador",
+    "enName": "Ecuador",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "EG",
+    "alpha3": "EGY",
+    "name": "Egypt",
+    "enName": "Egypt",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "ER",
+    "alpha3": "ERI",
+    "name": "Eritrea",
+    "enName": "Eritrea",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "EH",
+    "alpha3": "ESH",
+    "name": "Vest-Sahara",
+    "enName": "Western Sahara",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "ES",
+    "alpha3": "ESP",
+    "name": "Spania",
+    "enName": "Spain",
+    "localName": "Empléate",
+    "localUrl": "https://www.empleate.gob.es/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "EE",
+    "alpha3": "EST",
+    "name": "Estland",
+    "enName": "Estonia",
+    "localName": "Töötukassa",
+    "localUrl": "https://www.tootukassa.ee/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "ET",
+    "alpha3": "ETH",
+    "name": "Etiopia",
+    "enName": "Ethiopia",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "FI",
+    "alpha3": "FIN",
+    "name": "Finland",
+    "enName": "Finland",
+    "localName": "Job Market Finland",
+    "localUrl": "https://tyomarkkinatori.fi/en/personal-customers/vacancies",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "FJ",
+    "alpha3": "FJI",
+    "name": "Fiji",
+    "enName": "Fiji",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "FK",
+    "alpha3": "FLK",
+    "name": "Falklandsøyene",
+    "enName": "Falkland Islands",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "FR",
+    "alpha3": "FRA",
+    "name": "Frankrike",
+    "enName": "France",
+    "localName": "France Travail",
+    "localUrl": "https://candidat.francetravail.fr/rechercheoffre/emploi",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "FO",
+    "alpha3": "FRO",
+    "name": "Færøyene",
+    "enName": "Faroe Islands",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "FM",
+    "alpha3": "FSM",
+    "name": "Mikronesiaføderasjonen",
+    "enName": "Micronesia",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "GA",
+    "alpha3": "GAB",
+    "name": "Gabon",
+    "enName": "Gabon",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "GB",
+    "alpha3": "GBR",
+    "name": "Storbritannia",
+    "enName": "United Kingdom",
+    "localName": "Find a job",
+    "localUrl": "https://www.gov.uk/find-a-job",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "GE",
+    "alpha3": "GEO",
+    "name": "Georgia",
+    "enName": "Georgia",
+    "localName": "Jobs.ge",
+    "localUrl": "https://jobs.ge/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "GG",
+    "alpha3": "GGY",
+    "name": "Guernsey",
+    "enName": "Guernsey",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "GH",
+    "alpha3": "GHA",
+    "name": "Ghana",
+    "enName": "Ghana",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "GI",
+    "alpha3": "GIB",
+    "name": "Gibraltar",
+    "enName": "Gibraltar",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "GN",
+    "alpha3": "GIN",
+    "name": "Guinea",
+    "enName": "Guinea",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "GP",
+    "alpha3": "GLP",
+    "name": "Guadeloupe",
+    "enName": "Guadeloupe",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "GM",
+    "alpha3": "GMB",
+    "name": "Gambia",
+    "enName": "Gambia",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "GW",
+    "alpha3": "GNB",
+    "name": "Guinea-Bissau",
+    "enName": "Guinea-Bissau",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "GQ",
+    "alpha3": "GNQ",
+    "name": "Ekvatorial-Guinea",
+    "enName": "Equatorial Guinea",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "GR",
+    "alpha3": "GRC",
+    "name": "Hellas",
+    "enName": "Greece",
+    "localName": "DYPA",
+    "localUrl": "https://www.dypa.gov.gr/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "GD",
+    "alpha3": "GRD",
+    "name": "Grenada",
+    "enName": "Grenada",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "GL",
+    "alpha3": "GRL",
+    "name": "Grønland",
+    "enName": "Greenland",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "GT",
+    "alpha3": "GTM",
+    "name": "Guatemala",
+    "enName": "Guatemala",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "GF",
+    "alpha3": "GUF",
+    "name": "Fransk Guyana",
+    "enName": "French Guiana",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "GU",
+    "alpha3": "GUM",
+    "name": "Guam",
+    "enName": "Guam",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "GY",
+    "alpha3": "GUY",
+    "name": "Guyana",
+    "enName": "Guyana",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "HK",
+    "alpha3": "HKG",
+    "name": "Hongkong SAR Kina",
+    "enName": "Hong Kong SAR China",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "HM",
+    "alpha3": "HMD",
+    "name": "Heard- og McDonaldøyene",
+    "enName": "Heard & McDonald Islands",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "HN",
+    "alpha3": "HND",
+    "name": "Honduras",
+    "enName": "Honduras",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "HR",
+    "alpha3": "HRV",
+    "name": "Kroatia",
+    "enName": "Croatia",
+    "localName": "HZZ Burza rada",
+    "localUrl": "https://burzarada.hzz.hr/default.aspx?AspxAutoDetectCookieSupport=1",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "HT",
+    "alpha3": "HTI",
+    "name": "Haiti",
+    "enName": "Haiti",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "HU",
+    "alpha3": "HUN",
+    "name": "Ungarn",
+    "enName": "Hungary",
+    "localName": "Virtuális Munkaerőpiac Portál",
+    "localUrl": "https://vmp.munka.hu/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "ID",
+    "alpha3": "IDN",
+    "name": "Indonesia",
+    "enName": "Indonesia",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "IM",
+    "alpha3": "IMN",
+    "name": "Man",
+    "enName": "Isle of Man",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "IN",
+    "alpha3": "IND",
+    "name": "India",
+    "enName": "India",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "IO",
+    "alpha3": "IOT",
+    "name": "Det britiske territoriet i Indiahavet",
+    "enName": "British Indian Ocean Territory",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "IE",
+    "alpha3": "IRL",
+    "name": "Irland",
+    "enName": "Ireland",
+    "localName": "JobsIreland",
+    "localUrl": "https://jobsireland.ie/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "IR",
+    "alpha3": "IRN",
+    "name": "Iran",
+    "enName": "Iran",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "IQ",
+    "alpha3": "IRQ",
+    "name": "Irak",
+    "enName": "Iraq",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "IS",
+    "alpha3": "ISL",
+    "name": "Island",
+    "enName": "Iceland",
+    "localName": "Alfreð",
+    "localUrl": "https://alfred.is/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "IL",
+    "alpha3": "ISR",
+    "name": "Israel",
+    "enName": "Israel",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "IT",
+    "alpha3": "ITA",
+    "name": "Italia",
+    "enName": "Italy",
+    "localName": "Cliclavoro",
+    "localUrl": "https://www.cliclavoro.gov.it/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "JM",
+    "alpha3": "JAM",
+    "name": "Jamaica",
+    "enName": "Jamaica",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "JE",
+    "alpha3": "JEY",
+    "name": "Jersey",
+    "enName": "Jersey",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "JO",
+    "alpha3": "JOR",
+    "name": "Jordan",
+    "enName": "Jordan",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "JP",
+    "alpha3": "JPN",
+    "name": "Japan",
+    "enName": "Japan",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "KZ",
+    "alpha3": "KAZ",
+    "name": "Kasakhstan",
+    "enName": "Kazakhstan",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "KE",
+    "alpha3": "KEN",
+    "name": "Kenya",
+    "enName": "Kenya",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "KG",
+    "alpha3": "KGZ",
+    "name": "Kirgisistan",
+    "enName": "Kyrgyzstan",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "KH",
+    "alpha3": "KHM",
+    "name": "Kambodsja",
+    "enName": "Cambodia",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "KI",
+    "alpha3": "KIR",
+    "name": "Kiribati",
+    "enName": "Kiribati",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "KN",
+    "alpha3": "KNA",
+    "name": "Saint Kitts og Nevis",
+    "enName": "St. Kitts & Nevis",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "KR",
+    "alpha3": "KOR",
+    "name": "Sør-Korea",
+    "enName": "South Korea",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "KW",
+    "alpha3": "KWT",
+    "name": "Kuwait",
+    "enName": "Kuwait",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "LA",
+    "alpha3": "LAO",
+    "name": "Laos",
+    "enName": "Laos",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "LB",
+    "alpha3": "LBN",
+    "name": "Libanon",
+    "enName": "Lebanon",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "LR",
+    "alpha3": "LBR",
+    "name": "Liberia",
+    "enName": "Liberia",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "LY",
+    "alpha3": "LBY",
+    "name": "Libya",
+    "enName": "Libya",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "LC",
+    "alpha3": "LCA",
+    "name": "St. Lucia",
+    "enName": "St. Lucia",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "LI",
+    "alpha3": "LIE",
+    "name": "Liechtenstein",
+    "enName": "Liechtenstein",
+    "localName": "AMS Liechtenstein",
+    "localUrl": "https://www.ams.li/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "LK",
+    "alpha3": "LKA",
+    "name": "Sri Lanka",
+    "enName": "Sri Lanka",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "LS",
+    "alpha3": "LSO",
+    "name": "Lesotho",
+    "enName": "Lesotho",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "LT",
+    "alpha3": "LTU",
+    "name": "Litauen",
+    "enName": "Lithuania",
+    "localName": "Užimtumo tarnyba",
+    "localUrl": "https://uzt.lt/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "LU",
+    "alpha3": "LUX",
+    "name": "Luxembourg",
+    "enName": "Luxembourg",
+    "localName": "ADEM JobBoard",
+    "localUrl": "https://adem.public.lu/en/jobboard.html",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "LV",
+    "alpha3": "LVA",
+    "name": "Latvia",
+    "enName": "Latvia",
+    "localName": "NVA CV/Vacancies",
+    "localUrl": "https://cvvp.nva.gov.lv/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "MO",
+    "alpha3": "MAC",
+    "name": "Macao SAR Kina",
+    "enName": "Macao SAR China",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "MF",
+    "alpha3": "MAF",
+    "name": "Saint-Martin",
+    "enName": "St. Martin",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "MA",
+    "alpha3": "MAR",
+    "name": "Marokko",
+    "enName": "Morocco",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "MC",
+    "alpha3": "MCO",
+    "name": "Monaco",
+    "enName": "Monaco",
+    "localName": "Emploi Monaco",
+    "localUrl": "https://www.emploi-monaco.com/en/offers",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "MD",
+    "alpha3": "MDA",
+    "name": "Moldova",
+    "enName": "Moldova",
+    "localName": "Rabota.md",
+    "localUrl": "https://www.rabota.md/ro/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "MG",
+    "alpha3": "MDG",
+    "name": "Madagaskar",
+    "enName": "Madagascar",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "MV",
+    "alpha3": "MDV",
+    "name": "Maldivene",
+    "enName": "Maldives",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "MX",
+    "alpha3": "MEX",
+    "name": "Mexico",
+    "enName": "Mexico",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "MH",
+    "alpha3": "MHL",
+    "name": "Marshalløyene",
+    "enName": "Marshall Islands",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "MK",
+    "alpha3": "MKD",
+    "name": "Nord-Makedonia",
+    "enName": "North Macedonia",
+    "localName": "Vrabotuvanje",
+    "localUrl": "https://www.vrabotuvanje.com.mk/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "ML",
+    "alpha3": "MLI",
+    "name": "Mali",
+    "enName": "Mali",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "MT",
+    "alpha3": "MLT",
+    "name": "Malta",
+    "enName": "Malta",
+    "localName": "Jobsplus",
+    "localUrl": "https://jobsplus.gov.mt/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "MM",
+    "alpha3": "MMR",
+    "name": "Myanmar (Burma)",
+    "enName": "Myanmar (Burma)",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "ME",
+    "alpha3": "MNE",
+    "name": "Montenegro",
+    "enName": "Montenegro",
+    "localName": "Zaposli.me",
+    "localUrl": "https://zaposli.me/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "MN",
+    "alpha3": "MNG",
+    "name": "Mongolia",
+    "enName": "Mongolia",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "MP",
+    "alpha3": "MNP",
+    "name": "Nord-Marianene",
+    "enName": "Northern Mariana Islands",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "MZ",
+    "alpha3": "MOZ",
+    "name": "Mosambik",
+    "enName": "Mozambique",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "MR",
+    "alpha3": "MRT",
+    "name": "Mauritania",
+    "enName": "Mauritania",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "MS",
+    "alpha3": "MSR",
+    "name": "Montserrat",
+    "enName": "Montserrat",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "MQ",
+    "alpha3": "MTQ",
+    "name": "Martinique",
+    "enName": "Martinique",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "MU",
+    "alpha3": "MUS",
+    "name": "Mauritius",
+    "enName": "Mauritius",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "MW",
+    "alpha3": "MWI",
+    "name": "Malawi",
+    "enName": "Malawi",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "MY",
+    "alpha3": "MYS",
+    "name": "Malaysia",
+    "enName": "Malaysia",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "YT",
+    "alpha3": "MYT",
+    "name": "Mayotte",
+    "enName": "Mayotte",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "NA",
+    "alpha3": "NAM",
+    "name": "Namibia",
+    "enName": "Namibia",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "NC",
+    "alpha3": "NCL",
+    "name": "Ny-Caledonia",
+    "enName": "New Caledonia",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "NE",
+    "alpha3": "NER",
+    "name": "Niger",
+    "enName": "Niger",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "NF",
+    "alpha3": "NFK",
+    "name": "Norfolkøya",
+    "enName": "Norfolk Island",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "NG",
+    "alpha3": "NGA",
+    "name": "Nigeria",
+    "enName": "Nigeria",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "NI",
+    "alpha3": "NIC",
+    "name": "Nicaragua",
+    "enName": "Nicaragua",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "NU",
+    "alpha3": "NIU",
+    "name": "Niue",
+    "enName": "Niue",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "NL",
+    "alpha3": "NLD",
+    "name": "Nederland",
+    "enName": "Netherlands",
+    "localName": "Nationale Vacaturebank",
+    "localUrl": "https://www.nationalevacaturebank.nl/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "NO",
+    "alpha3": "NOR",
+    "name": "Norge",
+    "enName": "Norway",
+    "localName": "Arbeidsplassen",
+    "localUrl": "https://arbeidsplassen.nav.no/stillinger",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "NP",
+    "alpha3": "NPL",
+    "name": "Nepal",
+    "enName": "Nepal",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "NR",
+    "alpha3": "NRU",
+    "name": "Nauru",
+    "enName": "Nauru",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "NZ",
+    "alpha3": "NZL",
+    "name": "New Zealand",
+    "enName": "New Zealand",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "OM",
+    "alpha3": "OMN",
+    "name": "Oman",
+    "enName": "Oman",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "PK",
+    "alpha3": "PAK",
+    "name": "Pakistan",
+    "enName": "Pakistan",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "PA",
+    "alpha3": "PAN",
+    "name": "Panama",
+    "enName": "Panama",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "PN",
+    "alpha3": "PCN",
+    "name": "Pitcairnøyene",
+    "enName": "Pitcairn Islands",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "PE",
+    "alpha3": "PER",
+    "name": "Peru",
+    "enName": "Peru",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "PH",
+    "alpha3": "PHL",
+    "name": "Filippinene",
+    "enName": "Philippines",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "PW",
+    "alpha3": "PLW",
+    "name": "Palau",
+    "enName": "Palau",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "PG",
+    "alpha3": "PNG",
+    "name": "Papua Ny-Guinea",
+    "enName": "Papua New Guinea",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "PL",
+    "alpha3": "POL",
+    "name": "Polen",
+    "enName": "Poland",
+    "localName": "ePraca",
+    "localUrl": "https://oferty.praca.gov.pl/portal",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "PR",
+    "alpha3": "PRI",
+    "name": "Puerto Rico",
+    "enName": "Puerto Rico",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "KP",
+    "alpha3": "PRK",
+    "name": "Nord-Korea",
+    "enName": "North Korea",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "PT",
+    "alpha3": "PRT",
+    "name": "Portugal",
+    "enName": "Portugal",
+    "localName": "IEFP Online",
+    "localUrl": "https://iefponline.iefp.pt/IEFP/index2.jsp",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "PY",
+    "alpha3": "PRY",
+    "name": "Paraguay",
+    "enName": "Paraguay",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "PS",
+    "alpha3": "PSE",
+    "name": "Det palestinske området",
+    "enName": "Palestinian Territories",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "PF",
+    "alpha3": "PYF",
+    "name": "Fransk Polynesia",
+    "enName": "French Polynesia",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "QA",
+    "alpha3": "QAT",
+    "name": "Qatar",
+    "enName": "Qatar",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "RE",
+    "alpha3": "REU",
+    "name": "Réunion",
+    "enName": "Réunion",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "RO",
+    "alpha3": "ROU",
+    "name": "Romania",
+    "enName": "Romania",
+    "localName": "ANOFM",
+    "localUrl": "https://www.anofm.ro/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "RU",
+    "alpha3": "RUS",
+    "name": "Russland",
+    "enName": "Russia",
+    "localName": "HeadHunter",
+    "localUrl": "https://hh.ru/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "RW",
+    "alpha3": "RWA",
+    "name": "Rwanda",
+    "enName": "Rwanda",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "SA",
+    "alpha3": "SAU",
+    "name": "Saudi-Arabia",
+    "enName": "Saudi Arabia",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "SD",
+    "alpha3": "SDN",
+    "name": "Sudan",
+    "enName": "Sudan",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "SN",
+    "alpha3": "SEN",
+    "name": "Senegal",
+    "enName": "Senegal",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "SG",
+    "alpha3": "SGP",
+    "name": "Singapore",
+    "enName": "Singapore",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "GS",
+    "alpha3": "SGS",
+    "name": "Sør-Georgia og Sør-Sandwichøyene",
+    "enName": "South Georgia & South Sandwich Islands",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "SH",
+    "alpha3": "SHN",
+    "name": "St. Helena",
+    "enName": "St. Helena",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "SJ",
+    "alpha3": "SJM",
+    "name": "Svalbard og Jan Mayen",
+    "enName": "Svalbard & Jan Mayen",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "SB",
+    "alpha3": "SLB",
+    "name": "Salomonøyene",
+    "enName": "Solomon Islands",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "SL",
+    "alpha3": "SLE",
+    "name": "Sierra Leone",
+    "enName": "Sierra Leone",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "SV",
+    "alpha3": "SLV",
+    "name": "El Salvador",
+    "enName": "El Salvador",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "SM",
+    "alpha3": "SMR",
+    "name": "San Marino",
+    "enName": "San Marino",
+    "localName": "Ufficio del Lavoro",
+    "localUrl": "https://www.ufficiodellavoro.sm/on-line/home/politiche-attive-del-lavoro/ricerca-lavoro.html",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "SO",
+    "alpha3": "SOM",
+    "name": "Somalia",
+    "enName": "Somalia",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "PM",
+    "alpha3": "SPM",
+    "name": "Saint-Pierre-et-Miquelon",
+    "enName": "St. Pierre & Miquelon",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "RS",
+    "alpha3": "SRB",
+    "name": "Serbia",
+    "enName": "Serbia",
+    "localName": "Poslovi Infostud",
+    "localUrl": "https://poslovi.infostud.com/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "SS",
+    "alpha3": "SSD",
+    "name": "Sør-Sudan",
+    "enName": "South Sudan",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "ST",
+    "alpha3": "STP",
+    "name": "São Tomé og Príncipe",
+    "enName": "São Tomé & Príncipe",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "SR",
+    "alpha3": "SUR",
+    "name": "Surinam",
+    "enName": "Suriname",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "SK",
+    "alpha3": "SVK",
+    "name": "Slovakia",
+    "enName": "Slovakia",
+    "localName": "Služby zamestnanosti",
+    "localUrl": "https://www.sluzbyzamestnanosti.gov.sk/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "SI",
+    "alpha3": "SVN",
+    "name": "Slovenia",
+    "enName": "Slovenia",
+    "localName": "Employment Service of Slovenia",
+    "localUrl": "https://www.ess.gov.si/iskalci-zaposlitve/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "SE",
+    "alpha3": "SWE",
+    "name": "Sverige",
+    "enName": "Sweden",
+    "localName": "Platsbanken",
+    "localUrl": "https://arbetsformedlingen.se/platsbanken/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "SZ",
+    "alpha3": "SWZ",
+    "name": "Eswatini",
+    "enName": "Eswatini",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "SX",
+    "alpha3": "SXM",
+    "name": "Sint Maarten",
+    "enName": "Sint Maarten",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "SC",
+    "alpha3": "SYC",
+    "name": "Seychellene",
+    "enName": "Seychelles",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "SY",
+    "alpha3": "SYR",
+    "name": "Syria",
+    "enName": "Syria",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "TC",
+    "alpha3": "TCA",
+    "name": "Turks- og Caicosøyene",
+    "enName": "Turks & Caicos Islands",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "TD",
+    "alpha3": "TCD",
+    "name": "Tsjad",
+    "enName": "Chad",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "TG",
+    "alpha3": "TGO",
+    "name": "Togo",
+    "enName": "Togo",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "TH",
+    "alpha3": "THA",
+    "name": "Thailand",
+    "enName": "Thailand",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "TJ",
+    "alpha3": "TJK",
+    "name": "Tadsjikistan",
+    "enName": "Tajikistan",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "TK",
+    "alpha3": "TKL",
+    "name": "Tokelau",
+    "enName": "Tokelau",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "TM",
+    "alpha3": "TKM",
+    "name": "Turkmenistan",
+    "enName": "Turkmenistan",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "TL",
+    "alpha3": "TLS",
+    "name": "Øst-Timor",
+    "enName": "Timor-Leste",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "TO",
+    "alpha3": "TON",
+    "name": "Tonga",
+    "enName": "Tonga",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "TT",
+    "alpha3": "TTO",
+    "name": "Trinidad og Tobago",
+    "enName": "Trinidad & Tobago",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "TN",
+    "alpha3": "TUN",
+    "name": "Tunisia",
+    "enName": "Tunisia",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "TR",
+    "alpha3": "TUR",
+    "name": "Tyrkia",
+    "enName": "Turkey",
+    "localName": "İŞKUR",
+    "localUrl": "https://www.iskur.gov.tr/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "TV",
+    "alpha3": "TUV",
+    "name": "Tuvalu",
+    "enName": "Tuvalu",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "TW",
+    "alpha3": "TWN",
+    "name": "Taiwan",
+    "enName": "Taiwan",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "TZ",
+    "alpha3": "TZA",
+    "name": "Tanzania",
+    "enName": "Tanzania",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "UG",
+    "alpha3": "UGA",
+    "name": "Uganda",
+    "enName": "Uganda",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "UA",
+    "alpha3": "UKR",
+    "name": "Ukraina",
+    "enName": "Ukraine",
+    "localName": "robota.ua",
+    "localUrl": "https://robota.ua/",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "UM",
+    "alpha3": "UMI",
+    "name": "USAs ytre øyer",
+    "enName": "U.S. Outlying Islands",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "UY",
+    "alpha3": "URY",
+    "name": "Uruguay",
+    "enName": "Uruguay",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "US",
+    "alpha3": "USA",
+    "name": "USA",
+    "enName": "United States",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "UZ",
+    "alpha3": "UZB",
+    "name": "Usbekistan",
+    "enName": "Uzbekistan",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "VA",
+    "alpha3": "VAT",
+    "name": "Vatikanstaten",
+    "enName": "Holy See (Vatican City State)",
+    "localName": "Work in Vatican",
+    "localUrl": "https://www.spe.va/en/lavora-in-vaticano.html",
+    "verifiedAt": "2026-11-11"
+  },
+  {
+    "code": "VC",
+    "alpha3": "VCT",
+    "name": "St. Vincent og Grenadinene",
+    "enName": "St. Vincent & Grenadines",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "VE",
+    "alpha3": "VEN",
+    "name": "Venezuela",
+    "enName": "Venezuela",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "VG",
+    "alpha3": "VGB",
+    "name": "De britiske jomfruøyene",
+    "enName": "British Virgin Islands",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "VI",
+    "alpha3": "VIR",
+    "name": "De amerikanske jomfruøyene",
+    "enName": "U.S. Virgin Islands",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "VN",
+    "alpha3": "VNM",
+    "name": "Vietnam",
+    "enName": "Vietnam",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "VU",
+    "alpha3": "VUT",
+    "name": "Vanuatu",
+    "enName": "Vanuatu",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "WF",
+    "alpha3": "WLF",
+    "name": "Wallis og Futuna",
+    "enName": "Wallis & Futuna",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "WS",
+    "alpha3": "WSM",
+    "name": "Samoa",
+    "enName": "Samoa",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "YE",
+    "alpha3": "YEM",
+    "name": "Jemen",
+    "enName": "Yemen",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "ZA",
+    "alpha3": "ZAF",
+    "name": "Sør-Afrika",
+    "enName": "South Africa",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "ZM",
+    "alpha3": "ZMB",
+    "name": "Zambia",
+    "enName": "Zambia",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "ZW",
+    "alpha3": "ZWE",
+    "name": "Zimbabwe",
+    "enName": "Zimbabwe",
+    "localName": "",
+    "localUrl": ""
+  },
+  {
+    "code": "XK",
+    "name": "Kosovo",
+    "enName": "Kosovo",
+    "localName": "Portal Pune",
+    "localUrl": "https://portalpune.com/",
+    "verifiedAt": "2026-11-11",
+    "alpha3": "XKX"
+  }
+]

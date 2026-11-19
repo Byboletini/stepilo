@@ -1,0 +1,1414 @@
+{
+  "checkedAt": "2026-11-13T23:23:57.405Z",
+  "boards": 24,
+  "countries": [
+    {
+      "code": "AF",
+      "observedBoards": []
+    },
+    {
+      "code": "AL",
+      "observedBoards": [
+        "smartrecruiters:BoschGroup"
+      ]
+    },
+    {
+      "code": "DZ",
+      "observedBoards": []
+    },
+    {
+      "code": "AS",
+      "observedBoards": []
+    },
+    {
+      "code": "AD",
+      "observedBoards": []
+    },
+    {
+      "code": "AO",
+      "observedBoards": []
+    },
+    {
+      "code": "AI",
+      "observedBoards": []
+    },
+    {
+      "code": "AQ",
+      "observedBoards": []
+    },
+    {
+      "code": "AG",
+      "observedBoards": []
+    },
+    {
+      "code": "AR",
+      "observedBoards": [
+        "smartrecruiters:AccorHotel",
+        "smartrecruiters:SGS",
+        "smartrecruiters:SyngentaGroup"
+      ]
+    },
+    {
+      "code": "AM",
+      "observedBoards": []
+    },
+    {
+      "code": "AW",
+      "observedBoards": []
+    },
+    {
+      "code": "AZ",
+      "observedBoards": [
+        "smartrecruiters:AccorHotel"
+      ]
+    },
+    {
+      "code": "AU",
+      "observedBoards": [
+        "smartrecruiters:TurnerTownsend",
+        "smartrecruiters:AECOM2",
+        "smartrecruiters:Experian",
+        "smartrecruiters:ServiceNow",
+        "greenhouse:stripe",
+        "lever:spotify",
+        "greenhouse:airbnb",
+        "ashby:notion"
+      ]
+    },
+    {
+      "code": "BS",
+      "observedBoards": []
+    },
+    {
+      "code": "BH",
+      "observedBoards": []
+    },
+    {
+      "code": "BD",
+      "observedBoards": []
+    },
+    {
+      "code": "BB",
+      "observedBoards": []
+    },
+    {
+      "code": "BY",
+      "observedBoards": []
+    },
+    {
+      "code": "BE",
+      "observedBoards": [
+        "smartrecruiters:JYSK",
+        "smartrecruiters:HMGroup",
+        "smartrecruiters:SGS",
+        "smartrecruiters:Securitas",
+        "smartrecruiters:SopraSteria1",
+        "smartrecruiters:ServiceNow",
+        "greenhouse:stripe"
+      ]
+    },
+    {
+      "code": "BZ",
+      "observedBoards": []
+    },
+    {
+      "code": "BJ",
+      "observedBoards": []
+    },
+    {
+      "code": "BM",
+      "observedBoards": []
+    },
+    {
+      "code": "BT",
+      "observedBoards": []
+    },
+    {
+      "code": "BO",
+      "observedBoards": []
+    },
+    {
+      "code": "BA",
+      "observedBoards": [
+        "smartrecruiters:JYSK"
+      ]
+    },
+    {
+      "code": "BW",
+      "observedBoards": []
+    },
+    {
+      "code": "BV",
+      "observedBoards": []
+    },
+    {
+      "code": "BR",
+      "observedBoards": [
+        "smartrecruiters:AccorHotel",
+        "smartrecruiters:HMGroup",
+        "smartrecruiters:BoschGroup",
+        "smartrecruiters:SGS",
+        "smartrecruiters:TurnerTownsend",
+        "smartrecruiters:VeoliaEnvironnementSA",
+        "smartrecruiters:SyngentaGroup",
+        "smartrecruiters:Experian",
+        "smartrecruiters:ServiceNow",
+        "smartrecruiters:Wise",
+        "greenhouse:stripe",
+        "lever:spotify",
+        "greenhouse:airbnb"
+      ]
+    },
+    {
+      "code": "BN",
+      "observedBoards": []
+    },
+    {
+      "code": "BG",
+      "observedBoards": [
+        "smartrecruiters:SGS",
+        "smartrecruiters:Experian"
+      ]
+    },
+    {
+      "code": "BF",
+      "observedBoards": []
+    },
+    {
+      "code": "BI",
+      "observedBoards": []
+    },
+    {
+      "code": "CA",
+      "observedBoards": [
+        "smartrecruiters:AccorHotel",
+        "smartrecruiters:HMGroup",
+        "smartrecruiters:SGS",
+        "smartrecruiters:TurnerTownsend",
+        "smartrecruiters:VeoliaEnvironnementSA",
+        "smartrecruiters:SyngentaGroup",
+        "smartrecruiters:AECOM2",
+        "smartrecruiters:SopraSteria1",
+        "smartrecruiters:ServiceNow",
+        "greenhouse:stripe",
+        "lever:spotify",
+        "greenhouse:airbnb",
+        "ashby:ramp"
+      ]
+    },
+    {
+      "code": "KY",
+      "observedBoards": []
+    },
+    {
+      "code": "CL",
+      "observedBoards": [
+        "smartrecruiters:SGS",
+        "smartrecruiters:Experian"
+      ]
+    },
+    {
+      "code": "CX",
+      "observedBoards": []
+    },
+    {
+      "code": "CO",
+      "observedBoards": [
+        "smartrecruiters:SGS",
+        "smartrecruiters:VeoliaEnvironnementSA",
+        "smartrecruiters:AECOM2",
+        "lever:spotify"
+      ]
+    },
+    {
+      "code": "CK",
+      "observedBoards": []
+    },
+    {
+      "code": "CR",
+      "observedBoards": [
+        "smartrecruiters:Experian"
+      ]
+    },
+    {
+      "code": "CU",
+      "observedBoards": []
+    },
+    {
+      "code": "CW",
+      "observedBoards": []
+    },
+    {
+      "code": "DK",
+      "observedBoards": [
+        "smartrecruiters:JYSK",
+        "smartrecruiters:HMGroup"
+      ]
+    },
+    {
+      "code": "VI",
+      "observedBoards": []
+    },
+    {
+      "code": "VG",
+      "observedBoards": []
+    },
+    {
+      "code": "AE",
+      "observedBoards": [
+        "smartrecruiters:AccorHotel",
+        "smartrecruiters:TurnerTownsend",
+        "smartrecruiters:AECOM2",
+        "lever:spotify"
+      ]
+    },
+    {
+      "code": "TF",
+      "observedBoards": []
+    },
+    {
+      "code": "DO",
+      "observedBoards": []
+    },
+    {
+      "code": "CF",
+      "observedBoards": []
+    },
+    {
+      "code": "IO",
+      "observedBoards": []
+    },
+    {
+      "code": "PS",
+      "observedBoards": []
+    },
+    {
+      "code": "DJ",
+      "observedBoards": []
+    },
+    {
+      "code": "DM",
+      "observedBoards": []
+    },
+    {
+      "code": "EC",
+      "observedBoards": [
+        "smartrecruiters:SGS"
+      ]
+    },
+    {
+      "code": "EG",
+      "observedBoards": []
+    },
+    {
+      "code": "GQ",
+      "observedBoards": []
+    },
+    {
+      "code": "SV",
+      "observedBoards": []
+    },
+    {
+      "code": "CI",
+      "observedBoards": []
+    },
+    {
+      "code": "ER",
+      "observedBoards": []
+    },
+    {
+      "code": "EE",
+      "observedBoards": [
+        "smartrecruiters:BoschGroup",
+        "smartrecruiters:Wise"
+      ]
+    },
+    {
+      "code": "SZ",
+      "observedBoards": []
+    },
+    {
+      "code": "ET",
+      "observedBoards": []
+    },
+    {
+      "code": "FK",
+      "observedBoards": []
+    },
+    {
+      "code": "FJ",
+      "observedBoards": []
+    },
+    {
+      "code": "PH",
+      "observedBoards": [
+        "smartrecruiters:SGS",
+        "smartrecruiters:VeoliaEnvironnementSA",
+        "smartrecruiters:SyngentaGroup"
+      ]
+    },
+    {
+      "code": "FI",
+      "observedBoards": [
+        "smartrecruiters:Securitas"
+      ]
+    },
+    {
+      "code": "FR",
+      "observedBoards": [
+        "smartrecruiters:SwissMedicalNetwork1",
+        "smartrecruiters:JYSK",
+        "smartrecruiters:AccorHotel",
+        "smartrecruiters:HMGroup",
+        "smartrecruiters:BoschGroup",
+        "smartrecruiters:SGS",
+        "smartrecruiters:Eurofins",
+        "smartrecruiters:TurnerTownsend",
+        "smartrecruiters:VeoliaEnvironnementSA",
+        "smartrecruiters:SyngentaGroup",
+        "smartrecruiters:SopraSteria1",
+        "greenhouse:stripe",
+        "lever:spotify",
+        "greenhouse:airbnb",
+        "ashby:notion"
+      ]
+    },
+    {
+      "code": "GF",
+      "observedBoards": []
+    },
+    {
+      "code": "PF",
+      "observedBoards": []
+    },
+    {
+      "code": "FO",
+      "observedBoards": []
+    },
+    {
+      "code": "GA",
+      "observedBoards": []
+    },
+    {
+      "code": "GM",
+      "observedBoards": []
+    },
+    {
+      "code": "GE",
+      "observedBoards": []
+    },
+    {
+      "code": "GH",
+      "observedBoards": []
+    },
+    {
+      "code": "GI",
+      "observedBoards": []
+    },
+    {
+      "code": "GD",
+      "observedBoards": []
+    },
+    {
+      "code": "GL",
+      "observedBoards": []
+    },
+    {
+      "code": "GP",
+      "observedBoards": []
+    },
+    {
+      "code": "GU",
+      "observedBoards": []
+    },
+    {
+      "code": "GT",
+      "observedBoards": []
+    },
+    {
+      "code": "GG",
+      "observedBoards": []
+    },
+    {
+      "code": "GN",
+      "observedBoards": []
+    },
+    {
+      "code": "GW",
+      "observedBoards": []
+    },
+    {
+      "code": "GY",
+      "observedBoards": []
+    },
+    {
+      "code": "HT",
+      "observedBoards": []
+    },
+    {
+      "code": "HM",
+      "observedBoards": []
+    },
+    {
+      "code": "GR",
+      "observedBoards": [
+        "smartrecruiters:JYSK",
+        "smartrecruiters:HMGroup"
+      ]
+    },
+    {
+      "code": "HN",
+      "observedBoards": []
+    },
+    {
+      "code": "HK",
+      "observedBoards": [
+        "smartrecruiters:ServiceNow"
+      ]
+    },
+    {
+      "code": "IN",
+      "observedBoards": [
+        "smartrecruiters:AccorHotel",
+        "smartrecruiters:BoschGroup",
+        "smartrecruiters:SGS",
+        "smartrecruiters:Eurofins",
+        "smartrecruiters:SyngentaGroup",
+        "smartrecruiters:AECOM2",
+        "smartrecruiters:SopraSteria1",
+        "smartrecruiters:Experian",
+        "smartrecruiters:ServiceNow",
+        "smartrecruiters:Wise",
+        "greenhouse:stripe",
+        "lever:spotify",
+        "greenhouse:airbnb",
+        "ashby:notion"
+      ]
+    },
+    {
+      "code": "ID",
+      "observedBoards": [
+        "smartrecruiters:AccorHotel",
+        "smartrecruiters:TurnerTownsend",
+        "smartrecruiters:SyngentaGroup",
+        "lever:spotify"
+      ]
+    },
+    {
+      "code": "IQ",
+      "observedBoards": []
+    },
+    {
+      "code": "IR",
+      "observedBoards": []
+    },
+    {
+      "code": "IE",
+      "observedBoards": [
+        "smartrecruiters:JYSK",
+        "smartrecruiters:SGS",
+        "smartrecruiters:Eurofins",
+        "smartrecruiters:VeoliaEnvironnementSA",
+        "smartrecruiters:Securitas",
+        "smartrecruiters:AECOM2",
+        "smartrecruiters:ServiceNow",
+        "greenhouse:stripe",
+        "greenhouse:airbnb",
+        "ashby:notion"
+      ]
+    },
+    {
+      "code": "IS",
+      "observedBoards": []
+    },
+    {
+      "code": "IL",
+      "observedBoards": [
+        "smartrecruiters:ServiceNow",
+        "greenhouse:stripe"
+      ]
+    },
+    {
+      "code": "IT",
+      "observedBoards": [
+        "smartrecruiters:JYSK",
+        "smartrecruiters:AccorHotel",
+        "smartrecruiters:BoschGroup",
+        "smartrecruiters:AECOM2",
+        "smartrecruiters:SopraSteria1",
+        "smartrecruiters:Experian",
+        "smartrecruiters:ServiceNow",
+        "greenhouse:airbnb"
+      ]
+    },
+    {
+      "code": "JM",
+      "observedBoards": []
+    },
+    {
+      "code": "JP",
+      "observedBoards": [
+        "smartrecruiters:SGS",
+        "smartrecruiters:TurnerTownsend",
+        "smartrecruiters:ServiceNow",
+        "smartrecruiters:Wise",
+        "greenhouse:stripe",
+        "greenhouse:cloudflare",
+        "lever:spotify",
+        "greenhouse:airbnb",
+        "ashby:notion"
+      ]
+    },
+    {
+      "code": "YE",
+      "observedBoards": []
+    },
+    {
+      "code": "JE",
+      "observedBoards": []
+    },
+    {
+      "code": "JO",
+      "observedBoards": [
+        "smartrecruiters:SyngentaGroup"
+      ]
+    },
+    {
+      "code": "KH",
+      "observedBoards": []
+    },
+    {
+      "code": "CM",
+      "observedBoards": []
+    },
+    {
+      "code": "CV",
+      "observedBoards": []
+    },
+    {
+      "code": "BQ",
+      "observedBoards": []
+    },
+    {
+      "code": "KZ",
+      "observedBoards": [
+        "smartrecruiters:SyngentaGroup"
+      ]
+    },
+    {
+      "code": "KE",
+      "observedBoards": []
+    },
+    {
+      "code": "CN",
+      "observedBoards": [
+        "smartrecruiters:BoschGroup",
+        "greenhouse:airbnb"
+      ]
+    },
+    {
+      "code": "KG",
+      "observedBoards": []
+    },
+    {
+      "code": "KI",
+      "observedBoards": []
+    },
+    {
+      "code": "CC",
+      "observedBoards": []
+    },
+    {
+      "code": "KM",
+      "observedBoards": []
+    },
+    {
+      "code": "CD",
+      "observedBoards": []
+    },
+    {
+      "code": "CG",
+      "observedBoards": []
+    },
+    {
+      "code": "XK",
+      "observedBoards": []
+    },
+    {
+      "code": "HR",
+      "observedBoards": [
+        "smartrecruiters:JYSK"
+      ]
+    },
+    {
+      "code": "KW",
+      "observedBoards": [
+        "smartrecruiters:SGS"
+      ]
+    },
+    {
+      "code": "CY",
+      "observedBoards": [
+        "smartrecruiters:Swissquote"
+      ]
+    },
+    {
+      "code": "LA",
+      "observedBoards": []
+    },
+    {
+      "code": "LV",
+      "observedBoards": [
+        "smartrecruiters:BoschGroup"
+      ]
+    },
+    {
+      "code": "LS",
+      "observedBoards": []
+    },
+    {
+      "code": "LB",
+      "observedBoards": []
+    },
+    {
+      "code": "LR",
+      "observedBoards": []
+    },
+    {
+      "code": "LY",
+      "observedBoards": []
+    },
+    {
+      "code": "LI",
+      "observedBoards": [
+        "smartrecruiters:BoschGroup"
+      ]
+    },
+    {
+      "code": "LT",
+      "observedBoards": [
+        "smartrecruiters:SGS"
+      ]
+    },
+    {
+      "code": "LU",
+      "observedBoards": [
+        "smartrecruiters:Swissquote",
+        "smartrecruiters:VeoliaEnvironnementSA",
+        "greenhouse:stripe"
+      ]
+    },
+    {
+      "code": "MO",
+      "observedBoards": []
+    },
+    {
+      "code": "MG",
+      "observedBoards": []
+    },
+    {
+      "code": "MW",
+      "observedBoards": []
+    },
+    {
+      "code": "MY",
+      "observedBoards": [
+        "smartrecruiters:HMGroup",
+        "smartrecruiters:TurnerTownsend",
+        "smartrecruiters:AECOM2",
+        "smartrecruiters:Experian"
+      ]
+    },
+    {
+      "code": "MV",
+      "observedBoards": []
+    },
+    {
+      "code": "ML",
+      "observedBoards": []
+    },
+    {
+      "code": "MT",
+      "observedBoards": [
+        "smartrecruiters:Swissquote"
+      ]
+    },
+    {
+      "code": "IM",
+      "observedBoards": []
+    },
+    {
+      "code": "MA",
+      "observedBoards": []
+    },
+    {
+      "code": "MH",
+      "observedBoards": []
+    },
+    {
+      "code": "MQ",
+      "observedBoards": [
+        "smartrecruiters:SGS"
+      ]
+    },
+    {
+      "code": "MR",
+      "observedBoards": []
+    },
+    {
+      "code": "MU",
+      "observedBoards": []
+    },
+    {
+      "code": "YT",
+      "observedBoards": []
+    },
+    {
+      "code": "MX",
+      "observedBoards": [
+        "smartrecruiters:AccorHotel",
+        "smartrecruiters:BoschGroup",
+        "smartrecruiters:SGS",
+        "smartrecruiters:SyngentaGroup",
+        "smartrecruiters:AECOM2",
+        "smartrecruiters:ServiceNow",
+        "greenhouse:stripe",
+        "greenhouse:airbnb"
+      ]
+    },
+    {
+      "code": "FM",
+      "observedBoards": []
+    },
+    {
+      "code": "MD",
+      "observedBoards": []
+    },
+    {
+      "code": "MC",
+      "observedBoards": [
+        "smartrecruiters:AccorHotel"
+      ]
+    },
+    {
+      "code": "MN",
+      "observedBoards": []
+    },
+    {
+      "code": "ME",
+      "observedBoards": []
+    },
+    {
+      "code": "MS",
+      "observedBoards": []
+    },
+    {
+      "code": "MZ",
+      "observedBoards": []
+    },
+    {
+      "code": "MM",
+      "observedBoards": []
+    },
+    {
+      "code": "NA",
+      "observedBoards": []
+    },
+    {
+      "code": "NR",
+      "observedBoards": []
+    },
+    {
+      "code": "NL",
+      "observedBoards": [
+        "smartrecruiters:JYSK",
+        "smartrecruiters:HMGroup",
+        "smartrecruiters:BoschGroup",
+        "smartrecruiters:SGS",
+        "smartrecruiters:Securitas",
+        "smartrecruiters:SyngentaGroup",
+        "smartrecruiters:SopraSteria1",
+        "smartrecruiters:ServiceNow",
+        "greenhouse:airbnb"
+      ]
+    },
+    {
+      "code": "NP",
+      "observedBoards": []
+    },
+    {
+      "code": "NZ",
+      "observedBoards": [
+        "greenhouse:stripe"
+      ]
+    },
+    {
+      "code": "NI",
+      "observedBoards": []
+    },
+    {
+      "code": "NE",
+      "observedBoards": []
+    },
+    {
+      "code": "NG",
+      "observedBoards": []
+    },
+    {
+      "code": "NU",
+      "observedBoards": []
+    },
+    {
+      "code": "KP",
+      "observedBoards": []
+    },
+    {
+      "code": "MK",
+      "observedBoards": [
+        "smartrecruiters:HMGroup"
+      ]
+    },
+    {
+      "code": "MP",
+      "observedBoards": []
+    },
+    {
+      "code": "NF",
+      "observedBoards": []
+    },
+    {
+      "code": "NO",
+      "observedBoards": [
+        "smartrecruiters:JYSK",
+        "smartrecruiters:AccorHotel",
+        "smartrecruiters:Securitas",
+        "smartrecruiters:SopraSteria1"
+      ]
+    },
+    {
+      "code": "NC",
+      "observedBoards": []
+    },
+    {
+      "code": "OM",
+      "observedBoards": []
+    },
+    {
+      "code": "PK",
+      "observedBoards": []
+    },
+    {
+      "code": "PW",
+      "observedBoards": []
+    },
+    {
+      "code": "PA",
+      "observedBoards": [
+        "smartrecruiters:AECOM2"
+      ]
+    },
+    {
+      "code": "PG",
+      "observedBoards": []
+    },
+    {
+      "code": "PY",
+      "observedBoards": []
+    },
+    {
+      "code": "PE",
+      "observedBoards": [
+        "smartrecruiters:AccorHotel",
+        "smartrecruiters:SGS",
+        "smartrecruiters:AECOM2"
+      ]
+    },
+    {
+      "code": "PN",
+      "observedBoards": []
+    },
+    {
+      "code": "PL",
+      "observedBoards": [
+        "smartrecruiters:JYSK",
+        "smartrecruiters:HMGroup",
+        "smartrecruiters:Eurofins",
+        "smartrecruiters:TurnerTownsend",
+        "smartrecruiters:Securitas",
+        "smartrecruiters:SopraSteria1",
+        "smartrecruiters:SGS"
+      ]
+    },
+    {
+      "code": "PT",
+      "observedBoards": [
+        "smartrecruiters:JYSK",
+        "smartrecruiters:AccorHotel",
+        "smartrecruiters:BoschGroup",
+        "smartrecruiters:SGS",
+        "smartrecruiters:VeoliaEnvironnementSA",
+        "greenhouse:cloudflare"
+      ]
+    },
+    {
+      "code": "PR",
+      "observedBoards": []
+    },
+    {
+      "code": "QA",
+      "observedBoards": []
+    },
+    {
+      "code": "RE",
+      "observedBoards": []
+    },
+    {
+      "code": "RO",
+      "observedBoards": [
+        "smartrecruiters:Swissquote",
+        "smartrecruiters:JYSK",
+        "smartrecruiters:HMGroup",
+        "smartrecruiters:BoschGroup",
+        "smartrecruiters:SopraSteria1",
+        "greenhouse:stripe"
+      ]
+    },
+    {
+      "code": "RU",
+      "observedBoards": [
+        "smartrecruiters:SyngentaGroup"
+      ]
+    },
+    {
+      "code": "RW",
+      "observedBoards": []
+    },
+    {
+      "code": "KN",
+      "observedBoards": []
+    },
+    {
+      "code": "BL",
+      "observedBoards": []
+    },
+    {
+      "code": "MF",
+      "observedBoards": []
+    },
+    {
+      "code": "PM",
+      "observedBoards": []
+    },
+    {
+      "code": "SB",
+      "observedBoards": []
+    },
+    {
+      "code": "WS",
+      "observedBoards": []
+    },
+    {
+      "code": "SM",
+      "observedBoards": []
+    },
+    {
+      "code": "ST",
+      "observedBoards": []
+    },
+    {
+      "code": "SA",
+      "observedBoards": [
+        "smartrecruiters:SGS"
+      ]
+    },
+    {
+      "code": "SN",
+      "observedBoards": []
+    },
+    {
+      "code": "RS",
+      "observedBoards": [
+        "smartrecruiters:JYSK"
+      ]
+    },
+    {
+      "code": "SC",
+      "observedBoards": []
+    },
+    {
+      "code": "SL",
+      "observedBoards": []
+    },
+    {
+      "code": "SG",
+      "observedBoards": [
+        "smartrecruiters:Swissquote",
+        "smartrecruiters:Eurofins",
+        "smartrecruiters:ServiceNow",
+        "smartrecruiters:Wise",
+        "greenhouse:stripe",
+        "greenhouse:cloudflare",
+        "lever:spotify",
+        "greenhouse:airbnb",
+        "ashby:notion"
+      ]
+    },
+    {
+      "code": "SX",
+      "observedBoards": []
+    },
+    {
+      "code": "SK",
+      "observedBoards": [
+        "smartrecruiters:JYSK"
+      ]
+    },
+    {
+      "code": "SI",
+      "observedBoards": [
+        "smartrecruiters:JYSK"
+      ]
+    },
+    {
+      "code": "SO",
+      "observedBoards": []
+    },
+    {
+      "code": "ES",
+      "observedBoards": [
+        "smartrecruiters:JYSK",
+        "smartrecruiters:HMGroup",
+        "smartrecruiters:SGS",
+        "smartrecruiters:Eurofins",
+        "smartrecruiters:TurnerTownsend",
+        "smartrecruiters:VeoliaEnvironnementSA",
+        "smartrecruiters:SyngentaGroup",
+        "smartrecruiters:AECOM2",
+        "smartrecruiters:SopraSteria1",
+        "smartrecruiters:ServiceNow",
+        "greenhouse:stripe",
+        "greenhouse:airbnb"
+      ]
+    },
+    {
+      "code": "LK",
+      "observedBoards": []
+    },
+    {
+      "code": "SH",
+      "observedBoards": []
+    },
+    {
+      "code": "LC",
+      "observedBoards": []
+    },
+    {
+      "code": "VC",
+      "observedBoards": []
+    },
+    {
+      "code": "GB",
+      "observedBoards": [
+        "smartrecruiters:Swissquote",
+        "smartrecruiters:JYSK",
+        "smartrecruiters:AccorHotel",
+        "smartrecruiters:HMGroup",
+        "smartrecruiters:BoschGroup",
+        "smartrecruiters:SGS",
+        "smartrecruiters:Eurofins",
+        "smartrecruiters:TurnerTownsend",
+        "smartrecruiters:Securitas",
+        "smartrecruiters:SyngentaGroup",
+        "smartrecruiters:AECOM2",
+        "smartrecruiters:Experian",
+        "smartrecruiters:ServiceNow",
+        "smartrecruiters:Wise",
+        "greenhouse:stripe",
+        "lever:spotify",
+        "greenhouse:airbnb",
+        "ashby:ramp",
+        "ashby:notion"
+      ]
+    },
+    {
+      "code": "SD",
+      "observedBoards": []
+    },
+    {
+      "code": "SR",
+      "observedBoards": []
+    },
+    {
+      "code": "SJ",
+      "observedBoards": []
+    },
+    {
+      "code": "CH",
+      "observedBoards": [
+        "smartrecruiters:Swissquote",
+        "smartrecruiters:CERN",
+        "smartrecruiters:SwissMedicalNetwork1",
+        "smartrecruiters:JYSK",
+        "smartrecruiters:HMGroup",
+        "smartrecruiters:BoschGroup",
+        "smartrecruiters:Eurofins",
+        "smartrecruiters:VeoliaEnvironnementSA",
+        "smartrecruiters:Securitas",
+        "smartrecruiters:SyngentaGroup",
+        "smartrecruiters:ServiceNow"
+      ]
+    },
+    {
+      "code": "SE",
+      "observedBoards": [
+        "smartrecruiters:JYSK",
+        "smartrecruiters:HMGroup",
+        "smartrecruiters:Securitas",
+        "smartrecruiters:AECOM2",
+        "smartrecruiters:SopraSteria1",
+        "smartrecruiters:ServiceNow",
+        "lever:spotify"
+      ]
+    },
+    {
+      "code": "SY",
+      "observedBoards": []
+    },
+    {
+      "code": "ZA",
+      "observedBoards": [
+        "smartrecruiters:SGS",
+        "smartrecruiters:SyngentaGroup"
+      ]
+    },
+    {
+      "code": "GS",
+      "observedBoards": []
+    },
+    {
+      "code": "KR",
+      "observedBoards": [
+        "smartrecruiters:SGS",
+        "smartrecruiters:ServiceNow",
+        "greenhouse:airbnb",
+        "ashby:notion"
+      ]
+    },
+    {
+      "code": "SS",
+      "observedBoards": []
+    },
+    {
+      "code": "TJ",
+      "observedBoards": []
+    },
+    {
+      "code": "TW",
+      "observedBoards": [
+        "greenhouse:stripe",
+        "lever:spotify"
+      ]
+    },
+    {
+      "code": "TZ",
+      "observedBoards": []
+    },
+    {
+      "code": "TH",
+      "observedBoards": [
+        "smartrecruiters:BoschGroup",
+        "smartrecruiters:VeoliaEnvironnementSA",
+        "smartrecruiters:SyngentaGroup",
+        "smartrecruiters:ServiceNow",
+        "greenhouse:airbnb"
+      ]
+    },
+    {
+      "code": "TG",
+      "observedBoards": []
+    },
+    {
+      "code": "TK",
+      "observedBoards": []
+    },
+    {
+      "code": "TO",
+      "observedBoards": []
+    },
+    {
+      "code": "TT",
+      "observedBoards": []
+    },
+    {
+      "code": "TD",
+      "observedBoards": []
+    },
+    {
+      "code": "CZ",
+      "observedBoards": [
+        "smartrecruiters:JYSK",
+        "smartrecruiters:HMGroup",
+        "smartrecruiters:BoschGroup"
+      ]
+    },
+    {
+      "code": "TN",
+      "observedBoards": []
+    },
+    {
+      "code": "TM",
+      "observedBoards": []
+    },
+    {
+      "code": "TC",
+      "observedBoards": []
+    },
+    {
+      "code": "TV",
+      "observedBoards": []
+    },
+    {
+      "code": "TR",
+      "observedBoards": [
+        "smartrecruiters:JYSK"
+      ]
+    },
+    {
+      "code": "DE",
+      "observedBoards": [
+        "smartrecruiters:JYSK",
+        "smartrecruiters:AccorHotel",
+        "smartrecruiters:HMGroup",
+        "smartrecruiters:BoschGroup",
+        "smartrecruiters:Eurofins",
+        "smartrecruiters:Securitas",
+        "smartrecruiters:SopraSteria1",
+        "smartrecruiters:Experian",
+        "smartrecruiters:ServiceNow",
+        "greenhouse:stripe",
+        "lever:spotify",
+        "greenhouse:airbnb",
+        "ashby:notion"
+      ]
+    },
+    {
+      "code": "UG",
+      "observedBoards": []
+    },
+    {
+      "code": "UA",
+      "observedBoards": [
+        "smartrecruiters:SyngentaGroup"
+      ]
+    },
+    {
+      "code": "HU",
+      "observedBoards": [
+        "smartrecruiters:JYSK",
+        "smartrecruiters:HMGroup",
+        "smartrecruiters:BoschGroup",
+        "smartrecruiters:SyngentaGroup",
+        "smartrecruiters:Wise"
+      ]
+    },
+    {
+      "code": "UY",
+      "observedBoards": [
+        "smartrecruiters:SyngentaGroup"
+      ]
+    },
+    {
+      "code": "US",
+      "observedBoards": [
+        "smartrecruiters:AccorHotel",
+        "smartrecruiters:HMGroup",
+        "smartrecruiters:BoschGroup",
+        "smartrecruiters:SGS",
+        "smartrecruiters:Eurofins",
+        "smartrecruiters:TurnerTownsend",
+        "smartrecruiters:VeoliaEnvironnementSA",
+        "smartrecruiters:SyngentaGroup",
+        "smartrecruiters:AECOM2",
+        "smartrecruiters:Experian",
+        "smartrecruiters:ServiceNow",
+        "smartrecruiters:Wise",
+        "greenhouse:stripe",
+        "lever:spotify",
+        "greenhouse:airbnb",
+        "ashby:ramp",
+        "ashby:notion"
+      ]
+    },
+    {
+      "code": "UM",
+      "observedBoards": []
+    },
+    {
+      "code": "UZ",
+      "observedBoards": []
+    },
+    {
+      "code": "VU",
+      "observedBoards": []
+    },
+    {
+      "code": "VA",
+      "observedBoards": []
+    },
+    {
+      "code": "VE",
+      "observedBoards": []
+    },
+    {
+      "code": "EH",
+      "observedBoards": []
+    },
+    {
+      "code": "VN",
+      "observedBoards": [
+        "smartrecruiters:HMGroup",
+        "smartrecruiters:BoschGroup",
+        "greenhouse:airbnb"
+      ]
+    },
+    {
+      "code": "WF",
+      "observedBoards": []
+    },
+    {
+      "code": "ZM",
+      "observedBoards": []
+    },
+    {
+      "code": "ZW",
+      "observedBoards": []
+    },
+    {
+      "code": "TL",
+      "observedBoards": []
+    },
+    {
+      "code": "AT",
+      "observedBoards": [
+        "smartrecruiters:BoschGroup",
+        "smartrecruiters:Securitas"
+      ]
+    },
+    {
+      "code": "AX",
+      "observedBoards": []
+    }
+  ],
+  "failures": [],
+  "sample": true,
+  "samples": [
+    {
+      "checkedAt": "2026-11-13T22:55:48.551Z",
+      "type": "Targeted European country probes"
+    },
+    {
+      "checkedAt": "2026-11-13T23:23:57.405Z",
+      "type": "Global public inventory sample"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+import { sqliteTable, text, integer, uniqueIndex, primaryKey } from 'drizzle-orm/sqlite-core';
+export const employerSources=sqliteTable('employer_sources',{id:text('id').notNull(),ownerId:text('owner_id').notNull(),data:text('data').notNull(),createdAt:text('created_at').notNull()},t=>[primaryKey({columns:[t.ownerId,t.id]})]);
+export const profiles = sqliteTable('profiles', {
+  ownerId:text('owner_id').primaryKey(), data:text('data').notNull(), updatedAt:text('updated_at').notNull(),
+});
+export const jobs = sqliteTable('jobs', {
+  id:text('id').primaryKey(), ownerId:text('owner_id').notNull(), data:text('data').notNull(), createdAt:text('created_at').notNull(),
+});
+export const applications = sqliteTable('applications', {
+  id:text('id').primaryKey(), ownerId:text('owner_id').notNull(), jobId:text('job_id').notNull(), data:text('data').notNull(), updatedAt:text('updated_at').notNull(),
+});
+export const aiUsage = sqliteTable('ai_usage', {
+  id:text('id').primaryKey(), count:integer('count').notNull().default(0),
+});
+
+export const credentials=sqliteTable('credentials',{ownerId:text('owner_id').primaryKey(),encrypted:text('encrypted').notNull(),updatedAt:text('updated_at').notNull()});
+export const vacancies=sqliteTable('vacancies',{id:text('id').primaryKey(),data:text('data').notNull(),updatedAt:text('updated_at').notNull()});
+export const syncState=sqliteTable('sync_state',{id:text('id').primaryKey(),data:text('data').notNull()});
+
+export const documents=sqliteTable('documents',{id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),data:text('data').notNull(),createdAt:text('created_at').notNull()});
+export const submissions=sqliteTable('submissions',{id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),jobId:text('job_id').notNull(),applicationId:text('application_id').notNull(),status:text('status').notNull(),data:text('data').notNull(),updatedAt:text('updated_at').notNull()});
+export const notifications=sqliteTable('notifications',{id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),data:text('data').notNull(),readAt:text('read_at'),createdAt:text('created_at').notNull()});
+export const pushSubscriptions=sqliteTable('push_subscriptions',{id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),data:text('data').notNull(),createdAt:text('created_at').notNull()});
+export const serviceCredentials=sqliteTable('service_credentials',{id:text('id').primaryKey(),encrypted:text('encrypted').notNull(),updatedAt:text('updated_at').notNull()});
+export const portalSessions=sqliteTable('portal_sessions',{id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),jobId:text('job_id').notNull(),data:text('data').notNull(),createdAt:text('created_at').notNull()});
+
+export const portalPreferences=sqliteTable('portal_preferences',{ownerId:text('owner_id').primaryKey(),data:text('data').notNull()});
+export const portalAccounts=sqliteTable('portal_accounts',{id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),host:text('host').notNull(),email:text('email').notNull(),encrypted:text('encrypted').notNull(),generated:integer('generated').notNull().default(0),createdAt:text('created_at').notNull(),updatedAt:text('updated_at').notNull()},(t)=>[uniqueIndex('portal_accounts_owner_host').on(t.ownerId,t.host)]);
+
+export const billingAccounts=sqliteTable('billing_accounts',{ownerId:text('owner_id').primaryKey(),customerId:text('customer_id'),subscriptionId:text('subscription_id'),plan:text('plan'),status:text('status').notNull().default('inactive'),trialStartedAt:text('trial_started_at'),trialEndsAt:text('trial_ends_at'),periodStart:text('period_start'),periodEnd:text('period_end'),cancelAtPeriodEnd:integer('cancel_at_period_end').notNull().default(0),updatedAt:text('updated_at').notNull()},t=>[uniqueIndex('billing_customer_unique').on(t.customerId),uniqueIndex('billing_subscription_unique').on(t.subscriptionId)]);
+export const applicationUsage=sqliteTable('application_usage',{id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),jobId:text('job_id').notNull(),period:text('period').notNull(),state:text('state').notNull(),reservedAt:text('reserved_at').notNull()});
+export const billingEvents=sqliteTable('billing_events',{id:text('id').primaryKey(),type:text('type').notNull(),state:text('state').notNull(),startedAt:text('started_at').notNull(),processedAt:text('processed_at'),customerId:text('customer_id'),subscriptionId:text('subscription_id'),requiresReview:integer('requires_review').notNull().default(0)});

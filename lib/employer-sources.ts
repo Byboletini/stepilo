@@ -1,0 +1,56 @@
+import type {Job,Profile} from './model';
+import {countryCode,selectedCountryCodes} from './europe';
+import {plainText} from './job-match';
+import registry from './employer-registry.json';
+export type EmployerBoard={provider:'smartrecruiters'|'ashby'|'greenhouse'|'recruitee'|'lever';board:string;name:string;countries:string[];careerUrl:string;region?:'eu';scope?:'international'|'regional';sectors?:string[];verifiedAt?:string;sampleTotal?:number;observedCountries?:string[];};
+export const employerBoards:EmployerBoard[]=registry as EmployerBoard[];
+const rec=(v:unknown)=>v&&typeof v==='object'?v as Record<string,unknown>:{};
+const str=(v:unknown,n=250)=>typeof v==='string'?v.slice(0,n):'';
+const https=(v:unknown)=>{try{const u=new URL(String(v));return u.protocol==='https:'&&!u.port&&!u.username&&!u.password?u.href:'';}catch{return '';}};
+const timestamp=(v:unknown)=>{const n=Date.parse(String(v));return Number.isFinite(n)?new Date(n).toISOString():undefined;};
+export function employerBoardFromUrl(value:string):EmployerBoard|null{
+ try{const u=new URL(value);if(!https(u.href))return null;let provider:EmployerBoard['provider'],board='';const parts=u.pathname.split('/').filter(Boolean);
+ if(u.hostname==='jobs.smartrecruiters.com'){provider='smartrecruiters';board=parts[0]||'';}
+ else if(['jobs.lever.co','jobs.eu.lever.co'].includes(u.hostname)){provider='lever';board=parts[0]||'';}
+ else if(u.hostname==='jobs.ashbyhq.com'){provider='ashby';board=parts[0]||'';}
+ else if(['boards.greenhouse.io','job-boards.greenhouse.io'].includes(u.hostname)){provider='greenhouse';board=parts[0]||'';}
+ else if(/^[-a-z0-9]+\.recruitee\.com$/i.test(u.hostname)){provider='recruitee';board=u.hostname.split('.')[0];}
+ else return null;
+ if(!/^[a-zA-Z0-9_-]{1,100}$/.test(board))return null;
+ return {provider,board,...(u.hostname==='jobs.eu.lever.co'?{region:'eu' as const}:{}),name:board,countries:[],scope:'international',careerUrl:u.origin+'/'+(provider==='recruitee'?'':board)};
+ }catch{return null;}
+}
+export const employerBoardKey=(board:EmployerBoard)=>board.provider+':'+(board.region==='eu'?'eu:':'')+board.board.toLowerCase();
+export function boardFromJob(job:Job):EmployerBoard|null{
+ const board=employerBoardFromUrl(job.applicationUrl||job.url);if(!board)return null;
+ const countries=[...new Set((job.workLocations||[]).map(l=>countryCode(l.country||'')).filter(Boolean))];if(!countries.length)return null;
+ return {...board,scope:undefined,name:job.company,countries};
+}
+export function selectedBoards(profile:Profile,jobs:Job[],saved:EmployerBoard[]=[]){const countries=selectedCountryCodes(profile);const boards=new Map<string,EmployerBoard>();for(const b of [...employerBoards,...saved,...jobs.map(boardFromJob).filter((b):b is EmployerBoard=>!!b)]){const key=employerBoardKey(b);const old=boards.get(key);const next=old?{...b,...old,countries:[...new Set([...old.countries,...b.countries])]}:b;if(next.scope==='international'||next.countries.some(c=>countries.includes(c)))boards.set(key,next);}const personal=new Set(saved.map(employerBoardKey));return [...boards.values()].sort((a,b)=>Number(personal.has(employerBoardKey(b)))-Number(personal.has(employerBoardKey(a))));}
+export function employerFeed(board:EmployerBoard){switch(board.provider){case 'smartrecruiters':return {url:new URL('https://api.smartrecruiters.com/v1/companies/'+board.board+'/postings?limit=100'),field:'content'};case 'ashby':return {url:new URL('https://api.ashbyhq.com/posting-api/job-board/'+board.board),field:'jobs'};case 'greenhouse':return {url:new URL('https://boards-api.greenhouse.io/v1/boards/'+board.board+'/jobs'),field:'jobs'};case 'lever':return {url:new URL('https://'+(board.region==='eu'?'api.eu.lever.co':'api.lever.co')+'/v0/postings/'+board.board+'?mode=json&limit=50'),field:'postings'};case 'recruitee':return {url:new URL('https://'+board.board+'.recruitee.com/api/offers/'),field:'offers'};}}
+export function employerCountryLocations(raw:Record<string,unknown>){
+ const values=[str(rec(raw.location).name),...(Array.isArray(raw.offices)?raw.offices.flatMap(v=>[str(rec(v).location),str(rec(v).name)]):[])];
+ return values.flatMap(value=>value.split(/[,;\n]/).map(v=>v.trim().replace(/ locations$/i,'')).filter(v=>v.length>3||['UK','USA','UAE'].includes(v)).map(countryCode).filter(Boolean).map(country=>({country})));
+}
+export function employerJob(board:EmployerBoard,raw:Record<string,unknown>):Job|null{
+ let id='',title='',url='',apply='',content='',created='',location='',remote=false;let workLocations:NonNullable<Job['workLocations']>=[];
+ if(board.provider==='smartrecruiters'){
+  if(raw.visibility&&raw.visibility!=='PUBLIC')return null;id=str(String(raw.id||''),100);if(!/^\d+$/.test(id))return null;const l=rec(raw.location);const code=countryCode(str(l.country));if(!code)return null;
+  title=str(raw.name);url=https(raw.postingUrl)||'https://jobs.smartrecruiters.com/'+board.board+'/'+id;apply=https(raw.applyUrl)||url;location=[l.city,code].filter(Boolean).join(', ');workLocations=[{country:code,city:str(l.city),county:str(l.region)}];remote=l.remote===true;
+  const sections=rec(rec(raw.jobAd).sections);content=Object.values(sections).map(v=>plainText(str(rec(v).text,20000))).filter(Boolean).join('\n\n');content+='\n\n'+str(rec(raw.typeOfEmployment).label)+(Array.isArray(raw.customField)?raw.customField.filter(v=>/schedule|working|employment|arbeitszeit|pensum/i.test(str(rec(v).fieldLabel))).map(v=>str(rec(v).valueLabel)).join(' '):'')+(l.hybrid?'\nHybrid':'')+(remote?'\nRemote':'');created=timestamp(raw.releasedDate)||'';
+ }else if(board.provider==='ashby'){
+  if(raw.isListed!==true)return null;url=https(raw.jobUrl);apply=https(raw.applyUrl)||url;id=url;title=str(raw.title);content=plainText(str(raw.descriptionPlain,19000)||str(raw.descriptionHtml,24000));created=timestamp(raw.publishedAt)||'';remote=raw.workplaceType==='Remote'||!raw.workplaceType&&raw.isRemote===true;const primary=rec(rec(raw.address).postalAddress);const addresses=[primary,...(Array.isArray(raw.secondaryLocations)?raw.secondaryLocations.map(v=>rec(rec(v).address)):[])];workLocations=addresses.flatMap(a=>{const c=countryCode(str(a.addressCountry));return c?[{country:c,city:str(a.addressLocality),county:str(a.addressRegion)}]:[];});location=str(raw.location);content+='\n\n'+({FullTime:'Full-time',PartTime:'Part-time'}[str(raw.employmentType)]||str(raw.employmentType))+'\n'+(remote?'Remote':str(raw.workplaceType));
+ }else if(board.provider==='greenhouse'){
+  if(raw.internal_job_id===null)return null;id=str(String(raw.id||''),100);title=str(raw.title);url=https(raw.absolute_url);apply=url;content=plainText(plainText(str(raw.content,24000)));location=str(rec(raw.location).name);workLocations=employerCountryLocations(raw);created=timestamp(raw.first_published)||timestamp(raw.updated_at)||'';
+ }else if(board.provider==='lever'){
+  id=str(raw.id,100);title=str(raw.text);url=https(raw.hostedUrl);apply=https(raw.applyUrl)||url;
+  const c=countryCode(str(raw.country)),cat=rec(raw.categories);if(c)workLocations=[{country:c,city:str(cat.location)}];
+  location=str(cat.location);remote=raw.workplaceType==='remote';
+  content=[plainText(str(raw.descriptionPlain,18000)||str(raw.description,22000)),...(Array.isArray(raw.lists)?raw.lists.map(v=>plainText(str(rec(v).content,5000))):[]),str(raw.additionalPlain,3000),str(cat.commitment),raw.workplaceType==='hybrid'?'Hybrid':remote?'Remote':''].filter(Boolean).join('\n\n');
+  created=typeof raw.createdAt==='number'?new Date(raw.createdAt).toISOString():'';
+ }else{
+  if(raw.status&&raw.status!=='published')return null;id=str(String(raw.id||''),100);title=str(raw.title);url=https(raw.careers_url)||https(raw.url);apply=url;content=plainText(str(raw.description,24000));const c=countryCode(str(raw.country));workLocations=c?[{country:c,city:str(raw.city)}]:[];location=[raw.city,raw.country].filter(Boolean).join(', ');created=timestamp(raw.published_at)||'';content+='\n\n'+str(raw.employment_type);
+ }
+ const expires=timestamp(raw.application_deadline)||timestamp(raw.expiresAt);if(!id||!title||!url||!workLocations.length||content.trim().length<30||expires&&Date.parse(expires)<Date.now())return null;
+ return {id,source:'employer',sourceId:board.provider+':'+board.board+':'+id,title,company:str(rec(raw.company).name)||board.name,url,applicationUrl:apply,sourceUrl:url,content:content.slice(0,20000),location,remote,workLocations,createdAt:created||new Date().toISOString(),expires};
+}

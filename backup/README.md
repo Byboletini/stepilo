@@ -10,7 +10,7 @@ Captured on 2026-11-19 from the existing ChatGPT Sites source repository.
 - Original source commit: `a723d76bfe0e24d0573a4d330539df311293840c`
 - Original tracked source: 289 files, 3,661,164 bytes
 
-This independent repository preserves the original current source snapshot. All 289 source files are byte-for-byte identical to that commit; `SOURCE_MANIFEST.sha256` records their SHA-256 hashes. The only added files are in this `backup/` directory. Historical Git objects are not imported.
+The original backup is preserved in GitHub commit `b5af8cfa4e5c8ebec65e10ce2f3859f5c9f738f2`. At that baseline, all 289 source files are byte-for-byte identical to the original Sites commit; `SOURCE_MANIFEST.sha256` records their SHA-256 hashes. Later commits contain separately tested application fixes. The baseline added only this `backup/` directory; pre-backup Sites Git history was not imported.
 
 ## Included
 
@@ -30,4 +30,4 @@ This is a source/configuration backup. Live D1 records, encrypted user/service c
 
 ## Restore and verify
 
-Use the original root README, AUTOMATION.md, BILLING.md and package scripts for setup. Check source integrity with `shasum -a 256 -c backup/SOURCE_MANIFEST.sha256` from the repository root. This backup does not change production code, deployment, domain, access policy or live database state. It is separate from byboletini.com.
+Use the original root README, AUTOMATION.md, BILLING.md and package scripts for setup. To check the original snapshot, check out GitHub commit `b5af8cfa4e5c8ebec65e10ce2f3859f5c9f738f2` separately and run `shasum -a 256 -c backup/SOURCE_MANIFEST.sha256` there. The manifest describes the original backup, rather than subsequent application fixes. This backup does not change production code, deployment, domain, access policy or live database state. It is separate from byboletini.com.

@@ -49,8 +49,51 @@ export async function loadEmployerJobs(board:EmployerBoard,p:Profile,ownerId:str
  return {jobs,checkedAt:response.checkedAt,cached:response.cached,partial,checkedCountry:broad?undefined:checkedCountry,checkedCountries:broad?targets:checkedCountry?[checkedCountry]:targets,pendingQueries:pendingCountries+(moreInCountry?1:0)};
 }
 
+async function publicVerification(url:URL){
+ let response:Response;try{response=await fetch(url,{headers:{Accept:'application/json'},redirect:'manual',signal:AbortSignal.timeout(18000)});}catch{throw new HttpError(502,'Stillingen kunne ikke kontrolleres nå. Tidligere treff er beholdt.');}
+ if(response.status===404||response.status===410)return {removed:true as const};
+ if(!response.ok)throw new HttpError(502,'Arbeidsgiverkilden er utilgjengelig. Tidligere treff er beholdt.');
+ const text=await response.text();if(text.length>8_000_000)throw new HttpError(502,'Stillingslisten er for stor til å kontrollere nå. Tidligere treff er beholdt.');
+ try{return {removed:false as const,data:JSON.parse(text) as unknown};}catch{throw new HttpError(502,'Arbeidsgiverkilden svarte i et ukjent format. Tidligere treff er beholdt.');}
+}
 export async function verifyEmployerJob(ownerId:string,id:string){
- const row=await database().prepare('SELECT data FROM jobs WHERE owner_id=? AND id=?').bind(ownerId,id).first<{data:string}>();if(!row)throw new HttpError(404,'Stillingen finnes ikke.');const job=JSON.parse(row.data);if(job.source!=='employer')return job;const match=String(job.sourceId||'').match(/^smartrecruiters:([a-zA-Z0-9_-]{1,100}):(\d+)$/);if(!match)return job;
- let response:Response;try{response=await fetch('https://api.smartrecruiters.com/v1/companies/'+match[1]+'/postings/'+match[2],{headers:{Accept:'application/json'},redirect:'manual',signal:AbortSignal.timeout(18000)});}catch{throw new HttpError(502,'Stillingen kunne ikke kontrolleres nå. Tidligere treff er beholdt.');}
- if(response.status===404||response.status===410){job.expires=new Date(Date.now()-1000).toISOString();await database().prepare('UPDATE jobs SET data=? WHERE id=? AND owner_id=?').bind(JSON.stringify(job),id,ownerId).run();throw new HttpError(410,'Arbeidsgiveren har fjernet denne stillingen.');}if(!response.ok)throw new HttpError(502,'Arbeidsgiverkilden er utilgjengelig. Tidligere treff er beholdt.');const next=employerJob({provider:'smartrecruiters',board:match[1],name:job.company,countries:[],careerUrl:job.sourceUrl},await response.json() as Record<string,unknown>);if(!next)throw new HttpError(410,'Stillingen er ikke lenger tilgjengelig som offentlig annonse.');const result={...next,id:job.id,reasons:job.reasons,match:job.match};await database().prepare('UPDATE jobs SET data=? WHERE id=? AND owner_id=?').bind(JSON.stringify(result),id,ownerId).run();return result;
+ const db=database(),row=await db.prepare('SELECT data FROM jobs WHERE owner_id=? AND id=?').bind(ownerId,id).first<{data:string}>();
+ if(!row)throw new HttpError(404,'Stillingen finnes ikke.');
+ const job=JSON.parse(row.data) as Job;if(job.source!=='employer')return job;
+ const identity=String(job.sourceId||'').match(/^(smartrecruiters|lever|greenhouse|ashby|recruitee):([a-zA-Z0-9_-]{1,100}):(.+)$/);
+ if(!identity)throw new HttpError(502,'Tilgjengeligheten til denne arbeidsgiverkilden kan ikke bekreftes nå.');
+ const [,provider,boardName,postingId]=identity;
+ const region=[job.url,job.applicationUrl,job.sourceUrl].some(value=>{try{return new URL(value||'').hostname==='jobs.eu.lever.co';}catch{return false;}})?'eu' as const:undefined;
+ const board:EmployerBoard={provider:provider as EmployerBoard['provider'],board:boardName,name:job.company,countries:[],careerUrl:job.sourceUrl||job.url,region};
+ let url:URL;
+ if(provider==='smartrecruiters'||provider==='greenhouse'){
+  if(!/^\d{1,100}$/.test(postingId))throw new HttpError(502,'Stillingsidentiteten kunne ikke kontrolleres.');
+  url=new URL(provider==='smartrecruiters'?'https://api.smartrecruiters.com/v1/companies/'+boardName+'/postings/'+postingId:'https://boards-api.greenhouse.io/v1/boards/'+boardName+'/jobs/'+postingId);
+ }else if(provider==='lever'){
+  if(!/^[a-zA-Z0-9_-]{1,100}$/.test(postingId))throw new HttpError(502,'Stillingsidentiteten kunne ikke kontrolleres.');
+  url=new URL('https://'+(region==='eu'?'api.eu.lever.co':'api.lever.co')+'/v0/postings/'+boardName+'/'+postingId+'?mode=json');
+ }else url=employerFeed(board).url;
+ const result=await publicVerification(url);
+ let raw:Record<string,unknown>|null=null;
+ if(!result.removed){
+  const payload=result.data;
+  if(!payload||typeof payload!=='object'||Array.isArray(payload))throw new HttpError(502,'Arbeidsgiverkilden svarte i et ukjent format. Tidligere treff er beholdt.');
+  const value=payload as Record<string,unknown>;
+  if(provider==='ashby'||provider==='recruitee'){
+   const rows=value[provider==='ashby'?'jobs':'offers'];
+   if(!Array.isArray(rows))throw new HttpError(502,'Arbeidsgiverkilden svarte i et ukjent listeformat. Tidligere treff er beholdt.');
+   if(rows.some(entry=>!entry||typeof entry!=='object'||(provider==='ashby'?typeof entry.jobUrl!=='string':!['string','number'].includes(typeof entry.id))))throw new HttpError(502,'Arbeidsgiverkilden svarte med ukjente stillingsidentiteter. Tidligere treff er beholdt.');
+   raw=rows.find((entry:Record<string,unknown>)=>provider==='ashby'?entry.jobUrl===postingId:String(entry.id)===postingId)||null;
+  }else{if(String(value.id)!==postingId)throw new HttpError(502,'Arbeidsgiveren returnerte en annen stillingsidentitet. Tidligere treff er beholdt.');raw=value;}
+ }
+ const expiry=raw?Date.parse(String(raw.application_deadline||raw.expiresAt||'')):NaN;
+ const closed=!raw||Number.isFinite(expiry)&&expiry<Date.now()||provider==='ashby'&&raw.isListed===false||provider==='recruitee'&&!!raw.status&&raw.status!=='published'||provider==='greenhouse'&&raw.internal_job_id===null||provider==='smartrecruiters'&&!!raw.visibility&&raw.visibility!=='PUBLIC';
+ if(closed){
+  await db.prepare('UPDATE jobs SET data=? WHERE id=? AND owner_id=?').bind(JSON.stringify({...job,expires:new Date(Date.now()-1000).toISOString()}),id,ownerId).run();
+  throw new HttpError(410,'Arbeidsgiveren har fjernet denne stillingen.');
+ }
+ const next=employerJob(board,raw!);
+ if(!next||next.sourceId!==job.sourceId)throw new HttpError(502,'Stillingsopplysningene kunne ikke bekreftes fullstendig. Tidligere treff er beholdt.');
+ const verified={...next,id:job.id,reasons:job.reasons,match:job.match};
+ await db.prepare('UPDATE jobs SET data=? WHERE id=? AND owner_id=?').bind(JSON.stringify(verified),id,ownerId).run();return verified;
 }

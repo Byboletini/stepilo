@@ -85,3 +85,18 @@ Background and manual searches merge connected custom boards with the shared reg
 ## Current geography in saved search results (2026-11-14)
 
 The jobs list and its overview/list counts apply geographyReason against the profile currently being edited, including deselected countries and the existing place, area and radius restrictions. Stored matches from previous country selections are retained for applications, drafts and export; they must not reappear in current results merely because the user switches off recommended-only mode, navigates, saves or reloads. Remote jobs still require explicit selected-country eligibility; multi-country jobs remain visible when at least one eligible workplace is selected. Re-selecting a country can reveal retained matches again without source requests. Source ingestion continues to apply the saved geographic criteria and invalidates cursors when preferences change.
+
+
+## Source correctness and bounded maintenance queue
+
+Jobtech workplace geography now uses the provider's explicit country name (or a recognized ISO code), rather than assuming every Platsbanken posting is in Sweden. Unknown country evidence is excluded. The v2 public page cache avoids old country assumptions, and refreshed pages correct the geographic fields of retained matches before applying the current owner's filters.
+
+Jobtech queries retain independent per-owner, per-query offsets. Shared public cache keys include the offset. Source failures preserve both existing matches and the current offset. A completed query resets to its first page for the next cycle; a manual restart or changed search criteria starts at offset zero. The provider permits offset values up to 2000 and up to 100 rows per page. When a larger result set reaches that boundary, matches are retained and source status explicitly asks for narrower search terms instead of claiming full coverage or continuing forever.
+
+Maintenance scans stable pages of 100 profiles ordered by owner ID, with a persistent rotating cursor. At most ten eligible profiles are processed per tick. The cursor advances past the last processed eligible profile when the page has more work, and otherwise past the scanned page. Paused profiles cannot permanently hide later users. `pending` counts known eligible profiles remaining in the current page; `scanPending` indicates that the profile scan has more work or must check for another page. It is not a global exact pending-user count.
+
+The workspace excludes expired adverts before country balancing and the 500-row display limit, keeping active country counts and the visible list consistent.
+
+Before opening a saved employer advert, fresh public provider data is checked for SmartRecruiters, Greenhouse, Lever (including EU), Ashby and Recruitee. Confirmed 404/410 responses, missing adverts in complete public lists, explicit unpublished states and expired provider deadlines mark the retained advert as expired. Temporary failures, mismatched identities and malformed responses preserve the saved record and return an explicit verification error. These checks are public GETs only and do not open account/application forms or submit applications.
+
+`node tests/search-regressions.mjs` covers foreign-country rejection, unknown countries, Jobtech paging/failure recovery/cache isolation/provider limits, retained geography correction, maintenance fairness across 150 profiles, active adverts behind 500 expired rows, and owner-isolated fresh checks for all five employer providers.

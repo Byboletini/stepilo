@@ -48,12 +48,20 @@ async function executeSearch(ownerId:string,scheduled=false){
 }
 export async function syncOne(ownerId:string){const result=await executeSearch(ownerId);if(!result)throw new HttpError(500,'Søket kunne ikke fullføres.');return result;}
 export async function syncScheduled(){
- const rows=await database().prepare('SELECT owner_id,data FROM profiles LIMIT 100').all<{owner_id:string;data:string}>();
+ // Rotate through bounded, stable pages. Paused profiles and large accounts
+ // cannot permanently hide users beyond the first page.
+ const position=await stored<{after:string}>('scheduler:profiles');
+ let after=typeof position?.after==='string'?position.after:'';
+ const page=()=>database().prepare('SELECT owner_id,data FROM profiles WHERE owner_id>? ORDER BY owner_id LIMIT 100').bind(after).all<{owner_id:string;data:string}>();
+ let rows=await page();
+ if(!rows.results.length&&after){after='';rows=await page();}
  const monitored=rows.results.flatMap(row=>{try{const p=profileSchema.safeParse(JSON.parse(row.data));return p.success&&p.data.preferences.monitoring&&hasSearchPreferences(p.data)?[{id:row.owner_id,profile:p.data}]:[];}catch{return [];}});
  const eligible=[];for(const user of monitored)if(await due(user.id,user.profile))eligible.push(user);
  let matched=0,drafts=0,failed=0,degraded=0,updated=0,skipped=monitored.length-eligible.length;const sources=new Set<string>();
  for(const user of eligible.slice(0,10)){try{const result=await executeSearch(user.id,true);if(!result){skipped++;continue;}updated++;matched+=result.matched;drafts+=result.autoDrafts;if(result.error)failed++;else if(result.warning)degraded++;result.sources.filter(s=>s.status==='ok').forEach(s=>sources.add(s.id));}catch(error){if(error instanceof HttpError&&error.status===409){skipped++;continue;}updated++;failed++;}}
- const report={updated,skipped,pending:Math.max(0,eligible.length-10),failed,degraded,matched,drafts,sourceMode:'europe',sources:[...sources],lastChecked:new Date().toISOString()};
+ const next=eligible.length>10?eligible[9].id:rows.results.length===100?rows.results[rows.results.length-1].owner_id:'';
+ await database().prepare('INSERT INTO sync_state (id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').bind('scheduler:profiles',JSON.stringify({after:next})).run();
+ const report={updated,skipped,pending:Math.max(0,eligible.length-10),scanPending:!!next,failed,degraded,matched,drafts,sourceMode:'europe',sources:[...sources],lastChecked:new Date().toISOString()};
  await database().prepare('INSERT INTO sync_state (id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').bind('europe:service-status',JSON.stringify(report)).run();return report;
 }
 export async function searchStatus(ownerId:string){

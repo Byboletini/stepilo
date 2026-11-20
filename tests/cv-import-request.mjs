@@ -31,5 +31,17 @@ for(const [message,expected,pattern] of [
  assert.equal(app.cvProviderFailureReason(message),expected);await assert.rejects(()=>app.importCv('owner',file(),'en'),e=>e.status===502&&pattern.test(e.message));
  assert.ok(logs.at(-1).includes('"reason":"'+expected+'"'));assert.ok(!logs.at(-1).includes(message));assert.ok(!logs.at(-1).includes('private-user-text'));assert.ok(!logs.at(-1).includes(secret));
 }
+for(const problem of [
+ {code:'credit_balance_exhausted',type:'insufficient_quota'},
+ {code:'credit_balance_exhausted'},
+ {code:'insufficient_quota',type:'invalid_request_error'},
+ {type:'insufficient_quota'}
+]){
+ globalThis.fetch=async()=>Response.json({error:problem},{status:429});
+ await assert.rejects(()=>app.importCv('owner',file(),'en'),e=>e.status===429&&/API-kreditt/.test(e.message)&&!/forespørselsgrense/.test(e.message));
+ assert.ok(logs.at(-1).includes('"quota":true'));
+}
+globalThis.fetch=async()=>Response.json({error:{code:'rate_limit_exceeded',type:'rate_limit_error'}},{status:429});
+await assert.rejects(()=>app.importCv('owner',file(),'en'),e=>e.status===429&&/forespørselsgrense/.test(e.message));assert.ok(logs.at(-1).includes('"quota":false'));
 console.error=originalError;globalThis.fetch=originalFetch;
-console.log('PASS: a valid synthetic PDF is encoded unchanged, the request includes an explicit strict JSON schema and JSON instruction, import never replaces the profile, and safe error categories preserve diagnostics without leaking provider messages or credentials.');
+console.log('PASS: a valid synthetic PDF is encoded unchanged, the request includes an explicit strict JSON schema and JSON instruction, import never replaces the profile, and safe error categories distinguish exhausted API credit from rate limits without leaking provider messages or credentials.');

@@ -100,3 +100,12 @@ The workspace excludes expired adverts before country balancing and the 500-row 
 Before opening a saved employer advert, fresh public provider data is checked for SmartRecruiters, Greenhouse, Lever (including EU), Ashby and Recruitee. Confirmed 404/410 responses, missing adverts in complete public lists, explicit unpublished states and expired provider deadlines mark the retained advert as expired. Temporary failures, mismatched identities and malformed responses preserve the saved record and return an explicit verification error. These checks are public GETs only and do not open account/application forms or submit applications.
 
 `node tests/search-regressions.mjs` covers foreign-country rejection, unknown countries, Jobtech paging/failure recovery/cache isolation/provider limits, retained geography correction, maintenance fairness across 150 profiles, active adverts behind 500 expired rows, and owner-isolated fresh checks for all five employer providers.
+
+
+## CV import request contract
+
+CV import requests use an explicit strict `json_schema` response format with required profile, questions and changes fields. The user input also explicitly requests JSON. The existing server-side Zod validation, consent, owner isolation, private-original opt-in and profile-review step remain in place. Requests still use the visitor's existing AI connection and `store:false`.
+
+Provider failures log only bounded status/code/type/parameter, a classified reason and a validated request ID. Raw provider messages, CV content, filenames and API keys are never logged. Encrypted or unreadable file errors give an actionable message without returning the provider's raw text.
+
+`node tests/cv-import-request.mjs` creates a valid synthetic one-page PDF, checks exact byte preservation in the Base64 request, validates the strict schema structure and explicit JSON instruction, and exercises safe diagnostic classification. These local tests simulate the AI response and do not establish successful parsing of any particular real CV.

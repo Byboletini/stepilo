@@ -11,6 +11,7 @@
 
 # Generated builds and framework state
 /dist/
+/public/cv-reader/
 /.next/
 /.vinext/
 /out/

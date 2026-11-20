@@ -268,7 +268,10 @@
     "Vent litt før du kontrollerer en ny arbeidsgiver.": "Wait a moment before checking another employer.",
     "Kilden kunne ikke kontrolleres. Tidligere status og treff er beholdt.": "The source could not be checked. Its previous status and matches are retained.",
     "Tidligere treff utenfor landene og stedene du har valgt nå, er skjult. Søknader og utkast er beholdt.": "Previous matches outside your current countries and locations are hidden. Applications and drafts are retained.",
-    "Ingen lagrede stillinger passer de valgte landene og stedene. Kjør et nytt søk eller endre jobbønskene.": "No saved jobs match your selected countries and locations. Run a new search or change your job preferences."
+    "Ingen lagrede stillinger passer de valgte landene og stedene. Kjør et nytt søk eller endre jobbønskene.": "No saved jobs match your selected countries and locations. Run a new search or change your job preferences.",
+    "Agenten fortsetter automatisk med de gjenstående kildene. Du trenger ikke starte søket på nytt.": "The agent continues automatically with the remaining sources. You do not need to restart the search.",
+    "Stillingssøket fortsetter selv om søknadsutkastet ikke kunne lages.": "The job search continues even though the application draft could not be created.",
+    "OpenAI avviste utkastforespørselen (HTTP {0}). Stillingsfunnene er lagret.": "OpenAI rejected the draft request (HTTP {0}). The job matches have been saved."
   },
   "de": {
     "Økonomi": "Wirtschaft",
@@ -539,7 +542,10 @@
     "Vent litt før du kontrollerer en ny arbeidsgiver.": "Warte kurz, bevor du einen weiteren Arbeitgeber prüfst.",
     "Kilden kunne ikke kontrolleres. Tidligere status og treff er beholdt.": "Die Quelle konnte nicht geprüft werden. Ihr bisheriger Status und die Treffer bleiben erhalten.",
     "Tidligere treff utenfor landene og stedene du har valgt nå, er skjult. Søknader og utkast er beholdt.": "Bisherige Treffer außerhalb deiner aktuell gewählten Länder und Orte sind ausgeblendet. Bewerbungen und Entwürfe bleiben erhalten.",
-    "Ingen lagrede stillinger passer de valgte landene og stedene. Kjør et nytt søk eller endre jobbønskene.": "Keine gespeicherten Stellen passen zu den gewählten Ländern und Orten. Starte eine neue Suche oder ändere deine Jobwünsche."
+    "Ingen lagrede stillinger passer de valgte landene og stedene. Kjør et nytt søk eller endre jobbønskene.": "Keine gespeicherten Stellen passen zu den gewählten Ländern und Orten. Starte eine neue Suche oder ändere deine Jobwünsche.",
+    "Agenten fortsetter automatisk med de gjenstående kildene. Du trenger ikke starte søket på nytt.": "Der Agent fährt mit den verbleibenden Quellen automatisch fort. Du musst die Suche nicht neu starten.",
+    "Stillingssøket fortsetter selv om søknadsutkastet ikke kunne lages.": "Die Stellensuche läuft weiter, auch wenn der Bewerbungsentwurf nicht erstellt werden konnte.",
+    "OpenAI avviste utkastforespørselen (HTTP {0}). Stillingsfunnene er lagret.": "OpenAI hat die Entwurfsanfrage abgelehnt (HTTP {0}). Die gefundenen Stellen wurden gespeichert."
   },
   "fr": {
     "Økonomi": "Économie",
@@ -810,7 +816,10 @@
     "Vent litt før du kontrollerer en ny arbeidsgiver.": "Patientez un instant avant de vérifier un autre employeur.",
     "Kilden kunne ikke kontrolleres. Tidligere status og treff er beholdt.": "La source n’a pas pu être vérifiée. Son état et les résultats précédents sont conservés.",
     "Tidligere treff utenfor landene og stedene du har valgt nå, er skjult. Søknader og utkast er beholdt.": "Les anciens résultats hors des pays et lieux actuellement choisis sont masqués. Les candidatures et brouillons sont conservés.",
-    "Ingen lagrede stillinger passer de valgte landene og stedene. Kjør et nytt søk eller endre jobbønskene.": "Aucune offre enregistrée ne correspond aux pays et lieux choisis. Lancez une nouvelle recherche ou modifiez vos préférences."
+    "Ingen lagrede stillinger passer de valgte landene og stedene. Kjør et nytt søk eller endre jobbønskene.": "Aucune offre enregistrée ne correspond aux pays et lieux choisis. Lancez une nouvelle recherche ou modifiez vos préférences.",
+    "Agenten fortsetter automatisk med de gjenstående kildene. Du trenger ikke starte søket på nytt.": "L’agent poursuit automatiquement les sources restantes. Vous n’avez pas besoin de relancer la recherche.",
+    "Stillingssøket fortsetter selv om søknadsutkastet ikke kunne lages.": "La recherche d’emploi continue même si le brouillon de candidature n’a pas pu être créé.",
+    "OpenAI avviste utkastforespørselen (HTTP {0}). Stillingsfunnene er lagret.": "OpenAI a refusé la demande de brouillon (HTTP {0}). Les offres trouvées sont enregistrées."
   },
   "es": {
     "Økonomi": "Economía",
@@ -1081,7 +1090,10 @@
     "Vent litt før du kontrollerer en ny arbeidsgiver.": "Espera un momento antes de verificar otra empresa.",
     "Kilden kunne ikke kontrolleres. Tidligere status og treff er beholdt.": "No se pudo verificar la fuente. Se conservan su estado y los resultados anteriores.",
     "Tidligere treff utenfor landene og stedene du har valgt nå, er skjult. Søknader og utkast er beholdt.": "Los resultados anteriores fuera de los países y lugares elegidos están ocultos. Se conservan las solicitudes y los borradores.",
-    "Ingen lagrede stillinger passer de valgte landene og stedene. Kjør et nytt søk eller endre jobbønskene.": "Ninguna oferta guardada coincide con los países y lugares elegidos. Inicia otra búsqueda o cambia tus preferencias."
+    "Ingen lagrede stillinger passer de valgte landene og stedene. Kjør et nytt søk eller endre jobbønskene.": "Ninguna oferta guardada coincide con los países y lugares elegidos. Inicia otra búsqueda o cambia tus preferencias.",
+    "Agenten fortsetter automatisk med de gjenstående kildene. Du trenger ikke starte søket på nytt.": "El agente continúa automáticamente con las fuentes restantes. No necesitas reiniciar la búsqueda.",
+    "Stillingssøket fortsetter selv om søknadsutkastet ikke kunne lages.": "La búsqueda de empleo continúa aunque no se haya podido crear el borrador de la candidatura.",
+    "OpenAI avviste utkastforespørselen (HTTP {0}). Stillingsfunnene er lagret.": "OpenAI rechazó la solicitud del borrador (HTTP {0}). Las ofertas encontradas están guardadas."
   },
   "sq": {
     "Økonomi": "Ekonomi",
@@ -1352,6 +1364,9 @@
     "Vent litt før du kontrollerer en ny arbeidsgiver.": "Prit pak përpara se të kontrollosh një punëdhënës tjetër.",
     "Kilden kunne ikke kontrolleres. Tidligere status og treff er beholdt.": "Burimi nuk mund të kontrollohej. Statusi dhe përputhjet e mëparshme ruhen.",
     "Tidligere treff utenfor landene og stedene du har valgt nå, er skjult. Søknader og utkast er beholdt.": "Përputhjet e mëparshme jashtë vendeve dhe zonave të zgjedhura tani janë fshehur. Aplikimet dhe draftet ruhen.",
-    "Ingen lagrede stillinger passer de valgte landene og stedene. Kjør et nytt søk eller endre jobbønskene.": "Asnjë punë e ruajtur nuk përputhet me vendet dhe zonat e zgjedhura. Nis një kërkim të ri ose ndrysho preferencat e punës."
+    "Ingen lagrede stillinger passer de valgte landene og stedene. Kjør et nytt søk eller endre jobbønskene.": "Asnjë punë e ruajtur nuk përputhet me vendet dhe zonat e zgjedhura. Nis një kërkim të ri ose ndrysho preferencat e punës.",
+    "Agenten fortsetter automatisk med de gjenstående kildene. Du trenger ikke starte søket på nytt.": "Agjenti vazhdon automatikisht me burimet e mbetura. Nuk ke nevojë ta rifillosh kërkimin.",
+    "Stillingssøket fortsetter selv om søknadsutkastet ikke kunne lages.": "Kërkimi i punës vazhdon edhe pse drafti i aplikimit nuk u krijua.",
+    "OpenAI avviste utkastforespørselen (HTTP {0}). Stillingsfunnene er lagret.": "OpenAI e refuzoi kërkesën për draft (HTTP {0}). Vendet e gjetura të punës janë ruajtur."
   }
 }

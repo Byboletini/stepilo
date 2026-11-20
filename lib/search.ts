@@ -1,22 +1,34 @@
 import {hasSearchPreferences} from './roles';
 import {canAutoSearch,assertPlanPreferences,requireFeatureAccess} from './billing';
-import {nextSearchTime,searchInterval,searchIsDue} from './search-frequency';
+import {nextSearchTime,searchInterval} from './search-frequency';
 import {database,HttpError} from './server';
 import {profileSchema,type Profile} from './model';
 import {selectedCountryCodes} from './europe';
 import {syncOne as syncNavOne,searchStatus as navStatus,type SearchStatus} from './nav';
 import {syncEurope,readSearchProfile,type SourceCheck} from './europe-search';
 
-type Timing={lastAttemptAt?:string;nextBatchAt?:string;cycleStartedAt?:string;criteria?:string};
-type LastSearch={lastRunAt?:string;navComplete?:boolean;euComplete?:boolean;sources?:SourceCheck[]};
+type Timing={lastAttemptAt?:string;nextBatchAt?:string;cycleStartedAt?:string;criteria?:string;failures?:number};
+type LastSearch={lastRunAt?:string;cycleStartedAt?:string;partial?:boolean;navComplete?:boolean;euComplete?:boolean;sources?:SourceCheck[]};
 async function stored<T>(id:string):Promise<T|null>{const row=await database().prepare('SELECT data FROM sync_state WHERE id=?').bind(id).first<{data:string}>();return row?JSON.parse(row.data):null;}
 async function storedTiming(ownerId:string){return await stored<Timing>('search-timing:'+ownerId)||{};}
 async function criteriaFor(p:Profile){const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([p.preferences.roles,p.preferences.areas,p.preferences.locations,p.preferences.geography,p.preferences.workplace,p.preferences.employment,p.preferences.minMatchScore,p.skills,p.languages,p.experience,p.education,p.headline,p.summary])));return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');}
-function canContinue(timing:Timing){const start=Date.parse(timing.cycleStartedAt||'');return !!timing.nextBatchAt&&Number.isFinite(start)&&start<=Date.now()&&Date.now()-start<72*3600000&&Date.parse(timing.nextBatchAt)<=Date.now();}
+function pendingCycle(timing:Timing){const start=Date.parse(timing.cycleStartedAt||'');return !!timing.nextBatchAt&&Number.isFinite(start)&&start<=Date.now()&&Date.now()-start<72*3600000;}
+function canContinue(timing:Timing){return pendingCycle(timing)&&Date.parse(timing.nextBatchAt!)<=Date.now();}
+const retryDelay=(failures=0)=>Math.min(60,5*2**Math.max(0,Math.min(5,failures)-1))*60000;
+function recoveryTiming(timing:Timing,last:LastSearch|null):Timing{
+ // Recover partial cycles stranded by older deployments without changing preferences.
+ if(!timing.nextBatchAt&&last?.partial&&timing.cycleStartedAt){const anchor=Date.parse(timing.lastAttemptAt||last.lastRunAt||'');if(Number.isFinite(anchor))return {...timing,nextBatchAt:new Date(anchor+retryDelay(timing.failures)).toISOString()};}
+ return timing;
+}
+function nextRegularSearch(p:Profile,timing:Timing,last:LastSearch|null){
+ // Pending retries must not push a daily refresh forward indefinitely.
+ return timing.nextBatchAt&&timing.cycleStartedAt?nextSearchTime(p.preferences.searchIntervalDays,timing.cycleStartedAt):nextSearchTime(p.preferences.searchIntervalDays,last?.lastRunAt,timing.lastAttemptAt);
+}
 async function due(ownerId:string,p:Profile){
  if(!await canAutoSearch(ownerId))return false;
- const [timing,last]=await Promise.all([storedTiming(ownerId),stored<LastSearch>('search:'+ownerId)]);
- return canContinue(timing)&&timing.criteria===await criteriaFor(p)||searchIsDue(p.preferences.searchIntervalDays,last?.lastRunAt,timing.lastAttemptAt);
+ const [rawTiming,last]=await Promise.all([storedTiming(ownerId),stored<LastSearch>('search:'+ownerId)]),timing=recoveryTiming(rawTiming,last);
+ const next=nextRegularSearch(p,timing,last);
+ return canContinue(timing)&&timing.criteria===await criteriaFor(p)||!next||Date.parse(next)<=Date.now();
 }
 async function executeSearch(ownerId:string,scheduled=false){
  const lock='search-lock:'+ownerId,token=crypto.randomUUID();
@@ -25,24 +37,29 @@ async function executeSearch(ownerId:string,scheduled=false){
  try{
   const p=await readSearchProfile(ownerId);await requireFeatureAccess(ownerId);await assertPlanPreferences(ownerId,p);
   if(scheduled&&(!p.preferences.monitoring||!await due(ownerId,p)))return null;
-  const [timing,previous]=await Promise.all([storedTiming(ownerId),stored<LastSearch>('search:'+ownerId)]);
-  const criteria=await criteriaFor(p),continuing=scheduled&&canContinue(timing)&&timing.criteria===criteria;
+  const [rawTiming,previous]=await Promise.all([storedTiming(ownerId),stored<LastSearch>('search:'+ownerId)]),timing=recoveryTiming(rawTiming,previous);
+  const nextRegular=nextRegularSearch(p,timing,previous);
+  const criteria=await criteriaFor(p),continuing=pendingCycle(timing)&&timing.criteria===criteria&&!!nextRegular&&Date.parse(nextRegular)>Date.now();
   const now=new Date().toISOString(),cycleStartedAt=continuing?timing.cycleStartedAt!:now;
-  // Clear the continuation before any writes or external requests. An uncertain
-  // interrupted batch must wait for the regular interval instead of being retried.
-  const attempt:Timing={lastAttemptAt:now,cycleStartedAt,criteria};
+  const prior=continuing&&previous?.partial&&(!previous.cycleStartedAt||previous.cycleStartedAt===cycleStartedAt)?previous:null;
+  // Persist recovery before external reads so an interrupted batch cannot stall
+  // a daily/monthly cycle. Source cursors and completed drafts remain idempotent.
+  const failures=Math.min(6,(continuing?timing.failures||0:0)+1);
+  const attempt:Timing={lastAttemptAt:now,cycleStartedAt,criteria,failures,nextBatchAt:new Date(Date.now()+retryDelay(failures)).toISOString()};
   await database().prepare('INSERT INTO sync_state (id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').bind('search-timing:'+ownerId,JSON.stringify(attempt)).run();
   let nav:SearchStatus|undefined;const sources:SourceCheck[]=[];
-  let navComplete=!selectedCountryCodes(p).includes('NO')||continuing&&previous?.navComplete===true;
-  if(!navComplete){try{nav=await syncNavOne(ownerId);navComplete=nav.upToDate!==false;sources.push({id:'nav',name:'NAV · Norge',status:'ok',matched:nav.matched,checkedAt:nav.lastRunAt||now});}catch(e){sources.push({id:'nav',name:'NAV · Norge',status:'error',matched:0,checkedAt:now,error:e instanceof HttpError?e.message:'NAV kunne ikke oppdateres.'});}}
-  const eu=continuing&&previous?.euComplete?{lastRunAt:now,matched:0,scanned:0,autoDrafts:0,newMatches:0,sources:[] as SourceCheck[],partial:false,remainingQueries:0,draftError:undefined as string|undefined,pushFailed:false}:await syncEurope(ownerId,p,p.preferences.monitoring,Math.max(0,2-(nav?.autoDrafts||0)),!continuing);
+  let navComplete=!selectedCountryCodes(p).includes('NO')||prior?.navComplete===true;
+  if(!navComplete){try{nav=await syncNavOne(ownerId);navComplete=nav.upToDate!==false;sources.push({id:'nav',key:'nav',name:'NAV · Norge',status:'ok',matched:nav.matched,checkedAt:nav.lastRunAt||now});}catch(e){sources.push({id:'nav',key:'nav',name:'NAV · Norge',status:'error',matched:0,checkedAt:now,error:e instanceof HttpError?e.message:'NAV kunne ikke oppdateres.'});}}
+  const eu=prior?.euComplete?{lastRunAt:now,matched:0,scanned:0,autoDrafts:0,newMatches:0,sources:[] as SourceCheck[],partial:false,remainingQueries:0,draftError:undefined as string|undefined,pushFailed:false}:await syncEurope(ownerId,p,p.preferences.monitoring&&!nav?.draftError,Math.max(0,2-(nav?.autoDrafts||0)),!continuing);
   const current=[...sources,...eu.sources];
-  const all=[...new Map([...(continuing?previous?.sources||[]:[]),...current].map(s=>[s.name,s])).values()].slice(-200);
+  const retained=(prior?.sources||[]).filter(old=>old.key||!current.some(s=>s.name===old.name||s.name.startsWith(old.name+' · ')));
+  const all=[...new Map([...retained,...current].map(s=>[s.key||s.name,s])).values()].slice(-200);
   const hasErrors=all.some(s=>s.status==='error'),partial=eu.partial||!navComplete,euComplete=!eu.partial;
-  const nextBatchAt=partial&&!hasErrors&&Date.now()-Date.parse(cycleStartedAt)<72*3600000?new Date(Date.now()+5*60000).toISOString():undefined;
+  const nextFailures=current.length&&current.every(s=>s.status==='error')?failures:0;
+  const nextBatchAt=partial&&Date.now()-Date.parse(cycleStartedAt)<72*3600000?new Date(Date.now()+retryDelay(nextFailures)).toISOString():undefined;
   const status={...eu,partial,navComplete,euComplete,cycleStartedAt,nextBatchAt,matched:eu.matched+(nav?.matched||0),scanned:eu.scanned+(nav?.scanned||0),autoDrafts:eu.autoDrafts+(nav?.autoDrafts||0),newMatches:eu.newMatches+(nav?.newMatches||0),draftError:eu.draftError||nav?.draftError,pushFailed:eu.pushFailed||nav?.pushFailed,sources:all,sourceMode:'europe',upToDate:!partial&&all.length>0&&!hasErrors,warning:hasErrors&&all.some(s=>s.status==='ok')?'Noen kilder kunne ikke oppdateres. Treff fra de andre kildene er lagret. Se kildestatus nedenfor.':undefined,error:all.length>0&&all.every(s=>s.status==='error')?'Stillingskildene kunne ikke oppdateres nå. Tidligere treff er beholdt.':undefined};
   await database().prepare('INSERT INTO sync_state (id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').bind('search:'+ownerId,JSON.stringify(status)).run();
-  await database().prepare('INSERT INTO sync_state (id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').bind('search-timing:'+ownerId,JSON.stringify({...attempt,nextBatchAt})).run();
+  await database().prepare('INSERT INTO sync_state (id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').bind('search-timing:'+ownerId,JSON.stringify({...attempt,failures:nextFailures,nextBatchAt})).run();
   return status;
  }finally{await database().prepare("DELETE FROM sync_state WHERE id=? AND json_extract(data,'$.token')=?").bind(lock,token).run();}
 }
@@ -67,7 +84,7 @@ export async function syncScheduled(){
 export async function searchStatus(ownerId:string){
  const base=await navStatus(ownerId);if(ownerId==='service-status')return base;
  const row=await database().prepare('SELECT data FROM profiles WHERE owner_id=?').bind(ownerId).first<{data:string}>();
- const parsed=row?profileSchema.safeParse(JSON.parse(row.data)):null,p=parsed?.success?parsed.data:null,timing=await storedTiming(ownerId);
- return {...base,schedule:{intervalDays:searchInterval(p?.preferences.searchIntervalDays),lastAttemptAt:timing.lastAttemptAt||null,nextBatchAt:timing.nextBatchAt||null,nextRunAt:p?.preferences.monitoring?nextSearchTime(p.preferences.searchIntervalDays,base.lastSearch?.lastRunAt,timing.lastAttemptAt):null}};
+ const parsed=row?profileSchema.safeParse(JSON.parse(row.data)):null,p=parsed?.success?parsed.data:null,timing=recoveryTiming(await storedTiming(ownerId),base.lastSearch);
+ return {...base,schedule:{intervalDays:searchInterval(p?.preferences.searchIntervalDays),lastAttemptAt:timing.lastAttemptAt||null,nextBatchAt:pendingCycle(timing)?timing.nextBatchAt||null:null,nextRunAt:p?.preferences.monitoring?nextRegularSearch(p,timing,base.lastSearch):null}};
 }
 export async function serviceSearchStatus(){return await stored<{lastChecked:string;updated:number;failed:number;degraded?:number;skipped?:number;pending?:number;sources:string[]}>('europe:service-status');}

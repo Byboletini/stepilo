@@ -1,0 +1,9 @@
+const text=(maxLength:number,minLength=0)=>({type:'string',minLength,maxLength});
+const object=(properties:Record<string,unknown>)=>({type:'object',properties,required:Object.keys(properties),additionalProperties:false});
+const questions={type:'array',items:text(800),maxItems:12};
+const schemas={
+ profile:object({summary:text(5000),skills:text(4000),questions}),
+ writing:object({text:text(12000,1),questions}),
+ letter:object({letter:text(12000,50),cvSummary:text(5000),questions,fit:{type:'array',maxItems:10,items:object({requirement:text(500),evidence:text(1200)})}}),
+};
+export function generationFormat(action:keyof typeof schemas){return {type:'json_schema',name:'stepilo_'+action,strict:true,schema:schemas[action]};}

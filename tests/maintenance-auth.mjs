@@ -4,15 +4,16 @@ globalThis.__maintenanceUser=null;globalThis.__maintenanceCalls=0;
 const b=await build({stdin:{contents:"export * as route from './app/api/maintenance/jobs/route';export * as mcp from './app/mcp/route';",resolveDir:process.cwd(),loader:'ts'},bundle:true,format:'esm',platform:'node',write:false,logLevel:'silent',plugins:[{name:'boundaries',setup(b){
  b.onResolve({filter:/^cloudflare:workers$/},()=>({path:'env',namespace:'test'}));
  b.onResolve({filter:/^@\/app\/chatgpt-auth$/},()=>({path:'auth',namespace:'test'}));
+ b.onResolve({filter:/^@\/lib\/world-catalog$/},()=>({path:'world',namespace:'test'}));
  b.onResolve({filter:/^@\/lib\/search$/},()=>({path:'search',namespace:'test'}));
- b.onLoad({filter:/.*/,namespace:'test'},a=>({loader:'js',contents:a.path==='env'?"export const env={APP_OPERATOR_USER_ID:'operator'};":a.path==='auth'?'export async function getChatGPTUser(){return globalThis.__maintenanceUser;}':"export async function syncScheduled(){globalThis.__maintenanceCalls++;return {updated:1,lastChecked:'2026-11-13T23:00:00Z'};}export async function searchStatus(){return {source:null};}export async function serviceSearchStatus(){return {lastChecked:'2026-11-13T23:00:00Z'};}"}));
+ b.onLoad({filter:/.*/,namespace:'test'},a=>({loader:'js',contents:a.path==='env'?"export const env={APP_OPERATOR_USER_ID:'operator'};":a.path==='world'?"export async function worldCatalog(){return {summary:{countriesWithJobs:69,totalJobs:181}}} export async function worldCatalogMaintenance(){return {checked:2,failed:0}}":a.path==='auth'?'export async function getChatGPTUser(){return globalThis.__maintenanceUser;}':"export async function syncScheduled(){globalThis.__maintenanceCalls++;return {updated:1,lastChecked:'2026-11-13T23:00:00Z'};}export async function searchStatus(){return {source:null};}export async function serviceSearchStatus(){return {lastChecked:'2026-11-13T23:00:00Z'};}"}));
  }}]});
 const app=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0].text).toString('base64'));
 const post=(origin,extra={})=>new Request('https://app.test/api/maintenance/jobs',{method:'POST',headers:{'Content-Type':'application/json',...(origin?{Origin:origin}:{}),...extra},body:'{}'});
 assert.equal((await app.route.GET()).status,401);assert.equal((await app.route.POST(post())).status,401);
 assert.equal((await app.route.POST(post(undefined,{'OAI-Sites-Authorization':'Bearer forged'}))).status,401);
 const rpc=method=>new Request('https://app.test/mcp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params:{name:'refresh_jobs',arguments:{}}})});
-assert.equal((await (await app.mcp.POST(rpc('tools/list'))).json()).result.tools.length,2);
+assert.equal((await (await app.mcp.POST(rpc('tools/list'))).json()).result.tools.length,4);
 assert.equal((await (await app.mcp.POST(rpc('tools/call'))).json()).result.isError,true);
 assert.equal(globalThis.__maintenanceCalls,0,'anonymous or token-shaped headers never trigger updates');
 globalThis.__maintenanceUser={userId:'ordinary',email:'ordinary@example.test'};

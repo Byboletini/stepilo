@@ -6,6 +6,7 @@ import {profileSchema,type Profile} from './model';
 import {selectedCountryCodes} from './europe';
 import {syncOne as syncNavOne,searchStatus as navStatus,type SearchStatus} from './nav';
 import {syncEurope,readSearchProfile,type SourceCheck} from './europe-search';
+import {sourceIssues} from './source-health';
 
 type Timing={lastAttemptAt?:string;nextBatchAt?:string;cycleStartedAt?:string;criteria?:string;failures?:number};
 type LastSearch={lastRunAt?:string;cycleStartedAt?:string;partial?:boolean;navComplete?:boolean;euComplete?:boolean;sources?:SourceCheck[]};
@@ -87,4 +88,12 @@ export async function searchStatus(ownerId:string){
  const parsed=row?profileSchema.safeParse(JSON.parse(row.data)):null,p=parsed?.success?parsed.data:null,timing=recoveryTiming(await storedTiming(ownerId),base.lastSearch);
  return {...base,schedule:{intervalDays:searchInterval(p?.preferences.searchIntervalDays),lastAttemptAt:timing.lastAttemptAt||null,nextBatchAt:pendingCycle(timing)?timing.nextBatchAt||null:null,nextRunAt:p?.preferences.monitoring?nextRegularSearch(p,timing,base.lastSearch):null}};
 }
-export async function serviceSearchStatus(){return await stored<{lastChecked:string;updated:number;failed:number;degraded?:number;skipped?:number;pending?:number;sources:string[]}>('europe:service-status');}
+export async function serviceSearchStatus(){
+ const report=await stored<{lastChecked:string;updated:number;failed:number;degraded?:number;skipped?:number;pending?:number;sources:string[]}>('europe:service-status');
+ if(!report)return null;
+ // Read source checks only, never profiles, job text or credentials. Older reports
+ // can be diagnosed without rerunning a potentially draft-generating write.
+ const rows=await database().prepare("SELECT json_extract(data,'$.sources') AS sources FROM sync_state WHERE id LIKE 'search:%' AND json_extract(data,'$.lastRunAt')>=? ORDER BY json_extract(data,'$.lastRunAt') DESC LIMIT 100").bind(new Date(Date.now()-72*3600000).toISOString()).all<{sources:string|null}>();
+ const checks=rows.results.flatMap(row=>{try{return row.sources?JSON.parse(row.sources):[];}catch{return [];}});
+ return {...report,sourceIssues:sourceIssues(checks)};
+}

@@ -1,0 +1,25 @@
+'use client';
+import {useEffect,useState,useRef} from 'react';
+import {Globe2,RefreshCw,ExternalLink,LoaderCircle} from 'lucide-react';
+import {useI18n} from './i18n';
+import type {WorldCatalogResponse,WorldCatalogSummary} from '@/lib/world-catalog-types';
+
+export default function WorldJobs({country,onSummary}:{country:string;onSummary:(summary:WorldCatalogSummary)=>void}){
+ const i18n=useI18n(),[data,setData]=useState<WorldCatalogResponse|null>(null),[loading,setLoading]=useState(true),[refreshing,setRefreshing]=useState(false),[error,setError]=useState(''),[query,setQuery]=useState('');const refreshAbort=useRef<AbortController|null>(null),currentCountry=useRef(country);currentCountry.current=country;
+ async function load(signal?:AbortSignal){const response=await fetch('/api/world/catalog?country='+encodeURIComponent(country),{signal});const value=await response.json() as WorldCatalogResponse&{error?:string};if(!response.ok||!Array.isArray(value.summary?.countries)||!Array.isArray(value.jobs)||value.country!==country)throw Error(value.error||'Verdensutvalget kunne ikke lastes.');if(!signal?.aborted&&currentCountry.current===country){setData(value);onSummary(value.summary);}}
+ useEffect(()=>{const controller=new AbortController();refreshAbort.current?.abort();setRefreshing(false);setLoading(true);setError('');setData(null);setQuery('');void load(controller.signal).catch(error=>{if(!controller.signal.aborted)setError((error as Error).message);}).finally(()=>{if(!controller.signal.aborted)setLoading(false);});return()=>controller.abort();},[country]);
+ useEffect(()=>()=>refreshAbort.current?.abort(),[]);
+ async function refresh(){if(refreshing)return;const controller=new AbortController();refreshAbort.current=controller;setRefreshing(true);setError('');try{const r=await fetch('/api/world/catalog/refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'refresh'}),signal:controller.signal});const value=await r.json() as {summary?:WorldCatalogSummary;error?:string};if(!r.ok)throw Error(value.error||'Verdensutvalget kunne ikke oppdateres.');if(value.summary)onSummary(value.summary);await load(controller.signal);}catch(error){if(!controller.signal.aborted)setError((error as Error).message);}finally{if(!controller.signal.aborted)setRefreshing(false);}}
+ const jobs=data?.jobs.filter(j=>[j.title,j.company,j.city,j.excerpt].join(' ').toLocaleLowerCase().includes(query.toLocaleLowerCase()))||[];
+ return <section className="panel world-catalog" id="world-catalog" aria-label={i18n.t('Stillinger i verdensutvalget')}>
+  <div className="section-heading"><div><h3><Globe2 size={20}/>{i18n.t('Reelle stillinger i verdensutvalget')}</h3><p>{i18n.t('Utvalg fra arbeidsgivernes offentlige stillingslister. Alle yrker vises her. Dine personlige matcher følger CV-en og jobbønskene dine.')}</p></div>{data&&<span className="pill green">{i18n.t('{0} land med annonser',data.summary.countriesWithJobs)}</span>}</div>
+  <div className="world-catalog-toolbar"><h4>{i18n.country(country,country)}</h4>{data&&<span>{i18n.t('{0} kontrollerte annonser i utvalget',data.jobs.length)}</span>}{data?.summary.canRefresh&&<button type="button" className="button secondary compact" disabled={refreshing||loading} onClick={refresh}>{refreshing?<LoaderCircle size={16} className="spin"/>:<RefreshCw size={16}/>} {i18n.t(refreshing?'Kontrollerer kilder …':'Oppdater verdensutvalget')}</button>}</div>
+  {loading&&<p role="status">{i18n.t('Henter kontrollerte annonser …')}</p>}
+  {error&&<p className="inline-note search-error" role="alert">{i18n.t(error)}</p>}
+  {!loading&&data&&<><label className="field world-catalog-filter"><span>{i18n.t('Finn i utvalget')}</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={i18n.t('Stilling, arbeidsgiver eller sted')}/></label>
+   <div className="world-job-grid">{jobs.map(job=><article className="world-job-card" key={job.id}><span className="pill neutral">{job.company}</span><h4>{job.title}</h4><p className="small muted">{[job.city,i18n.country(job.country,job.country),job.employmentType].filter(Boolean).join(' · ')}</p>{job.excerpt&&<p className="world-job-excerpt">{job.excerpt}</p>}<p className="small muted">{i18n.t('Kontrollert {0}',i18n.date(job.checkedAt,{dateStyle:'short',timeStyle:'short'}))}</p><a className="button secondary compact" href={'/api/world/catalog/open?country='+encodeURIComponent(country)+'&job='+encodeURIComponent(job.id)} target="_blank" rel="noopener noreferrer">{i18n.t('Åpne annonse')}<ExternalLink size={15}/></a></article>)}</div>
+   {!jobs.length&&<p className="inline-note">{i18n.t(data.jobs.length?'Ingen annonser i utvalget passer dette søket.':'Ingen lokale annonser er bekreftet i det oppdaterte utvalget ennå.')}</p>}
+   <p className="small muted">{i18n.t('Dette er et kontrollert utvalg, ikke hele jobbmarkedet. Velg et land i oversikten for å åpne annonsene. Arbeidssted og tilgjengelighet kontrolleres på nytt når du åpner en annonse.')}</p>
+  </>}
+ </section>;
+}

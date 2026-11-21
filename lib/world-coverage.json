@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-13T23:23:57.405Z",
+  "checkedAt": "2026-11-21T14:25:16.335653Z",
   "boards": 24,
   "countries": [
     {
@@ -8,9 +8,7 @@
     },
     {
       "code": "AL",
-      "observedBoards": [
-        "smartrecruiters:BoschGroup"
-      ]
+      "observedBoards": []
     },
     {
       "code": "DZ",
@@ -43,9 +41,7 @@
     {
       "code": "AR",
       "observedBoards": [
-        "smartrecruiters:AccorHotel",
-        "smartrecruiters:SGS",
-        "smartrecruiters:SyngentaGroup"
+        "smartrecruiters:AccorHotel"
       ]
     },
     {
@@ -65,14 +61,7 @@
     {
       "code": "AU",
       "observedBoards": [
-        "smartrecruiters:TurnerTownsend",
-        "smartrecruiters:AECOM2",
-        "smartrecruiters:Experian",
-        "smartrecruiters:ServiceNow",
-        "greenhouse:stripe",
-        "lever:spotify",
-        "greenhouse:airbnb",
-        "ashby:notion"
+        "smartrecruiters:TurnerTownsend"
       ]
     },
     {
@@ -98,13 +87,7 @@
     {
       "code": "BE",
       "observedBoards": [
-        "smartrecruiters:JYSK",
-        "smartrecruiters:HMGroup",
-        "smartrecruiters:SGS",
-        "smartrecruiters:Securitas",
-        "smartrecruiters:SopraSteria1",
-        "smartrecruiters:ServiceNow",
-        "greenhouse:stripe"
+        "smartrecruiters:JYSK"
       ]
     },
     {
@@ -144,19 +127,7 @@
     {
       "code": "BR",
       "observedBoards": [
-        "smartrecruiters:AccorHotel",
-        "smartrecruiters:HMGroup",
-        "smartrecruiters:BoschGroup",
-        "smartrecruiters:SGS",
-        "smartrecruiters:TurnerTownsend",
-        "smartrecruiters:VeoliaEnvironnementSA",
-        "smartrecruiters:SyngentaGroup",
-        "smartrecruiters:Experian",
-        "smartrecruiters:ServiceNow",
-        "smartrecruiters:Wise",
-        "greenhouse:stripe",
-        "lever:spotify",
-        "greenhouse:airbnb"
+        "smartrecruiters:AccorHotel"
       ]
     },
     {
@@ -166,8 +137,7 @@
     {
       "code": "BG",
       "observedBoards": [
-        "smartrecruiters:SGS",
-        "smartrecruiters:Experian"
+        "smartrecruiters:SGS"
       ]
     },
     {
@@ -181,19 +151,7 @@
     {
       "code": "CA",
       "observedBoards": [
-        "smartrecruiters:AccorHotel",
-        "smartrecruiters:HMGroup",
-        "smartrecruiters:SGS",
-        "smartrecruiters:TurnerTownsend",
-        "smartrecruiters:VeoliaEnvironnementSA",
-        "smartrecruiters:SyngentaGroup",
-        "smartrecruiters:AECOM2",
-        "smartrecruiters:SopraSteria1",
-        "smartrecruiters:ServiceNow",
-        "greenhouse:stripe",
-        "lever:spotify",
-        "greenhouse:airbnb",
-        "ashby:ramp"
+        "smartrecruiters:AccorHotel"
       ]
     },
     {
@@ -203,8 +161,7 @@
     {
       "code": "CL",
       "observedBoards": [
-        "smartrecruiters:SGS",
-        "smartrecruiters:Experian"
+        "smartrecruiters:SGS"
       ]
     },
     {
@@ -214,10 +171,7 @@
     {
       "code": "CO",
       "observedBoards": [
-        "smartrecruiters:SGS",
-        "smartrecruiters:VeoliaEnvironnementSA",
-        "smartrecruiters:AECOM2",
-        "lever:spotify"
+        "smartrecruiters:SGS"
       ]
     },
     {
@@ -241,8 +195,7 @@
     {
       "code": "DK",
       "observedBoards": [
-        "smartrecruiters:JYSK",
-        "smartrecruiters:HMGroup"
+        "smartrecruiters:JYSK"
       ]
     },
     {
@@ -256,10 +209,7 @@
     {
       "code": "AE",
       "observedBoards": [
-        "smartrecruiters:AccorHotel",
-        "smartrecruiters:TurnerTownsend",
-        "smartrecruiters:AECOM2",
-        "lever:spotify"
+        "smartrecruiters:AccorHotel"
       ]
     },
     {
@@ -319,8 +269,7 @@
     {
       "code": "EE",
       "observedBoards": [
-        "smartrecruiters:BoschGroup",
-        "smartrecruiters:Wise"
+        "smartrecruiters:BoschGroup"
       ]
     },
     {
@@ -342,9 +291,7 @@
     {
       "code": "PH",
       "observedBoards": [
-        "smartrecruiters:SGS",
-        "smartrecruiters:VeoliaEnvironnementSA",
-        "smartrecruiters:SyngentaGroup"
+        "smartrecruiters:SGS"
       ]
     },
     {
@@ -356,21 +303,7 @@
     {
       "code": "FR",
       "observedBoards": [
-        "smartrecruiters:SwissMedicalNetwork1",
-        "smartrecruiters:JYSK",
-        "smartrecruiters:AccorHotel",
-        "smartrecruiters:HMGroup",
-        "smartrecruiters:BoschGroup",
-        "smartrecruiters:SGS",
-        "smartrecruiters:Eurofins",
-        "smartrecruiters:TurnerTownsend",
-        "smartrecruiters:VeoliaEnvironnementSA",
-        "smartrecruiters:SyngentaGroup",
-        "smartrecruiters:SopraSteria1",
-        "greenhouse:stripe",
-        "lever:spotify",
-        "greenhouse:airbnb",
-        "ashby:notion"
+        "smartrecruiters:JYSK"
       ]
     },
     {
@@ -452,8 +385,7 @@
     {
       "code": "GR",
       "observedBoards": [
-        "smartrecruiters:JYSK",
-        "smartrecruiters:HMGroup"
+        "smartrecruiters:JYSK"
       ]
     },
     {
@@ -469,29 +401,13 @@
     {
       "code": "IN",
       "observedBoards": [
-        "smartrecruiters:AccorHotel",
-        "smartrecruiters:BoschGroup",
-        "smartrecruiters:SGS",
-        "smartrecruiters:Eurofins",
-        "smartrecruiters:SyngentaGroup",
-        "smartrecruiters:AECOM2",
-        "smartrecruiters:SopraSteria1",
-        "smartrecruiters:Experian",
-        "smartrecruiters:ServiceNow",
-        "smartrecruiters:Wise",
-        "greenhouse:stripe",
-        "lever:spotify",
-        "greenhouse:airbnb",
-        "ashby:notion"
+        "smartrecruiters:AccorHotel"
       ]
     },
     {
       "code": "ID",
       "observedBoards": [
-        "smartrecruiters:AccorHotel",
-        "smartrecruiters:TurnerTownsend",
-        "smartrecruiters:SyngentaGroup",
-        "lever:spotify"
+        "smartrecruiters:AccorHotel"
       ]
     },
     {
@@ -505,16 +421,7 @@
     {
       "code": "IE",
       "observedBoards": [
-        "smartrecruiters:JYSK",
-        "smartrecruiters:SGS",
-        "smartrecruiters:Eurofins",
-        "smartrecruiters:VeoliaEnvironnementSA",
-        "smartrecruiters:Securitas",
-        "smartrecruiters:AECOM2",
-        "smartrecruiters:ServiceNow",
-        "greenhouse:stripe",
-        "greenhouse:airbnb",
-        "ashby:notion"
+        "smartrecruiters:JYSK"
       ]
     },
     {
@@ -524,21 +431,13 @@
     {
       "code": "IL",
       "observedBoards": [
-        "smartrecruiters:ServiceNow",
-        "greenhouse:stripe"
+        "smartrecruiters:ServiceNow"
       ]
     },
     {
       "code": "IT",
       "observedBoards": [
-        "smartrecruiters:JYSK",
-        "smartrecruiters:AccorHotel",
-        "smartrecruiters:BoschGroup",
-        "smartrecruiters:AECOM2",
-        "smartrecruiters:SopraSteria1",
-        "smartrecruiters:Experian",
-        "smartrecruiters:ServiceNow",
-        "greenhouse:airbnb"
+        "smartrecruiters:JYSK"
       ]
     },
     {
@@ -548,15 +447,7 @@
     {
       "code": "JP",
       "observedBoards": [
-        "smartrecruiters:SGS",
-        "smartrecruiters:TurnerTownsend",
-        "smartrecruiters:ServiceNow",
-        "smartrecruiters:Wise",
-        "greenhouse:stripe",
-        "greenhouse:cloudflare",
-        "lever:spotify",
-        "greenhouse:airbnb",
-        "ashby:notion"
+        "smartrecruiters:SGS"
       ]
     },
     {
@@ -602,8 +493,7 @@
     {
       "code": "CN",
       "observedBoards": [
-        "smartrecruiters:BoschGroup",
-        "greenhouse:airbnb"
+        "smartrecruiters:BoschGroup"
       ]
     },
     {
@@ -680,22 +570,16 @@
     },
     {
       "code": "LI",
-      "observedBoards": [
-        "smartrecruiters:BoschGroup"
-      ]
+      "observedBoards": []
     },
     {
       "code": "LT",
-      "observedBoards": [
-        "smartrecruiters:SGS"
-      ]
+      "observedBoards": []
     },
     {
       "code": "LU",
       "observedBoards": [
-        "smartrecruiters:Swissquote",
-        "smartrecruiters:VeoliaEnvironnementSA",
-        "greenhouse:stripe"
+        "smartrecruiters:Swissquote"
       ]
     },
     {
@@ -713,10 +597,7 @@
     {
       "code": "MY",
       "observedBoards": [
-        "smartrecruiters:HMGroup",
-        "smartrecruiters:TurnerTownsend",
-        "smartrecruiters:AECOM2",
-        "smartrecruiters:Experian"
+        "smartrecruiters:HMGroup"
       ]
     },
     {
@@ -766,14 +647,7 @@
     {
       "code": "MX",
       "observedBoards": [
-        "smartrecruiters:AccorHotel",
-        "smartrecruiters:BoschGroup",
-        "smartrecruiters:SGS",
-        "smartrecruiters:SyngentaGroup",
-        "smartrecruiters:AECOM2",
-        "smartrecruiters:ServiceNow",
-        "greenhouse:stripe",
-        "greenhouse:airbnb"
+        "smartrecruiters:AccorHotel"
       ]
     },
     {
@@ -821,15 +695,7 @@
     {
       "code": "NL",
       "observedBoards": [
-        "smartrecruiters:JYSK",
-        "smartrecruiters:HMGroup",
-        "smartrecruiters:BoschGroup",
-        "smartrecruiters:SGS",
-        "smartrecruiters:Securitas",
-        "smartrecruiters:SyngentaGroup",
-        "smartrecruiters:SopraSteria1",
-        "smartrecruiters:ServiceNow",
-        "greenhouse:airbnb"
+        "smartrecruiters:JYSK"
       ]
     },
     {
@@ -838,9 +704,7 @@
     },
     {
       "code": "NZ",
-      "observedBoards": [
-        "greenhouse:stripe"
-      ]
+      "observedBoards": []
     },
     {
       "code": "NI",
@@ -879,10 +743,7 @@
     {
       "code": "NO",
       "observedBoards": [
-        "smartrecruiters:JYSK",
-        "smartrecruiters:AccorHotel",
-        "smartrecruiters:Securitas",
-        "smartrecruiters:SopraSteria1"
+        "smartrecruiters:JYSK"
       ]
     },
     {
@@ -918,9 +779,7 @@
     {
       "code": "PE",
       "observedBoards": [
-        "smartrecruiters:AccorHotel",
-        "smartrecruiters:SGS",
-        "smartrecruiters:AECOM2"
+        "smartrecruiters:AccorHotel"
       ]
     },
     {
@@ -930,24 +789,13 @@
     {
       "code": "PL",
       "observedBoards": [
-        "smartrecruiters:JYSK",
-        "smartrecruiters:HMGroup",
-        "smartrecruiters:Eurofins",
-        "smartrecruiters:TurnerTownsend",
-        "smartrecruiters:Securitas",
-        "smartrecruiters:SopraSteria1",
-        "smartrecruiters:SGS"
+        "smartrecruiters:JYSK"
       ]
     },
     {
       "code": "PT",
       "observedBoards": [
-        "smartrecruiters:JYSK",
-        "smartrecruiters:AccorHotel",
-        "smartrecruiters:BoschGroup",
-        "smartrecruiters:SGS",
-        "smartrecruiters:VeoliaEnvironnementSA",
-        "greenhouse:cloudflare"
+        "smartrecruiters:JYSK"
       ]
     },
     {
@@ -965,12 +813,7 @@
     {
       "code": "RO",
       "observedBoards": [
-        "smartrecruiters:Swissquote",
-        "smartrecruiters:JYSK",
-        "smartrecruiters:HMGroup",
-        "smartrecruiters:BoschGroup",
-        "smartrecruiters:SopraSteria1",
-        "greenhouse:stripe"
+        "smartrecruiters:Swissquote"
       ]
     },
     {
@@ -1042,15 +885,7 @@
     {
       "code": "SG",
       "observedBoards": [
-        "smartrecruiters:Swissquote",
-        "smartrecruiters:Eurofins",
-        "smartrecruiters:ServiceNow",
-        "smartrecruiters:Wise",
-        "greenhouse:stripe",
-        "greenhouse:cloudflare",
-        "lever:spotify",
-        "greenhouse:airbnb",
-        "ashby:notion"
+        "smartrecruiters:Swissquote"
       ]
     },
     {
@@ -1076,18 +911,7 @@
     {
       "code": "ES",
       "observedBoards": [
-        "smartrecruiters:JYSK",
-        "smartrecruiters:HMGroup",
-        "smartrecruiters:SGS",
-        "smartrecruiters:Eurofins",
-        "smartrecruiters:TurnerTownsend",
-        "smartrecruiters:VeoliaEnvironnementSA",
-        "smartrecruiters:SyngentaGroup",
-        "smartrecruiters:AECOM2",
-        "smartrecruiters:SopraSteria1",
-        "smartrecruiters:ServiceNow",
-        "greenhouse:stripe",
-        "greenhouse:airbnb"
+        "smartrecruiters:JYSK"
       ]
     },
     {
@@ -1109,25 +933,7 @@
     {
       "code": "GB",
       "observedBoards": [
-        "smartrecruiters:Swissquote",
-        "smartrecruiters:JYSK",
-        "smartrecruiters:AccorHotel",
-        "smartrecruiters:HMGroup",
-        "smartrecruiters:BoschGroup",
-        "smartrecruiters:SGS",
-        "smartrecruiters:Eurofins",
-        "smartrecruiters:TurnerTownsend",
-        "smartrecruiters:Securitas",
-        "smartrecruiters:SyngentaGroup",
-        "smartrecruiters:AECOM2",
-        "smartrecruiters:Experian",
-        "smartrecruiters:ServiceNow",
-        "smartrecruiters:Wise",
-        "greenhouse:stripe",
-        "lever:spotify",
-        "greenhouse:airbnb",
-        "ashby:ramp",
-        "ashby:notion"
+        "smartrecruiters:Swissquote"
       ]
     },
     {
@@ -1145,29 +951,13 @@
     {
       "code": "CH",
       "observedBoards": [
-        "smartrecruiters:Swissquote",
-        "smartrecruiters:CERN",
-        "smartrecruiters:SwissMedicalNetwork1",
-        "smartrecruiters:JYSK",
-        "smartrecruiters:HMGroup",
-        "smartrecruiters:BoschGroup",
-        "smartrecruiters:Eurofins",
-        "smartrecruiters:VeoliaEnvironnementSA",
-        "smartrecruiters:Securitas",
-        "smartrecruiters:SyngentaGroup",
-        "smartrecruiters:ServiceNow"
+        "smartrecruiters:Swissquote"
       ]
     },
     {
       "code": "SE",
       "observedBoards": [
-        "smartrecruiters:JYSK",
-        "smartrecruiters:HMGroup",
-        "smartrecruiters:Securitas",
-        "smartrecruiters:AECOM2",
-        "smartrecruiters:SopraSteria1",
-        "smartrecruiters:ServiceNow",
-        "lever:spotify"
+        "smartrecruiters:JYSK"
       ]
     },
     {
@@ -1177,8 +967,7 @@
     {
       "code": "ZA",
       "observedBoards": [
-        "smartrecruiters:SGS",
-        "smartrecruiters:SyngentaGroup"
+        "smartrecruiters:SGS"
       ]
     },
     {
@@ -1188,10 +977,7 @@
     {
       "code": "KR",
       "observedBoards": [
-        "smartrecruiters:SGS",
-        "smartrecruiters:ServiceNow",
-        "greenhouse:airbnb",
-        "ashby:notion"
+        "smartrecruiters:SGS"
       ]
     },
     {
@@ -1204,10 +990,7 @@
     },
     {
       "code": "TW",
-      "observedBoards": [
-        "greenhouse:stripe",
-        "lever:spotify"
-      ]
+      "observedBoards": []
     },
     {
       "code": "TZ",
@@ -1216,11 +999,7 @@
     {
       "code": "TH",
       "observedBoards": [
-        "smartrecruiters:BoschGroup",
-        "smartrecruiters:VeoliaEnvironnementSA",
-        "smartrecruiters:SyngentaGroup",
-        "smartrecruiters:ServiceNow",
-        "greenhouse:airbnb"
+        "smartrecruiters:BoschGroup"
       ]
     },
     {
@@ -1246,9 +1025,7 @@
     {
       "code": "CZ",
       "observedBoards": [
-        "smartrecruiters:JYSK",
-        "smartrecruiters:HMGroup",
-        "smartrecruiters:BoschGroup"
+        "smartrecruiters:JYSK"
       ]
     },
     {
@@ -1276,19 +1053,7 @@
     {
       "code": "DE",
       "observedBoards": [
-        "smartrecruiters:JYSK",
-        "smartrecruiters:AccorHotel",
-        "smartrecruiters:HMGroup",
-        "smartrecruiters:BoschGroup",
-        "smartrecruiters:Eurofins",
-        "smartrecruiters:Securitas",
-        "smartrecruiters:SopraSteria1",
-        "smartrecruiters:Experian",
-        "smartrecruiters:ServiceNow",
-        "greenhouse:stripe",
-        "lever:spotify",
-        "greenhouse:airbnb",
-        "ashby:notion"
+        "smartrecruiters:JYSK"
       ]
     },
     {
@@ -1304,11 +1069,7 @@
     {
       "code": "HU",
       "observedBoards": [
-        "smartrecruiters:JYSK",
-        "smartrecruiters:HMGroup",
-        "smartrecruiters:BoschGroup",
-        "smartrecruiters:SyngentaGroup",
-        "smartrecruiters:Wise"
+        "smartrecruiters:JYSK"
       ]
     },
     {
@@ -1320,23 +1081,7 @@
     {
       "code": "US",
       "observedBoards": [
-        "smartrecruiters:AccorHotel",
-        "smartrecruiters:HMGroup",
-        "smartrecruiters:BoschGroup",
-        "smartrecruiters:SGS",
-        "smartrecruiters:Eurofins",
-        "smartrecruiters:TurnerTownsend",
-        "smartrecruiters:VeoliaEnvironnementSA",
-        "smartrecruiters:SyngentaGroup",
-        "smartrecruiters:AECOM2",
-        "smartrecruiters:Experian",
-        "smartrecruiters:ServiceNow",
-        "smartrecruiters:Wise",
-        "greenhouse:stripe",
-        "lever:spotify",
-        "greenhouse:airbnb",
-        "ashby:ramp",
-        "ashby:notion"
+        "smartrecruiters:AccorHotel"
       ]
     },
     {
@@ -1366,9 +1111,7 @@
     {
       "code": "VN",
       "observedBoards": [
-        "smartrecruiters:HMGroup",
-        "smartrecruiters:BoschGroup",
-        "greenhouse:airbnb"
+        "smartrecruiters:HMGroup"
       ]
     },
     {
@@ -1390,8 +1133,7 @@
     {
       "code": "AT",
       "observedBoards": [
-        "smartrecruiters:BoschGroup",
-        "smartrecruiters:Securitas"
+        "smartrecruiters:BoschGroup"
       ]
     },
     {
@@ -1399,16 +1141,33 @@
       "observedBoards": []
     }
   ],
-  "failures": [],
+  "failures": [
+    {
+      "country": "AL",
+      "reason": "No reliable onsite/hybrid evidence in the audit"
+    },
+    {
+      "country": "LI",
+      "reason": "No reliable onsite/hybrid evidence in the audit"
+    },
+    {
+      "country": "LT",
+      "reason": "No reliable onsite/hybrid evidence in the audit"
+    },
+    {
+      "country": "NZ",
+      "reason": "No reliable onsite/hybrid evidence in the audit"
+    },
+    {
+      "country": "TW",
+      "reason": "No reliable onsite/hybrid evidence in the audit"
+    }
+  ],
   "sample": true,
   "samples": [
     {
-      "checkedAt": "2026-11-13T22:55:48.551Z",
-      "type": "Targeted European country probes"
-    },
-    {
-      "checkedAt": "2026-11-13T23:23:57.405Z",
-      "type": "Global public inventory sample"
+      "checkedAt": "2026-11-21T14:25:16.335653Z",
+      "type": "Verified current public onsite/hybrid postings with canonical job URLs"
     }
   ]
 }

@@ -1,0 +1,10 @@
+import {build} from 'esbuild';
+import assert from 'node:assert/strict';
+const b=await build({entryPoints:['lib/source-health.ts'],bundle:true,platform:'node',format:'esm',write:false});
+const {sourceIssues}=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0].text).toString('base64'));
+const check=(id,error,checkedAt='2026-11-21T10:00:00Z')=>({id,status:'error',error,checkedAt,name:'Private custom role',ownerId:'private-owner'});
+assert.deepEqual(sourceIssues(null),[]);
+const result=sourceIssues([check('himalayas','Kilden er utilgjengelig akkurat nå (HTTP 400).'),check('himalayas','HTTP 400','2026-11-21T11:00:00Z'),check('employer','Kilden svarte i et ukjent format.'),check('nav','NAV svarte ikke i tide.'),check('jobtech','Kilden har nådd en forespørselsgrense.'),check('unknown','private-error')]);
+assert.equal(result.length,4);assert.deepEqual(result[0],{source:'himalayas',reason:'http',httpStatus:400,checkedAt:'2026-11-21T11:00:00.000Z'});
+assert.equal(JSON.stringify(result).includes('Private'),false);assert.equal(JSON.stringify(result).includes('private'),false);
+console.log('PASS: source diagnostics classify and deduplicate failures without returning owner IDs, role queries or raw errors.');

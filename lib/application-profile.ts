@@ -1,0 +1,108 @@
+import {z} from 'zod';
+import {countryCode,countryLabel,selectedCountryCodes,worldCountries} from './europe';
+import type {Job,Profile} from './model';
+import type {FormAnswers,FormQuestion} from './recruitee';
+
+const country=z.string().refine(v=>v===''||worldCountries.some(c=>c.code===v),'Velg et land fra listen.');
+export const applicationProfileSchema=z.object({
+ residenceCountry:country.default(''),
+ workRights:z.array(z.object({country:country.refine(Boolean),authorized:z.enum(['yes','no','']).default(''),sponsorship:z.enum(['yes','no','']).default('')})).max(252).default([]),
+ relocation:z.enum(['yes','no','discuss','']).default(''),
+ availability:z.enum(['immediate','date','notice','discuss','']).default(''),
+ startDate:z.string().max(10).refine(v=>!v||/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v,'Velg en gyldig dato.').default(''),
+ noticePeriod:z.string().trim().max(200).default(''),
+ salaryMode:z.enum(['discuss','provide','']).default(''),
+ salaryExpectation:z.string().trim().max(300).default(''),
+ futureRecruitment:z.enum(['no','ask','']).default(''),
+ genderDisclosure:z.enum(['decline','ask','']).default(''),
+ reviewedAt:z.string().datetime().optional(),
+}).superRefine((v,ctx)=>{if(new Set(v.workRights.map(r=>r.country)).size!==v.workRights.length)ctx.addIssue({code:'custom',path:['workRights'],message:'Hvert land kan bare ha ett sett med svar.'});});
+export type ApplicationProfile=z.infer<typeof applicationProfileSchema>;
+export const emptyApplicationProfile=()=>applicationProfileSchema.parse({});
+
+// Only explicit, unambiguous country data may determine legal screening answers.
+export function applicationCountries(job:Job){
+ const codes=[...new Set((job.workLocations||[]).map(l=>countryCode(l.country||'')).filter(Boolean))];
+ if(codes.length)return codes;
+ if(job.remote)return [];
+ const last=job.location.split(/[,;·]/).at(-1)?.trim()||'';
+ return countryCode(last)?[countryCode(last)]:[];
+}
+export function applicationReadiness(profile:Profile,job?:Job){
+ const p=profile.applicationProfile,missing:string[]=[];
+ if(!profile.name.trim())missing.push('Navn');
+ if(!profile.email.trim())missing.push('E-post');
+ if(!profile.phone.trim())missing.push('Telefon');
+ if(!profile.location.trim())missing.push('Bosted');
+ if(!profile.experience.some(e=>e.title.trim()&&e.organization.trim())&&!profile.education.some(e=>e.title.trim()&&e.organization.trim()))missing.push('Arbeidserfaring eller utdanning i CV-en');
+ if(!p?.residenceCountry)missing.push('Bostedsland');
+ if(!p?.relocation)missing.push('Flyttevilje');
+ if(!p?.availability||p.availability==='date'&&!p.startDate||p.availability==='notice'&&!p.noticePeriod)missing.push('Når du kan starte');
+ if(!p?.salaryMode||p.salaryMode==='provide'&&!p.salaryExpectation)missing.push('Lønnsønske');
+ if(!p?.futureRecruitment||!p?.genderDisclosure)missing.push('Personvernvalg');
+ const countries=job?applicationCountries(job):selectedCountryCodes(profile);
+ const unanswered=countries.filter(code=>!p?.workRights.some(r=>r.country===code&&r.authorized&&r.sponsorship));
+ if(unanswered.length)missing.push(unanswered.length>3?'Arbeidsrett og sponsing i '+unanswered.length+' land':'Arbeidsrett og sponsing: '+unanswered.map(countryLabel).join(', '));
+ if(!p?.reviewedAt)missing.push('Bekreft søknadsprofilen');
+ return {ready:missing.length===0,missing,countries,unanswered};
+}
+
+export type SavedAnswer=string|boolean;
+// Deliberately narrow rules: no inferred nationality, legal consent, qualifications,
+// disabilities, criminal records or permission to share protected CV information.
+export function savedApplicationAnswer(profile:Profile,job:Job,label:string):SavedAnswer|undefined{
+ const p=profile.applicationProfile;if(!p?.reviewedAt)return;
+ const q=label.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ if(/citizenship|nationality|passport|criminal|disabilit|medical|health|ethnic|religio|statsborger|nasjonalitet/.test(q))return;
+ if(/\bor\b|\beller\b|\bnot\b|\bikke\b/.test(q))return;
+ const countries=applicationCountries(job),code=countries.length===1?countries[0]:'';
+ // An explicitly named different country is never answered using the job country.
+ const mentioned=worldCountries.filter(c=>[c.name,c.enName].some(n=>new RegExp('\\b'+n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i').test(q)));
+ if(mentioned.some(c=>c.code!==code))return;
+ const right=p.workRights.find(r=>r.country===code);
+ const permit=/right to work|legally auth|authori[sz]ed to work|work permit|arbeidstillatelse|rett til a arbeide/.test(q);
+ const residence=/\bliv(e|ing)\b|\bresid(e|ing|ent)\b|\bbased\b|\bbor\b|bosatt/.test(q);
+ if((permit||residence)&&/without|uten|permanent|at least|minimum|expir|\buntil\b|\d/.test(q))return;
+ if(permit&&residence&&/\band\b|\bog\b/.test(q)&&code){
+  if(p.residenceCountry&&p.residenceCountry!==code||right?.authorized==='no')return false;
+  if(p.residenceCountry===code&&right?.authorized==='yes')return true;
+  return;
+ }
+ if(/\band\b|\bog\b/.test(q))return;
+ if(permit&&!residence&&code&&right?.authorized)return right.authorized==='yes';
+ if(residence&&!permit&&code&&p.residenceCountry)return p.residenceCountry===code;
+ if(/(require|need).{0,30}sponsor|sponsor.{0,30}(require|need)|trenger.{0,30}spons/.test(q)&&code&&right?.sponsorship)return right.sponsorship==='yes';
+ if(/willing to relocate|open to relocat|villig til a flytte/.test(q)&&['yes','no'].includes(p.relocation))return p.relocation==='yes';
+ if(/(earliest|available|availability|when|tidligst|nar).{0,35}(start|oppstart)|start date/.test(q)){
+  if(p.availability==='date')return p.startDate;
+  if(p.availability==='immediate')return 'Immediately';
+  if(p.availability==='discuss')return 'To be agreed';
+ }
+ if(/notice period|oppsigelsestid/.test(q)&&p.availability==='notice')return p.noticePeriod;
+ if(/salary expectation|expected salary|salary requirement|lønnsønske|lonnsforvent|forventet lonn/.test(q)){
+  // No currency conversion or guessed numeric amount.
+  if(/\b(hour|month|year|annual|monthly|hourly|eur|usd|nok|pln|gbp)\b/.test(q))return;
+  return p.salaryMode==='provide'?p.salaryExpectation:p.salaryMode==='discuss'?'To be discussed':undefined;
+ }
+ if(/future (recruit|vacanc|opportunit)|fremtidig.{0,25}(rekrutter|stilling)|senere rekrutter/.test(q)&&p.futureRecruitment==='no')return false;
+ if(/\bgender\b|\bkjonn\b/.test(q)&&p.genderDisclosure==='decline')return 'I prefer not to say';
+}
+
+export function answerForOptions(answer:SavedAnswer,options:string[]){
+ const norm=(s:string)=>s.toLowerCase().trim().replace(/[.!]$/,'');
+ const values=typeof answer==='boolean'?(answer?['yes','ja']:['no','nei']):answer==='I prefer not to say'?['i prefer not to say','prefer not to say','ønsker ikke å oppgi','ønsker ikke å svare']:[norm(answer)];
+ const matched=options.filter(o=>values.includes(norm(o)));
+ return matched.length===1?matched[0]:undefined;
+}
+
+export function prefillApplicationAnswers(profile:Profile,job:Job,questions:FormQuestion[]):FormAnswers{
+ const result:FormAnswers={};
+ for(const q of questions){
+  if(['legal','file','multi_choice'].includes(q.kind))continue;
+  const answer=savedApplicationAnswer(profile,job,q.label);if(answer===undefined)continue;
+  if(q.kind==='boolean'&&typeof answer==='boolean')result[q.id]=answer;
+  if(q.kind==='single_choice'){const option=answerForOptions(answer,q.options);if(option!==undefined)result[q.id]=option;}
+  if(q.kind==='text'&&!['number','salary'].includes(q.inputType||'')&&(!q.inputType||q.inputType==='date'&&typeof answer==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(answer)))result[q.id]=typeof answer==='boolean'?(answer?'Yes':'No'):answer;
+ }
+ return result;
+}

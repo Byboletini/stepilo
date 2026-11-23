@@ -1,9 +1,11 @@
 import { z } from 'zod';
 import {jobAreas} from './roles';
 import countryCatalogue from './world-countries.json';
+import {applicationProfileSchema} from './application-profile';
 const str = (max=4000) => z.string().max(max);
 export const entrySchema=z.object({id:str(100),title:str(200),organization:str(200),period:str(100),description:str(4000)});
 export const profileSchema=z.object({
+ applicationProfile:applicationProfileSchema.optional(),
  name:str(160),headline:str(200),email:z.union([z.string().email(),z.literal('')]),phone:str(80),location:str(160),summary:str(5000),
  skills:str(4000),languages:str(1000),experience:z.array(entrySchema).max(30),education:z.array(entrySchema).max(20),
  preferences:z.object({minMatchScore:z.number().int().min(0).max(100).default(60),searchIntervalDays:z.union([z.literal(1),z.literal(3),z.literal(7),z.literal(14),z.literal(30)]).default(1),uiLanguage:z.enum(['nb','en','de','fr','es','sq']).optional(),areas:z.array(z.string().refine(v=>jobAreas.includes(v as typeof jobAreas[number]))).max(jobAreas.length).default([]),roles:str(4000).default(''),locations:str(1000),workplace:z.enum(['Alle','På arbeidsplassen','Hybrid','Hjemmekontor']),employment:z.enum(['Alle','Heltid','Deltid']),notes:str(3000),monitoring:z.boolean().default(false),autoDraft:z.boolean().default(false),notifyMatches:z.boolean().default(true),geography:z.object({mode:z.enum(['any','areas','radius']).default('any'),country:str(120).default('Norge'),countries:z.array(z.string().refine(v=>v==='WORLD'||v==='EUROPE'||countryCatalogue.some(c=>c.code===v))).max(252).default([]),counties:z.array(str(100)).max(20).default([]),municipalities:z.array(str(100)).max(100).default([]),center:str(100).default(''),radiusKm:z.number().min(5).max(500).default(50)}).default({})}),

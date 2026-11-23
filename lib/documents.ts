@@ -1,3 +1,4 @@
+import {sendingProfile} from './onboarding';
 import {translate,type Locale} from './i18n';
 import {env} from 'cloudflare:workers';
 import {PDFDocument,rgb} from 'pdf-lib';
@@ -23,4 +24,4 @@ export async function applicationPdf(profile:Profile,kind:'cv'|'letter',letter='
  else{heading(job?`${job.title} - ${job.company}`:'Søknad');text(letter);}
  const pages=pdf.getPages();pages.forEach((p,i)=>p.drawText(`${i+1} / ${pages.length}`,{x:width-margin-35,y:29,font,size:8,color:muted}));return pdf.save();
 }
-export async function buildApplicationDocuments(ownerId:string,application:Application,job:Job){const cv=await applicationPdf(application.profile,'cv','',application.cvSummary||application.profile.summary,job,application.language||'nb');const letter=await applicationPdf(application.profile,'letter',application.letter,'',job,application.language||'nb');return Promise.all([storeDocument(ownerId,{name:`CV-${application.profile.name}.pdf`,mime:'application/pdf',bytes:cv,kind:'cv',applicationId:application.id}),storeDocument(ownerId,{name:`Soknad-${job.company}.pdf`,mime:'application/pdf',bytes:letter,kind:'letter',applicationId:application.id})]);}
+export async function buildApplicationDocuments(ownerId:string,application:Application,job:Job){const cv=await applicationPdf(sendingProfile(application.profile),'cv','',application.cvSummary||application.profile.summary,job,application.language||'nb');const letter=await applicationPdf(application.profile,'letter',application.letter,'',job,application.language||'nb');return Promise.all([storeDocument(ownerId,{name:`CV-${application.profile.name}.pdf`,mime:'application/pdf',bytes:cv,kind:'cv',applicationId:application.id}),storeDocument(ownerId,{name:`Soknad-${job.company}.pdf`,mime:'application/pdf',bytes:letter,kind:'letter',applicationId:application.id})]);}

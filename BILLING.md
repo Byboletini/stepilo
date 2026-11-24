@@ -38,7 +38,7 @@ The owner selected Basis at $14.99 and Pro at $24.99 per month, with 10 and 50 n
 
 ## Operating cost planning — 2026-11-25
 
-The initial validation markets are Switzerland, Germany, England (GB with an England location filter), USA, China and France. This does not restrict existing customer country choices.
+The eight initial validation markets are Switzerland, Germany, England (GB with an England location filter), USA, China, France, Dubai (AE with a Dubai city filter) and Singapore (SG). These are launch-validation priorities, not a claim of completed local portal integrations. Existing customer country choices stay available. The 10/50 monthly application allowances are totals across selected markets, not per-country allowances.
 
 An illustrative cohort of 100 paying customers (60 Basis, 40 Pro), using all 10/50 application allowances, plus 50 trial accounts using 10 applications each, yields 3,100 application preparations/attempt scenarios. Assuming five browser minutes per attempt plus 20% extra time, no paid AI and no paid proxy traffic, the estimate is 310 browser hours. Browserbase Developer's published $20/100-hour allowance plus $0.12 per additional hour gives $45.20; a separate worker reference of $5 and an unquoted operations reserve of $15 bring modelled technology spending to $65.20/month. The actual Sites hosting tariff and employer/data-access fees are not verified.
 

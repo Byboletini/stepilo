@@ -11,6 +11,8 @@ declare namespace Cloudflare {
     VAPID_PRIVATE_JWK?: string;
     RECRUITEE_TOKENS?: string;
     APP_OPERATOR_USER_ID?: string;
+    APP_ADMIN_USER_ID?: string;
+    APP_ADMIN_EMAIL?: string;
     BILLING_ENABLED?: string;
     BILLING_PUBLIC_WEBHOOK?: string;
     STRIPE_TAX_READY?: string;

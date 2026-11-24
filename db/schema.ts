@@ -1,14 +1,14 @@
-import { sqliteTable, text, integer, uniqueIndex, primaryKey } from 'drizzle-orm/sqlite-core';
+import { sqliteTable, text, integer, index, uniqueIndex, primaryKey } from 'drizzle-orm/sqlite-core';
 export const employerSources=sqliteTable('employer_sources',{id:text('id').notNull(),ownerId:text('owner_id').notNull(),data:text('data').notNull(),createdAt:text('created_at').notNull()},t=>[primaryKey({columns:[t.ownerId,t.id]})]);
 export const profiles = sqliteTable('profiles', {
   ownerId:text('owner_id').primaryKey(), data:text('data').notNull(), updatedAt:text('updated_at').notNull(),
 });
 export const jobs = sqliteTable('jobs', {
   id:text('id').primaryKey(), ownerId:text('owner_id').notNull(), data:text('data').notNull(), createdAt:text('created_at').notNull(),
-});
+},t=>[index('jobs_owner_idx').on(t.ownerId)]);
 export const applications = sqliteTable('applications', {
   id:text('id').primaryKey(), ownerId:text('owner_id').notNull(), jobId:text('job_id').notNull(), data:text('data').notNull(), updatedAt:text('updated_at').notNull(),
-});
+},t=>[index('applications_owner_idx').on(t.ownerId)]);
 export const aiUsage = sqliteTable('ai_usage', {
   id:text('id').primaryKey(), count:integer('count').notNull().default(0),
 });
@@ -17,8 +17,8 @@ export const credentials=sqliteTable('credentials',{ownerId:text('owner_id').pri
 export const vacancies=sqliteTable('vacancies',{id:text('id').primaryKey(),data:text('data').notNull(),updatedAt:text('updated_at').notNull()});
 export const syncState=sqliteTable('sync_state',{id:text('id').primaryKey(),data:text('data').notNull()});
 
-export const documents=sqliteTable('documents',{id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),data:text('data').notNull(),createdAt:text('created_at').notNull()});
-export const submissions=sqliteTable('submissions',{id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),jobId:text('job_id').notNull(),applicationId:text('application_id').notNull(),status:text('status').notNull(),data:text('data').notNull(),updatedAt:text('updated_at').notNull()});
+export const documents=sqliteTable('documents',{id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),data:text('data').notNull(),createdAt:text('created_at').notNull()},t=>[index('documents_owner_idx').on(t.ownerId)]);
+export const submissions=sqliteTable('submissions',{id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),jobId:text('job_id').notNull(),applicationId:text('application_id').notNull(),status:text('status').notNull(),data:text('data').notNull(),updatedAt:text('updated_at').notNull()},t=>[index('submissions_owner_idx').on(t.ownerId)]);
 export const notifications=sqliteTable('notifications',{id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),data:text('data').notNull(),readAt:text('read_at'),createdAt:text('created_at').notNull()});
 export const pushSubscriptions=sqliteTable('push_subscriptions',{id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),data:text('data').notNull(),createdAt:text('created_at').notNull()});
 export const serviceCredentials=sqliteTable('service_credentials',{id:text('id').primaryKey(),encrypted:text('encrypted').notNull(),updatedAt:text('updated_at').notNull()});
@@ -37,3 +37,5 @@ export const worldCatalog=sqliteTable('world_catalog',{country:text('country').p
 export const authIdentities=sqliteTable('auth_identities',{providerUserId:text('provider_user_id').primaryKey(),ownerId:text('owner_id').notNull(),createdAt:text('created_at').notNull()},t=>[uniqueIndex('auth_identity_owner_unique').on(t.ownerId)]);
 export const authFlows=sqliteTable('auth_flows',{id:text('id').primaryKey(),encrypted:text('encrypted').notNull(),expiresAt:integer('expires_at').notNull()});
 export const authSessions=sqliteTable('auth_sessions',{id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),providerUserId:text('provider_user_id').notNull(),sealed:text('sealed').notNull(),expiresAt:integer('expires_at').notNull(),refreshLock:integer('refresh_lock').notNull().default(0)});
+
+export const adminAudit=sqliteTable('admin_audit',{id:text('id').primaryKey(),actorOwnerId:text('actor_owner_id').notNull(),actorEmail:text('actor_email').notNull(),targetOwnerId:text('target_owner_id').notNull(),reason:text('reason').notNull(),createdAt:text('created_at').notNull()},t=>[index('admin_audit_created_idx').on(t.createdAt)]);

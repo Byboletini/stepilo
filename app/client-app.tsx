@@ -3,6 +3,6 @@ import Workspace from './workspace';
 import {AppInstallProvider} from './components/app-install';
 import {I18nProvider} from './components/i18n';
 import type {Locale} from '@/lib/i18n';
-export default function ClientApp({user,signInUrl,locale,hasSavedLocale}:{user:{name:string;email:string}|null;signInUrl:string;locale:Locale;hasSavedLocale:boolean}){
- return <I18nProvider initialLocale={locale} hasSavedLocale={hasSavedLocale}><AppInstallProvider><Workspace user={user} signInUrl={signInUrl}/></AppInstallProvider></I18nProvider>;
+export default function ClientApp({user,admin=false,signInUrl,locale,hasSavedLocale}:{user:{name:string;email:string}|null;admin?:boolean;signInUrl:string;locale:Locale;hasSavedLocale:boolean}){
+ return <I18nProvider initialLocale={locale} hasSavedLocale={hasSavedLocale}><AppInstallProvider><Workspace user={user} admin={admin} signInUrl={signInUrl}/></AppInstallProvider></I18nProvider>;
 }

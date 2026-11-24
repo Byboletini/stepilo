@@ -1,6 +1,6 @@
 # Independent customer login
 
-WorkOS AuthKit email login uses the pinned official Worker SDK. On 2026-11-24 the owner approved the free test environment and provider terms, completed Stripe browser authorization, and the separate Stepilo WorkOS staging environment was provisioned and configured. Runtime email login is enabled for testing. The hosted flow has reached email-code verification for the existing owner's explicit account link; receipt, completed linking and independent email-only access still need live confirmation. This is not a production launch sign-off.
+WorkOS AuthKit email login uses the pinned official Worker SDK. On 2026-11-24 the owner approved the free test environment and provider terms, completed Stripe browser authorization, and the separate Stepilo WorkOS staging environment was provisioned and configured. Runtime email login is enabled for testing. On 2026-11-25 (Europe/Oslo), the owner completed email-code authentication and explicit linking to the existing workspace. Email-only access and the owner's audited support dashboard were then verified after signing out of the ChatGPT session. This is not a production launch sign-off.
 
 ## Customer journey and existing accounts
 
@@ -28,7 +28,7 @@ Workspace clearing is still workspace clearing; it does not claim to erase a pro
    - Sign out: `https://gethired-jobbagent.kushtrim-peci.chatgpt.site/auth/signed-out`
 4. The exact expected issuer was read from the client's official OpenID discovery document. This integration uses WorkOS' default `api.workos.com` service domain. Never infer the issuer from an unverified token.
 5. The existing staging credentials were transferred from the authenticated WorkOS dashboard without printing their values or inspecting the CLI-managed `.env`. `WORKOS_API_KEY`, `WORKOS_CLIENT_ID`, `WORKOS_ISSUER`, a generated `WORKOS_COOKIE_PASSWORD`, `APP_URL` and `WORKOS_AUTH_ENABLED=true` are stored as Sites runtime secrets. `CREDENTIAL_ENCRYPTION_KEY` was preserved. Version 42 was redeployed with environment revision 5. No credentials are included in source control.
-6. Live validation remains in progress: confirm real email receipt, complete explicit owner linking and verify independent access after removing the ChatGPT session. New-account registration, isolation between two real test accounts, renewal and logout still require live verification beyond the simulated security tests. Keep tokens, codes and personal files out of source control.
+6. Live owner validation passed on 2026-11-25 (Europe/Oslo), using version 44: the owner entered a fresh email code directly in AuthKit; `/api/auth/status` reported `linked: true`. After platform-only ChatGPT sign-out, the endpoint reported `provider: workos`, still linked. The original workspace loaded its completed CV profile and four saved applications. The pinned owner could open the admin directory and their own support profile with email-only authentication; the purpose, administrator, member and timestamp appeared in the access log. New-account registration, isolation between two real test accounts, renewal and full logout still require live verification beyond the simulated security tests. Keep tokens, codes and personal files out of source control.
 
 ## Evidence and launch readiness
 

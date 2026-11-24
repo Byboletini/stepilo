@@ -2,7 +2,7 @@
 
 ## Shipped app behavior
 
-- `/login`, `/register`, and `/pricing` provide branded pages in Norwegian, English, German, French, Spanish and Albanian. Hosted identity remains Sites' trusted ChatGPT sign-in; no separate password store or imitation email/password form.
+- `/login`, `/register`, and `/pricing` provide branded pages in Norwegian, English, German, French, Spanish and Albanian. Sites' trusted ChatGPT sign-in remains supported. Independent WorkOS email login is prepared behind a runtime activation flag; see `AUTHENTICATION.md`. Stepilo has no customer password store.
 - Monthly USD pricing includes applicable VAT: Basic $9.99 (3 roles, 1 country, 10 new applications), Plus $19.99 (10 roles, 5 countries, 50 new applications), Unlimited $24.99 (40 saved roles, all 50 country choices, no monthly application quota). Frequency choices and notifications remain subject to saved preferences. AI generation currently uses the visitor's connected OpenAI account; API charges are additional and disclosed.
 - A one-time 14-day Basic trial starts on the first authenticated billing/workspace visit after billing is enabled. No card is collected for the app trial. No automatic charge occurs when it ends: the user must explicitly choose a paid subscription.
 - Quotas count newly prepared applications once per saved job and billing period, with atomic reservations. Existing draft edits and retries do not consume another slot. Failed generation releases the reservation. Expiry stops generation and scheduled searches while preserving profile, jobs and drafts.
@@ -13,7 +13,7 @@
 
 Miku AS was selected as merchant, prices were confirmed inclusive of VAT, existing Norwegian VAT registration was confirmed, and the product class was confirmed as browser SaaS for consumers (`txcd_10103000`). Stripe Tax settings reported an active Norwegian head office but no active tax registrations. Attempts to record the existing Norwegian VAT registration failed twice with repeated authentication requests. **No Stepilo Stripe products, prices, portal configuration or webhook have been created; no tax registration change succeeded. No customer, charge or subscription has been created.**
 
-The Site remains owner-private. Stripe cannot deliver webhooks through a private Sites sign-in gate. Runtime billing keys and activation flags are not configured, so real Checkout is disabled. The app must not present billing as activated until the following setup has been completed and verified.
+The Site is now public, with owner authorization on private records and an independent operator check on maintenance. Runtime inspection on 2026-11-24 still found no billing keys or activation flags, so real Checkout remains disabled. Public reachability alone does not validate payment delivery. The app must not present billing as activated until setup and verification are complete. Reconcile the historical access-change instructions below with the current public audience and preserve that audience.
 
 ## Activation requirements
 

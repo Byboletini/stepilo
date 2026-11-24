@@ -22,6 +22,11 @@ declare namespace Cloudflare {
     STRIPE_PORTAL_CONFIGURATION?: string;
     STRIPE_EXPECT_LIVE?: string;
     APP_URL?: string;
+    WORKOS_AUTH_ENABLED?: string;
+    WORKOS_API_KEY?: string;
+    WORKOS_CLIENT_ID?: string;
+    WORKOS_ISSUER?: string;
+    WORKOS_COOKIE_PASSWORD?: string;
 
   }
 }

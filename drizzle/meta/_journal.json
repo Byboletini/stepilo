@@ -57,6 +57,13 @@
       "when": 1795271187666,
       "tag": "0007_neat_mercury",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1795489912213,
+      "tag": "0008_email_auth",
+      "breakpoints": true
     }
   ]
 }

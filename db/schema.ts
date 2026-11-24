@@ -32,3 +32,8 @@ export const applicationUsage=sqliteTable('application_usage',{id:text('id').pri
 export const billingEvents=sqliteTable('billing_events',{id:text('id').primaryKey(),type:text('type').notNull(),state:text('state').notNull(),startedAt:text('started_at').notNull(),processedAt:text('processed_at'),customerId:text('customer_id'),subscriptionId:text('subscription_id'),requiresReview:integer('requires_review').notNull().default(0)});
 
 export const worldCatalog=sqliteTable('world_catalog',{country:text('country').primaryKey(),data:text('data').notNull(),checkedAt:text('checked_at').notNull(),jobCount:integer('job_count').notNull().default(0),lastError:text('last_error')});
+
+// External identity is linked explicitly; editable profile emails never grant ownership.
+export const authIdentities=sqliteTable('auth_identities',{providerUserId:text('provider_user_id').primaryKey(),ownerId:text('owner_id').notNull(),createdAt:text('created_at').notNull()},t=>[uniqueIndex('auth_identity_owner_unique').on(t.ownerId)]);
+export const authFlows=sqliteTable('auth_flows',{id:text('id').primaryKey(),encrypted:text('encrypted').notNull(),expiresAt:integer('expires_at').notNull()});
+export const authSessions=sqliteTable('auth_sessions',{id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),providerUserId:text('provider_user_id').notNull(),sealed:text('sealed').notNull(),expiresAt:integer('expires_at').notNull(),refreshLock:integer('refresh_lock').notNull().default(0)});

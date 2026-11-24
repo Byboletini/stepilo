@@ -1,3 +1,4 @@
+import authMessages from './i18n/auth.json';
 import en from './i18n/en.json';
 import cvImportMessages from './i18n/cv-import.json';
 import matchMessages from './i18n/match.json';
@@ -18,7 +19,7 @@ export function normalizeLocale(value: string | null | undefined): Locale | null
   const code=value?.toLowerCase().split(/[-_]/)[0];
   return code==='no'||code==='nn'?'nb':isLocale(code)?code:null;
 }
-const catalogues: Partial<Record<Locale, Record<string,string>>> = Object.fromEntries(Object.entries({en,de,fr,es,sq}).map(([locale,messages])=>[locale,{...messages,...cvImportMessages[locale as keyof typeof cvImportMessages],...Object.fromEntries(Object.entries(supplement[locale as keyof typeof supplement]).map(([key,value])=>[key.trim(),value]))}]));
+const catalogues: Partial<Record<Locale, Record<string,string>>> = Object.fromEntries(Object.entries({en,de,fr,es,sq}).map(([locale,messages])=>[locale,{...messages,...authMessages[locale as keyof typeof authMessages],...cvImportMessages[locale as keyof typeof cvImportMessages],...Object.fromEntries(Object.entries(supplement[locale as keyof typeof supplement]).map(([key,value])=>[key.trim(),value]))}]));
 const patterns=Object.keys(en).concat(Object.keys(supplement.en)).filter(key=>/\{\d+\}/.test(key)).map(key=>{const indices:number[]=[];const escaped=key.trim().split(/(\{\d+\})/).map(part=>{const match=part.match(/^\{(\d+)\}$/);if(match){indices.push(Number(match[1]));return '(.+?)';}return part.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}).join('');return {key:key.trim(),indices,pattern:new RegExp('^'+escaped+'$')};});
 export function translate(locale: Locale, text: string | null | undefined, ...values: unknown[]): string {
   if(!text)return '';

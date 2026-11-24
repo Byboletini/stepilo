@@ -20,7 +20,6 @@ declare namespace Cloudflare {
     STRIPE_WEBHOOK_SECRET?: string;
     STRIPE_PRICE_BASIC?: string;
     STRIPE_PRICE_PLUS?: string;
-    STRIPE_PRICE_UNLIMITED?: string;
     STRIPE_PORTAL_CONFIGURATION?: string;
     STRIPE_EXPECT_LIVE?: string;
     APP_URL?: string;

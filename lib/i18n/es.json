@@ -1022,7 +1022,6 @@
   "Prøv gratis i 14 dager": "Probar gratis durante 14 días",
   "Velg {0}": "Elegir {0}",
   "Prøveperioden gjelder Basis og kan brukes én gang per konto. Ingen kortopplysninger kreves for prøveperioden. Etterpå velger du selv om du vil abonnere.": "La prueba se aplica al plan Básico y puede usarse una vez por cuenta. No necesitas datos de tarjeta para la prueba. Después, tú decides si quieres suscribirte.",
-  "En ny søknad teller én gang per stilling. Redigering av eksisterende utkast bruker ikke en ny plass. Unlimited har ingen månedlig søknadskvote; vanlige hastighetsgrenser gjelder.": "Una candidatura nueva cuenta una sola vez por oferta. Editar un borrador existente no consume otra candidatura. El plan Ilimitado no tiene un límite mensual de candidaturas; se aplican los límites habituales de frecuencia de uso.",
   "AI-skrivehjelpen bruker din tilkoblede OpenAI-konto. Eventuelle API-kostnader kommer i tillegg til abonnementet.": "La ayuda de redacción con IA usa tu cuenta de OpenAI conectada. Los posibles costes de API se suman al precio de la suscripción.",
   "Innsending krever fortsatt din godkjenning og en støttet arbeidsgiverportal. Noen portaler krever at du fullfører sikkerhetskontroller selv.": "El envío sigue requiriendo tu aprobación y un portal de empresa compatible. Algunos portales requieren que completes los controles de seguridad por tu cuenta.",
   "Tilbake til Stepilo": "Volver a Stepilo",
@@ -1034,7 +1033,6 @@
   "Stillinger som matcher rollene og landene dine": "Ofertas que encajan con tus puestos y países",
   "CV og søknader samlet på ett sted": "CV y candidaturas en un solo lugar",
   "Varsler når noe passer – i ditt tempo": "Avisos cuando algo encaje, a tu ritmo",
-  "Deretter 9,99 USD per måned hvis du velger å abonnere.": "Después, 9,99 USD al mes si decides suscribirte.",
   "EN ENKLERE START": "UN COMIENZO MÁS SENCILLO",
   "GODT Å SE DEG IGJEN": "QUÉ BIEN VERTE DE NUEVO",
   "Opprett din Stepilo-konto": "Crea tu cuenta de Stepilo",
@@ -1078,5 +1076,8 @@
   "Betalingsbekreftelsen kunne ikke verifiseres.": "No se ha podido verificar la confirmación de pago.",
   "Betalingen behandles. Prøv igjen om litt.": "El pago se está procesando. Inténtalo de nuevo en unos instantes.",
   "Betalingsbekreftelsen kunne ikke behandles ennå.": "Todavía no se ha podido procesar la confirmación de pago.",
-  "Du har sendt mange forespørsler. Vent noen minutter før du prøver igjen.": "Has enviado muchas solicitudes. Espera unos minutos antes de volver a intentarlo."
+  "Du har sendt mange forespørsler. Vent noen minutter før du prøver igjen.": "Has enviado muchas solicitudes. Espera unos minutos antes de volver a intentarlo.",
+  "Deretter {0} USD per måned hvis du velger å abonnere.": "Después, {0} USD al mes si decides suscribirte.",
+  "En ny søknad teller når utkastet klargjøres for en stilling. Redigering av eksisterende utkast bruker ikke en ny plass. Begge pakkene har en fast månedlig søknadskvote.": "Una candidatura cuenta cuando se prepara su borrador para una oferta. Editar un borrador existente no consume otra candidatura. Ambos planes tienen un límite mensual fijo de candidaturas.",
+  "Pro": "Pro"
 }

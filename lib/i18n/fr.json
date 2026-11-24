@@ -1022,7 +1022,6 @@
   "Prøv gratis i 14 dager": "Essayer gratuitement pendant 14 jours",
   "Velg {0}": "Choisir {0}",
   "Prøveperioden gjelder Basis og kan brukes én gang per konto. Ingen kortopplysninger kreves for prøveperioden. Etterpå velger du selv om du vil abonnere.": "L’essai concerne l’offre Essentiel et ne peut être utilisé qu’une fois par compte. Aucune carte bancaire n’est nécessaire. À la fin de l’essai, vous choisissez librement de vous abonner ou non.",
-  "En ny søknad teller én gang per stilling. Redigering av eksisterende utkast bruker ikke en ny plass. Unlimited har ingen månedlig søknadskvote; vanlige hastighetsgrenser gjelder.": "Une nouvelle candidature est comptée une seule fois par offre d’emploi. Modifier un brouillon existant ne consomme pas de candidature supplémentaire. Unlimited n’a pas de quota mensuel de candidatures ; les limites habituelles de fréquence s’appliquent.",
   "AI-skrivehjelpen bruker din tilkoblede OpenAI-konto. Eventuelle API-kostnader kommer i tillegg til abonnementet.": "L’aide à la rédaction par IA utilise votre compte OpenAI connecté. Les éventuels frais d’API s’ajoutent à l’abonnement.",
   "Innsending krever fortsatt din godkjenning og en støttet arbeidsgiverportal. Noen portaler krever at du fullfører sikkerhetskontroller selv.": "L’envoi nécessite toujours votre approbation et un portail employeur pris en charge. Certains portails exigent que vous effectuiez vous-même les contrôles de sécurité.",
   "Tilbake til Stepilo": "Retour à Stepilo",
@@ -1034,7 +1033,6 @@
   "Stillinger som matcher rollene og landene dine": "Des offres correspondant à vos postes et pays",
   "CV og søknader samlet på ett sted": "Votre CV et vos candidatures au même endroit",
   "Varsler når noe passer – i ditt tempo": "Des notifications lorsqu’une offre vous correspond, à votre rythme",
-  "Deretter 9,99 USD per måned hvis du velger å abonnere.": "Puis 9,99 USD par mois si vous choisissez de vous abonner.",
   "EN ENKLERE START": "UN DÉPART PLUS SIMPLE",
   "GODT Å SE DEG IGJEN": "HEUREUX DE VOUS RETROUVER",
   "Opprett din Stepilo-konto": "Créez votre compte Stepilo",
@@ -1078,5 +1076,8 @@
   "Betalingsbekreftelsen kunne ikke verifiseres.": "La confirmation de paiement n’a pas pu être vérifiée.",
   "Betalingen behandles. Prøv igjen om litt.": "Le paiement est en cours de traitement. Réessayez dans un instant.",
   "Betalingsbekreftelsen kunne ikke behandles ennå.": "La confirmation de paiement n’a pas encore pu être traitée.",
-  "Du har sendt mange forespørsler. Vent noen minutter før du prøver igjen.": "Vous avez envoyé de nombreuses requêtes. Attendez quelques minutes avant de réessayer."
+  "Du har sendt mange forespørsler. Vent noen minutter før du prøver igjen.": "Vous avez envoyé de nombreuses requêtes. Attendez quelques minutes avant de réessayer.",
+  "Deretter {0} USD per måned hvis du velger å abonnere.": "Puis {0} USD par mois si vous choisissez de vous abonner.",
+  "En ny søknad teller når utkastet klargjøres for en stilling. Redigering av eksisterende utkast bruker ikke en ny plass. Begge pakkene har en fast månedlig søknadskvote.": "Une candidature est comptée lorsque son brouillon est préparé pour une offre. Modifier un brouillon existant ne consomme pas de candidature supplémentaire. Les deux formules ont un quota mensuel fixe de candidatures.",
+  "Pro": "Pro"
 }

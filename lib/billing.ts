@@ -8,7 +8,7 @@ import type {Profile} from './model';
 export type BillingAccount={owner_id:string;customer_id:string|null;subscription_id:string|null;plan:string|null;status:string;trial_started_at:string|null;trial_ends_at:string|null;period_start:string|null;period_end:string|null;cancel_at_period_end:number;updated_at:string};
 export const billingEnabled=()=>env.BILLING_ENABLED==='true';
 export const billingAdmin=(id:string)=>!!env.APP_OPERATOR_USER_ID&&id===env.APP_OPERATOR_USER_ID;
-export const checkoutReady=()=>billingEnabled()&&env.BILLING_PUBLIC_WEBHOOK==='true'&&env.STRIPE_TAX_READY==='true'&&!!(env.STRIPE_SECRET_KEY&&env.STRIPE_WEBHOOK_SECRET&&env.STRIPE_PRICE_BASIC&&env.STRIPE_PRICE_PLUS&&env.STRIPE_PRICE_UNLIMITED&&env.STRIPE_PORTAL_CONFIGURATION);
+export const checkoutReady=()=>billingEnabled()&&env.BILLING_PUBLIC_WEBHOOK==='true'&&env.STRIPE_TAX_READY==='true'&&!!(env.STRIPE_SECRET_KEY&&env.STRIPE_WEBHOOK_SECRET&&env.STRIPE_PRICE_BASIC&&env.STRIPE_PRICE_PLUS&&env.STRIPE_PORTAL_CONFIGURATION);
 export async function billingAccount(ownerId:string){return database().prepare('SELECT * FROM billing_accounts WHERE owner_id=?').bind(ownerId).first<BillingAccount>();}
 export async function ensureBillingAccount(ownerId:string){
  const now=new Date().toISOString();await database().prepare("INSERT OR IGNORE INTO billing_accounts (owner_id,status,updated_at) VALUES (?,'inactive',?)").bind(ownerId,now).run();
@@ -16,8 +16,8 @@ export async function ensureBillingAccount(ownerId:string){
  return (await billingAccount(ownerId))!;
 }
 export function accountAccess(account:BillingAccount|null,operator=false,enabled=billingEnabled(),now=Date.now()):{plan:PlanId|null;status:BillingSummary['status'];period:string}{
- if(operator)return {plan:'unlimited',status:'admin',period:'admin'};
- if(!enabled)return {plan:'unlimited',status:'pilot',period:'pilot'};
+ if(operator)return {plan:'plus',status:'admin',period:'admin'};
+ if(!enabled)return {plan:'plus',status:'pilot',period:'pilot'};
  if(account&&isPlan(account.plan)&&account.period_end&&Date.parse(account.period_end)>now&&['active','trialing'].includes(account.status))return {plan:account.plan,status:'active',period:account.period_start||new Date(now).toISOString().slice(0,7)};
  if(account?.trial_ends_at&&Date.parse(account.trial_ends_at)>now)return {plan:'basic',status:'trialing',period:'trial:'+account.trial_started_at};
  return {plan:null,status:account?.status==='past_due'?'past_due':account?.trial_ends_at?'expired':'inactive',period:new Date(now).toISOString().slice(0,7)};
@@ -34,7 +34,7 @@ export async function withApplicationAllowance<T>(ownerId:string,jobId:string|un
  const access=accountAccess(await billingAccount(ownerId));const maximum=access.plan?plans[access.plan].applications:0;const id=ownerId+':'+jobId+':'+access.period;
  const old=await db.prepare('SELECT state,reserved_at FROM application_usage WHERE id=?').bind(id).first<{state:string;reserved_at:string}>();if(old?.state==='committed')return work();
  await db.prepare("DELETE FROM application_usage WHERE owner_id=? AND state='reserved' AND reserved_at<?").bind(ownerId,new Date(Date.now()-900000).toISOString()).run();
- const reserved=await db.prepare("INSERT OR IGNORE INTO application_usage (id,owner_id,job_id,period,state,reserved_at) SELECT ?,?,?,?,'reserved',? WHERE ? IS NULL OR (SELECT COUNT(*) FROM application_usage WHERE owner_id=? AND period=?)<? RETURNING id").bind(id,ownerId,jobId,access.period,new Date().toISOString(),maximum,ownerId,access.period,maximum).first();
+ const reserved=await db.prepare("INSERT OR IGNORE INTO application_usage (id,owner_id,job_id,period,state,reserved_at) SELECT ?,?,?,?,'reserved',? WHERE (SELECT COUNT(*) FROM application_usage WHERE owner_id=? AND period=?)<? RETURNING id").bind(id,ownerId,jobId,access.period,new Date().toISOString(),ownerId,access.period,maximum).first();
  if(!reserved)throw new HttpError(old?.state==='reserved'?409:402,old?.state==='reserved'?'Denne søknaden behandles allerede. Vent på status.':'Du har brukt søknadskvoten for perioden. Du kan redigere eksisterende utkast eller oppgradere.');
  try{const result=await work();await db.prepare("UPDATE application_usage SET state='committed' WHERE id=?").bind(id).run();return result;}catch(error){await db.prepare("DELETE FROM application_usage WHERE id=? AND state='reserved'").bind(id).run();throw error;}
 }

@@ -6,13 +6,14 @@ import {plans,planIds,type PlanId} from './plans';
 
 export const billingEvents=['checkout.session.completed','checkout.session.async_payment_succeeded','customer.subscription.created','customer.subscription.updated','customer.subscription.deleted','customer.subscription.paused','customer.subscription.resumed','invoice.paid','invoice.payment_failed','invoice.payment_action_required','charge.refunded','charge.dispute.created','radar.early_fraud_warning.created'] as const;
 export function stripeClient(){if(!env.STRIPE_SECRET_KEY)throw new HttpError(503,'Betaling er under klargjøring. Prøv igjen senere.');return new Stripe(env.STRIPE_SECRET_KEY,{httpClient:Stripe.createFetchHttpClient(),maxNetworkRetries:1});}
-const priceIds=():Record<PlanId,string>=>({basic:env.STRIPE_PRICE_BASIC||'',plus:env.STRIPE_PRICE_PLUS||'',unlimited:env.STRIPE_PRICE_UNLIMITED||''});
+const priceIds=():Record<PlanId,string>=>({basic:env.STRIPE_PRICE_BASIC||'',plus:env.STRIPE_PRICE_PLUS||''});
 const ref=(value:unknown):string|null=>typeof value==='string'?value:value&&typeof value==='object'&&'id'in value&&typeof value.id==='string'?value.id:null;
 const baseUrl=()=>{const url=new URL(env.APP_URL||'https://gethired-jobbagent.kushtrim-peci.chatgpt.site');if(url.protocol!=='https:')throw new HttpError(503,'Betalingsadressen kunne ikke bekreftes.');return url.origin;};
 
 async function customerFor(ownerId:string,email:string,stripe:Stripe){const account=await ensureBillingAccount(ownerId);if(account.customer_id)return account.customer_id;const customer=await stripe.customers.create({email,metadata:{application:'jobelai'}},{idempotencyKey:'jobelai-customer-'+ownerId});if(customer.livemode!==(env.STRIPE_EXPECT_LIVE==='true'))throw new HttpError(503,'Betalingstilkoblingen har feil miljø.');await database().prepare('UPDATE billing_accounts SET customer_id=?,updated_at=? WHERE owner_id=? AND customer_id IS NULL').bind(customer.id,new Date().toISOString(),ownerId).run();return (await billingAccount(ownerId))!.customer_id!;}
 
 export async function createCheckout(ownerId:string,email:string,plan:PlanId){
+ if(!planIds.includes(plan))throw new HttpError(400,'Velg en gyldig plan.');
  if(!checkoutReady())throw new HttpError(503,'Betaling er under klargjøring. Ingen beløp trekkes fra denne siden ennå.');
  const stripe=stripeClient(),account=await ensureBillingAccount(ownerId);
  if(account.subscription_id){const current=await stripe.subscriptions.retrieve(account.subscription_id);if(!['canceled','incomplete_expired'].includes(current.status))throw new HttpError(409,'Du har allerede et abonnement. Bruk Administrer abonnement for å endre planen.');}

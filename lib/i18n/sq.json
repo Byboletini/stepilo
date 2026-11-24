@@ -1022,7 +1022,6 @@
   "Prøv gratis i 14 dager": "Provo falas për 14 ditë",
   "Velg {0}": "Zgjidh {0}",
   "Prøveperioden gjelder Basis og kan brukes én gang per konto. Ingen kortopplysninger kreves for prøveperioden. Etterpå velger du selv om du vil abonnere.": "Periudha e provës vlen për Basis dhe mund të përdoret një herë për llogari. Nuk kërkohen të dhëna karte për periudhën e provës. Më pas vendos vetë nëse dëshiron të abonohesh.",
-  "En ny søknad teller én gang per stilling. Redigering av eksisterende utkast bruker ikke en ny plass. Unlimited har ingen månedlig søknadskvote; vanlige hastighetsgrenser gjelder.": "Një aplikim i ri numërohet një herë për çdo vend pune. Redaktimi i drafteve ekzistuese nuk përdor një vend të ri në kuotë. Unlimited nuk ka kuotë mujore aplikimesh; zbatohen kufijtë e zakonshëm të ritmit të përdorimit.",
   "AI-skrivehjelpen bruker din tilkoblede OpenAI-konto. Eventuelle API-kostnader kommer i tillegg til abonnementet.": "Ndihma për shkrim me AI përdor llogarinë tënde të lidhur OpenAI. Çdo kosto API paguhet veçmas nga abonimi.",
   "Innsending krever fortsatt din godkjenning og en støttet arbeidsgiverportal. Noen portaler krever at du fullfører sikkerhetskontroller selv.": "Dërgimi kërkon gjithsesi miratimin tënd dhe një portal të mbështetur të punëdhënësit. Disa portale kërkojnë t'i përfundosh vetë kontrollet e sigurisë.",
   "Tilbake til Stepilo": "Kthehu te Stepilo",
@@ -1034,7 +1033,6 @@
   "Stillinger som matcher rollene og landene dine": "Vende pune që përputhen me rolet dhe vendet e tua",
   "CV og søknader samlet på ett sted": "CV-ja dhe aplikimet bashkë në një vend",
   "Varsler når noe passer – i ditt tempo": "Njoftime kur diçka të përshtatet – me ritmin tënd",
-  "Deretter 9,99 USD per måned hvis du velger å abonnere.": "Më pas 9,99 USD në muaj nëse zgjedh të abonohesh.",
   "EN ENKLERE START": "NJË FILLIM MË I LEHTË",
   "GODT Å SE DEG IGJEN": "MIRË QË U KTHEVE",
   "Opprett din Stepilo-konto": "Krijo llogarinë tënde Stepilo",
@@ -1078,5 +1076,8 @@
   "Betalingsbekreftelsen kunne ikke verifiseres.": "Konfirmimi i pagesës nuk u verifikua dot.",
   "Betalingen behandles. Prøv igjen om litt.": "Pagesa po përpunohet. Provo përsëri pas pak.",
   "Betalingsbekreftelsen kunne ikke behandles ennå.": "Konfirmimi i pagesës ende nuk u përpunua dot.",
-  "Du har sendt mange forespørsler. Vent noen minutter før du prøver igjen.": "Ke dërguar shumë kërkesa. Prit disa minuta para se të provosh përsëri."
+  "Du har sendt mange forespørsler. Vent noen minutter før du prøver igjen.": "Ke dërguar shumë kërkesa. Prit disa minuta para se të provosh përsëri.",
+  "Deretter {0} USD per måned hvis du velger å abonnere.": "Më pas {0} USD në muaj, nëse zgjedh të abonohesh.",
+  "En ny søknad teller når utkastet klargjøres for en stilling. Redigering av eksisterende utkast bruker ikke en ny plass. Begge pakkene har en fast månedlig søknadskvote.": "Një aplikim numërohet kur përgatitet drafti i tij për një vend pune. Redaktimi i një drafti ekzistues nuk përdor një vend tjetër. Të dyja paketat kanë një kuotë fikse mujore aplikimesh.",
+  "Pro": "Pro"
 }

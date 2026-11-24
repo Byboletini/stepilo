@@ -6,7 +6,8 @@ import {database,HttpError,sameOrigin} from './server';
 import {encryptCredential,decryptCredential} from './credentials';
 import type {StepiloUser} from './auth-user';
 
-const SESSION_AGE=30*86400, FLOW_AGE=600;
+const SESSION_AGE=30*86400, FLOW_AGE=30*60, RATE_WINDOW=10*60;
+export class AuthFlowExpiredError extends HttpError{constructor(){super(400,'Innloggingsøkten har utløpt eller er ikke lenger gyldig. Start på nytt fra Stepilo.');}}
 type Config={apiKey:string;clientId:string;issuer:string;password:string;origin:string;secure:boolean};
 type Flow={verifier:string;returnTo:string;owner?:string;email?:string};
 type SessionRow={id:string;owner_id:string;provider_user_id:string;sealed:string;expires_at:number;refresh_lock:number};
@@ -38,7 +39,7 @@ async function authenticate(sealed:string,c:Config){const api=client(c);const re
  if(!claims||claims.client_id!==c.clientId||claims.sub!==result.user.id||claims.sid!==result.sessionId||result.impersonator)return null;
  return result;
 }
-async function startLimit(request:Request,c:Config){const now=Date.now(),window=Math.floor(now/(FLOW_AGE*1000));const ip=request.headers.get('cf-connecting-ip')||'unidentified';
+async function startLimit(request:Request,c:Config){const now=Date.now(),window=Math.floor(now/(RATE_WINDOW*1000));const ip=request.headers.get('cf-connecting-ip')||'unidentified';
  for(const [scope,max] of [[await authHash(c.password+'\n'+ip),20],['global',300]] as const){const key=`auth-start:${window}:${scope}`;
   const row=await database().prepare("INSERT INTO sync_state (id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=json_set(sync_state.data,'$.count',CAST(json_extract(sync_state.data,'$.count') AS INTEGER)+1) WHERE CAST(json_extract(sync_state.data,'$.count') AS INTEGER)<? RETURNING id").bind(key,JSON.stringify({count:1}),max).first();if(!row)throw new HttpError(429,'For mange innloggingsforsøk. Vent litt før du prøver igjen.');
  }
@@ -59,9 +60,10 @@ export async function beginEmailAuth(request:Request,link=false){const c=require
 }
 
 export async function finishEmailAuth(request:Request){const c=requireConfig();requestOrigin(request,c);const url=new URL(request.url),state=url.searchParams.get('state')||'',browserState=requestCookie(request,cookieName(c,true));
- if(!/^[a-f0-9]{64}$/.test(state)||state!==browserState)throw new HttpError(400,'Innloggingen kunne ikke bekreftes. Start på nytt fra Stepilo.');
+ if(!/^[a-f0-9]{64}$/.test(state))throw new HttpError(400,'Innloggingen kunne ikke bekreftes. Start på nytt fra Stepilo.');
+ if(state!==browserState)throw new AuthFlowExpiredError();
  const id=await authHash(state),stored=await database().prepare('DELETE FROM auth_flows WHERE id=? RETURNING encrypted,expires_at').bind(id).first<{encrypted:string;expires_at:number}>();
- if(!stored||stored.expires_at<Date.now())throw new HttpError(400,'Innloggingen har utløpt eller er allerede brukt. Start på nytt.');
+ if(!stored||stored.expires_at<Date.now())throw new AuthFlowExpiredError();
  const flow=JSON.parse(await decryptCredential('stepilo:oauth:'+id,stored.encrypted)) as Flow,code=url.searchParams.get('code');
  if(url.searchParams.has('error')||!code||code.length>4096)throw new HttpError(400,'Innloggingen ble avbrutt. Du kan prøve igjen.');
  const api=client(c),result=await api.userManagement.authenticateWithCode({clientId:c.clientId,code,codeVerifier:flow.verifier,session:{sealSession:true,cookiePassword:c.password}});

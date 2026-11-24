@@ -12,7 +12,7 @@ Matching email strings or editable CV contact addresses never grant ownership. A
 
 ## Security boundaries
 
-Pending OAuth verifiers and link context are encrypted in D1 and expire after ten minutes. Callback state is consumed atomically once. Only the configured app origin and bounded local return paths are accepted. The real SDK validates JWT signatures and expiry; Stepilo additionally requires the exact configured issuer, application `client_id`, matching subject/session and verified email. Impersonation sessions are rejected.
+Pending OAuth verifiers and link context are encrypted in D1 and expire after thirty minutes. Callback state is consumed atomically once. Only the configured app origin and bounded local return paths are accepted. The real SDK validates JWT signatures and expiry; Stepilo additionally requires the exact configured issuer, application `client_id`, matching subject/session and verified email. Impersonation sessions are rejected.
 
 The browser receives an opaque random HttpOnly, SameSite=Lax, host-only cookie (Secure on HTTPS). Only its SHA-256 hash is stored. Access and refresh tokens remain inside WorkOS-encrypted server-side session data. Atomic refresh leases prevent parallel renewal. Temporary provider failures preserve sessions and fail closed. Same-origin POST logout revokes the local session immediately and follows provider sign-out. Migration `0008_email_auth` adds only identities, pending flows and sessions.
 
@@ -37,3 +37,5 @@ Workspace clearing is still workspace clearing; it does not claim to erase a pro
 Independent login alone does not make Stepilo ready for paying customers. Runtime inspection found no central OpenAI key or Stripe billing configuration. The runner sends only supported public Recruitee forms; other portals need follow-up. Its hourly task examines at most three completed profiles per invocation, so customer-scale scheduling still needs work. A production aggregate status has now confirmed a successful background tick with zero enrolled profiles; no real application was sent in this validation. Setup help is a local topic guide and the new onboarding remains Norwegian. Dedicated legal/privacy content and full account erasure still need completion/review before broad launch.
 
 Official references: https://workos.com/docs/authkit/vanilla/nodejs , https://workos.com/docs/authkit/sessions , https://workos.com/docs/email , https://workos.com/docs/authkit/environments .
+
+The pending-flow window is thirty minutes to allow email verification without losing browser state. Provider-issued codes still obey their own expiry. The per-IP/global start-rate window remains ten minutes. Invalid or expired browser state fails closed and returns a translated restart screen; an already authenticated ChatGPT owner can explicitly restart linking with a same-origin POST.

@@ -1,6 +1,6 @@
 # Independent customer login
 
-WorkOS AuthKit email login is implemented using the pinned official Worker SDK. It remains **disabled until provisioning, configuration and live verification are complete**. A prepared integration is not a working registration service.
+WorkOS AuthKit email login uses the pinned official Worker SDK. On 2026-11-24 the owner approved the free test environment and provider terms, completed Stripe browser authorization, and the separate Stepilo WorkOS staging environment was provisioned and configured. Runtime email login is enabled for testing. The hosted flow has reached email-code verification for the existing owner's explicit account link; receipt, completed linking and independent email-only access still need live confirmation. This is not a production launch sign-off.
 
 ## Customer journey and existing accounts
 
@@ -18,17 +18,17 @@ The browser receives an opaque random HttpOnly, SameSite=Lax, host-only cookie (
 
 Workspace clearing is still workspace clearing; it does not claim to erase a provider account or cancel a paid subscription.
 
-## Activation after owner approval
+## Provisioning and activation record
 
-1. Obtain explicit permission to create the separate Stepilo service project and accept the Stripe Projects/WorkOS terms. Automatic permission review rejected initialization before execution. CLI preflight also reports that its own browser sign-in is required; Stripe MCP access does not authenticate that CLI. Do not repeat provisioning until approved.
-2. Use the separate `stepilo-services` directory, Miku AS account and WorkOS' free sandbox for initial verification. Inspect production pricing/quotas and obtain any required approval before enabling a billable service or paid custom domain. Keep other projects and domains separate.
-3. Configure email authentication, verified-email enforcement and Stepilo branding. Register these exact production URLs:
+1. The initial automatic permission rejection was resolved by the owner's explicit approval. Stripe browser authorization completed successfully, and CLI initialization confirms the Miku AS account. The separate `stepilo-services` project contains only the `stepilo-auth-test` WorkOS authentication resource, configured with `environment: sandbox`; no paid plan was added. Do not initialize another project or duplicate the resource when resuming.
+2. The authenticated WorkOS dashboard was configured for Stepilo in its staging environment. Email/password and email-code authentication are enabled. Stepilo itself still requires the provider's verified-email result. Production pricing, quotas and any billable change need review before customer launch. Other projects and domains remain separate.
+3. These exact app URLs are registered:
    - Redirect: `https://gethired-jobbagent.kushtrim-peci.chatgpt.site/auth/callback`
    - Initiate login: `https://gethired-jobbagent.kushtrim-peci.chatgpt.site/auth/start`
    - Sign out: `https://gethired-jobbagent.kushtrim-peci.chatgpt.site/auth/signed-out`
-4. Fetch the client's official OpenID discovery document and copy the exact expected issuer. This integration supports WorkOS' default `api.workos.com` service domain. Never infer the issuer from an unverified token.
-5. Store `WORKOS_API_KEY`, `WORKOS_CLIENT_ID`, `WORKOS_ISSUER` and a generated `WORKOS_COOKIE_PASSWORD` of at least 32 characters as Sites runtime secrets. Set `APP_URL` to this Site's exact HTTPS origin. Preserve `CREDENTIAL_ENCRYPTION_KEY`. Set `WORKOS_AUTH_ENABLED=true` when configuration is ready and deploy to apply the environment revision.
-6. Verify real email receipt, new-account registration without ChatGPT, saved profile, isolation between two test accounts, session renewal and logout. Separately verify explicit linking to an existing account without changing its records. Recheck operator maintenance. Keep tokens, codes and personal files out of source control.
+4. The exact expected issuer was read from the client's official OpenID discovery document. This integration uses WorkOS' default `api.workos.com` service domain. Never infer the issuer from an unverified token.
+5. The existing staging credentials were transferred from the authenticated WorkOS dashboard without printing their values or inspecting the CLI-managed `.env`. `WORKOS_API_KEY`, `WORKOS_CLIENT_ID`, `WORKOS_ISSUER`, a generated `WORKOS_COOKIE_PASSWORD`, `APP_URL` and `WORKOS_AUTH_ENABLED=true` are stored as Sites runtime secrets. `CREDENTIAL_ENCRYPTION_KEY` was preserved. Version 42 was redeployed with environment revision 5. No credentials are included in source control.
+6. Live validation remains in progress: confirm real email receipt, complete explicit owner linking and verify independent access after removing the ChatGPT session. New-account registration, isolation between two real test accounts, renewal and logout still require live verification beyond the simulated security tests. Keep tokens, codes and personal files out of source control.
 
 ## Evidence and launch readiness
 

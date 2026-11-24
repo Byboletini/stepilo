@@ -2,7 +2,7 @@
 
 ## Shipped app behavior
 
-- `/login`, `/register`, and `/pricing` provide branded pages in Norwegian, English, German, French, Spanish and Albanian. Sites' trusted ChatGPT sign-in remains supported. Independent WorkOS email login is prepared behind a runtime activation flag; see `AUTHENTICATION.md`. Stepilo has no customer password store.
+- `/login`, `/register`, and `/pricing` provide branded pages in Norwegian, English, German, French, Spanish and Albanian. Sites' trusted ChatGPT sign-in remains supported. Independent WorkOS email login is enabled against its separate free staging environment for live testing; see `AUTHENTICATION.md` for verification status. Stepilo has no customer password store.
 - Monthly USD pricing includes applicable VAT: Basic $9.99 (3 roles, 1 country, 10 new applications), Plus $19.99 (10 roles, 5 countries, 50 new applications), Unlimited $24.99 (40 saved roles, all 50 country choices, no monthly application quota). Frequency choices and notifications remain subject to saved preferences. AI generation currently uses the visitor's connected OpenAI account; API charges are additional and disclosed.
 - A one-time 14-day Basic trial starts on the first authenticated billing/workspace visit after billing is enabled. No card is collected for the app trial. No automatic charge occurs when it ends: the user must explicitly choose a paid subscription.
 - Quotas count newly prepared applications once per saved job and billing period, with atomic reservations. Existing draft edits and retries do not consume another slot. Failed generation releases the reservation. Expiry stops generation and scheduled searches while preserving profile, jobs and drafts.

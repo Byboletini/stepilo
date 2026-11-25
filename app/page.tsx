@@ -1,13 +1,13 @@
 import {getStepiloUser} from '@/lib/auth-user';
 import {isAdminUser} from '@/lib/admin';
-import {redirect} from 'next/navigation';
+import PublicPages from './components/public-pages';
 import ClientApp from './client-app';
 import {cookies} from 'next/headers';
 import {isLocale} from '@/lib/i18n';
 export const dynamic = 'force-dynamic';
 export default async function Home() {
   const user = await getStepiloUser();
-  if(!user)redirect('/login');
   const saved=(await cookies()).get('jobelai_language')?.value;
+  if(!user)return <PublicPages mode="landing" signedIn={false} signInUrl="/login" locale={isLocale(saved)?saved:'nb'} hasSavedLocale={isLocale(saved)}/>;
   return <ClientApp user={user ? { name:user.fullName || '', email:user.email } : null} admin={isAdminUser(user)} signInUrl="/login" locale={isLocale(saved)?saved:'nb'} hasSavedLocale={isLocale(saved)}/>;
 }

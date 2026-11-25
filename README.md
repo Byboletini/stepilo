@@ -1,6 +1,13 @@
 # Stepilo
 
-Private first release of a Norwegian job-seeking workspace. Built with React, TypeScript, Vinext and a Cloudflare Worker, using D1 for per-user persistence. Hosted identity is supplied by Sites / Sign in with ChatGPT.
+Stepilo is a job-seeking workspace with email and ChatGPT sign-in, built with React, TypeScript, Vinext and a Cloudflare Worker. D1 stores private, owner-scoped records. The public landing page explains the current pilot; billing and production application sending remain disabled. See LAUNCH-STATUS.md for current release gates. Older version notes below describe the product's development history.
+
+## Employer discovery and annual subscriptions (2026-11-25)
+
+- Saved target countries and role families select employer-directory queries. Public employer websites lead to observed career links, supported ATS feeds and structured JobPosting adverts. Results use the existing country checks, personal matching and deduplication.
+- Public crawls are shared and cached; private matches stay owner scoped. Robots rules, public HTTPS/DNS checks, rate limits, bounded reads and durable queues apply. Large directories continue across rounds; this is not exhaustive daily coverage of every company. See AUTOMATION.md.
+- The public landing page includes the workflow, finance/Sweden and nursing/Germany examples, six-language FAQs and clear pilot limitations.
+- Monthly Basis/Pro prices remain $14.99/$24.99. Annual prices are $107.93/$179.93, rounded to cents after a 40% reduction against twelve monthly payments. Annual subscribers retain finite monthly quotas of 10/50 new preparations. No live charges were enabled. See BILLING.md for assumptions and activation gates.
 
 ## Implemented
 

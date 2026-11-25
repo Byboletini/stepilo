@@ -9,6 +9,7 @@ declare namespace Cloudflare {
     HIMALAYAS_API_KEY?: string;
     JOOBLE_USAGE_APPROVED?: string;
     JOOBLE_COUNTRY_ACCESS?: string;
+    EMPLOYER_DISCOVERY_ENABLED?: string;
     VAPID_PUBLIC_KEY?: string;
     VAPID_PRIVATE_JWK?: string;
     RECRUITEE_TOKENS?: string;
@@ -24,6 +25,8 @@ declare namespace Cloudflare {
     STRIPE_WEBHOOK_SECRET?: string;
     STRIPE_PRICE_BASIC?: string;
     STRIPE_PRICE_PLUS?: string;
+    STRIPE_PRICE_BASIC_YEAR?: string;
+    STRIPE_PRICE_PLUS_YEAR?: string;
     STRIPE_PORTAL_CONFIGURATION?: string;
     STRIPE_EXPECT_LIVE?: string;
     APP_URL?: string;

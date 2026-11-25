@@ -1,3 +1,4 @@
+import {verifyCareerJob} from './employer-discovery';
 import {database,HttpError} from './server';
 import {employerFeed,employerJob,employerCountryLocations,employerUsesXml,employerBoards,employerBoardFromUrl,employerBoardKey,type EmployerBoard} from './employer-sources';
 import {parseEmployerXml,publicFeedText} from './employer-xml';
@@ -63,6 +64,7 @@ export async function verifyEmployerJob(ownerId:string,id:string){
  const db=database(),row=await db.prepare('SELECT data FROM jobs WHERE owner_id=? AND id=?').bind(ownerId,id).first<{data:string}>();
  if(!row)throw new HttpError(404,'Stillingen finnes ikke.');
  const job=JSON.parse(row.data) as Job;if(job.source!=='employer')return job;
+ if(job.sourceId?.startsWith('career:')){try{const verified=await verifyCareerJob(ownerId,job);if(!verified)throw new HttpError(410,'Arbeidsgiveren har fjernet denne stillingen.');return verified;}catch(error){if(error instanceof HttpError)throw error;throw new HttpError(502,'Karrieresiden kunne ikke kontrolleres nå. Tidligere treff er beholdt.');}}
  const known=employerBoards.find(b=>job.sourceId?.startsWith(b.provider+':'+b.board+':'))||employerBoardFromUrl(job.applicationUrl||job.url);
  if(known&&employerUsesXml(known))return verifyXmlJob(ownerId,job,known);
  const identity=String(job.sourceId||'').match(/^(smartrecruiters|lever|greenhouse|ashby|recruitee):([a-zA-Z0-9_-]{1,100}):(.+)$/);

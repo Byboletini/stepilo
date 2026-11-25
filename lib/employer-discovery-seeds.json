@@ -1,0 +1,101 @@
+[
+  {
+    "id": "SE:banks:verified-swedbank",
+    "name": "Swedbank",
+    "country": "SE",
+    "sector": "banks",
+    "website": "https://www.swedbank.com/work-with-us/join-swedbank.html",
+    "sourceUrl": "https://www.swedbank.com/work-with-us/join-swedbank.html",
+    "discoveredAt": "2026-11-25T14:27:01.638885+00:00"
+  },
+  {
+    "id": "SE:banks:verified-seb",
+    "name": "SEB",
+    "country": "SE",
+    "sector": "banks",
+    "website": "https://sebgroup.com/career",
+    "sourceUrl": "https://sebgroup.com/career",
+    "discoveredAt": "2026-11-25T14:27:01.638885+00:00"
+  },
+  {
+    "id": "SE:accounting:verified-bdo-sweden",
+    "name": "BDO Sweden",
+    "country": "SE",
+    "sector": "accounting",
+    "website": "https://www.bdo.se/sv-se/karriar/lediga-tjanster",
+    "sourceUrl": "https://www.bdo.se/sv-se/karriar/lediga-tjanster",
+    "discoveredAt": "2026-11-25T14:27:01.638885+00:00"
+  },
+  {
+    "id": "SE:accounting:verified-grant-thornton-sweden",
+    "name": "Grant Thornton Sweden",
+    "country": "SE",
+    "sector": "accounting",
+    "website": "https://www.grantthornton.se/karriar/",
+    "sourceUrl": "https://www.grantthornton.se/karriar/",
+    "discoveredAt": "2026-11-25T14:27:01.638885+00:00"
+  },
+  {
+    "id": "SE:business:verified-vattenfall",
+    "name": "Vattenfall",
+    "country": "SE",
+    "sector": "business",
+    "website": "https://group.vattenfall.com/careers",
+    "sourceUrl": "https://group.vattenfall.com/careers",
+    "discoveredAt": "2026-11-25T14:27:01.638885+00:00"
+  },
+  {
+    "id": "DE:care:verified-johanniter",
+    "name": "Johanniter",
+    "country": "DE",
+    "sector": "care",
+    "website": "https://www.johanniter.de/johanniter-gmbh/karriere/",
+    "sourceUrl": "https://www.johanniter.de/johanniter-gmbh/karriere/",
+    "discoveredAt": "2026-11-25T14:27:01.638885+00:00"
+  },
+  {
+    "id": "DE:hospitals:verified-helios",
+    "name": "Helios",
+    "country": "DE",
+    "sector": "hospitals",
+    "website": "https://www.helios-gesundheit.de/karriere/standorte/ambulant/jobs/",
+    "sourceUrl": "https://www.helios-gesundheit.de/karriere/standorte/ambulant/jobs/",
+    "discoveredAt": "2026-11-25T14:27:01.638885+00:00"
+  },
+  {
+    "id": "DE:care:verified-korian-deutschland",
+    "name": "Korian Deutschland",
+    "country": "DE",
+    "sector": "care",
+    "website": "https://www.korian.de/",
+    "sourceUrl": "https://www.korian.de/",
+    "discoveredAt": "2026-11-25T14:27:01.638885+00:00"
+  },
+  {
+    "id": "DE:care:verified-home-instead-germany",
+    "name": "Home Instead Germany",
+    "country": "DE",
+    "sector": "care",
+    "website": "https://www.homeinstead.de/",
+    "sourceUrl": "https://www.homeinstead.de/",
+    "discoveredAt": "2026-11-25T14:27:01.638885+00:00"
+  },
+  {
+    "id": "DE:hospitals:verified-uhlenhaus-gruppe",
+    "name": "Uhlenhaus Gruppe",
+    "country": "DE",
+    "sector": "hospitals",
+    "website": "https://www.uhlenhaus.de/karriere",
+    "sourceUrl": "https://www.uhlenhaus.de/karriere",
+    "discoveredAt": "2026-11-25T14:27:01.638885+00:00"
+  },
+  {
+    "id": "DE:hospitals:verified-vulpius-klinik",
+    "name": "Vulpius Klinik",
+    "country": "DE",
+    "sector": "hospitals",
+    "website": "https://vulpiusklinik.de/karriere/",
+    "sourceUrl": "https://vulpiusklinik.de/karriere/",
+    "discoveredAt": "2026-11-25T14:27:01.638885+00:00"
+  }
+]

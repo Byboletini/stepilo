@@ -50,3 +50,12 @@ Implemented Personio XML and Teamtailor RSS plus durable Recruitee XML discovery
 Jooble's read-only listing adapter, pagination, cache, hard100-requests/day/key UTC budget and credential-safe failures are implemented and tested with synthetic responses. It remains disabled until country-specific keys, regional endpoints and usage permissions are verified. No key or paid data entitlement was provisioned. Reed, USAJOBS, Careerjet, Adzuna and restricted government/partner sources are disclosed as pending requirements, not active feeds. France Travail, Job-Room and Bundesagentur access differ materially from the owner's supplied checklist; see README primary sources. No general Workday feed or universal automatic application connector is claimed.
 
 This increases discovery coverage. The production authentication, billing, schedule and real multi-step submission gates above are unchanged. Country-specific portal account onboarding remains deferred as requested.
+
+
+## Employer discovery, public explanation and annual prices — 25 November 2026
+
+Implemented profile/country/sector directory discovery, real corporate career-link traversal, public JobPosting and paginated Teamtailor RSS ingestion, shared daily snapshots, durable frontiers, owner-scoped matching and status. Real code-level GET checks discovered20Swedish banks and20German hospitals on the first directory pages; the research keyset verified all26Swedish banks in two pages. The app crawler read60Swedbank vacancies and18GrantThornton vacancies, plus one structured German health-employer advert; these are public inventories before personal matching. Some German sites were rate-limited, TLS-unavailable or required further integration. No exhaustive country or universal portal support is claimed.
+
+The anonymous root page now explains the product, four-step setup/search/CV/application flow, Sweden-finance and Germany-nursing examples, costs/limits and FAQs. Signed-in root still opens the original workspace; /about remains publicly accessible to review the explanation. All new copy is translated for the six existing languages. Monthly and annual pricing show exact yearly totals at40%off with finite monthly quota renewal. Exact prices/annual access/calendar boundaries and UI are tested without real Stripe requests.
+
+The existing authentication, tax/payment, live submission and paused application-task launch gates remain. Do not enable real sending or paid checkout as part of this source/discovery release.

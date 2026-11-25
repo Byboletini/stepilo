@@ -16,7 +16,7 @@ export function employerBoardFromUrl(value:string):EmployerBoard|null{
  else if(['boards.greenhouse.io','job-boards.greenhouse.io'].includes(u.hostname)){provider='greenhouse';board=parts[0]||'';}
  else if(/^[-a-z0-9]+\.recruitee\.com$/i.test(u.hostname)){provider='recruitee';board=u.hostname.split('.')[0];}
  else if(/^[-a-z0-9]+\.jobs\.personio\.(com|de)$/i.test(u.hostname)){return {provider:'personio',board:u.hostname,name:u.hostname.split('.')[0],countries:[],scope:'international',careerUrl:u.origin,feedFormat:'xml'};}
- else if(/^[-a-z0-9]+\.teamtailor\.com$/i.test(u.hostname)){return {provider:'teamtailor',board:u.hostname,name:u.hostname.split('.')[0],countries:[],scope:'international',careerUrl:u.origin,feedFormat:'xml'};}
+ else if(/^[-a-z0-9]+\.teamtailor\.com$/i.test(u.hostname)&&!['www','app','support','docs','api','accounts','assets'].includes(u.hostname.split('.')[0])){return {provider:'teamtailor',board:u.hostname,name:u.hostname.split('.')[0],countries:[],scope:'international',careerUrl:u.origin,feedFormat:'xml'};}
  else return null;
  if(!/^[a-zA-Z0-9_-]{1,100}$/.test(board))return null;
  return {provider,board,...(u.hostname==='jobs.eu.lever.co'?{region:'eu' as const}:{}),name:board,countries:[],scope:'international',careerUrl:u.origin+'/'+(provider==='recruitee'?'':board)};

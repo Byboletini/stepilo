@@ -1,0 +1,1 @@
+ALTER TABLE `billing_accounts` ADD `billing_interval` text DEFAULT 'month' NOT NULL;

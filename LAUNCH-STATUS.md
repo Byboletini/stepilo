@@ -36,3 +36,9 @@ The unattended runner implements the public Recruitee adapter. Real unattended s
 Keep the project separate from byboletini.com. Back up source only to the private Byboletini/stepilo repository. Never commit real keys, tokens, candidate documents, `.env` values or private runtime records. Do not opt the existing owner or any member into applications by deployment. Do not infer work rights, sponsorship, relocation, salary or new legal consent.
 
 The country-specific portal onboarding requirement is retained in AUTOMATION.md and is explicitly deferred by the owner.
+
+## Owned synthetic HTTP application test — 25 November 2026
+
+The owner chose an owned test vacancy with no real CV. `tests/owned-application-fixture.mjs` runs a loopback-only receiver, five fixed test scenarios and an isolated SQLite/blob workspace. It uses the unchanged application agent, quick-apply, PDF packet, saved-answer and submission modules. A test-only fetch transport sends the Recruitee-shaped requests to the owned HTTP receiver; all other network destinations are blocked. Production credentials, bindings and release flags are not loaded or changed. Live source discovery is outside this test.
+
+`npm run test:owned-application` checks actual multipart HTTP delivery, the exact generated PDF bytes, stored receipt, repeated ticks, restart deduplication, new required consent, rejection consuming the daily attempt, ambiguous acknowledgement without retry, expired access, strict synthetic input and same-origin control actions. This is stronger than a mocked POST response but is not a live Recruitee/SmartRecruiters certification, TLS test or real employer submission. The remaining external-provider and production launch gates above still apply.

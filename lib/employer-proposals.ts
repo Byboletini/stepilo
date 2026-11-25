@@ -1,5 +1,6 @@
 import {database,HttpError} from './server';
-import {employerBoardFromUrl,employerBoardKey,employerBoards,employerFeed,employerJob,employerCountryLocations,type EmployerBoard} from './employer-sources';
+import {employerBoardFromUrl,employerBoardKey,employerBoards,employerFeed,employerJob,employerCountryLocations,employerUsesXml,type EmployerBoard} from './employer-sources';
+import {parseEmployerXml} from './employer-xml';
 import {countryCode} from './europe';
 
 export type EmployerProposal={id:string;url:string;name:string;status:'connected'|'pending'|'unavailable'|'paused';board?:EmployerBoard;createdAt:string;checkedAt?:string;verifiedAt?:string;publicJobCount?:number;reason?:'unsupported'|'timeout'|'rate_limited'|'not_found'|'invalid_feed'|'upstream'};
@@ -26,6 +27,9 @@ async function checkBoard(board:EmployerBoard):Promise<{count:number;countries:s
  const chunks:Uint8Array[]=[];let size=0;
  try{while(true){const {value,done}=await reader.read();if(done)break;size+=value.length;if(size>8000000){await reader.cancel();return {reason:'invalid_feed'};}chunks.push(value);}}catch{return {reason:'upstream'};}
  const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}
+ if(employerUsesXml(board)){
+  try{const rows=parseEmployerXml(board,new TextDecoder('utf-8',{fatal:true}).decode(bytes));const jobs=rows.map(r=>employerJob(board,r)).filter(Boolean);return {count:rows.filter(r=>!r.openApplication).length,countries:[...new Set(jobs.flatMap(j=>j?.workLocations?.map(l=>l.country||'')||[]).filter(Boolean))],name:board.name};}catch{return {reason:'invalid_feed'};}
+ }
  let raw:Record<string,unknown>;try{raw=JSON.parse(new TextDecoder().decode(bytes));}catch{return {reason:'invalid_feed'};}
  const rows:unknown=board.provider==='lever'?raw:raw?.[feed.field];if(!Array.isArray(rows))return {reason:'invalid_feed'};
  const records=rows.filter((r):r is Record<string,unknown>=>!!r&&typeof r==='object'&&!Array.isArray(r));

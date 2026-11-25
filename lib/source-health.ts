@@ -4,7 +4,7 @@ export function sourceIssues(sources:unknown):SourceIssue[]{
  if(!Array.isArray(sources))return [];
  const issues=new Map<string,SourceIssue>();
  for(const source of sources){
-  if(!source||source.status!=='error'||!['nav','jobtech','arbeitnow','remotli','himalayas','employer'].includes(source.id))continue;
+  if(!source||source.status!=='error'||!['nav','jobtech','arbeitnow','remotli','himalayas','employer','jooble'].includes(source.id))continue;
   const message=typeof source.error==='string'?source.error:'';
   const http=message.match(/HTTP\s+(\d{3})/i),httpStatus=http?Number(http[1]):undefined;
   const reason:SourceIssue['reason']=/forespørselsgrense|forespørselspause|rate.limit|429/i.test(message)?'rate_limit':/i tide|timeout/i.test(message)?'timeout':httpStatus?'http':/format|tom side|stor.*side|stor.*liste/i.test(message)?'format':'unavailable';

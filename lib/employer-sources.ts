@@ -2,19 +2,21 @@ import type {Job,Profile} from './model';
 import {countryCode,selectedCountryCodes} from './europe';
 import {plainText} from './job-match';
 import registry from './employer-registry.json';
-export type EmployerBoard={provider:'smartrecruiters'|'ashby'|'greenhouse'|'recruitee'|'lever';board:string;name:string;countries:string[];careerUrl:string;region?:'eu';scope?:'international'|'regional';sectors?:string[];verifiedAt?:string;sampleTotal?:number;observedCountries?:string[];};
+export type EmployerBoard={provider:'smartrecruiters'|'ashby'|'greenhouse'|'recruitee'|'lever'|'personio'|'teamtailor';board:string;name:string;countries:string[];careerUrl:string;region?:'eu';feedFormat?:'xml';scope?:'international'|'regional';sectors?:string[];verifiedAt?:string;sampleTotal?:number;observedCountries?:string[];};
 export const employerBoards:EmployerBoard[]=registry as EmployerBoard[];
 const rec=(v:unknown)=>v&&typeof v==='object'?v as Record<string,unknown>:{};
 const str=(v:unknown,n=250)=>typeof v==='string'?v.slice(0,n):'';
 const https=(v:unknown)=>{try{const u=new URL(String(v));return u.protocol==='https:'&&!u.port&&!u.username&&!u.password?u.href:'';}catch{return '';}};
 const timestamp=(v:unknown)=>{const n=Date.parse(String(v));return Number.isFinite(n)?new Date(n).toISOString():undefined;};
 export function employerBoardFromUrl(value:string):EmployerBoard|null{
- try{const u=new URL(value);if(!https(u.href))return null;let provider:EmployerBoard['provider'],board='';const parts=u.pathname.split('/').filter(Boolean);
+ try{const u=new URL(value);if(!https(u.href))return null;const curated=employerBoards.find(b=>new URL(b.careerUrl).origin===u.origin&&['personio','teamtailor','recruitee'].includes(b.provider));if(curated)return {...curated};let provider:EmployerBoard['provider'],board='';const parts=u.pathname.split('/').filter(Boolean);
  if(u.hostname==='jobs.smartrecruiters.com'){provider='smartrecruiters';board=parts[0]||'';}
  else if(['jobs.lever.co','jobs.eu.lever.co'].includes(u.hostname)){provider='lever';board=parts[0]||'';}
  else if(u.hostname==='jobs.ashbyhq.com'){provider='ashby';board=parts[0]||'';}
  else if(['boards.greenhouse.io','job-boards.greenhouse.io'].includes(u.hostname)){provider='greenhouse';board=parts[0]||'';}
  else if(/^[-a-z0-9]+\.recruitee\.com$/i.test(u.hostname)){provider='recruitee';board=u.hostname.split('.')[0];}
+ else if(/^[-a-z0-9]+\.jobs\.personio\.(com|de)$/i.test(u.hostname)){return {provider:'personio',board:u.hostname,name:u.hostname.split('.')[0],countries:[],scope:'international',careerUrl:u.origin,feedFormat:'xml'};}
+ else if(/^[-a-z0-9]+\.teamtailor\.com$/i.test(u.hostname)){return {provider:'teamtailor',board:u.hostname,name:u.hostname.split('.')[0],countries:[],scope:'international',careerUrl:u.origin,feedFormat:'xml'};}
  else return null;
  if(!/^[a-zA-Z0-9_-]{1,100}$/.test(board))return null;
  return {provider,board,...(u.hostname==='jobs.eu.lever.co'?{region:'eu' as const}:{}),name:board,countries:[],scope:'international',careerUrl:u.origin+'/'+(provider==='recruitee'?'':board)};
@@ -27,12 +29,21 @@ export function boardFromJob(job:Job):EmployerBoard|null{
  return {...board,scope:undefined,name:job.company,countries};
 }
 export function selectedBoards(profile:Profile,jobs:Job[],saved:EmployerBoard[]=[]){const countries=selectedCountryCodes(profile);const boards=new Map<string,EmployerBoard>();for(const b of [...employerBoards,...saved,...jobs.map(boardFromJob).filter((b):b is EmployerBoard=>!!b)]){const key=employerBoardKey(b);const old=boards.get(key);const next=old?{...b,...old,countries:[...new Set([...old.countries,...b.countries])]}:b;if(next.scope==='international'||next.countries.some(c=>countries.includes(c)))boards.set(key,next);}const personal=new Set(saved.map(employerBoardKey));return [...boards.values()].sort((a,b)=>Number(personal.has(employerBoardKey(b)))-Number(personal.has(employerBoardKey(a))));}
-export function employerFeed(board:EmployerBoard){switch(board.provider){case 'smartrecruiters':return {url:new URL('https://api.smartrecruiters.com/v1/companies/'+board.board+'/postings?limit=100'),field:'content'};case 'ashby':return {url:new URL('https://api.ashbyhq.com/posting-api/job-board/'+board.board),field:'jobs'};case 'greenhouse':return {url:new URL('https://boards-api.greenhouse.io/v1/boards/'+board.board+'/jobs'),field:'jobs'};case 'lever':return {url:new URL('https://'+(board.region==='eu'?'api.eu.lever.co':'api.lever.co')+'/v0/postings/'+board.board+'?mode=json&limit=50'),field:'postings'};case 'recruitee':return {url:new URL('https://'+board.board+'.recruitee.com/api/offers/'),field:'offers'};}}
+export const employerUsesXml=(board:EmployerBoard)=>board.provider==='personio'||board.provider==='teamtailor'||board.provider==='recruitee'&&board.feedFormat==='xml';
+export function employerOrigin(board:EmployerBoard){
+ const native=board.provider==='personio'?/^[-a-z0-9]+\.jobs\.personio\.(com|de)$/:board.provider==='teamtailor'?/^[-a-z0-9]+\.teamtailor\.com$/:null;
+ if(native?.test(board.board))return 'https://'+board.board;
+ if(board.provider==='recruitee'&&/^[a-zA-Z0-9_-]{1,100}$/.test(board.board))return 'https://'+board.board+'.recruitee.com';
+ const curated=employerBoards.find(b=>b.provider===board.provider&&b.board===board.board);if(curated&&['teamtailor','recruitee'].includes(board.provider))return new URL(curated.careerUrl).origin;
+ throw new Error('Unverified employer origin');
+}
+export function employerFeed(board:EmployerBoard){switch(board.provider){case 'smartrecruiters':return {url:new URL('https://api.smartrecruiters.com/v1/companies/'+board.board+'/postings?limit=100'),field:'content'};case 'ashby':return {url:new URL('https://api.ashbyhq.com/posting-api/job-board/'+board.board),field:'jobs'};case 'greenhouse':return {url:new URL('https://boards-api.greenhouse.io/v1/boards/'+board.board+'/jobs'),field:'jobs'};case 'lever':return {url:new URL('https://'+(board.region==='eu'?'api.eu.lever.co':'api.lever.co')+'/v0/postings/'+board.board+'?mode=json&limit=50'),field:'postings'};case 'personio':return {url:new URL(employerOrigin(board)+'/xml?language=en'),field:'positions'};case 'teamtailor':return {url:new URL(employerOrigin(board)+'/jobs.rss?per_page=50'),field:'items'};case 'recruitee':return {url:new URL(employerOrigin(board)+(employerUsesXml(board)?'/api/feeds/offers.xml':'/api/offers/')),field:'offers'};}}
 export function employerCountryLocations(raw:Record<string,unknown>){
  const values=[str(rec(raw.location).name),...(Array.isArray(raw.offices)?raw.offices.flatMap(v=>[str(rec(v).location),str(rec(v).name)]):[])];
  return values.flatMap(value=>value.split(/[,;\n]/).map(v=>v.trim().replace(/ locations$/i,'')).filter(v=>v.length>3||['UK','USA','UAE'].includes(v)).map(countryCode).filter(Boolean).map(country=>({country})));
 }
 export function employerJob(board:EmployerBoard,raw:Record<string,unknown>):Job|null{
+ if(raw.openApplication===true)return null;
  let id='',title='',url='',apply='',content='',created='',location='',remote=false;let workLocations:NonNullable<Job['workLocations']>=[];
  if(board.provider==='smartrecruiters'){
   if(raw.visibility&&raw.visibility!=='PUBLIC')return null;id=str(String(raw.id||''),100);if(!/^\d+$/.test(id))return null;const l=rec(raw.location);const code=countryCode(str(l.country));if(!code)return null;
@@ -48,9 +59,13 @@ export function employerJob(board:EmployerBoard,raw:Record<string,unknown>):Job|
   location=str(cat.location);remote=raw.workplaceType==='remote';
   content=[plainText(str(raw.descriptionPlain,18000)||str(raw.description,22000)),...(Array.isArray(raw.lists)?raw.lists.map(v=>plainText(str(rec(v).content,5000))):[]),str(raw.additionalPlain,3000),str(cat.commitment),raw.workplaceType==='hybrid'?'Hybrid':remote?'Remote':''].filter(Boolean).join('\n\n');
   created=typeof raw.createdAt==='number'?new Date(raw.createdAt).toISOString():'';
+ }else if(board.provider==='personio'){
+  id=str(String(raw.id||''),100);title=str(raw.title);if(!/^\d+$/.test(id))return null;url=employerOrigin(board)+'/job/'+id+'?language=en';apply=url;content=plainText(str(raw.description,24000))+'\n\n'+str(raw.employment_type);created=timestamp(raw.created_at)||'';
+  const offices=Array.isArray(raw.offices)?raw.offices.filter((v):v is string=>typeof v==='string'):[];location=offices.join('; ');workLocations=offices.flatMap(office=>{const code=countryCode(office)||countryCode(office.split(/\s*-\s+/)[0]);return code?[{country:code,city:office.split(/\s*-\s+/).slice(1).join(' - ')}]:[];});
  }else{
-  if(raw.status&&raw.status!=='published')return null;id=str(String(raw.id||''),100);title=str(raw.title);url=https(raw.careers_url)||https(raw.url);apply=url;content=plainText(str(raw.description,24000));const c=countryCode(str(raw.country));workLocations=c?[{country:c,city:str(raw.city)}]:[];location=[raw.city,raw.country].filter(Boolean).join(', ');created=timestamp(raw.published_at)||'';content+='\n\n'+str(raw.employment_type);
+  if(raw.status&&raw.status!=='published')return null;id=str(String(raw.id||''),1000);title=str(raw.title);url=https(raw.careers_url)||https(raw.url);if(employerUsesXml(board)&&(!url||new URL(url).origin!==employerOrigin(board)))return null;apply=url;content=plainText(str(raw.description,24000));const c=countryCode(str(raw.country));workLocations=c?[{country:c,city:str(raw.city)}]:[];
+  if(Array.isArray(raw.locations))workLocations.push(...raw.locations.flatMap(v=>{const l=rec(v),code=countryCode(str(l.country));return code?[{country:code,city:str(l.city)}]:[];}));location=workLocations.map(l=>[l.city,l.country].filter(Boolean).join(', ')).join('; ');created=timestamp(raw.published_at)||timestamp(raw.created_at)||'';remote=raw.remote===true;content+='\n\n'+str(raw.employment_type);
  }
- const expires=timestamp(raw.application_deadline)||timestamp(raw.expiresAt);if(!id||!title||!url||!workLocations.length||content.trim().length<30||expires&&Date.parse(expires)<Date.now())return null;
+ workLocations=[...new Map(workLocations.map(l=>[JSON.stringify(l),l])).values()];const expires=timestamp(raw.application_deadline)||timestamp(raw.expiresAt)||timestamp(raw.close_at);if(!id||!title||!url||!workLocations.length||content.trim().length<30||expires&&Date.parse(expires)<Date.now())return null;
  return {id,source:'employer',sourceId:board.provider+':'+board.board+':'+id,title,company:str(rec(raw.company).name)||board.name,url,applicationUrl:apply,sourceUrl:url,content:content.slice(0,20000),location,remote,workLocations,createdAt:created||new Date().toISOString(),expires};
 }

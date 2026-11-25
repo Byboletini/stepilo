@@ -1,6 +1,6 @@
 {
   "checkedAt": "2026-11-13T22:55:48.551Z",
-  "boards": 18,
+  "boards": 29,
   "countries": [
     {
       "code": "NO",
@@ -19,20 +19,23 @@
         "Securitas",
         "AECOM2",
         "SopraSteria1",
-        "ServiceNow"
+        "ServiceNow",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
       "code": "DK",
       "observedBoards": [
         "JYSK",
-        "HMGroup"
+        "HMGroup",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
       "code": "FI",
       "observedBoards": [
-        "Securitas"
+        "Securitas",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
@@ -50,14 +53,17 @@
         "Securitas",
         "SopraSteria1",
         "Experian",
-        "ServiceNow"
+        "ServiceNow",
+        "personio:sungrow-emea.jobs.personio.com",
+        "recruitee:careers.tellent.com"
       ]
     },
     {
       "code": "AT",
       "observedBoards": [
         "BoschGroup",
-        "Securitas"
+        "Securitas",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
@@ -73,7 +79,8 @@
         "VeoliaEnvironnementSA",
         "Securitas",
         "SyngentaGroup",
-        "ServiceNow"
+        "ServiceNow",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
@@ -92,7 +99,9 @@
         "Securitas",
         "SopraSteria1",
         "SyngentaGroup",
-        "ServiceNow"
+        "ServiceNow",
+        "recruitee:careers.tellent.com",
+        "recruitee:jobs.channable.com"
       ]
     },
     {
@@ -103,7 +112,8 @@
         "SGS",
         "Securitas",
         "SopraSteria1",
-        "ServiceNow"
+        "ServiceNow",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
@@ -126,7 +136,9 @@
         "VeoliaEnvironnementSA",
         "TurnerTownsend",
         "SopraSteria1",
-        "SyngentaGroup"
+        "SyngentaGroup",
+        "personio:sungrow-emea.jobs.personio.com",
+        "recruitee:careers.tellent.com"
       ]
     },
     {
@@ -141,7 +153,8 @@
         "AECOM2",
         "SopraSteria1",
         "SyngentaGroup",
-        "ServiceNow"
+        "ServiceNow",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
@@ -151,7 +164,8 @@
         "AccorHotel",
         "BoschGroup",
         "SGS",
-        "VeoliaEnvironnementSA"
+        "VeoliaEnvironnementSA",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
@@ -163,14 +177,16 @@
         "AECOM2",
         "SopraSteria1",
         "Experian",
-        "ServiceNow"
+        "ServiceNow",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
       "code": "GR",
       "observedBoards": [
         "JYSK",
-        "HMGroup"
+        "HMGroup",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
@@ -194,7 +210,8 @@
         "VeoliaEnvironnementSA",
         "Securitas",
         "AECOM2",
-        "ServiceNow"
+        "ServiceNow",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
@@ -213,7 +230,10 @@
         "SyngentaGroup",
         "Experian",
         "Wise",
-        "ServiceNow"
+        "ServiceNow",
+        "personio:boost-inc.jobs.personio.com",
+        "personio:sungrow-emea.jobs.personio.com",
+        "teamtailor:jobs.crimsoneducation.org"
       ]
     },
     {
@@ -225,7 +245,9 @@
         "SGS",
         "Securitas",
         "TurnerTownsend",
-        "SopraSteria1"
+        "SopraSteria1",
+        "personio:sungrow-emea.jobs.personio.com",
+        "recruitee:careers.tellent.com"
       ]
     },
     {
@@ -233,7 +255,8 @@
       "observedBoards": [
         "JYSK",
         "HMGroup",
-        "BoschGroup"
+        "BoschGroup",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
@@ -249,7 +272,8 @@
         "HMGroup",
         "BoschGroup",
         "SyngentaGroup",
-        "Wise"
+        "Wise",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
@@ -259,45 +283,52 @@
         "JYSK",
         "HMGroup",
         "BoschGroup",
-        "SopraSteria1"
+        "SopraSteria1",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
       "code": "BG",
       "observedBoards": [
         "SGS",
-        "Experian"
+        "Experian",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
       "code": "HR",
       "observedBoards": [
-        "JYSK"
+        "JYSK",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
       "code": "SI",
       "observedBoards": [
-        "JYSK"
+        "JYSK",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
       "code": "EE",
       "observedBoards": [
         "BoschGroup",
-        "Wise"
+        "Wise",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
       "code": "LV",
       "observedBoards": [
-        "BoschGroup"
+        "BoschGroup",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
       "code": "LT",
       "observedBoards": [
-        "SGS"
+        "SGS",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
@@ -315,7 +346,8 @@
     {
       "code": "RS",
       "observedBoards": [
-        "JYSK"
+        "JYSK",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
@@ -339,7 +371,8 @@
     {
       "code": "UA",
       "observedBoards": [
-        "SyngentaGroup"
+        "SyngentaGroup",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
@@ -360,11 +393,15 @@
     },
     {
       "code": "GE",
-      "observedBoards": []
+      "observedBoards": [
+        "teamtailor:jobs.crimsoneducation.org"
+      ]
     },
     {
       "code": "AM",
-      "observedBoards": []
+      "observedBoards": [
+        "teamtailor:jobs.crimsoneducation.org"
+      ]
     },
     {
       "code": "AZ",
@@ -898,5 +935,120 @@
       ]
     }
   ],
-  "failures": []
+  "failures": [],
+  "incrementalCheckedAt": "2026-11-25T14:04:55.616Z",
+  "incrementalNote": "Five added public employer feeds checked; earlier board observations retain their original checkedAt. Counts are point-in-time observations, not country-wide coverage.",
+  "additionalFeedChecks": [
+    {
+      "provider": "personio",
+      "board": "boost-inc.jobs.personio.com",
+      "name": "Boost inc",
+      "pages": 1,
+      "rawRecords": 9,
+      "specificNormalisedVacancies": 4,
+      "excludedOpenApplications": 1,
+      "countries": {
+        "GB": 4
+      }
+    },
+    {
+      "provider": "personio",
+      "board": "sungrow-emea.jobs.personio.com",
+      "name": "Sungrow Europe",
+      "pages": 1,
+      "rawRecords": 156,
+      "specificNormalisedVacancies": 147,
+      "excludedOpenApplications": 0,
+      "countries": {
+        "PL": 19,
+        "DE": 47,
+        "CZ": 4,
+        "RO": 12,
+        "FI": 4,
+        "GB": 11,
+        "AT": 3,
+        "LT": 2,
+        "EE": 1,
+        "LV": 1,
+        "BG": 2,
+        "DK": 2,
+        "GR": 6,
+        "HU": 2,
+        "UA": 3,
+        "CH": 1,
+        "ES": 4,
+        "IL": 5,
+        "IE": 3,
+        "IT": 9,
+        "BE": 3,
+        "FR": 2,
+        "SE": 4,
+        "PT": 1,
+        "RS": 2,
+        "SI": 1,
+        "HR": 1
+      }
+    },
+    {
+      "provider": "teamtailor",
+      "board": "jobs.crimsoneducation.org",
+      "name": "Crimson Education",
+      "pages": 2,
+      "rawRecords": 90,
+      "specificNormalisedVacancies": 89,
+      "excludedOpenApplications": 0,
+      "countries": {
+        "US": 31,
+        "MX": 5,
+        "CO": 2,
+        "AR": 2,
+        "GB": 13,
+        "CN": 6,
+        "BR": 3,
+        "TH": 3,
+        "KZ": 2,
+        "PH": 4,
+        "ID": 3,
+        "SG": 15,
+        "NZ": 4,
+        "AU": 6,
+        "TW": 5,
+        "CA": 7,
+        "IN": 7,
+        "HK": 10,
+        "GE": 1,
+        "AM": 1,
+        "JP": 6,
+        "KR": 2,
+        "AE": 1
+      }
+    },
+    {
+      "provider": "recruitee",
+      "board": "careers.tellent.com",
+      "name": "Tellent",
+      "pages": 1,
+      "rawRecords": 13,
+      "specificNormalisedVacancies": 13,
+      "excludedOpenApplications": 0,
+      "countries": {
+        "PL": 3,
+        "NL": 11,
+        "FR": 2,
+        "DE": 3
+      }
+    },
+    {
+      "provider": "recruitee",
+      "board": "jobs.channable.com",
+      "name": "Channable",
+      "pages": 1,
+      "rawRecords": 10,
+      "specificNormalisedVacancies": 6,
+      "excludedOpenApplications": 4,
+      "countries": {
+        "NL": 6
+      }
+    }
+  ]
 }

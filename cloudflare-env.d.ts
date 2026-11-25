@@ -7,6 +7,8 @@ declare namespace Cloudflare {
     CREDENTIAL_ENCRYPTION_KEY?: string;
     NAV_FEED_TOKEN?: string;
     HIMALAYAS_API_KEY?: string;
+    JOOBLE_USAGE_APPROVED?: string;
+    JOOBLE_COUNTRY_ACCESS?: string;
     VAPID_PUBLIC_KEY?: string;
     VAPID_PRIVATE_JWK?: string;
     RECRUITEE_TOKENS?: string;

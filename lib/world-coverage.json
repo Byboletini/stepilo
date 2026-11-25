@@ -1,6 +1,6 @@
 {
   "checkedAt": "2026-11-21T14:25:16.335653Z",
-  "boards": 24,
+  "boards": 29,
   "countries": [
     {
       "code": "AF",
@@ -41,12 +41,15 @@
     {
       "code": "AR",
       "observedBoards": [
-        "smartrecruiters:AccorHotel"
+        "smartrecruiters:AccorHotel",
+        "teamtailor:jobs.crimsoneducation.org"
       ]
     },
     {
       "code": "AM",
-      "observedBoards": []
+      "observedBoards": [
+        "teamtailor:jobs.crimsoneducation.org"
+      ]
     },
     {
       "code": "AW",
@@ -61,7 +64,8 @@
     {
       "code": "AU",
       "observedBoards": [
-        "smartrecruiters:TurnerTownsend"
+        "smartrecruiters:TurnerTownsend",
+        "teamtailor:jobs.crimsoneducation.org"
       ]
     },
     {
@@ -87,7 +91,8 @@
     {
       "code": "BE",
       "observedBoards": [
-        "smartrecruiters:JYSK"
+        "smartrecruiters:JYSK",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
@@ -127,7 +132,8 @@
     {
       "code": "BR",
       "observedBoards": [
-        "smartrecruiters:AccorHotel"
+        "smartrecruiters:AccorHotel",
+        "teamtailor:jobs.crimsoneducation.org"
       ]
     },
     {
@@ -137,7 +143,8 @@
     {
       "code": "BG",
       "observedBoards": [
-        "smartrecruiters:SGS"
+        "smartrecruiters:SGS",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
@@ -151,7 +158,8 @@
     {
       "code": "CA",
       "observedBoards": [
-        "smartrecruiters:AccorHotel"
+        "smartrecruiters:AccorHotel",
+        "teamtailor:jobs.crimsoneducation.org"
       ]
     },
     {
@@ -171,7 +179,8 @@
     {
       "code": "CO",
       "observedBoards": [
-        "smartrecruiters:SGS"
+        "smartrecruiters:SGS",
+        "teamtailor:jobs.crimsoneducation.org"
       ]
     },
     {
@@ -195,7 +204,8 @@
     {
       "code": "DK",
       "observedBoards": [
-        "smartrecruiters:JYSK"
+        "smartrecruiters:JYSK",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
@@ -209,7 +219,8 @@
     {
       "code": "AE",
       "observedBoards": [
-        "smartrecruiters:AccorHotel"
+        "smartrecruiters:AccorHotel",
+        "teamtailor:jobs.crimsoneducation.org"
       ]
     },
     {
@@ -269,7 +280,8 @@
     {
       "code": "EE",
       "observedBoards": [
-        "smartrecruiters:BoschGroup"
+        "smartrecruiters:BoschGroup",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
@@ -291,19 +303,23 @@
     {
       "code": "PH",
       "observedBoards": [
-        "smartrecruiters:SGS"
+        "smartrecruiters:SGS",
+        "teamtailor:jobs.crimsoneducation.org"
       ]
     },
     {
       "code": "FI",
       "observedBoards": [
-        "smartrecruiters:Securitas"
+        "smartrecruiters:Securitas",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
       "code": "FR",
       "observedBoards": [
-        "smartrecruiters:JYSK"
+        "smartrecruiters:JYSK",
+        "personio:sungrow-emea.jobs.personio.com",
+        "recruitee:careers.tellent.com"
       ]
     },
     {
@@ -328,7 +344,9 @@
     },
     {
       "code": "GE",
-      "observedBoards": []
+      "observedBoards": [
+        "teamtailor:jobs.crimsoneducation.org"
+      ]
     },
     {
       "code": "GH",
@@ -385,7 +403,8 @@
     {
       "code": "GR",
       "observedBoards": [
-        "smartrecruiters:JYSK"
+        "smartrecruiters:JYSK",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
@@ -395,19 +414,22 @@
     {
       "code": "HK",
       "observedBoards": [
-        "smartrecruiters:ServiceNow"
+        "smartrecruiters:ServiceNow",
+        "teamtailor:jobs.crimsoneducation.org"
       ]
     },
     {
       "code": "IN",
       "observedBoards": [
-        "smartrecruiters:AccorHotel"
+        "smartrecruiters:AccorHotel",
+        "teamtailor:jobs.crimsoneducation.org"
       ]
     },
     {
       "code": "ID",
       "observedBoards": [
-        "smartrecruiters:AccorHotel"
+        "smartrecruiters:AccorHotel",
+        "teamtailor:jobs.crimsoneducation.org"
       ]
     },
     {
@@ -421,7 +443,8 @@
     {
       "code": "IE",
       "observedBoards": [
-        "smartrecruiters:JYSK"
+        "smartrecruiters:JYSK",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
@@ -431,13 +454,15 @@
     {
       "code": "IL",
       "observedBoards": [
-        "smartrecruiters:ServiceNow"
+        "smartrecruiters:ServiceNow",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
       "code": "IT",
       "observedBoards": [
-        "smartrecruiters:JYSK"
+        "smartrecruiters:JYSK",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
@@ -447,7 +472,8 @@
     {
       "code": "JP",
       "observedBoards": [
-        "smartrecruiters:SGS"
+        "smartrecruiters:SGS",
+        "teamtailor:jobs.crimsoneducation.org"
       ]
     },
     {
@@ -483,7 +509,8 @@
     {
       "code": "KZ",
       "observedBoards": [
-        "smartrecruiters:SyngentaGroup"
+        "smartrecruiters:SyngentaGroup",
+        "teamtailor:jobs.crimsoneducation.org"
       ]
     },
     {
@@ -493,7 +520,8 @@
     {
       "code": "CN",
       "observedBoards": [
-        "smartrecruiters:BoschGroup"
+        "smartrecruiters:BoschGroup",
+        "teamtailor:jobs.crimsoneducation.org"
       ]
     },
     {
@@ -527,7 +555,8 @@
     {
       "code": "HR",
       "observedBoards": [
-        "smartrecruiters:JYSK"
+        "smartrecruiters:JYSK",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
@@ -549,7 +578,8 @@
     {
       "code": "LV",
       "observedBoards": [
-        "smartrecruiters:BoschGroup"
+        "smartrecruiters:BoschGroup",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
@@ -574,7 +604,9 @@
     },
     {
       "code": "LT",
-      "observedBoards": []
+      "observedBoards": [
+        "personio:sungrow-emea.jobs.personio.com"
+      ]
     },
     {
       "code": "LU",
@@ -647,7 +679,8 @@
     {
       "code": "MX",
       "observedBoards": [
-        "smartrecruiters:AccorHotel"
+        "smartrecruiters:AccorHotel",
+        "teamtailor:jobs.crimsoneducation.org"
       ]
     },
     {
@@ -695,7 +728,9 @@
     {
       "code": "NL",
       "observedBoards": [
-        "smartrecruiters:JYSK"
+        "smartrecruiters:JYSK",
+        "recruitee:careers.tellent.com",
+        "recruitee:jobs.channable.com"
       ]
     },
     {
@@ -704,7 +739,9 @@
     },
     {
       "code": "NZ",
-      "observedBoards": []
+      "observedBoards": [
+        "teamtailor:jobs.crimsoneducation.org"
+      ]
     },
     {
       "code": "NI",
@@ -789,13 +826,16 @@
     {
       "code": "PL",
       "observedBoards": [
-        "smartrecruiters:JYSK"
+        "smartrecruiters:JYSK",
+        "personio:sungrow-emea.jobs.personio.com",
+        "recruitee:careers.tellent.com"
       ]
     },
     {
       "code": "PT",
       "observedBoards": [
-        "smartrecruiters:JYSK"
+        "smartrecruiters:JYSK",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
@@ -813,7 +853,8 @@
     {
       "code": "RO",
       "observedBoards": [
-        "smartrecruiters:Swissquote"
+        "smartrecruiters:Swissquote",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
@@ -871,7 +912,8 @@
     {
       "code": "RS",
       "observedBoards": [
-        "smartrecruiters:JYSK"
+        "smartrecruiters:JYSK",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
@@ -885,7 +927,8 @@
     {
       "code": "SG",
       "observedBoards": [
-        "smartrecruiters:Swissquote"
+        "smartrecruiters:Swissquote",
+        "teamtailor:jobs.crimsoneducation.org"
       ]
     },
     {
@@ -901,7 +944,8 @@
     {
       "code": "SI",
       "observedBoards": [
-        "smartrecruiters:JYSK"
+        "smartrecruiters:JYSK",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
@@ -911,7 +955,8 @@
     {
       "code": "ES",
       "observedBoards": [
-        "smartrecruiters:JYSK"
+        "smartrecruiters:JYSK",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
@@ -933,7 +978,10 @@
     {
       "code": "GB",
       "observedBoards": [
-        "smartrecruiters:Swissquote"
+        "smartrecruiters:Swissquote",
+        "personio:boost-inc.jobs.personio.com",
+        "personio:sungrow-emea.jobs.personio.com",
+        "teamtailor:jobs.crimsoneducation.org"
       ]
     },
     {
@@ -951,13 +999,15 @@
     {
       "code": "CH",
       "observedBoards": [
-        "smartrecruiters:Swissquote"
+        "smartrecruiters:Swissquote",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
       "code": "SE",
       "observedBoards": [
-        "smartrecruiters:JYSK"
+        "smartrecruiters:JYSK",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
@@ -977,7 +1027,8 @@
     {
       "code": "KR",
       "observedBoards": [
-        "smartrecruiters:SGS"
+        "smartrecruiters:SGS",
+        "teamtailor:jobs.crimsoneducation.org"
       ]
     },
     {
@@ -990,7 +1041,9 @@
     },
     {
       "code": "TW",
-      "observedBoards": []
+      "observedBoards": [
+        "teamtailor:jobs.crimsoneducation.org"
+      ]
     },
     {
       "code": "TZ",
@@ -999,7 +1052,8 @@
     {
       "code": "TH",
       "observedBoards": [
-        "smartrecruiters:BoschGroup"
+        "smartrecruiters:BoschGroup",
+        "teamtailor:jobs.crimsoneducation.org"
       ]
     },
     {
@@ -1025,7 +1079,8 @@
     {
       "code": "CZ",
       "observedBoards": [
-        "smartrecruiters:JYSK"
+        "smartrecruiters:JYSK",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
@@ -1053,7 +1108,9 @@
     {
       "code": "DE",
       "observedBoards": [
-        "smartrecruiters:JYSK"
+        "smartrecruiters:JYSK",
+        "personio:sungrow-emea.jobs.personio.com",
+        "recruitee:careers.tellent.com"
       ]
     },
     {
@@ -1063,13 +1120,15 @@
     {
       "code": "UA",
       "observedBoards": [
-        "smartrecruiters:SyngentaGroup"
+        "smartrecruiters:SyngentaGroup",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
       "code": "HU",
       "observedBoards": [
-        "smartrecruiters:JYSK"
+        "smartrecruiters:JYSK",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
@@ -1081,7 +1140,8 @@
     {
       "code": "US",
       "observedBoards": [
-        "smartrecruiters:AccorHotel"
+        "smartrecruiters:AccorHotel",
+        "teamtailor:jobs.crimsoneducation.org"
       ]
     },
     {
@@ -1133,7 +1193,8 @@
     {
       "code": "AT",
       "observedBoards": [
-        "smartrecruiters:BoschGroup"
+        "smartrecruiters:BoschGroup",
+        "personio:sungrow-emea.jobs.personio.com"
       ]
     },
     {
@@ -1168,6 +1229,121 @@
     {
       "checkedAt": "2026-11-21T14:25:16.335653Z",
       "type": "Verified current public onsite/hybrid postings with canonical job URLs"
+    }
+  ],
+  "incrementalCheckedAt": "2026-11-25T14:04:55.616Z",
+  "incrementalNote": "Five added public employer feeds checked; earlier board observations retain their original checkedAt. Counts are point-in-time observations, not country-wide coverage.",
+  "additionalFeedChecks": [
+    {
+      "provider": "personio",
+      "board": "boost-inc.jobs.personio.com",
+      "name": "Boost inc",
+      "pages": 1,
+      "rawRecords": 9,
+      "specificNormalisedVacancies": 4,
+      "excludedOpenApplications": 1,
+      "countries": {
+        "GB": 4
+      }
+    },
+    {
+      "provider": "personio",
+      "board": "sungrow-emea.jobs.personio.com",
+      "name": "Sungrow Europe",
+      "pages": 1,
+      "rawRecords": 156,
+      "specificNormalisedVacancies": 147,
+      "excludedOpenApplications": 0,
+      "countries": {
+        "PL": 19,
+        "DE": 47,
+        "CZ": 4,
+        "RO": 12,
+        "FI": 4,
+        "GB": 11,
+        "AT": 3,
+        "LT": 2,
+        "EE": 1,
+        "LV": 1,
+        "BG": 2,
+        "DK": 2,
+        "GR": 6,
+        "HU": 2,
+        "UA": 3,
+        "CH": 1,
+        "ES": 4,
+        "IL": 5,
+        "IE": 3,
+        "IT": 9,
+        "BE": 3,
+        "FR": 2,
+        "SE": 4,
+        "PT": 1,
+        "RS": 2,
+        "SI": 1,
+        "HR": 1
+      }
+    },
+    {
+      "provider": "teamtailor",
+      "board": "jobs.crimsoneducation.org",
+      "name": "Crimson Education",
+      "pages": 2,
+      "rawRecords": 90,
+      "specificNormalisedVacancies": 89,
+      "excludedOpenApplications": 0,
+      "countries": {
+        "US": 31,
+        "MX": 5,
+        "CO": 2,
+        "AR": 2,
+        "GB": 13,
+        "CN": 6,
+        "BR": 3,
+        "TH": 3,
+        "KZ": 2,
+        "PH": 4,
+        "ID": 3,
+        "SG": 15,
+        "NZ": 4,
+        "AU": 6,
+        "TW": 5,
+        "CA": 7,
+        "IN": 7,
+        "HK": 10,
+        "GE": 1,
+        "AM": 1,
+        "JP": 6,
+        "KR": 2,
+        "AE": 1
+      }
+    },
+    {
+      "provider": "recruitee",
+      "board": "careers.tellent.com",
+      "name": "Tellent",
+      "pages": 1,
+      "rawRecords": 13,
+      "specificNormalisedVacancies": 13,
+      "excludedOpenApplications": 0,
+      "countries": {
+        "PL": 3,
+        "NL": 11,
+        "FR": 2,
+        "DE": 3
+      }
+    },
+    {
+      "provider": "recruitee",
+      "board": "jobs.channable.com",
+      "name": "Channable",
+      "pages": 1,
+      "rawRecords": 10,
+      "specificNormalisedVacancies": 6,
+      "excludedOpenApplications": 4,
+      "countries": {
+        "NL": 6
+      }
     }
   ]
 }

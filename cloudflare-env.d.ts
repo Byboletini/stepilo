@@ -15,6 +15,7 @@ declare namespace Cloudflare {
     APP_ADMIN_EMAIL?: string;
     BILLING_ENABLED?: string;
     APPLICATION_SENDING_ENABLED?: string;
+    APPLICATION_SCHEDULE_ENABLED?: string;
     BILLING_PUBLIC_WEBHOOK?: string;
     STRIPE_TAX_READY?: string;
     STRIPE_SECRET_KEY?: string;

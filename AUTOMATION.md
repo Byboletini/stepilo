@@ -172,3 +172,5 @@ All dispatch paths enforce feature access. Complete owner/job history and durabl
 ## Current release gate — unattended sending
 
 APPLICATION_SENDING_ENABLED is absent/false by default. While it is false, automatic-mode activation is rejected, an existing automatic mandate reports paused, and final mandate verification rejects dispatch. Explicit draft-mode mandates can still run on the cloud schedule without transmitting a CV or application to employers. Do not enable this flag as part of routine scheduling or deployment; real portal validation and the required approval are still pending. Keeping the existing hourly task active under this gate does not authorize real submissions.
+
+APPLICATION_SCHEDULE_ENABLED is also absent/false until the linked hourly task is confirmed active. Until that operational check, the UI and activation endpoint must not represent daily application processing as running. The Nov25 live writer was exercised successfully with zero eligible profiles and persisted aggregate readback; the hourly cloud task still needs an authenticated owner session to resume. The existing daily 08:00 source-refresh task is separate and remains active.

@@ -1079,5 +1079,6 @@
   "Du har sendt mange forespørsler. Vent noen minutter før du prøver igjen.": "Vous avez envoyé de nombreuses requêtes. Attendez quelques minutes avant de réessayer.",
   "Deretter {0} USD per måned hvis du velger å abonnere.": "Puis {0} USD par mois si vous choisissez de vous abonner.",
   "En ny søknad teller når utkastet klargjøres for en stilling. Redigering av eksisterende utkast bruker ikke en ny plass. Begge pakkene har en fast månedlig søknadskvote.": "Une candidature est comptée lorsque son brouillon est préparé pour une offre. Modifier un brouillon existant ne consomme pas de candidature supplémentaire. Les deux formules ont un quota mensuel fixe de candidatures.",
-  "Pro": "Pro"
+  "Pro": "Pro",
+  "Automatisk innsending krever at du aktiverer en avgrenset fullmakt og bruker en støttet arbeidsgiverportal. Nye spørsmål, samtykker og sikkerhetskontroller kan kreve din hjelp.": "L’envoi automatique nécessite un mandat limité activé et un portail employeur pris en charge. De nouvelles questions, demandes de consentement et vérifications de sécurité peuvent nécessiter votre intervention."
 }

@@ -1079,5 +1079,6 @@
   "Du har sendt mange forespørsler. Vent noen minutter før du prøver igjen.": "Ke dërguar shumë kërkesa. Prit disa minuta para se të provosh përsëri.",
   "Deretter {0} USD per måned hvis du velger å abonnere.": "Më pas {0} USD në muaj, nëse zgjedh të abonohesh.",
   "En ny søknad teller når utkastet klargjøres for en stilling. Redigering av eksisterende utkast bruker ikke en ny plass. Begge pakkene har en fast månedlig søknadskvote.": "Një aplikim numërohet kur përgatitet drafti i tij për një vend pune. Redaktimi i një drafti ekzistues nuk përdor një vend tjetër. Të dyja paketat kanë një kuotë fikse mujore aplikimesh.",
-  "Pro": "Pro"
+  "Pro": "Pro",
+  "Automatisk innsending krever at du aktiverer en avgrenset fullmakt og bruker en støttet arbeidsgiverportal. Nye spørsmål, samtykker og sikkerhetskontroller kan kreve din hjelp.": "Dërgimi automatik kërkon një autorizim të kufizuar të aktivizuar dhe një portal të mbështetur të punëdhënësit. Pyetjet e reja, kërkesat për pëlqim dhe kontrollet e sigurisë mund të kërkojnë ndihmën tuaj."
 }

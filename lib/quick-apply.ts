@@ -1,20 +1,21 @@
 import {requireFeatureAccess} from './billing';
 import {applicationReadiness,prefillApplicationAnswers} from './application-profile';
 import type {FormAnswers} from './recruitee';
-import {portalSessionsFor,applyAsGuest,supportedPortal} from './portal-browser';
+import {deliveryHistory} from './delivery-history';
+import {applyAsGuest,supportedPortal} from './portal-browser';
 import {norm} from './job-match';
 import {database,HttpError} from './server';
 import {approvalHash,sameProfileFacts} from './approval';
 import {generate,type LetterResult} from './generator';
 import {readApplicationForm,validateAnswers,applicationTarget} from './recruitee';
-import {prepareSubmission,submitApplication,listSubmissions} from './submissions';
+import {prepareSubmission,submitApplication,submissionForJob} from './submissions';
 import {profileSchema,type Job,type Application} from './model';
-export async function quickApply(ownerId:string,jobId:string,expectedHash:string,automatic?:{authorize:()=>Promise<void>;template:boolean}){
+export async function quickApply(ownerId:string,jobId:string,expectedHash:string,automatic?:{authorize:()=>Promise<void>;beforeDispatch?:()=>Promise<void>;template:boolean}){
  await requireFeatureAccess(ownerId);const db=database();const row=await db.prepare('SELECT data FROM jobs WHERE id=? AND owner_id=?').bind(jobId,ownerId).first<{data:string}>();if(!row)throw new HttpError(404,'Stillingen finnes ikke.');const job=JSON.parse(row.data) as Job;
  if(job.expires&&Date.parse(job.expires)<Date.now())throw new HttpError(410,'Stillingen er utløpt.');
  if(automatic)await automatic.authorize();
- const reported=(await portalSessionsFor(ownerId)).find(s=>s.jobId===jobId&&s.status==='reported');if(reported)return {needsReview:true,message:'Søknaden er allerede registrert som sendt av deg. Den sendes ikke på nytt.'};
- const prior=(await listSubmissions(ownerId)).find(s=>s.jobId===jobId&&['submitted','sending','unknown'].includes(s.status));if(prior)return {submission:prior};
+ const reported=await deliveryHistory(ownerId,jobId)==='reported';if(reported)return {needsReview:true,message:'Søknaden er allerede registrert som sendt av deg. Den sendes ikke på nytt.'};
+ const prior=await submissionForJob(ownerId,jobId);if(prior)return {submission:prior};
  const lock='quick-apply:'+ownerId+':'+jobId;const token=crypto.randomUUID();const acquired=await db.prepare("INSERT INTO sync_state (id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data WHERE CAST(json_extract(sync_state.data,'$.until') AS INTEGER)<? RETURNING id").bind(lock,JSON.stringify({token,until:Date.now()+180000}),Date.now()).first();if(!acquired)throw new HttpError(409,'Denne søknaden behandles allerede. Vent på status.');
  try{
  const saved=await db.prepare('SELECT data FROM profiles WHERE owner_id=?').bind(ownerId).first<{data:string}>();if(!saved)throw new HttpError(400,'Lagre CV-profilen din først.');const profile=profileSchema.parse(JSON.parse(saved.data));
@@ -40,6 +41,6 @@ export async function quickApply(ownerId:string,jobId:string,expectedHash:string
  if(!direct)return await applyAsGuest(ownerId,job,async()=>{if(automatic)await automatic.authorize();const currentJob=await db.prepare('SELECT data FROM jobs WHERE id=? AND owner_id=?').bind(jobId,ownerId).first<{data:string}>();const currentProfile=await db.prepare('SELECT data FROM profiles WHERE owner_id=?').bind(ownerId).first<{data:string}>();if(!currentJob||!currentProfile||await approvalHash(JSON.parse(currentJob.data),profileSchema.parse(JSON.parse(currentProfile.data)))!==expectedHash)throw new HttpError(409,'Stillingen eller CV-profilen er endret. Godkjenn på nytt.');});
  const packet=await prepareSubmission(ownerId,jobId,savedFields);
  if(packet.status!=='ready')return {submission:packet};
- return {submission:await submitApplication(ownerId,packet.id,packet.hash,automatic?.authorize)};
+ return {submission:await submitApplication(ownerId,packet.id,packet.hash,automatic?async()=>{await automatic.authorize();await automatic.beforeDispatch?.();}:undefined)};
  }finally{await db.prepare("DELETE FROM sync_state WHERE id=? AND json_extract(data,'$.token')=?").bind(lock,token).run();}
 }

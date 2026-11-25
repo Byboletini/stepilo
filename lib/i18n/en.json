@@ -1079,5 +1079,6 @@
   "Du har sendt mange forespørsler. Vent noen minutter før du prøver igjen.": "You've sent many requests. Wait a few minutes before trying again.",
   "Deretter {0} USD per måned hvis du velger å abonnere.": "Then {0} USD per month if you choose to subscribe.",
   "En ny søknad teller når utkastet klargjøres for en stilling. Redigering av eksisterende utkast bruker ikke en ny plass. Begge pakkene har en fast månedlig søknadskvote.": "A new application counts when its draft is prepared for a job. Editing an existing draft does not use another slot. Both plans have a fixed monthly application allowance.",
-  "Pro": "Pro"
+  "Pro": "Pro",
+  "Automatisk innsending krever at du aktiverer en avgrenset fullmakt og bruker en støttet arbeidsgiverportal. Nye spørsmål, samtykker og sikkerhetskontroller kan kreve din hjelp.": "Automatic submission requires an activated, limited mandate and a supported employer portal. New questions, consent requests and security checks may need your input."
 }

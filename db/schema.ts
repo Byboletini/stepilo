@@ -18,11 +18,11 @@ export const vacancies=sqliteTable('vacancies',{id:text('id').primaryKey(),data:
 export const syncState=sqliteTable('sync_state',{id:text('id').primaryKey(),data:text('data').notNull()});
 
 export const documents=sqliteTable('documents',{id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),data:text('data').notNull(),createdAt:text('created_at').notNull()},t=>[index('documents_owner_idx').on(t.ownerId)]);
-export const submissions=sqliteTable('submissions',{id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),jobId:text('job_id').notNull(),applicationId:text('application_id').notNull(),status:text('status').notNull(),data:text('data').notNull(),updatedAt:text('updated_at').notNull()},t=>[index('submissions_owner_idx').on(t.ownerId)]);
+export const submissions=sqliteTable('submissions',{id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),jobId:text('job_id').notNull(),applicationId:text('application_id').notNull(),status:text('status').notNull(),data:text('data').notNull(),updatedAt:text('updated_at').notNull()},t=>[index('submissions_owner_idx').on(t.ownerId),index('submissions_owner_job_idx').on(t.ownerId,t.jobId)]);
 export const notifications=sqliteTable('notifications',{id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),data:text('data').notNull(),readAt:text('read_at'),createdAt:text('created_at').notNull()});
 export const pushSubscriptions=sqliteTable('push_subscriptions',{id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),data:text('data').notNull(),createdAt:text('created_at').notNull()});
 export const serviceCredentials=sqliteTable('service_credentials',{id:text('id').primaryKey(),encrypted:text('encrypted').notNull(),updatedAt:text('updated_at').notNull()});
-export const portalSessions=sqliteTable('portal_sessions',{id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),jobId:text('job_id').notNull(),data:text('data').notNull(),createdAt:text('created_at').notNull()});
+export const portalSessions=sqliteTable('portal_sessions',{id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),jobId:text('job_id').notNull(),data:text('data').notNull(),createdAt:text('created_at').notNull()},t=>[index('portal_sessions_owner_job_idx').on(t.ownerId,t.jobId)]);
 
 export const portalPreferences=sqliteTable('portal_preferences',{ownerId:text('owner_id').primaryKey(),data:text('data').notNull()});
 export const portalAccounts=sqliteTable('portal_accounts',{id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),host:text('host').notNull(),email:text('email').notNull(),encrypted:text('encrypted').notNull(),generated:integer('generated').notNull().default(0),createdAt:text('created_at').notNull(),updatedAt:text('updated_at').notNull()},(t)=>[uniqueIndex('portal_accounts_owner_host').on(t.ownerId,t.host)]);
@@ -39,3 +39,5 @@ export const authFlows=sqliteTable('auth_flows',{id:text('id').primaryKey(),encr
 export const authSessions=sqliteTable('auth_sessions',{id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),providerUserId:text('provider_user_id').notNull(),sealed:text('sealed').notNull(),expiresAt:integer('expires_at').notNull(),refreshLock:integer('refresh_lock').notNull().default(0)});
 
 export const adminAudit=sqliteTable('admin_audit',{id:text('id').primaryKey(),actorOwnerId:text('actor_owner_id').notNull(),actorEmail:text('actor_email').notNull(),targetOwnerId:text('target_owner_id').notNull(),reason:text('reason').notNull(),createdAt:text('created_at').notNull()},t=>[index('admin_audit_created_idx').on(t.createdAt)]);
+
+export const agentQueue=sqliteTable('agent_queue',{ownerId:text('owner_id').primaryKey(),dueAt:text('due_at').notNull(),leaseUntil:integer('lease_until').notNull().default(0),leaseToken:text('lease_token'),updatedAt:text('updated_at').notNull()},t=>[index('agent_queue_due_idx').on(t.dueAt,t.leaseUntil)]);

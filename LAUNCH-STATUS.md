@@ -1,0 +1,38 @@
+# Stepilo launch verification — 25 November 2026
+
+## Release decision
+
+The application is suitable for a controlled pilot. A paid public launch promising unattended applications across all eight target markets is **not yet verified**. Public adverts in a country are not proof of a working application connector in that country.
+
+## Implemented and checked
+
+- Existing email login, explicit account linking and operator-only support access retain the original owner's workspace. Automated WorkOS SDK/session and cross-account tests pass; the configured hosted identity environment is still staging.
+- Basis is USD 14.99 with 10 new application preparations per period; Pro is USD 24.99 with 50. Roles are limited to 3 and 10 respectively. Billing remains disabled until live merchant, tax, webhook and price configuration has been verified.
+- Local CV reading and factual application templates require no OpenAI API key or AI credits.
+- Direct submission preparation and sending enforce subscription access, including a final check before dispatch. Expired users retain their data.
+- Duplicate checks use complete job-specific history rather than the latest 100 records. A manual report remains distinct from an employer-confirmed receipt; either prevents another automatic submission. Uncertain delivery is never automatically retried.
+- Actual dispatch attempts count against the daily limit even when a provider rejects them. Unknown mandatory answers and legal choices remain queued for review.
+- A durable due queue contains explicit enabled mandates. Paused and not-yet-due users do not consume the dispatch batch. Conditional leases protect overlapping ticks and reactivation. The scheduler visits up to 50 due profiles per bounded invocation and retains due backlog.
+- Candidate scans use 250-record keyset pages, filter expiry before paging, and persist their position. Unchanged blocked decisions survive midnight and do not repeatedly hide older eligible jobs. Unsupported automatic portals do not consume the application-preparation allowance.
+- New browser sessions have a durable per-period budget of 12 for Basis and 60 for Pro, including ambiguous creation attempts. Each session is limited to five minutes. Closing a session does not replenish the budget; rejected budget requests do not generate extra PDFs.
+- SmartRecruiters verifies employer, numeric posting and publication UUID before opening. Same-origin navigation to another employer or posting cannot authorize autofill or an account action. Observed open-shadow fields support factual names, email confirmation, hiring message and the actual resume attachment. The autocomplete/parser and profile-photo uploads are not mistaken for the resume. City, phone country code, screening answers and consent are not guessed.
+
+## Eight-market evidence
+
+Public anonymous listing/detail reads confirmed adverts in Switzerland, Germany, England, USA, China, France, Dubai and Singapore. England evidence excludes Scotland; Dubai evidence excludes other UAE cities. Controlled shadow-form fixtures use those verified publication identities. No personal data was entered into these real employer forms, no real CV was uploaded and no application was submitted during this validation.
+
+The unattended runner implements the public Recruitee adapter. Real unattended sending is disabled by default behind APPLICATION_SENDING_ENABLED; only draft mode can be activated while that flag is absent or false. The checked eight-market registry primarily uses SmartRecruiters. Its multi-step screening, location/phone controls, consent and final receipt still need a complete connector and authorized end-to-end validation. The new factual autofill is not a certification of unattended SmartRecruiters submission.
+
+## Remaining launch gates
+
+1. Complete and validate the SmartRecruiters multi-step application path, with a provider test vacancy or explicitly authorized named real application; maintain fail-closed behavior for new questions, legal terms and challenges. Verify representative supported portals in each launch market.
+2. Complete production email-auth configuration and live new-member, two-account isolation, session renewal and logout checks. Staging tests do not prove production readiness.
+3. Configure and validate live Stripe prices, webhook, customer portal, tax and cancellation/refund handling under the intended Miku AS account before enabling paid checkout. No new paid service or charge was activated during this work.
+4. Verify the existing linked hourly cloud task through the operator MCP writer and persisted readback, then confirm its enabled state. While real sending remains disabled, this schedule may process explicitly activated draft-mode users only. The UI discloses hourly checks and bounded batches; exact minute-level scheduling and larger scale require additional scheduling infrastructure.
+5. Measure real provider/hosting usage against the cost assumptions before increasing limits. Login cookies can expire; persistent, verified portal connections and account-creation onboarding remain deferred requirements.
+
+## Scope and handling
+
+Keep the project separate from byboletini.com. Back up source only to the private Byboletini/stepilo repository. Never commit real keys, tokens, candidate documents, `.env` values or private runtime records. Do not opt the existing owner or any member into applications by deployment. Do not infer work rights, sponsorship, relocation, salary or new legal consent.
+
+The country-specific portal onboarding requirement is retained in AUTOMATION.md and is explicitly deferred by the owner.

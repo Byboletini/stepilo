@@ -7,7 +7,7 @@ The application is suitable for a controlled pilot. A paid public launch promisi
 ## Implemented and checked
 
 - Existing email login, explicit account linking and operator-only support access retain the original owner's workspace. Automated WorkOS SDK/session and cross-account tests pass; the configured hosted identity environment is still staging.
-- Basis is USD 14.99 with 10 new application preparations per period; Pro is USD 24.99 with 50. Roles are limited to 3 and 10 respectively. Billing remains disabled until live merchant, tax, webhook and price configuration has been verified.
+- Basis is USD 14.99 with 10 confirmed submissions per monthly window; Pro is USD 24.99 with 50 confirmed submissions. Roles are limited to 3 and 10 respectively. Billing remains disabled until live merchant, tax, webhook and price configuration has been verified.
 - Local CV reading and factual application templates require no OpenAI API key or AI credits.
 - Direct submission preparation and sending enforce subscription access, including a final check before dispatch. Expired users retain their data.
 - Duplicate checks use complete job-specific history rather than the latest 100 records. A manual report remains distinct from an employer-confirmed receipt; either prevents another automatic submission. Uncertain delivery is never automatically retried.
@@ -59,3 +59,11 @@ Implemented profile/country/sector directory discovery, real corporate career-li
 The anonymous root page now explains the product, four-step setup/search/CV/application flow, Sweden-finance and Germany-nursing examples, costs/limits and FAQs. Signed-in root still opens the original workspace; /about remains publicly accessible to review the explanation. All new copy is translated for the six existing languages. Monthly and annual pricing show exact yearly totals at40%off with finite monthly quota renewal. Exact prices/annual access/calendar boundaries and UI are tested without real Stripe requests.
 
 The existing authentication, tax/payment, live submission and paused application-task launch gates remain. Do not enable real sending or paid checkout as part of this source/discovery release.
+
+## Delivery allowance and independent scheduler — 25 November 2026
+
+The owner approved confirmed-receipt quotas. Drafts and rejected attempts consume no success allowance; pending/unknown submissions reserve capacity with no automatic timeout/retry. The existing owned HTTP suite now verifies this settlement together with exact PDF bytes, rejection, ambiguity and restart deduplication. Browser delivery polls for delayed receipts without another click. Temporary quota/access/provider failures are eligible for later-day reconsideration rather than permanent profile-only suppression.
+
+A thin standalone Cloudflare scheduler and HMAC-authenticated application callback are implemented and tested. Health mode processes no profiles, CVs, drafts or applications. It verifies signed communication and returns aggregate diagnostics; strict payload, freshness, replay, size and explicit execution gates apply. The public scheduler HTTP route cannot execute jobs. Admins can inspect runtime status without running applications. Real submission and machine execution remain disabled pending actual provider and operational verification.
+
+The existing hourly ChatGPT task remains paused. Its history confirms repeated safety-review rejection, so resuming it alone is not a reliable product scheduler. A fresh published-writer call was likewise rejected; no alternative dispatch path was used. The new machine scheduler must be provisioned, connected and proved in health mode first. No security challenge or employer authentication has been bypassed. SmartRecruiters direct API requires employer/partner authorization, and its later screening/consent/receipt flow remains unverified; public posting access is insufficient.

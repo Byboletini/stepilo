@@ -7,7 +7,7 @@ Stepilo is a job-seeking workspace with email and ChatGPT sign-in, built with Re
 - Saved target countries and role families select employer-directory queries. Public employer websites lead to observed career links, supported ATS feeds and structured JobPosting adverts. Results use the existing country checks, personal matching and deduplication.
 - Public crawls are shared and cached; private matches stay owner scoped. Robots rules, public HTTPS/DNS checks, rate limits, bounded reads and durable queues apply. Large directories continue across rounds; this is not exhaustive daily coverage of every company. See AUTOMATION.md.
 - The public landing page includes the workflow, finance/Sweden and nursing/Germany examples, six-language FAQs and clear pilot limitations.
-- Monthly Basis/Pro prices remain $14.99/$24.99. Annual prices are $107.93/$179.93, rounded to cents after a 40% reduction against twelve monthly payments. Annual subscribers retain finite monthly quotas of 10/50 new preparations. No live charges were enabled. See BILLING.md for assumptions and activation gates.
+- Monthly Basis/Pro prices remain $14.99/$24.99. Annual prices are $107.93/$179.93, rounded to cents after a 40% reduction against twelve monthly payments. Annual subscribers retain finite monthly quotas of 10/50 confirmed submissions. No live charges were enabled. See BILLING.md for assumptions and activation gates.
 
 ## Implemented
 
@@ -118,3 +118,7 @@ The Stillinger source panel now distinguishes implemented retrieval from access 
 Primary contracts: https://support.personio.de/hc/en-us/articles/207576365-Integrate-jobs-from-Personio-into-your-website-via-XML · https://support.teamtailor.com/en/articles/11171756-rss-feed-how-to-guide · https://docs.recruitee.com/reference/authentication-1 · https://help.jooble.org/en/support/solutions/articles/60001448238-rest-api-documentation · https://www.reed.co.uk/developers/Jobseeker · https://developer.adzuna.com/docs/terms_of_service · https://www.data.gouv.fr/dataservices/api-offres-demploi · https://www.arbeitsagentur.de/nutzungsbedingungen · https://www.jobbank.gc.ca/network.
 
 Checks: `node tests/employer-xml.mjs`, `node tests/jooble.mjs`, existing source/queue/geography/UI tests and TypeScript. `node tests/employer-xml.mjs --live` performs public listing GETs only and can write aggregate evidence to the `STEPILO_SOURCE_REPORT` path. All application tests use synthetic local data; no OpenAI API or real employer application was used.
+
+## Confirmed application delivery and machine scheduling (2026-11-25)
+
+Fixed subscription quotas now count confirmed employer receipts rather than drafts. Direct and browser delivery share atomic reservations; rejected sends release capacity, uncertain sends remain held without retry, and retained receipt evidence repairs interrupted settlement. The new admin runtime view is read-only. A separate Cloudflare scheduler is implemented with a signed callback and health-only default; it does not activate production sending or replace the still-paused hourly task until deployment and provider checks pass. See AUTOMATION.md, BILLING.md and LAUNCH-STATUS.md for current gates.

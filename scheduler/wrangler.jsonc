@@ -1,0 +1,9 @@
+{
+  "name": "stepilo-scheduler",
+  "main": "worker.ts",
+  "compatibility_date": "2026-11-25",
+  "workers_dev": true,
+  "triggers": {"crons": ["*/5 * * * *"]},
+  "vars": {"STEPILO_SCHEDULER_MODE": "health"},
+  "observability": {"enabled": true, "head_sampling_rate": 0.1}
+}

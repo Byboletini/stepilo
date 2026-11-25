@@ -45,3 +45,6 @@ export const agentQueue=sqliteTable('agent_queue',{ownerId:text('owner_id').prim
 // Public employer evidence and public career-page snapshots, shared across profiles.
 export const employerDirectory=sqliteTable('employer_directory',{id:text('id').primaryKey(),country:text('country').notNull(),sector:text('sector').notNull(),website:text('website').notNull(),data:text('data').notNull(),updatedAt:text('updated_at').notNull()},t=>[index('employer_directory_country_sector_idx').on(t.country,t.sector)]);
 export const employerCrawls=sqliteTable('employer_crawls',{website:text('website').primaryKey(),data:text('data').notNull(),nextAt:text('next_at').notNull(),checkedAt:text('checked_at'),leaseUntil:integer('lease_until').notNull().default(0),leaseToken:text('lease_token')},t=>[index('employer_crawls_due_idx').on(t.nextAt,t.leaseUntil)]);
+
+// Delivery allowance is separate from legacy draft-preparation usage.
+export const deliveryUsage=sqliteTable('delivery_usage',{id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),jobId:text('job_id').notNull(),period:text('period').notNull(),state:text('state').notNull(),createdAt:text('created_at').notNull(),updatedAt:text('updated_at').notNull()},t=>[uniqueIndex('delivery_usage_owner_job').on(t.ownerId,t.jobId),index('delivery_usage_period').on(t.ownerId,t.period,t.state)]);

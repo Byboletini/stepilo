@@ -48,3 +48,6 @@ yarn-error.log*
 !.env.example
 
 /tmp/
+
+# Separate scheduler local tool state
+/scheduler/.wrangler/

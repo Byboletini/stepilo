@@ -399,7 +399,15 @@
     "Hvordan fungerer årsprisen?": "How does annual pricing work?",
     "Du betaler for ett år samlet og sparer 40 % sammenlignet med 12 månedsbetalinger. Søknadskvoten fornyes hver måned. Ubrukte plasser overføres ikke.": "Pay for one year upfront and save 40% against 12 monthly payments. Your application allowance resets each month. Unused slots do not roll over.",
     "Koster AI ekstra?": "Does AI cost extra?",
-    "CV-import og faktabaserte maler krever ingen AI-kreditter. Valgfri AI-skrivehjelp bruker din egen OpenAI-tilkobling, og eventuelle API-kostnader kommer i tillegg.": "CV import and factual templates need no AI credits. Optional AI writing uses your own OpenAI connection; any API charges are additional."
+    "CV-import og faktabaserte maler krever ingen AI-kreditter. Valgfri AI-skrivehjelp bruker din egen OpenAI-tilkobling, og eventuelle API-kostnader kommer i tillegg.": "CV import and factual templates need no AI credits. Optional AI writing uses your own OpenAI connection; any API charges are additional.",
+    "{0} av {1} søknader bekreftet sendt denne perioden.": "{0} of {1} applications confirmed sent this period.",
+    "{0} bekreftet sendte søknader per måned": "{0} confirmed applications per month",
+    "{0} innsendinger venter på bekreftelse og holder av plass i kvoten.": "{0} submissions await confirmation and reserve allowance.",
+    "Bare bekreftet mottatte søknader teller i kvoten. Utkast og avviste forsøk bruker ingen plass. Et uklart innsendingsutfall holder av én plass til det er avklart; Stepilo sender ikke på nytt automatisk.": "Only applications with confirmed receipt count toward your allowance. Drafts and rejected attempts use no slots. An uncertain submission reserves one slot until resolved; Stepilo does not resend automatically.",
+    "Kvoten gjelder søknader med bekreftet mottak hos arbeidsgiveren. Utkast og avviste forsøk bruker ingen plass. Et uklart innsendingsutfall holder av én plass til det er avklart. Begge planene har faste månedlige grenser.": "The allowance covers applications with confirmed employer receipt. Drafts and rejected attempts use no slots. An uncertain submission reserves one slot until resolved. Both plans have fixed monthly limits.",
+    "Automatisk innsending støtter foreløpig kontrollerte Recruitee-skjemaer. SmartRecruiters og andre portaler kan kreve at du fullfører skjemaet selv. Tilkobling, nye spørsmål og samtykker kontrolleres for hver stilling.": "Automatic submission currently supports checked Recruitee forms. SmartRecruiters and other portals may require you to complete the form yourself. Access, new questions and consent are checked for each role.",
+    "Søknadskvoten er brukt eller reservert av pågående innsendinger. Utkastene dine er beholdt.": "Your application allowance is used or reserved by pending submissions. Your drafts are retained.",
+    "Denne innsendingen er allerede sendt eller venter på avklaring.": "This submission has already been sent or awaits clarification."
   },
   "de": {
     "Økonomi": "Wirtschaft",
@@ -801,7 +809,15 @@
     "Hvordan fungerer årsprisen?": "Wie funktioniert der Jahrespreis?",
     "Du betaler for ett år samlet og sparer 40 % sammenlignet med 12 månedsbetalinger. Søknadskvoten fornyes hver måned. Ubrukte plasser overføres ikke.": "Bezahlen Sie ein Jahr im Voraus und sparen Sie 40 % gegenüber 12 Monatszahlungen. Das Bewerbungskontingent wird monatlich erneuert. Ungenutzte Plätze werden nicht übertragen.",
     "Koster AI ekstra?": "Kostet KI extra?",
-    "CV-import og faktabaserte maler krever ingen AI-kreditter. Valgfri AI-skrivehjelp bruker din egen OpenAI-tilkobling, og eventuelle API-kostnader kommer i tillegg.": "Lebenslaufimport und faktenbasierte Vorlagen benötigen kein KI-Guthaben. Optionale KI-Schreibhilfe nutzt Ihre OpenAI-Verbindung; API-Kosten fallen zusätzlich an."
+    "CV-import og faktabaserte maler krever ingen AI-kreditter. Valgfri AI-skrivehjelp bruker din egen OpenAI-tilkobling, og eventuelle API-kostnader kommer i tillegg.": "Lebenslaufimport und faktenbasierte Vorlagen benötigen kein KI-Guthaben. Optionale KI-Schreibhilfe nutzt Ihre OpenAI-Verbindung; API-Kosten fallen zusätzlich an.",
+    "{0} av {1} søknader bekreftet sendt denne perioden.": "{0} von {1} Bewerbungen in diesem Zeitraum bestätigt gesendet.",
+    "{0} bekreftet sendte søknader per måned": "{0} bestätigt gesendete Bewerbungen pro Monat",
+    "{0} innsendinger venter på bekreftelse og holder av plass i kvoten.": "{0} Einreichungen warten auf Bestätigung und reservieren Kontingent.",
+    "Bare bekreftet mottatte søknader teller i kvoten. Utkast og avviste forsøk bruker ingen plass. Et uklart innsendingsutfall holder av én plass til det er avklart; Stepilo sender ikke på nytt automatisk.": "Nur Bewerbungen mit bestätigtem Eingang zählen zum Kontingent. Entwürfe und abgewiesene Versuche verbrauchen keinen Platz. Ein ungeklärter Versand reserviert einen Platz bis zur Klärung; Stepilo sendet nicht automatisch erneut.",
+    "Kvoten gjelder søknader med bekreftet mottak hos arbeidsgiveren. Utkast og avviste forsøk bruker ingen plass. Et uklart innsendingsutfall holder av én plass til det er avklart. Begge planene har faste månedlige grenser.": "Das Kontingent gilt für Bewerbungen mit bestätigtem Eingang beim Arbeitgeber. Entwürfe und abgewiesene Versuche verbrauchen keinen Platz. Ein ungeklärter Versand reserviert einen Platz bis zur Klärung. Beide Tarife haben feste Monatsgrenzen.",
+    "Automatisk innsending støtter foreløpig kontrollerte Recruitee-skjemaer. SmartRecruiters og andre portaler kan kreve at du fullfører skjemaet selv. Tilkobling, nye spørsmål og samtykker kontrolleres for hver stilling.": "Automatische Einreichung unterstützt derzeit geprüfte Recruitee-Formulare. SmartRecruiters und andere Portale können erfordern, dass du das Formular selbst abschließt. Zugang, neue Fragen und Einwilligungen werden für jede Stelle geprüft.",
+    "Søknadskvoten er brukt eller reservert av pågående innsendinger. Utkastene dine er beholdt.": "Dein Bewerbungskontingent ist verbraucht oder durch ausstehende Einreichungen reserviert. Deine Entwürfe bleiben erhalten.",
+    "Denne innsendingen er allerede sendt eller venter på avklaring.": "Diese Bewerbung wurde bereits gesendet oder wartet auf Klärung."
   },
   "fr": {
     "Økonomi": "Économie",
@@ -1203,7 +1219,15 @@
     "Hvordan fungerer årsprisen?": "Comment fonctionne le tarif annuel ?",
     "Du betaler for ett år samlet og sparer 40 % sammenlignet med 12 månedsbetalinger. Søknadskvoten fornyes hver måned. Ubrukte plasser overføres ikke.": "Payez un an en une fois et économisez 40 % par rapport à 12 mensualités. Le quota se renouvelle chaque mois. Les places inutilisées ne sont pas reportées.",
     "Koster AI ekstra?": "L’IA coûte-t-elle un supplément ?",
-    "CV-import og faktabaserte maler krever ingen AI-kreditter. Valgfri AI-skrivehjelp bruker din egen OpenAI-tilkobling, og eventuelle API-kostnader kommer i tillegg.": "L’import CV et les modèles factuels ne nécessitent pas de crédits IA. L’écriture IA facultative utilise votre connexion OpenAI ; les frais API sont en supplément."
+    "CV-import og faktabaserte maler krever ingen AI-kreditter. Valgfri AI-skrivehjelp bruker din egen OpenAI-tilkobling, og eventuelle API-kostnader kommer i tillegg.": "L’import CV et les modèles factuels ne nécessitent pas de crédits IA. L’écriture IA facultative utilise votre connexion OpenAI ; les frais API sont en supplément.",
+    "{0} av {1} søknader bekreftet sendt denne perioden.": "{0} candidatures sur {1} confirmées envoyées sur cette période.",
+    "{0} bekreftet sendte søknader per måned": "{0} candidatures confirmées envoyées par mois",
+    "{0} innsendinger venter på bekreftelse og holder av plass i kvoten.": "{0} envois attendent une confirmation et réservent une place dans le quota.",
+    "Bare bekreftet mottatte søknader teller i kvoten. Utkast og avviste forsøk bruker ingen plass. Et uklart innsendingsutfall holder av én plass til det er avklart; Stepilo sender ikke på nytt automatisk.": "Seules les candidatures dont la réception est confirmée comptent dans le quota. Les brouillons et les tentatives rejetées ne consomment aucune place. Un envoi incertain réserve une place jusqu’à sa résolution ; Stepilo ne le renvoie pas automatiquement.",
+    "Kvoten gjelder søknader med bekreftet mottak hos arbeidsgiveren. Utkast og avviste forsøk bruker ingen plass. Et uklart innsendingsutfall holder av én plass til det er avklart. Begge planene har faste månedlige grenser.": "Le quota concerne les candidatures dont la réception par l’employeur est confirmée. Les brouillons et tentatives rejetées ne consomment aucune place. Un envoi incertain réserve une place jusqu’à sa résolution. Les deux offres ont des limites mensuelles fixes.",
+    "Automatisk innsending støtter foreløpig kontrollerte Recruitee-skjemaer. SmartRecruiters og andre portaler kan kreve at du fullfører skjemaet selv. Tilkobling, nye spørsmål og samtykker kontrolleres for hver stilling.": "L’envoi automatique prend actuellement en charge les formulaires Recruitee vérifiés. SmartRecruiters et d’autres portails peuvent nécessiter que vous terminiez le formulaire. L’accès, les nouvelles questions et les consentements sont vérifiés pour chaque poste.",
+    "Søknadskvoten er brukt eller reservert av pågående innsendinger. Utkastene dine er beholdt.": "Votre quota est utilisé ou réservé par des envois en attente. Vos brouillons sont conservés.",
+    "Denne innsendingen er allerede sendt eller venter på avklaring.": "Cet envoi a déjà été effectué ou attend une clarification."
   },
   "es": {
     "Økonomi": "Economía",
@@ -1605,7 +1629,15 @@
     "Hvordan fungerer årsprisen?": "¿Cómo funciona el precio anual?",
     "Du betaler for ett år samlet og sparer 40 % sammenlignet med 12 månedsbetalinger. Søknadskvoten fornyes hver måned. Ubrukte plasser overføres ikke.": "Paga un año por adelantado y ahorra un 40 % frente a 12 pagos mensuales. La cuota se renueva cada mes. Las plazas no usadas no se acumulan.",
     "Koster AI ekstra?": "¿La IA cuesta más?",
-    "CV-import og faktabaserte maler krever ingen AI-kreditter. Valgfri AI-skrivehjelp bruker din egen OpenAI-tilkobling, og eventuelle API-kostnader kommer i tillegg.": "La importación del CV y las plantillas no requieren créditos de IA. La escritura opcional usa tu conexión OpenAI; los cargos de API son adicionales."
+    "CV-import og faktabaserte maler krever ingen AI-kreditter. Valgfri AI-skrivehjelp bruker din egen OpenAI-tilkobling, og eventuelle API-kostnader kommer i tillegg.": "La importación del CV y las plantillas no requieren créditos de IA. La escritura opcional usa tu conexión OpenAI; los cargos de API son adicionales.",
+    "{0} av {1} søknader bekreftet sendt denne perioden.": "{0} de {1} candidaturas confirmadas enviadas en este periodo.",
+    "{0} bekreftet sendte søknader per måned": "{0} candidaturas confirmadas enviadas al mes",
+    "{0} innsendinger venter på bekreftelse og holder av plass i kvoten.": "{0} envíos esperan confirmación y reservan cupo.",
+    "Bare bekreftet mottatte søknader teller i kvoten. Utkast og avviste forsøk bruker ingen plass. Et uklart innsendingsutfall holder av én plass til det er avklart; Stepilo sender ikke på nytt automatisk.": "Solo las candidaturas con recepción confirmada cuentan para el cupo. Los borradores y los intentos rechazados no consumen plazas. Un envío incierto reserva una plaza hasta aclararse; Stepilo no lo reenvía automáticamente.",
+    "Kvoten gjelder søknader med bekreftet mottak hos arbeidsgiveren. Utkast og avviste forsøk bruker ingen plass. Et uklart innsendingsutfall holder av én plass til det er avklart. Begge planene har faste månedlige grenser.": "El cupo corresponde a candidaturas cuya recepción por la empresa está confirmada. Los borradores y los intentos rechazados no consumen plazas. Un envío incierto reserva una plaza hasta aclararse. Ambos planes tienen límites mensuales fijos.",
+    "Automatisk innsending støtter foreløpig kontrollerte Recruitee-skjemaer. SmartRecruiters og andre portaler kan kreve at du fullfører skjemaet selv. Tilkobling, nye spørsmål og samtykker kontrolleres for hver stilling.": "El envío automático admite por ahora formularios Recruitee comprobados. SmartRecruiters y otros portales pueden requerir que completes el formulario. El acceso, las preguntas nuevas y los consentimientos se comprueban para cada puesto.",
+    "Søknadskvoten er brukt eller reservert av pågående innsendinger. Utkastene dine er beholdt.": "Tu cupo está usado o reservado por envíos pendientes. Tus borradores se conservan.",
+    "Denne innsendingen er allerede sendt eller venter på avklaring.": "Este envío ya se ha realizado o espera aclaración."
   },
   "sq": {
     "Økonomi": "Ekonomi",
@@ -2007,6 +2039,14 @@
     "Hvordan fungerer årsprisen?": "Si funksionon çmimi vjetor?",
     "Du betaler for ett år samlet og sparer 40 % sammenlignet med 12 månedsbetalinger. Søknadskvoten fornyes hver måned. Ubrukte plasser overføres ikke.": "Paguaj një vit paraprakisht dhe kurse 40 % kundrejt 12 pagesave mujore. Kuota rinovohet çdo muaj. Vendet e papërdorura nuk barten.",
     "Koster AI ekstra?": "A kushton AI shtesë?",
-    "CV-import og faktabaserte maler krever ingen AI-kreditter. Valgfri AI-skrivehjelp bruker din egen OpenAI-tilkobling, og eventuelle API-kostnader kommer i tillegg.": "Importimi i CV-së dhe modelet faktike nuk kërkojnë kredite AI. Ndihma opsionale përdor lidhjen tënde OpenAI; kostot API shtohen veçmas."
+    "CV-import og faktabaserte maler krever ingen AI-kreditter. Valgfri AI-skrivehjelp bruker din egen OpenAI-tilkobling, og eventuelle API-kostnader kommer i tillegg.": "Importimi i CV-së dhe modelet faktike nuk kërkojnë kredite AI. Ndihma opsionale përdor lidhjen tënde OpenAI; kostot API shtohen veçmas.",
+    "{0} av {1} søknader bekreftet sendt denne perioden.": "{0} nga {1} aplikime të konfirmuara si të dërguara këtë periudhë.",
+    "{0} bekreftet sendte søknader per måned": "{0} aplikime të konfirmuara si të dërguara në muaj",
+    "{0} innsendinger venter på bekreftelse og holder av plass i kvoten.": "{0} dërgime presin konfirmim dhe rezervojnë vende në kuotë.",
+    "Bare bekreftet mottatte søknader teller i kvoten. Utkast og avviste forsøk bruker ingen plass. Et uklart innsendingsutfall holder av én plass til det er avklart; Stepilo sender ikke på nytt automatisk.": "Vetëm aplikimet me marrje të konfirmuar numërohen në kuotë. Draftet dhe përpjekjet e refuzuara nuk përdorin vende. Një dërgim i paqartë rezervon një vend derisa të sqarohet; Stepilo nuk e ridërgon automatikisht.",
+    "Kvoten gjelder søknader med bekreftet mottak hos arbeidsgiveren. Utkast og avviste forsøk bruker ingen plass. Et uklart innsendingsutfall holder av én plass til det er avklart. Begge planene har faste månedlige grenser.": "Kuota vlen për aplikime me marrje të konfirmuar nga punëdhënësi. Draftet dhe përpjekjet e refuzuara nuk përdorin vende. Një dërgim i paqartë rezervon një vend derisa të sqarohet. Të dy planet kanë kufij mujorë fiks.",
+    "Automatisk innsending støtter foreløpig kontrollerte Recruitee-skjemaer. SmartRecruiters og andre portaler kan kreve at du fullfører skjemaet selv. Tilkobling, nye spørsmål og samtykker kontrolleres for hver stilling.": "Dërgimi automatik mbështet aktualisht formularë Recruitee të kontrolluar. SmartRecruiters dhe portale të tjera mund të kërkojnë plotësimin nga ju. Qasja, pyetjet e reja dhe pëlqimet kontrollohen për çdo vend pune.",
+    "Søknadskvoten er brukt eller reservert av pågående innsendinger. Utkastene dine er beholdt.": "Kuota juaj është përdorur ose rezervuar nga dërgimet në pritje. Draftet ruhen.",
+    "Denne innsendingen er allerede sendt eller venter på avklaring.": "Ky aplikim është dërguar tashmë ose pret sqarim."
   }
 }

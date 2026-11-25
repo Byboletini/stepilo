@@ -10,6 +10,8 @@ declare namespace Cloudflare {
     JOOBLE_USAGE_APPROVED?: string;
     JOOBLE_COUNTRY_ACCESS?: string;
     EMPLOYER_DISCOVERY_ENABLED?: string;
+ APPLICATION_MACHINE_SCHEDULER_ENABLED?: string;
+ APPLICATION_SCHEDULER_SIGNING_KEY?: string;
     VAPID_PUBLIC_KEY?: string;
     VAPID_PRIVATE_JWK?: string;
     RECRUITEE_TOKENS?: string;

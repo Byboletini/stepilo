@@ -1,0 +1,19 @@
+# Stepilo independent scheduler
+
+This separate Cloudflare Worker calls only the fixed Stepilo application callback every five minutes. It sends no CV, profile, contact details, ATS credentials or letter. The public HTTP handler cannot trigger a run. It defaults to health mode.
+
+## Deployment and verification
+
+Use the owner-approved Cloudflare account, preserve every other Worker and domain, and use Workers Free without a paid upgrade. The runtime secret STEPILO_SCHEDULER_SIGNING_KEY must match APPLICATION_SCHEDULER_SIGNING_KEY in Sites; provide it through secure stdin, never arguments, source, logs or committed environment files. Deploy only scheduler/wrangler.jsonc.
+
+Confirm the saved cron and STEPILO_SCHEDULER_MODE=health. Inspect the private admin runtime panel for a persisted health heartbeat and unchanged application counts. A local or mock signature test does not prove a hosted cron ran. Do not infer scheduling readiness from a Worker deployment URL.
+
+## Execution gates
+
+Real processing requires STEPILO_SCHEDULER_MODE=execute on the Worker, APPLICATION_MACHINE_SCHEDULER_ENABLED=true and APPLICATION_SCHEDULE_ENABLED=true in Stepilo. Automatic employer dispatch separately requires APPLICATION_SENDING_ENABLED=true, a complete reviewed member profile, an enabled unchanged mandate, supported form access, documented facts, exact recipient/packet checks, remaining attempt/confirmed-delivery allowance and no prior uncertain/sent history.
+
+Keep these gates disabled until the operational and supported-provider checks pass. This source is not permission to work around a rejected live agent action, a portal challenge, missing employer API authorization, new consent or unknown candidate facts. The old hourly ChatGPT application task stays paused while this separate health-only path is tested. The existing daily source task is unchanged.
+
+Cloudflare Workers Free has finite limits. Cron timing is UTC; per-member due calculations use each member’s saved timezone and account for DST. A delayed invocation keeps the due queue. The Worker makes one signed request with no automatic transport retry; Stepilo’s durable queue, delivery locks and replay protection handle overlap and uncertain outcomes.
+
+Run node tests/machine-scheduler.mjs for the actual signed Worker-to-callback contract in isolated storage with synthetic keys and zero external requests. Run npm run test:owned-application for the separate real loopback HTTP/PDF/receipt test with fictional candidate data. Neither certifies a live employer integration.

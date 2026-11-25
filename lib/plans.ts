@@ -15,4 +15,4 @@ export function monthlyUsagePeriod(start:string,now=Date.now()){
  const current=new Date(now);let months=(current.getUTCFullYear()-anchor.getUTCFullYear())*12+current.getUTCMonth()-anchor.getUTCMonth();if(at(months).getTime()>now)months--;return at(Math.max(0,months)).toISOString();
 }
 export function isPlan(value:unknown):value is PlanId{return typeof value==='string'&&planIds.includes(value as PlanId);}
-export type BillingSummary={plan:PlanId|null;status:'admin'|'pilot'|'trialing'|'active'|'past_due'|'expired'|'inactive';trialEndsAt:string|null;periodEnd:string|null;cancelAtPeriodEnd:boolean;used:number;limit:number|null;roles:number;countries:number;checkoutReady:boolean;annualCheckoutReady?:boolean;billingInterval?:BillingInterval;canManage:boolean;enabled:boolean};
+export type BillingSummary={plan:PlanId|null;status:'admin'|'pilot'|'trialing'|'active'|'past_due'|'expired'|'inactive';trialEndsAt:string|null;periodEnd:string|null;cancelAtPeriodEnd:boolean;used:number;pending?:number;limit:number|null;roles:number;countries:number;checkoutReady:boolean;annualCheckoutReady?:boolean;billingInterval?:BillingInterval;canManage:boolean;enabled:boolean};

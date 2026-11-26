@@ -4,7 +4,7 @@ This separate Cloudflare Worker calls only the fixed Stepilo application callbac
 
 ## Deployment and verification
 
-Use the owner-approved Cloudflare account, preserve every other Worker and domain, and use Workers Free without a paid upgrade. The runtime secret STEPILO_SCHEDULER_SIGNING_KEY must match APPLICATION_SCHEDULER_SIGNING_KEY in Sites; provide it through secure stdin, never arguments, source, logs or committed environment files. Deploy only scheduler/wrangler.jsonc.
+Use the owner-approved Cloudflare account, preserve every other Worker and domain, and use Workers Free without a paid upgrade. The runtime secret STEPILO_SCHEDULER_SIGNING_KEY must match APPLICATION_SCHEDULER_SIGNING_KEY in Sites. Set STEPILO_SITE_SERVICE_TOKEN to the supported service-access token returned by native Sites get_site for this exact Site; it is sent only to the fixed Stepilo callback as OAI-Sites-Authorization. This grants no visitor identity or connected-app consent. Keep the independent HMAC checks and execution gates. Provide both secrets through secure stdin, never arguments, source, logs or committed environment files. Deploy only scheduler/wrangler.jsonc; workers.dev and preview URLs stay disabled.
 
 Confirm the saved cron and STEPILO_SCHEDULER_MODE=health. Inspect the private admin runtime panel for a persisted health heartbeat and unchanged application counts. A local or mock signature test does not prove a hosted cron ran. Do not infer scheduling readiness from a Worker deployment URL.
 

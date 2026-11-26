@@ -49,7 +49,10 @@ async function synchronizeSubscription(stripe:Stripe,id:string){
  const item=subscription.items.data.length===1?subscription.items.data[0]:null;const selected=allPrices().find(p=>item?.price.id===p.id),plan=selected?.plan,interval=selected?.interval;
  if(!plan||!interval||!item||item.quantity!==1||item.price.currency!=='usd'||item.price.unit_amount!==planPriceCents(plan,interval)||item.price.recurring?.interval!==interval||item.price.recurring.interval_count!==1||item.price.tax_behavior!=='inclusive')return null;
  if(account.subscription_id&&account.subscription_id!==id&&!['canceled','inactive','incomplete_expired'].includes(account.status))return {customer,subscription:id,review:true};
- await db.prepare('UPDATE billing_accounts SET subscription_id=?,plan=?,status=?,period_start=?,period_end=?,billing_interval=?,cancel_at_period_end=?,updated_at=? WHERE owner_id=?').bind(id,plan,subscription.status,new Date(item.current_period_start*1000).toISOString(),new Date(item.current_period_end*1000).toISOString(),interval,subscription.cancel_at_period_end?1:0,new Date().toISOString(),account.owner_id).run();return {customer,subscription:id,review:false};
+ // Flexible-billing Portal cancellations can set cancel_at without the legacy flag.
+ // Only a cancellation on/before this paid period ends prevents the next renewal.
+ const stopsBeforeRenewal=subscription.cancel_at_period_end||(typeof subscription.cancel_at==='number'&&subscription.cancel_at>0&&subscription.cancel_at<=item.current_period_end);
+ await db.prepare('UPDATE billing_accounts SET subscription_id=?,plan=?,status=?,period_start=?,period_end=?,billing_interval=?,cancel_at_period_end=?,updated_at=? WHERE owner_id=?').bind(id,plan,subscription.status,new Date(item.current_period_start*1000).toISOString(),new Date(item.current_period_end*1000).toISOString(),interval,stopsBeforeRenewal?1:0,new Date().toISOString(),account.owner_id).run();return {customer,subscription:id,review:false};
  }finally{await db.prepare("DELETE FROM sync_state WHERE id=? AND json_extract(data,'$.token')=?").bind(lock,token).run();}
 }
 

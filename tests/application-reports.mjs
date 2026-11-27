@@ -1,0 +1,27 @@
+import {build} from 'esbuild';import {DatabaseSync} from 'node:sqlite';import{readFileSync,readdirSync}from'node:fs';import assert from 'node:assert/strict';
+const sql=new DatabaseSync(':memory:');for(const file of readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())sql.exec(readFileSync('drizzle/'+file,'utf8'));
+const db={prepare(query){let args=[];const s={bind(...v){args=v;return s;},async first(){return sql.prepare(query).get(...args)||null;},async all(){return{results:sql.prepare(query).all(...args)};},async run(){return{meta:{changes:Number(sql.prepare(query).run(...args).changes)}};}};return s;}};
+globalThis.__reportEnv={DB:db};globalThis.__reportUser={userId:'owner-a',email:'qa@example.invalid'};
+const built=await build({stdin:{contents:"export * as route from './app/api/applications/report/route';export * as draft from './app/api/applications/route';export {deliveryHistory} from './lib/delivery-history';export {emptyProfile} from './lib/model';",resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'esm',write:false,logLevel:'silent',plugins:[{name:'boundaries',setup(b){b.onResolve({filter:/^cloudflare:workers$/},()=>({path:'env',namespace:'qa'}));b.onResolve({filter:/^@\/app\/chatgpt-auth$/},()=>({path:'auth',namespace:'qa'}));b.onLoad({filter:/.*/,namespace:'qa'},a=>({loader:'js',contents:a.path==='env'?'export const env=globalThis.__reportEnv':'export async function getChatGPTUser(){return globalThis.__reportUser}'}));}}]});
+const app=await import('data:text/javascript;base64,'+Buffer.from(built.outputFiles[0].text).toString('base64'));
+const at=new Date().toISOString();sql.prepare('INSERT INTO profiles VALUES (?,?,?)').run('owner-a',JSON.stringify(app.emptyProfile),at);
+function seed(id){sql.prepare('INSERT INTO jobs VALUES (?,?,?,?)').run(id,'owner-a',JSON.stringify({id,title:'Owned synthetic job',company:'Owned QA',location:'Test',url:'https://example.invalid/vacancy',content:'Synthetic only',source:'manual',createdAt:at}),at);sql.prepare('INSERT INTO applications VALUES (?,?,?,?,?)').run('owner-a:'+id,'owner-a',id,JSON.stringify({id:'owner-a:'+id,jobId:id,letter:'Synthetic only',cvSummary:'Synthetic',profile:app.emptyProfile,status:'draft',updatedAt:at,approvedAt:null}),at);}
+for(const id of ['one','two','three'])seed(id);
+const body={jobId:'one',confirm:true,evidence:'Employer confirmation observed in the owned QA fixture.',receiptUrl:'https://example.invalid/receipt'};
+const req=(value=body,origin='https://stepilo.test',path='/api/applications/report')=>new Request('https://stepilo.test'+path,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(value)});
+let external=0;const fetch=globalThis.fetch;globalThis.fetch=()=>{external++;throw Error('Employer or billing network request forbidden');};
+try{
+ assert.equal((await app.route.POST(req({...body,confirm:false}))).status,400);
+ assert.equal((await app.route.POST(req(body,'https://other.invalid'))).status,403);
+ globalThis.__reportUser={userId:'owner-b'};assert.equal((await app.route.POST(req())).status,404);
+ globalThis.__reportUser=null;assert.equal((await app.route.POST(req())).status,401);globalThis.__reportUser={userId:'owner-a'};
+ assert.equal((await app.route.POST(req({...body,receiptUrl:'javascript:alert(1)'}))).status,400);
+ const result=await app.route.POST(req());assert.equal(result.status,200);const saved=(await result.json()).application;
+ assert.equal(saved.status,'draft','owner reporting never claims a provider-verified submission');assert.equal(saved.externalDelivery.evidence,body.evidence);assert.equal(await app.deliveryHistory('owner-a','one'),'reported');assert.equal(await app.deliveryHistory('owner-b','one'),null);
+ const again=await(await app.route.POST(req({...body,evidence:'A repeated request cannot replace the original report.'}))).json();assert.deepEqual(again.application.externalDelivery,saved.externalDelivery);
+ const edited=await app.draft.POST(req({jobId:'one',letter:'A later private draft edit.',cvSummary:'Synthetic'},'https://stepilo.test','/api/applications'));assert.equal(edited.status,200);assert.deepEqual((await edited.json()).application.externalDelivery,saved.externalDelivery,'later draft saves retain the delivery marker');assert.equal(await app.deliveryHistory('owner-a','one'),'reported');
+ sql.prepare('INSERT INTO submissions (id,owner_id,job_id,application_id,data,status,updated_at) VALUES (?,?,?,?,?,?,?)').run('unknown','owner-a','two','owner-a:two','{}','unknown',at);assert.equal((await app.route.POST(req({...body,jobId:'two'}))).status,409,'uncertain earlier delivery cannot be overwritten with a manual report');
+ const concurrent=await Promise.all([app.route.POST(req({...body,jobId:'three'})),app.route.POST(req({...body,jobId:'three'}))]);assert.ok(concurrent.some(r=>r.status===200));assert.ok(concurrent.every(r=>[200,409].includes(r.status)));assert.equal(await app.deliveryHistory('owner-a','three'),'reported');
+ assert.equal(sql.prepare('SELECT COUNT(*) n FROM delivery_usage').get().n,0,'external reports never consume the paid delivery quota');assert.equal(external,0);
+ console.log('PASS: explicit owner report, CSRF/authentication/owner isolation, immutable duplicate history, draft-save preservation, uncertain-delivery rejection, concurrent registration, zero employer requests and no paid quota consumption.');
+}finally{globalThis.fetch=fetch;sql.close();}

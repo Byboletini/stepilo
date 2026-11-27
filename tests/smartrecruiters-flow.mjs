@@ -1,8 +1,9 @@
 import {build} from 'esbuild';
 import {JSDOM} from 'jsdom';
 import assert from 'node:assert/strict';
-const compiled=await build({entryPoints:['lib/smartrecruiters-dom.ts'],bundle:true,format:'esm',platform:'browser',write:false,logLevel:'silent',plugins:[{name:'server-boundary',setup(b){b.onResolve({filter:/^\.\/server$/},()=>({path:'server',namespace:'test'}));b.onLoad({filter:/.*/,namespace:'test'},()=>({contents:'export class HttpError extends Error {}',loader:'js'}));}}]});
-const {smartRecruitersScript}=await import('data:text/javascript;base64,'+Buffer.from(compiled.outputFiles[0].text).toString('base64'));
+const compiled=await build({entryPoints:['lib/smartrecruiters-dom.ts'],bundle:true,minify:true,format:'esm',platform:'browser',write:false,logLevel:'silent',plugins:[{name:'server-boundary',setup(b){b.onResolve({filter:/^\.\/server$/},()=>({path:'server',namespace:'test'}));b.onLoad({filter:/.*/,namespace:'test'},()=>({contents:'export class HttpError extends Error {}',loader:'js'}));}}]});
+const {smartRecruitersScript:sourceScript}=await import('data:text/javascript;base64,'+Buffer.from(compiled.outputFiles[0].text).toString('base64'));
+const smartRecruitersScript=process.env.STEPILO_TEST_PRODUCTION_BUNDLE==='1'?(await import('./production-portal-actor.mjs')).productionPortalActor():sourceScript;
 const recipient={kind:'smartrecruiters',board:'OwnedQA',postingId:'12345',publicationId:'aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa',title:'Synthetic finance vacancy'};
 const candidate={recipient,name:'Stepilo QA Candidate',email:'qa@example.invalid',phone:'+4712345678',letter:'Synthetic application only.',cvName:'synthetic.pdf',cv:Buffer.from('%PDF-synthetic-qa').toString('base64'),cvDigest:Buffer.from(await crypto.subtle.digest('SHA-256',Buffer.from('%PDF-synthetic-qa'))).toString('hex')};
 let dom,posts=0,advances=0;
@@ -49,6 +50,7 @@ page('<h1>Thank you for applying</h1><button>Submit application</button>');asser
 page('<h1 hidden>Thank you for applying</h1>');assert.equal((await call('receipt')).confirmed,false,'hidden success template is not a receipt');
 page('<h1>Thank you for applying</h1>','OtherEmployer');assert.ok((await call('receipt')).blocked,'same-origin tenant switch never confirms another employer');
 page('<label>Agree to terms<input type="checkbox" required></label><button>Submit application</button>');inspected=await call('inspect');assert.ok((await call('send',{expected:inspected.signature})).blocked);assert.equal(posts,1,'terms are never accepted automatically');
+page('<p>By clicking Submit you agree to our new terms</p><button>Submit application</button>');inspected=await call('inspect');assert.ok((await call('send',{expected:inspected.signature})).blocked,'implicit click-to-agree terms require review');
 page('<input autocomplete="one-time-code"><button>Next</button>');assert.ok((await call('inspect')).blocked);
 page();const custom=dom.window.document.createElement('qa-challenge');custom.attachShadow({mode:'open'}).innerHTML='<iframe src="https://www.google.com/recaptcha/"></iframe>';dom.window.document.body.append(custom);assert.ok((await call('inspect')).blocked,'shadow-root security checks remain manual');
 page('<input id="unknown" required><button>Submit application</button>');inspected=await call('inspect');assert.ok((await call('fill',{answers:[{key:'old',label:'old',value:'invented'}]})).blocked);assert.ok((await call('send',{expected:inspected.signature})).blocked);

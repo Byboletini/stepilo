@@ -10,9 +10,9 @@ export type SmartRecruitersPayload={
 /** The serialized actor handles only the exact verified company/publication.
  * It never navigates to another tenant, creates an account, checks legal terms,
  * solves a challenge or chooses an answer that was not supplied explicitly. */
-export async function smartRecruitersDOM(p:SmartRecruitersPayload){
+export async function smartRecruitersDOM(p:SmartRecruitersPayload,checkRecipient:typeof recipientDOM,checkChallenge:typeof pendingChallenge){
   const fail=(blocked:string)=>({blocked});
-  if(!recipientDOM(p.recipient))return fail('Mottakeren eller stillingen er endret. Ingen nye opplysninger deles.');
+  if(!checkRecipient(p.recipient))return fail('Mottakeren eller stillingen er endret. Ingen nye opplysninger deles.');
   const all=(root:Document|ShadowRoot|Element):Element[]=>[...(root instanceof Element&&root.shadowRoot?all(root.shadowRoot):[]),...Array.from(root.querySelectorAll('*')).flatMap(e=>[e,...(e.shadowRoot?all(e.shadowRoot):[])])];
   const elements=all(document),visible=(e:Element)=>!!e.getClientRects().length;
   const text=(root:Node):string=>Array.from(root instanceof HTMLSlotElement?root.assignedNodes({flatten:true}):root.childNodes).map(node=>node.nodeType===3?node.textContent||'':node instanceof Element?text(node)+(node.shadowRoot?text(node.shadowRoot):''):'').join(' ');
@@ -26,7 +26,7 @@ export async function smartRecruitersDOM(p:SmartRecruitersPayload){
   const fields=elements.filter(e=>/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName)&&visible(e)&&!(e as HTMLInputElement).disabled) as ((HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement)&Element)[];
   if(elements.some(e=>e.tagName==='IFRAME'&&visible(e)&&/recaptcha|hcaptcha|challenges.cloudflare/.test(e.getAttribute('src')||'')))return fail('Skjemaet krever en sikkerhetskontroll som må fullføres av deg.');
   if(fields.some(e=>e instanceof HTMLInputElement&&['password'].includes(e.type)||e.getAttribute('autocomplete')==='one-time-code'))return fail('Innlogging eller engangskode må fullføres av deg.');
-  const challenge=pendingChallenge();if(challenge)return fail(challenge);
+  const challenge=checkChallenge();if(challenge)return fail(challenge);
   const buttons=elements.filter(e=>e.tagName==='BUTTON'&&visible(e)&&!(e as HTMLButtonElement).disabled) as HTMLButtonElement[];
   const buttonText=(e:Element)=>norm(text(e)||e.getAttribute('aria-label')||'');
   const next=buttons.filter(e=>/^(next|continue|dalej|neste|fortsett)$/.test(buttonText(e)));
@@ -82,6 +82,8 @@ export async function smartRecruitersDOM(p:SmartRecruitersPayload){
     return {filled,phase:profile?'profile':'questions',signature};
   }
   if(p.expected!==signature)return fail('Skjemaet eller svarene er endret etter kontrollen.');
+  if(elements.some(e=>visible(e)&&e instanceof HTMLAnchorElement&&/terms (of|and)|terms$|conditions|vilkår|vilkar|warunki|regulamin/.test(norm(text(e)))))return fail('Nye vilkår må gjennomgås i det konkrete skjemaet.');
+  if(elements.some(e=>visible(e)&&['P','LABEL','SPL-TYPOGRAPHY-BODY'].includes(e.tagName)&&/by (clicking|submitting).{0,150}(agree|accept)|klikk.{0,80}godtar|akceptuj.{0,80}regulamin/.test(norm(text(e)))))return fail('Sendeknappen innebærer et nytt samtykke eller vilkår som må gjennomgås.');
   if(fields.some(e=>(e as HTMLInputElement).type==='checkbox'&&((e as HTMLInputElement).checked||required(e))))return fail('Et samtykke eller avkrysningsvalg må gjennomgås i det konkrete skjemaet.');
   if(fields.some(e=>required(e)&&((e as HTMLInputElement).type==='radio'?true:(e as HTMLInputElement).type==='file'?!(e as HTMLInputElement).files?.length:!e.value.trim())))return fail('Et påkrevd felt mangler: '+metadata.filter(f=>f.required&&!f.value.trim()).map(f=>f.label).join(' · ').slice(0,400));
   if(fields.some(e=>!['hidden','file','submit','button'].includes((e as HTMLInputElement).type)&&!e.checkValidity()))return fail('Skjemaet har et ugyldig felt. Kontroller svarene.');
@@ -101,4 +103,6 @@ export async function smartRecruitersDOM(p:SmartRecruitersPayload){
   return fail('Ukjent portalhandling.');
 }
 
-export const smartRecruitersScript=(payload:SmartRecruitersPayload)=>`(()=>{const recipientDOM=${recipientDOM.toString()};const pendingChallenge=${pendingChallenge.toString()};return (${smartRecruitersDOM.toString()})(${JSON.stringify(payload)});})()`;
+// Pass helpers as arguments: minifiers rename imports in the actor body, so
+// injecting fixed variable names into an evaluated string is not reliable.
+export const smartRecruitersScript=(payload:SmartRecruitersPayload)=>`(${smartRecruitersDOM.toString()})(${JSON.stringify(payload)},(${recipientDOM.toString()}),(${pendingChallenge.toString()}))`;

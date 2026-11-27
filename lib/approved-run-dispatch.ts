@@ -11,10 +11,13 @@ import {portalRecipient,type PortalRecipient} from './portal-recipient';
 import {database,HttpError} from './server';
 import {profileSchema,type Profile,type Job,type Application,type SavedDocument} from './model';
 import type {ApprovedRunItem} from './approved-run-model';
+import {missingJobLanguages} from './language-skills';
 import {sendApprovedSmartRecruiters} from './smartrecruiters-approved';
+import {portalPrivacyNotice} from './portal-privacy';
 
 export type FrozenItem=ApprovedRunItem&{
   snapshotHash:string;documentDigests:{id:string;sha256:string}[];
+  letterText?:string;
   driver:'recruitee'|'smartrecruiters';packet?:{id:string;hash:string};recipient?:PortalRecipient;
 };
 const stable=(value:unknown):unknown=>Array.isArray(value)?value.map(stable):value&&typeof value==='object'?Object.fromEntries(Object.entries(value).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>[k,stable(v)])):value;
@@ -31,6 +34,7 @@ export async function approvedItemFacts(ownerId:string,jobId:string){
 }
 
 function checkFacts(profile:Profile,job:Job,application:Application){
+  const missing=missingJobLanguages(profile,job.content);if(missing.length)throw new HttpError(422,'Hoppet over: krav om '+missing.join(', ')+', som ikke er oppgitt i profilen.');
   const readiness=applicationReadiness(profile,job);
   if(!readiness.ready)throw new HttpError(400,'Klargjør søknadsprofilen: '+readiness.missing.join(' · '));
   if(job.expires&&Date.parse(job.expires)<=Date.now())throw new HttpError(410,'Stillingen er utløpt.');
@@ -54,7 +58,7 @@ export async function prepareApprovedItem(ownerId:string,input:{jobId:string;fie
   if((right?.authorized==='no'||right?.sponsorship==='yes')&&sponsorship==='unavailable')throw new HttpError(422,'Arbeidsgiveren tilbyr ikke nødvendig sponsing.');
   if((right?.authorized==='no'||right?.sponsorship==='yes')&&sponsorship==='unknown'&&!input.acknowledgeUnknownSponsorship)throw new HttpError(422,'Sponsing er ikke oppgitt. Bekreft særskilt om denne konkrete søknaden skal sendes for å avklare det.');
   if((right?.authorized==='no'||right?.sponsorship==='yes')&&sponsorship==='unknown'&&!/(require|need).{0,35}sponsor|trenger.{0,30}spons/i.test(application.letter))throw new HttpError(422,'Brevet må opplyse tydelig at du trenger sponsing før en slik søknad kan legges i kø.');
-  let documents:SavedDocument[],packet:FrozenItem['packet'],recipient:PortalRecipient|undefined,driver:FrozenItem['driver'],answers:FrozenItem['answers'];
+  let documents:SavedDocument[],packet:FrozenItem['packet'],recipient:PortalRecipient|undefined,driver:FrozenItem['driver'],answers:FrozenItem['answers'],letterText:string|undefined,privacyNotice:FrozenItem['privacyNotice'];
   const target=job.applicationUrl||job.url;
   if(applicationTarget(target)){
     driver='recruitee';const form=await readApplicationForm(job);const norm=(value:string)=>value.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
@@ -70,12 +74,17 @@ export async function prepareApprovedItem(ownerId:string,input:{jobId:string;fie
     if(Object.keys(input.fields).length)throw new HttpError(422,'Portalsvar må kontrolleres i det konkrete skjemaet.');
     recipient=await portalRecipient(job);
     if(!recipient)throw new HttpError(422,'Bakgrunnskøen støtter ikke denne portaladressen.');
-    driver='smartrecruiters';documents=await buildApplicationDocuments(ownerId,application,job);
+    privacyNotice=await portalPrivacyNotice(recipient);
+    // The real hiring-message control rejects semicolons. Freeze the same
+    // punctuation-normalized text in both the reviewed PDF and sent message.
+    letterText=application.letter.replace(/;/g,'.');
+    driver='smartrecruiters';documents=await buildApplicationDocuments(ownerId,{...application,letter:letterText},job);
   }
-  return {jobId:job.id,title:job.title,company:job.company,location:job.location,target,matchScore,state:'queued',documents,answers,driver,packet,recipient,documentDigests:await documentDigests(ownerId,documents),snapshotHash:await frozenHash({profile,job,application})};
+  return {jobId:job.id,title:job.title,company:job.company,location:job.location,target,matchScore,state:'queued',documents,answers,privacyNotice,driver,packet,recipient,letterText,documentDigests:await documentDigests(ownerId,documents),snapshotHash:await frozenHash({profile,job,application})};
 }
 
 export async function verifyApprovedItem(ownerId:string,item:FrozenItem){
+  if(item.driver==='smartrecruiters'&&typeof item.letterText!=='string')throw new HttpError(409,'Forhåndsvis søknadspakken på nytt, slik at brevet følger portalens tekstformat.');
   const facts=await approvedItemFacts(ownerId,item.jobId);checkFacts(facts.profile,facts.job,facts.application);
   if(await frozenHash(facts)!==item.snapshotHash)throw new HttpError(409,'Stillingen, profilen eller søknaden er endret. Kontroller en ny pakke før sending.');
   if(await frozenHash(await documentDigests(ownerId,item.documents))!==await frozenHash(item.documentDigests))throw new HttpError(409,'Dokumentene er endret etter gjennomgangen.');
@@ -89,5 +98,5 @@ export async function dispatchApprovedItem(ownerId:string,item:FrozenItem,author
     const sent=await submitApplication(ownerId,item.packet.id,item.packet.hash,async()=>{await authorize();await beforeDispatch();});
     return {state:sent.status==='submitted'?'submitted' as const:sent.status==='unknown'||sent.status==='sending'?'unknown' as const:'blocked' as const,receipt:sent.receipt,message:sent.error};
   }
-  return sendApprovedSmartRecruiters(ownerId,facts.job,facts.application,item.documents,item.recipient!,authorize,beforeDispatch);
+  return sendApprovedSmartRecruiters(ownerId,facts.job,{...facts.application,letter:item.letterText!},item.documents,item.recipient!,authorize,beforeDispatch,item.privacyNotice);
 }

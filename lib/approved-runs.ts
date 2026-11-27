@@ -6,7 +6,7 @@ import {recordApplicationNotice} from './notifications';
 import {approvedRunInput,type ApprovedRun,type ApprovedRunItem} from './approved-run-model';
 import {prepareApprovedItem,verifyApprovedItem,dispatchApprovedItem,frozenHash,type FrozenItem} from './approved-run-dispatch';
 
-type StoredRun=Omit<ApprovedRun,'items'>&{ownerId:string;previewExpiresAt:string;items:FrozenItem[]};
+type StoredRun=Omit<ApprovedRun,'items'>&{ownerId:string;previewExpiresAt:string;noticeConsent?:boolean;items:FrozenItem[]};
 const PREFIX='agent:approved-run:';
 const key=(id:string)=>PREFIX+id;
 export const approvedRunsAvailable=(ownerId:string)=>!!env.APP_OPERATOR_USER_ID&&ownerId===env.APP_OPERATOR_USER_ID;
@@ -20,7 +20,7 @@ export async function approvedRunRuntime(){
 }
 function publicRun(run:StoredRun):ApprovedRun{
   return {id:run.id,state:run.state,hash:run.hash,runAt:run.runAt,expiresAt:run.expiresAt,createdAt:run.createdAt,updatedAt:run.updatedAt,approvedAt:run.approvedAt,
-    items:run.items.map(({jobId,title,company,location,target,matchScore,state,documents,answers,message,attemptedAt,receipt})=>({jobId,title,company,location,target,matchScore,state,documents,answers,message,attemptedAt,receipt}))};
+    items:run.items.map(({jobId,title,company,location,target,matchScore,state,documents,answers,privacyNotice,message,attemptedAt,receipt})=>({jobId,title,company,location,target,matchScore,state,documents,answers,privacyNotice,message,attemptedAt,receipt}))};
 }
 async function read(ownerId:string,id:string){
   const row=await database().prepare('SELECT data FROM sync_state WHERE id=?').bind(key(id)).first<{data:string}>();
@@ -34,7 +34,13 @@ async function state(ownerId:string,id:string,next:StoredRun['state'],allowed:St
 }
 // Status changes and cancellation are atomic. Saving a receipt never restores a
 // cancelled run from an older in-memory copy.
-async function saveItems(run:StoredRun){await database().prepare("UPDATE sync_state SET data=json_set(data,'$.items',json(?),'$.updatedAt',?) WHERE id=? AND json_extract(data,'$.ownerId')=? AND json_extract(data,'$.hash')=?").bind(JSON.stringify(run.items),new Date().toISOString(),key(run.id),run.ownerId,run.hash).run();}
+async function saveItems(run:StoredRun){
+ const stored=await read(run.ownerId,run.id);if(stored.hash!==run.hash)throw new HttpError(409,'Søknadspakken er endret.');
+ // Dispatcher results may change status, never the frozen recipient, letter,
+ // consent, documents or hashes that the owner actually reviewed.
+ const items=stored.items.map(original=>{const result=run.items.find(item=>item.jobId===original.jobId);return result?{...original,state:result.state,message:result.message,attemptedAt:result.attemptedAt,receipt:result.receipt}:original;});
+ await database().prepare("UPDATE sync_state SET data=json_set(data,'$.items',json(?),'$.updatedAt',?) WHERE id=? AND json_extract(data,'$.ownerId')=? AND json_extract(data,'$.hash')=?").bind(JSON.stringify(items),new Date().toISOString(),key(run.id),run.ownerId,run.hash).run();run.items=items;
+}
 async function releaseActive(run:StoredRun){await database().prepare("DELETE FROM sync_state WHERE id=? AND json_extract(data,'$.runId')=?").bind('agent:approved-active:'+run.ownerId,run.id).run();}
 
 export async function listApprovedRuns(ownerId:string){
@@ -52,22 +58,28 @@ export async function previewApprovedRun(ownerId:string,input:unknown){
   run.hash=await frozenHash({id,ownerId,runAt:run.runAt,expiresAt:run.expiresAt,items});await write(run);return publicRun(run);
 }
 
-export async function approveRun(ownerId:string,id:string,hash:string,confirm:boolean){
+export async function approveRun(ownerId:string,id:string,hash:string,confirm:boolean,retry=false,noticeConsent=false){
   if(!approvedRunsAvailable(ownerId)||!approvedRunsEnabled())throw new HttpError(503,'Den avgrensede bakgrunnskøen er ikke aktivert. Pakken er lagret privat.');
   if(!confirm)throw new HttpError(400,'Godkjenn de navngitte mottakerne og dokumentene før køen starter.');
   await requireFeatureAccess(ownerId);const run=await read(ownerId,id);
-  if(run.state!=='preview'||run.hash!==hash||Date.parse(run.previewExpiresAt)<Date.now())throw new HttpError(409,'Gjennomgangen er endret eller utløpt. Lag en ny pakke.');
+  if(run.hash!==hash||Date.parse(run.expiresAt)<Date.now()||(!retry&&(run.state!=='preview'||Date.parse(run.previewExpiresAt)<Date.now()))||retry&&(run.state!=='completed'||!run.approvedAt))throw new HttpError(409,'Gjennomgangen er endret eller utløpt. Lag en ny pakke.');
+  const selected=retry?run.items.filter(item=>item.state==='blocked'&&!item.attemptedAt):run.items;
+  if(selected.some(item=>item.privacyNotice)&&!run.noticeConsent&&!noticeConsent)throw new HttpError(400,'Gjennomgå personvernmeldingen som er lenket til disse konkrete pakkene.');
+  if(!selected.length)throw new HttpError(409,'Ingen søknader kan prøves igjen uten å avklare et tidligere sendeforsøk.');
   const active=await database().prepare("SELECT id FROM sync_state WHERE id LIKE ? AND json_extract(data,'$.ownerId')=? AND json_extract(data,'$.state') IN ('queued','running') LIMIT 1").bind(PREFIX+'%',ownerId).first();
   if(active)throw new HttpError(409,'Du har allerede en aktiv bakgrunnskjøring. Avslutt den før du starter en ny.');
-  for(const item of run.items){await verifyApprovedItem(ownerId,item);if(await deliveryHistory(ownerId,item.jobId))throw new HttpError(409,'En valgt stilling er allerede sendt eller venter på avklaring.');}
+  for(const item of selected){await verifyApprovedItem(ownerId,item);if(await deliveryHistory(ownerId,item.jobId))throw new HttpError(409,'En valgt stilling er allerede sendt eller venter på avklaring.');}
   // The owner and at most three immutable, named packets are the entire grant.
   // This does not activate the old broad mandate or any other member account.
   const activeKey='agent:approved-active:'+ownerId;
   const lock=await database().prepare('INSERT OR IGNORE INTO sync_state (id,data) VALUES (?,?) RETURNING id').bind(activeKey,JSON.stringify({runId:id})).first();
   if(!lock)throw new HttpError(409,'Du har allerede en aktiv bakgrunnskjøring.');
   try{
-    run.state='queued';run.approvedAt=new Date().toISOString();
-    const saved=await database().prepare("UPDATE sync_state SET data=json_set(data,'$.state','queued','$.approvedAt',?,'$.updatedAt',?) WHERE id=? AND json_extract(data,'$.state')='preview' AND json_extract(data,'$.hash')=?").bind(run.approvedAt,run.approvedAt,key(id),hash).run();
+    run.state='queued';run.approvedAt=run.approvedAt||new Date().toISOString();
+    run.noticeConsent=run.noticeConsent||noticeConsent;
+    for(const item of selected){item.state='queued';delete item.message;}
+    const at=new Date().toISOString();
+    const saved=await database().prepare("UPDATE sync_state SET data=json_set(data,'$.state','queued','$.approvedAt',?,'$.updatedAt',?,'$.items',json(?),'$.noticeConsent',json(?)) WHERE id=? AND json_extract(data,'$.state')=? AND json_extract(data,'$.hash')=? AND json_extract(data,'$.ownerId')=?").bind(run.approvedAt,at,JSON.stringify(run.items),JSON.stringify(run.noticeConsent),key(id),retry?'completed':'preview',hash,ownerId).run();
     if(!saved.meta?.changes)throw new HttpError(409,'Gjennomgangen er allerede brukt eller avsluttet.');
     return publicRun(run);
   }catch(error){await releaseActive(run);throw error;}
@@ -78,8 +90,11 @@ export async function cancelApprovedRun(ownerId:string,id:string){const run=awai
 async function authorize(ownerId:string,id:string,hash:string,item:FrozenItem){
   if(!approvedRunsEnabled()||!approvedRunsAvailable(ownerId))throw new HttpError(403,'Bakgrunnskjøringen er deaktivert.');
   const run=await read(ownerId,id);
+  if(item.privacyNotice&&!run.noticeConsent)throw new HttpError(403,'Personvernmeldingen for denne pakken er ikke gjennomgått.');
   if(!run.approvedAt||run.hash!==hash||!['queued','running'].includes(run.state)||Date.parse(run.expiresAt)<Date.now()||run.items.length>3)throw new HttpError(409,'Tillatelsen til denne kjøringen er avsluttet eller utløpt.');
-  if(!run.items.some(i=>i.jobId===item.jobId&&i.snapshotHash===item.snapshotHash&&i.target===item.target&&['queued','processing'].includes(i.state)))throw new HttpError(403,'Denne stillingen er ikke omfattet av den godkjente kjøringen.');
+  const permitted=run.items.find(i=>i.jobId===item.jobId&&['queued','processing'].includes(i.state));
+  const immutable=(value:FrozenItem)=>{const {state:_state,message:_message,attemptedAt:_attemptedAt,receipt:_receipt,...packet}=value;return packet;};
+  if(!permitted||await frozenHash(immutable(permitted))!==await frozenHash(immutable(item)))throw new HttpError(403,'Denne pakken er ikke omfattet av den godkjente kjøringen.');
   await verifyApprovedItem(ownerId,item);await requireFeatureAccess(ownerId);
 }
 
@@ -112,6 +127,7 @@ export async function runApprovedApplications(now=new Date(),budgetMs=120000){
           item.state=outcome.state;item.message=outcome.message;item.receipt=outcome.receipt;
         }catch(error){item.state=item.attemptedAt?'unknown':'blocked';item.message=error instanceof HttpError?error.message:'Søknaden kunne ikke fullføres. Resultatet må kontrolleres før et nytt forsøk.';}
         const latest=await read(ownerId,run.id);latest.items[index]=item;await saveItems(latest);run=latest;
+        if(item.state==='queued'||item.state==='skipped')continue;
         if(item.state==='submitted')result.submitted++;else if(item.state==='unknown')result.unknown++;else result.blocked++;
         await recordApplicationNotice(ownerId,item.jobId,item.state==='submitted'?'Arbeidsgiveren har bekreftet mottak.':item.message||'Søknaden trenger gjennomgang.',item.state==='submitted'?'submitted':item.state==='unknown'?'unknown':'needs_review');
       }

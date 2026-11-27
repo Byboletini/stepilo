@@ -1,3 +1,4 @@
+import {savedLanguageAnswer} from './language-skills';
 import {z} from 'zod';
 import {countryCode,countryLabel,selectedCountryCodes,worldCountries} from './europe';
 import type {Job,Profile} from './model';
@@ -53,6 +54,11 @@ export type SavedAnswer=string|boolean;
 export function savedApplicationAnswer(profile:Profile,job:Job,label:string):SavedAnswer|undefined{
  const p=profile.applicationProfile;if(!p?.reviewedAt)return;
  const q=label.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const language=savedLanguageAnswer(profile,label);if(language!==undefined)return language;
+ // Withhold extra processing permissions and protected demographic data when
+ // no affirmative choice exists. These defaults never grant a new consent.
+ if(/consent|agree|processing|use.{0,30}data|samtykke|przetwarzanie/.test(q)&&/future (recruit|vacanc|opportunit)|including future|fremtidig.{0,25}(rekrutter|stilling)|senere rekrutter/.test(q))return false;
+ if(/which gender|your gender|gender do you|gender identity|\bkjonn\b/.test(q))return 'I prefer not to say';
  if(/citizenship|nationality|passport|criminal|disabilit|medical|health|ethnic|religio|statsborger|nasjonalitet/.test(q))return;
  if(/\bor\b|\beller\b|\bnot\b|\bikke\b/.test(q))return;
  const countries=applicationCountries(job),code=countries.length===1?countries[0]:'';
@@ -78,7 +84,7 @@ export function savedApplicationAnswer(profile:Profile,job:Job,label:string):Sav
   if(p.availability==='notice'&&/\b[1-9]\d*\b/.test(p.noticePeriod))return false;
   return;
  }
- if(/(earliest|available|availability|when|tidligst|nar).{0,35}(start|oppstart)|start date/.test(q)){
+ if(/(earliest|available|availability|when|how soon|tidligst|nar).{0,35}(start|oppstart)|start date/.test(q)){
   if(p.availability==='date')return p.startDate;
   if(p.availability==='immediate')return 'Immediately';
   if(p.availability==='discuss')return 'To be agreed';

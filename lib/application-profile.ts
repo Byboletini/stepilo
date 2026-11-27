@@ -73,15 +73,27 @@ export function savedApplicationAnswer(profile:Profile,job:Job,label:string):Sav
  if(residence&&!permit&&code&&p.residenceCountry)return p.residenceCountry===code;
  if(/(require|need).{0,30}sponsor|sponsor.{0,30}(require|need)|trenger.{0,30}spons/.test(q)&&code&&right?.sponsorship)return right.sponsorship==='yes';
  if(/willing to relocate|open to relocat|villig til a flytte/.test(q)&&['yes','no'].includes(p.relocation))return p.relocation==='yes';
+ if(/^(are you (available|able) to start immediately|kan du (begynne|starte) (med en gang|umiddelbart))[? .]*$/.test(q)){
+  if(p.availability==='immediate')return true;
+  if(p.availability==='notice'&&/\b[1-9]\d*\b/.test(p.noticePeriod))return false;
+  return;
+ }
  if(/(earliest|available|availability|when|tidligst|nar).{0,35}(start|oppstart)|start date/.test(q)){
   if(p.availability==='date')return p.startDate;
   if(p.availability==='immediate')return 'Immediately';
   if(p.availability==='discuss')return 'To be agreed';
+  if(p.availability==='notice'&&p.noticePeriod)return 'After a notice period of '+p.noticePeriod;
  }
  if(/notice period|oppsigelsestid/.test(q)&&p.availability==='notice')return p.noticePeriod;
  if(/salary expectation|expected salary|salary requirement|lønnsønske|lonnsforvent|forventet lonn/.test(q)){
-  // No currency conversion or guessed numeric amount.
-  if(/\b(hour|month|year|annual|monthly|hourly|eur|usd|nok|pln|gbp)\b/.test(q))return;
+  // Reuse an amount only with the same explicit period, currency and gross/net
+  // meaning. No currency conversion or implied amount is ever introduced.
+  const period=(value:string)=>/\b(month|monthly)\b|per maned|i maneden/.test(value)?'month':/\b(year|yearly|annual|annually)\b|per ar/.test(value)?'year':/\b(hour|hourly)\b|per time/.test(value)?'hour':'';
+  const expected=p.salaryExpectation.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const wantedPeriod=period(q),givenPeriod=period(expected),wantedCurrency=q.match(/\b(eur|usd|nok|pln|gbp)\b/)?.[1],givenCurrency=expected.match(/\b(eur|usd|nok|pln|gbp)\b/)?.[1];
+  if(wantedPeriod||wantedCurrency||/\b(gross|net)\b/.test(q)){
+   if(p.salaryMode!=='provide'||wantedPeriod&&wantedPeriod!==givenPeriod||wantedCurrency&&wantedCurrency!==givenCurrency||/\bgross\b/.test(q)&&!/\bgross\b/.test(expected)||/\bnet\b/.test(q)&&!/\bnet\b/.test(expected))return;
+  }
   return p.salaryMode==='provide'?p.salaryExpectation:p.salaryMode==='discuss'?'To be discussed':undefined;
  }
  if(/future (recruit|vacanc|opportunit)|fremtidig.{0,25}(rekrutter|stilling)|senere rekrutter/.test(q)&&p.futureRecruitment==='no')return false;

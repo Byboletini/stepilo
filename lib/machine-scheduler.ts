@@ -1,6 +1,7 @@
 import {env} from 'cloudflare:workers';
 import {database,HttpError} from './server';
 import {applicationRuntimeStatus,applicationScheduleEnabled,runApplicationAgents} from './application-agent';
+import {approvedRunsEnabled,runApprovedApplications} from './approved-runs';
 
 export const schedulerPath='/api/maintenance/applications';
 export async function machineSchedulerTick(request:Request){
@@ -13,8 +14,9 @@ export async function machineSchedulerTick(request:Request){
  const bytes=Uint8Array.from(signature.match(/../g)!,v=>parseInt(v,16));
  if(!await crypto.subtle.verify('HMAC',key,bytes,new TextEncoder().encode('POST\n'+schedulerPath+'\n'+body)))throw new HttpError(401,'Planleggingssignaturen kunne ikke bekreftes.');
  let data:{version:number;mode:string;scheduledAt:number;nonce:string};try{data=JSON.parse(body);}catch{throw new HttpError(400,'Ugyldig planleggingsforespørsel.');}
- if(!data||Object.keys(data).sort().join(',')!=='mode,nonce,scheduledAt,version'||data.version!==1||!['health','execute'].includes(data.mode)||!Number.isSafeInteger(data.scheduledAt)||Math.abs(Date.now()-data.scheduledAt)>300000||typeof data.nonce!=='string'||!/^[a-f0-9-]{36}$/i.test(data.nonce))throw new HttpError(400,'Planleggingsforespørselen er utløpt eller ugyldig.');
+ if(!data||Object.keys(data).sort().join(',')!=='mode,nonce,scheduledAt,version'||data.version!==1||!['health','execute','approved'].includes(data.mode)||!Number.isSafeInteger(data.scheduledAt)||Math.abs(Date.now()-data.scheduledAt)>300000||typeof data.nonce!=='string'||!/^[a-f0-9-]{36}$/i.test(data.nonce))throw new HttpError(400,'Planleggingsforespørselen er utløpt eller ugyldig.');
  if(data.mode==='execute'&&(env.APPLICATION_MACHINE_SCHEDULER_ENABLED!=='true'||!applicationScheduleEnabled()))throw new HttpError(503,'Planleggingstjenesten er ikke aktivert. Ingen søknadskjøring er startet.');
+ if(data.mode==='approved'&&!approvedRunsEnabled())throw new HttpError(503,'Den avgrensede bakgrunnskøen er ikke aktivert.');
  const db=database(),id='agent:tick:'+data.nonce,now=new Date().toISOString();
  const accepted=await db.prepare('INSERT OR IGNORE INTO sync_state (id,data) VALUES (?,?) RETURNING id').bind(id,JSON.stringify({until:Date.now()+600000})).first();if(!accepted)throw new HttpError(409,'Denne planleggingsforespørselen er allerede behandlet.');
  await db.prepare("DELETE FROM sync_state WHERE id LIKE 'agent:tick:%' AND CAST(json_extract(data,'$.until') AS INTEGER)<?").bind(Date.now()).run();
@@ -22,6 +24,6 @@ export async function machineSchedulerTick(request:Request){
   await db.prepare('INSERT INTO sync_state (id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').bind('agent:scheduler:health',JSON.stringify({checkedAt:now,mode:'health'})).run();
   return {ok:true,mode:'health',checkedAt:now,runtime:await applicationRuntimeStatus()};
  }
- const result=await runApplicationAgents();
- await db.prepare('INSERT INTO sync_state (id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').bind('agent:scheduler:health',JSON.stringify({checkedAt:now,mode:'execute'})).run();return {ok:true,mode:'execute',result};
+ const result=data.mode==='approved'?await runApprovedApplications():await runApplicationAgents();
+ await db.prepare('INSERT INTO sync_state (id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').bind('agent:scheduler:health',JSON.stringify({checkedAt:now,mode:data.mode})).run();return {ok:true,mode:data.mode,result};
 }

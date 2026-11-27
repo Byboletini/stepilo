@@ -17,3 +17,12 @@ Keep these gates disabled until the operational and supported-provider checks pa
 Cloudflare Workers Free has finite limits. Cron timing is UTC; per-member due calculations use each member’s saved timezone and account for DST. A delayed invocation keeps the due queue. The Worker makes one signed request with no automatic transport retry; Stepilo’s durable queue, delivery locks and replay protection handle overlap and uncertain outcomes.
 
 Run node tests/machine-scheduler.mjs for the actual signed Worker-to-callback contract in isolated storage with synthetic keys and zero external requests. Run npm run test:owned-application for the separate real loopback HTTP/PDF/receipt test with fictional candidate data. Neither certifies a live employer integration.
+
+
+## Operator-only approved packet queue — 27 November 2026
+
+The separate `approved` mode processes only the configured operator's immutable, explicitly approved run of at most three named jobs. It requires `APPROVED_APPLICATION_RUNS_ENABLED=true` plus `APP_OPERATOR_USER_ID` in Sites. It does not activate the legacy execute/schedule/sending gates, discover recipients, search jobs, generate AI drafts or enroll member accounts. UI previews alone authorize no disclosures. Each packet freezes the saved profile, job, letter, exact private PDF bytes and recipient; all are rechecked before employer disclosure and final submission. Cancellation, expiry and changed facts revoke the remaining actions. Unknown delivery is never retried. Unknown required fields, legal choices, login and challenges block the item.
+
+`node tests/approved-runs.mjs`, `node tests/smartrecruiters-flow.mjs` and `node tests/approved-run-integration.mjs` check the three-packet queue, owner isolation, immutable documents, late revocation, full synthetic shadow-DOM flow, observed receipt, confirmed-only allowance and deduplication. The integration test uses the real queue, private PDF, encrypted service configuration and portal code, replacing only provider transport/browser pages with owned fakes. It is not live employer certification.
+
+Production activation and an actual persisted hosted tick must be verified separately. Keep the general flags off. A native approval rejection must not be worked around by changing transport or calling another writer; only a genuinely narrower, reviewable action may be considered.

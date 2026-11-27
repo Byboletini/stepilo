@@ -4,7 +4,8 @@ const endpoint='https://gethired-jobbagent.kushtrim-peci.chatgpt.site/api/mainte
 export async function tick(env:SchedulerEnv,scheduledAt=Date.now()){
  if(!env.STEPILO_SCHEDULER_SIGNING_KEY||env.STEPILO_SCHEDULER_SIGNING_KEY.length<43)throw Error('Scheduler signing key is missing.');
  if(!env.STEPILO_SITE_SERVICE_TOKEN)throw Error('Sites service access is missing.');
- const body=JSON.stringify({version:1,mode:env.STEPILO_SCHEDULER_MODE==='execute'?'execute':'health',scheduledAt,nonce:crypto.randomUUID()});
+ const mode=env.STEPILO_SCHEDULER_MODE==='execute'?'execute':env.STEPILO_SCHEDULER_MODE==='approved'?'approved':'health';
+ const body=JSON.stringify({version:1,mode,scheduledAt,nonce:crypto.randomUUID()});
  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(env.STEPILO_SCHEDULER_SIGNING_KEY),{name:'HMAC',hash:'SHA-256'},false,['sign']);
  const signature=Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',key,new TextEncoder().encode('POST\n/api/maintenance/applications\n'+body))),v=>v.toString(16).padStart(2,'0')).join('');
  // Workers supports manual/follow, not the browser-only redirect:error option.

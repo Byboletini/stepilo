@@ -6,8 +6,9 @@ const eurofins:PortalPrivacyNotice={url:'https://cdnmedia.eurofins.com/european-
 export async function verifyPortalPrivacy(notice:PortalPrivacyNotice){
  if(notice.url!==eurofins.url||notice.label!==eurofins.label||notice.sha256!==eurofins.sha256)throw new HttpError(422,'Personvernmeldingen er ikke gjennomgått for denne portalen.');
  let response:Response;try{response=await fetch(notice.url,{redirect:'manual',signal:AbortSignal.timeout(18000)});}catch{throw new HttpError(502,'Personvernmeldingen kunne ikke kontrolleres.');}
- if(!response.ok||!response.headers.get('content-type')?.includes('application/pdf'))throw new HttpError(422,'Personvernmeldingen kunne ikke bekreftes.');
+ if(!response.ok)throw new HttpError(422,'Personvernmeldingen kunne ikke bekreftes (HTTP '+response.status+').');
  const bytes=await response.arrayBuffer();if(bytes.byteLength>1500000)throw new HttpError(422,'Personvernmeldingen har endret format.');
+ if(new TextDecoder().decode(bytes.slice(0,5))!=='%PDF-')throw new HttpError(422,'Personvernmeldingen ble ikke levert som PDF (HTTP '+response.status+').');
  const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
  if(sha!==notice.sha256)throw new HttpError(409,'Personvernmeldingen er endret. Denne søknaden venter på ny gjennomgang.');
 }

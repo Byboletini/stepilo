@@ -12,6 +12,10 @@ const target = values.production ? "production" : "staging";
 const workerName = "hirlo-" + target;
 const databaseVariable = "HIRLO_" + target.toUpperCase() + "_DATABASE_ID";
 const databaseId = values.local ? localDatabaseId : process.env[databaseVariable];
+const productionOrigin = process.env.HIRLO_PRODUCTION_ORIGIN || "https://hirlo.work";
+if (values.production && !["https://hirlo.work", "https://hirlo-production.kushtrim-peci.workers.dev"].includes(productionOrigin)) {
+  throw new Error("HIRLO_PRODUCTION_ORIGIN must be the Hirlo domain or its dedicated test address.");
+}
 if (!databaseId || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(databaseId)) {
   throw new Error(databaseVariable + " must identify the dedicated " + target + " database.");
 }
@@ -53,15 +57,19 @@ const config = {
   }],
   ...(values.production && {
     r2_buckets: [{ binding: "BUCKET", bucket_name: "hirlo-production-documents" }],
+    keep_vars: true,
   }),
   vars: {
-    ...(values.production && { APP_URL: "https://hirlo.work" }),
-    WORKOS_AUTH_ENABLED: "false",
+    ...(values.production ? { APP_URL: productionOrigin } : {
+      WORKOS_AUTH_ENABLED: "false",
+      HIRLO_SCHEDULED_SEARCH_ENABLED: "false",
+      BILLING_ENABLED: "false",
+      BILLING_PUBLIC_WEBHOOK: "false",
+    }),
     APPLICATION_SENDING_ENABLED: "false",
     APPLICATION_SCHEDULE_ENABLED: "false",
     APPLICATION_MACHINE_SCHEDULER_ENABLED: "false",
     APPROVED_APPLICATION_RUNS_ENABLED: "false",
-    BILLING_PUBLIC_WEBHOOK: "false",
   },
 };
 const configFile = values.production ? "wrangler.hirlo-production.json" : "wrangler.hirlo.json";

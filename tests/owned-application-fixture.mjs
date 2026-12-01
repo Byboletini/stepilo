@@ -59,7 +59,7 @@ export async function startOwnedApplicationFixture({outputDir,port=0}={}){
  function status(){const reportPath=join(out,'test-report.json');return {synthetic:true,title,company,candidate,productionAccess:false,externalProviderCalls:0,externalRequestsBlocked,receiverDiagnostics,busy,scenarios:cases.map(s=>({scenario:s,postAttempts:posts(s),receipts:receipts(s),run:agentRun(s)})),report:existsSync(reportPath)?JSON.parse(readFileSync(reportPath,'utf8')):null};}
 
  async function receiver(req,res,path){
-  if(req.headers['x-stepilo-fixture-run']!==receiverToken)return json(res,403,{error:'Fixture transport only.'});
+  if(req.headers['x-hirlo-fixture-run']!==receiverToken)return json(res,403,{error:'Fixture transport only.'});
   const match=path.match(/^\/fixture\/api\/offers\/stepilo-test-(success|required|rejection|uncertain|expired)(\/candidates)?$/);if(!match)return json(res,404,{error:'Unknown fixture posting.'});const scenario=match[1];
   sqlite.prepare('INSERT INTO qa_events(scenario,method,path,created_at) VALUES (?,?,?,?)').run(scenario,req.method,path,new Date().toISOString());
   if(req.method==='GET'&&!match[2])return json(res,200,{offer:{id:1,slug:slugFor(scenario),title,company_name:company,status:'published',options_phone:'required',open_questions:scenario==='required'?[{id:3,body:'Accept a new test-only employer consent?',kind:'legal',required:true}]:[{id:1,body:'Are you legally authorized to work in Singapore?',kind:'boolean',required:true},{id:2,body:'Do you need visa sponsorship?',kind:'boolean',required:true}],dynamic_fields:[]}});

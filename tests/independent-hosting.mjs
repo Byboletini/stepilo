@@ -52,6 +52,14 @@ try {
     assert.equal(config.r2_buckets[0].bucket_name, "hirlo-production-documents");
     assert.equal(config.workers_dev, false);
     assert.equal(config.routes, undefined);
+    assert.deepEqual(config.triggers.crons, ["*/15 * * * *", "7 3 * * *"]);
+    const db = await worker.getD1Database("DB");
+    await db.prepare("CREATE TABLE sync_state (id TEXT PRIMARY KEY, data TEXT NOT NULL)").run();
+    const scheduledTime = Date.parse("2026-12-02T12:15:00.000Z");
+    const scheduled = await (await worker.getWorker()).scheduled({ cron: "*/15 * * * *", scheduledTime });
+    assert.equal(scheduled.outcome, "ok");
+    const heartbeat = await db.prepare("SELECT data FROM sync_state WHERE id = ?").bind("agent:scheduler:health").first();
+    assert.deepEqual(JSON.parse(heartbeat.data), { checkedAt: new Date(scheduledTime).toISOString(), mode: "health", source: "cloudflare" });
     const bucket = await worker.getR2Bucket("BUCKET");
     await bucket.put("fixture/document.txt", "Synthetic Hirlo document");
     assert.equal(await (await bucket.get("fixture/document.txt")).text(), "Synthetic Hirlo document");

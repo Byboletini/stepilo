@@ -27,7 +27,16 @@ const worker = {
     return runWithConnectorBinding(binding, () => handler.fetch(request, env, ctx));
   },
   async scheduled(controller: ScheduledController, env: Cloudflare.Env) {
-    if (usesSitesIdentity || env.HIRLO_SCHEDULED_SEARCH_ENABLED !== "true") return;
+    if (usesSitesIdentity) return;
+
+    if (controller.cron === "*/15 * * * *") {
+      if (!env.DB) throw new Error("Hirlo's scheduled checks require a database.");
+      const checkedAt = new Date(controller.scheduledTime).toISOString();
+      await env.DB.prepare("INSERT INTO sync_state (id, data) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET data = excluded.data")
+        .bind("agent:scheduler:health", JSON.stringify({ checkedAt, mode: "health", source: "cloudflare" })).run();
+    }
+
+    if (env.HIRLO_SCHEDULED_SEARCH_ENABLED !== "true") return;
 
     if (controller.cron === "7 3 * * *") {
       const { worldCatalogMaintenance } = await import("../lib/world-catalog");

@@ -2,7 +2,7 @@ import {pendingChallenge} from './portal-challenge';
 // Only explicit, same-origin navigation. Never clicks submit, login or registration.
 export function guestDOM(p:{origin:string;title:string;company:string;checkOnly?:boolean;userCompleted?:boolean}){
  const fail=(blocked:string)=>({blocked});
- if(location.origin!==p.origin)return fail('Portalen byttet adresse. Kontroller mottakeren i Stepilo.');
+ if(location.origin!==p.origin)return fail('Portalen byttet adresse. Kontroller mottakeren i Hirlo.');
  const visible=(e:Element)=>!!e.getClientRects().length;
  const challenge=pendingChallenge();if(challenge)return fail(challenge);
  const forms=Array.from(document.forms).filter(f=>visible(f)&&Array.from(f.querySelectorAll('input[type=file]')).some(visible));
@@ -13,7 +13,7 @@ export function guestDOM(p:{origin:string;title:string;company:string;checkOnly?
  for(const e of fields){const type=(e as HTMLInputElement).type;const label=[e.name,e.id,e.getAttribute('aria-label'),...Array.from(e.labels||[]).map(l=>l.textContent)].join(' ').toLowerCase();if(['submit','button','hidden'].includes(type))continue;
  if(p.userCompleted&&type!=='password')continue;
  if(['password','checkbox','radio'].includes(type)||e instanceof HTMLSelectElement)return fail('Skjemaet krever valg, samtykke eller innlogging. Fullfør dette selv.');
- if(!/e.?mail|phone|telefon|mobile|mobil|surname|last.?name|family.?name|etternavn|first.?name|given.?name|fornavn|full.?name|fullname|\bname\b|\bnavn\b|cover|letter|søknad|soknad|motivasjon|motivation|\bcv\b|resume|curriculum/.test(label)&&type!=='email'&&type!=='tel')return fail('Skjemaet har felt Stepilo ikke kan besvare sikkert. Kontroller dem selv.');}
+ if(!/e.?mail|phone|telefon|mobile|mobil|surname|last.?name|family.?name|etternavn|first.?name|given.?name|fornavn|full.?name|fullname|\bname\b|\bnavn\b|cover|letter|søknad|soknad|motivasjon|motivation|\bcv\b|resume|curriculum/.test(label)&&type!=='email'&&type!=='tel')return fail('Skjemaet har felt Hirlo ikke kan besvare sikkert. Kontroller dem selv.');}
 
  return {ready:true};}
  if(p.checkOnly)return fail('Søknadsskjemaet kunne ikke gjenkjennes. Fullfør i portalvinduet.');

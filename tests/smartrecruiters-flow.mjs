@@ -5,7 +5,7 @@ const compiled=await build({entryPoints:['lib/smartrecruiters-dom.ts'],bundle:tr
 const {smartRecruitersScript:sourceScript}=await import('data:text/javascript;base64,'+Buffer.from(compiled.outputFiles[0].text).toString('base64'));
 const smartRecruitersScript=process.env.STEPILO_TEST_PRODUCTION_BUNDLE==='1'?(await import('./production-portal-actor.mjs')).productionPortalActor():sourceScript;
 const recipient={kind:'smartrecruiters',board:'OwnedQA',postingId:'12345',publicationId:'aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa',title:'Synthetic finance vacancy'};
-const candidate={recipient,name:'Stepilo QA Candidate',email:'qa@example.invalid',phone:'+4712345678',phoneCountry:'NO',letter:'Synthetic application only.',cvName:'synthetic.pdf',cv:Buffer.from('%PDF-synthetic-qa').toString('base64'),cvDigest:Buffer.from(await crypto.subtle.digest('SHA-256',Buffer.from('%PDF-synthetic-qa'))).toString('hex')};
+const candidate={recipient,name:'Hirlo QA Candidate',email:'qa@example.invalid',phone:'+4712345678',phoneCountry:'NO',letter:'Synthetic application only.',cvName:'synthetic.pdf',cv:Buffer.from('%PDF-synthetic-qa').toString('base64'),cvDigest:Buffer.from(await crypto.subtle.digest('SHA-256',Buffer.from('%PDF-synthetic-qa'))).toString('hex')};
 let dom,posts=0,advances=0;
 function page(html='',board='OwnedQA'){
  dom?.window.close();dom=new JSDOM(html,{url:`https://jobs.smartrecruiters.com/oneclick-ui/company/${board}/publication/${recipient.publicationId}`,runScripts:'outside-only'});

@@ -1,0 +1,429 @@
+/* Hirlo ORBIT light workspace. Legacy green surfaces mapped to lavender; semantic status colors and CV documents retain their meaning. */
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) button:focus-visible,:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) a:focus-visible{outline:3px solid #7275a0;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) input:focus,:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) textarea:focus,:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) select:focus{outline:2px solid #787b9a;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .sidebar{background:#fbfbfd;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .brand-dot{color:#626592;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .sidebar-label{color:#8183a0;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .nav-item{color:#686b8b;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .nav-item:hover{background:#ececf3;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .nav-item.active{background:#e4e5ef;color:#292b43;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .nav-count{background:#d3d4e5;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .sidebar-note{background:#eaeaf2;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .note-symbol{color:#4e5079;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .sidebar-note p{color:#686a89;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .topbar{background:#fbfbfd;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .breadcrumb-parent{color:#8789a4;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .breadcrumb>svg{color:#a6a8bc;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .early-access{color:#676988;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .early-access>span{background:#6c70a1;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .icon-button{color:#696b8b;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .icon-button:hover{background:#e4e5ef;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .eyebrow{color:#737595;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .date-label{color:#6e7091;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .hero{background:#e1e2ed;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .hero-label{color:#5e607d;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .hero-label>span{background:#63668e;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .hero h2 em{color:#444661;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .hero p{color:#636584;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .button.primary{color:#f9f9fd;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .button.primary:hover:not(:disabled){background:#1a1c34;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .button.secondary{border-color:#d7d8e7;color:#3d3e51;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .button.secondary:hover:not(:disabled){background:#f0f1f6;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .text-button:hover{color:#525582;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .art-orbit{border:1px solid #cccddc;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .hero-paper{filter:drop-shadow(0 15px 15px #36374e17);}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .floating-tag{box-shadow:0 6px 20px #2e2f430c;border:1px solid #dadbe9;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .floating-tag>span{background:#eaeaf3;color:#484c79;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .art-spark{color:#55587d;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .stat-icon{background:#eeeff6;color:#656887;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .stats small{color:#777a99;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .stats strong span{color:#777a99;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .stats button>svg{color:#8c8ea8;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .step-row{border-top:1px solid #e7e8f1;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .step-row>svg{color:#747696;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .step-number{background:#eff0f6;color:#7c7f9d;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .step-number.complete{background:#dedfec;color:#4a4c6e;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .step-row small{color:#7d7f9d;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .agent-card{background:#2a2b42;color:#e5e6ef;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .agent-icon{border:1px solid #4f5169;color:#a7abdb;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .agent-state{color:#b0b1c3;background:#393a51;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .agent-card p{color:#b7b8c8;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .agent-card button{color:#c3c5e3;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .empty-horizontal{border:1px dashed #d3d5e5;background:#f1f2f7;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .empty-symbol{background:#e7e8f1;color:#6c6f90;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .page-footer{color:#8b8da8;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .page-footer>span:first-child{color:#565873;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .page-footer button{color:#787b9a;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .notice-banner{background:#e7e8f1;border:1px solid #d5d7e7;color:#4a4c66;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .field>span{color:#54566f;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .field input,:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .field textarea,:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .field select{border:1px solid #d7d8e7;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .field input::placeholder,:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .field textarea::placeholder{color:#8e90aa;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .inline-note{background:#eff0f6;color:#6a6d8d;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .big-icon{background:#e7e7f0;color:#686a8e;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .progress-track{background:#e8e8f1;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .progress-track>span{background:#676a9d;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .privacy-line{color:#7e809e;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .save-state{color:#787a99;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .editor-tabs button{color:#777a99;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .editor-tabs button.active{color:#383a51;border-color:#474a6e;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .editor-footer{background:#fafafc;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .editor-footer>span{color:#8587a3;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .ai-helper{background:#eeeff5;border:1px solid #dedfeb;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .ai-helper small{color:#777a99;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .pill.neutral{background:#e7e7f0;color:#6c6e8f;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .pill.green{background:#e1e2ee;color:#4a4d73;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .preview-label{color:#8c8ea8;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .preview-actions{color:#737696;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .empty-inline{color:#8d8fa9;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .connection-strip{background:#e7e8f1;border:1px solid #dcdde9;color:#666988;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .connection-strip strong{color:#4a4c66;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .count-badge{background:#e1e2ee;color:#616381;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .search-field{color:#7c7f9d;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .company-mark{background:#e7e8f1;color:#686b8b;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .job-meta{color:#8385a1;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .connection-row small{color:#7d7f9d;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .connection-icon{background:#ececf3;color:#6e7192;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .privacy-box{background:#edeef5;color:#6d7091;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .check-field{color:#5c5e7b;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .modal{border:1px solid #d6d7e7;box-shadow:0 20px 80px #21222e22;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .modal::backdrop{background:#20212f55;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .help-items svg{color:#6b6e90;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .toast{background:#2a2c46;color:#f0f0f8;box-shadow:0 8px 30px #17172322;}
+@media (max-width:680px){:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .sidebar-scrim{background:#21222e55;}}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .source-caption{color:#7b7d9b;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .toggle-row input{background:#d3d5e5;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .fit-evidence{border:1px solid #dcdde9;background:#f3f3f8;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .fit-evidence>div+div{border-top:1px solid #dfe0ec;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .fit-evidence p{color:#717393;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .tone-field select{border:1px solid #d7d8e7;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .writing-assistant{background:#f0f1f6;border:1px solid #d7d8e8;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .writing-title{color:#494b65;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .writing-result{border-top:1px solid #d2d3e4;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .geography-preferences{border:1px solid #d7d8e8;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .geography-preferences legend{color:#494b65;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .geo-chips button{background:#e1e2ed;border:1px solid #cdcede;color:#434565;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .geo-summary{color:#4a4c6c;background:#e7e8f1;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .source-import-label{background:#e7e8f1;color:#595b7d;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .send-steps{color:#60627f;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .target-summary{background:#ecedf4;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .send-review{border:1px solid #c1c3d8;background:#f1f2f7;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .send-review dl>div{border-top:1px solid #d5d6e6;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .send-review dt{color:#4e5068;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .delivery-receipt{border:1px solid #c6c7db;background:#e8e9f3;color:#43466b;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .package-only summary{color:#616380;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .push-settings small{color:#787a99;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .notification-item time{color:#8b8da7;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .notification-item.unread strong:before{background:#676b9c;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .notification-bell>span{background:#676b9d;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .portal-choice-field legend{color:#565873;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .import-upload{background:var(--surface-soft,#f2f2f7);border:1px dashed #b7b8c9;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .import-sections>section{border:1px solid #d9dae8;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .import-entry{border-top:1px solid #dedeea;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .import-entry>span{color:#5d5f7b;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .role-picker .field small,:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .country-picker>span small{color:#656785;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .selected-roles button{background:#e8e8f1;border:1px solid #cdcedd;color:#2d2f47;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .role-search{border:1px solid #d1d2dd;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .role-search:focus-within{outline:2px solid #a4a6bb;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .role-options{border:1px solid #d1d2dd;box-shadow:0 12px 36px #20213522;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .role-options button[aria-selected=true],:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .role-options button:hover{background:#e8e8f1;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .role-options button small{color:#666887;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .country-options{background:#f5f5f8;border:1px solid #d9dae8;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .country-options input{accent-color:#2b2d48;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .europe-coverage>div{border-top:1px solid #d3d5e5;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .europe-coverage p,:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .abroad-guide{color:#5d5f7b;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .abroad-guide{background:#e9e9f2;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .abroad-guide summary{color:#2e3046;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .source-attribution{color:#50526d;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .source-checks>div{border-bottom:1px solid #dbdce9;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .source-checks small{color:#666887;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .notification-card{border-bottom:1px solid var(--line,#dfdfeb);}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .notification-card.unread{border-left:3px solid #3b3d54;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .notification-card time{color:#6c6e8f;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .employer-source-list a{border:1px solid var(--line,#d9dae8);}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .portal-action-block{border-top:1px solid #d7d8e8;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .portal-approval{border:1px solid #babbcb;background:#f2f2f7;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .portal-field-review>div{border-bottom:1px solid #d7d8e8;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .employer-board-list li{border:1px solid #dcddea;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .employer-board-list span,:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .employer-board-list small{color:#60627f;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .coverage-scroll th,:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .coverage-scroll td{border-bottom:1px solid #dcddea;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .coverage-scroll td small{color:#60627f;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .continuation-dialog{box-shadow:0 24px 80px #16172a33;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .continuation-dialog::backdrop{background:#13152599;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .install-card{background:#eaeaf2;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .install-card p{color:#5c5e79;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .install-dialog{box-shadow:0 24px 80px #16172a33;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .install-dialog::backdrop{background:#13152599;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .language-selector{color:var(--ink,#262632);border:1px solid var(--border,#dbdce9);}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .language-selector:focus-within{outline:2px solid #666887;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .search-frequency{border-bottom:1px solid #dedfeb;}
+.public-page:not(.orbit-public){background:#f5f5f8;color:#242534;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .public-header{border-bottom:1px solid #dfe0ec;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .public-header nav>a{color:#353647;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .public-footer{border-top:1px solid #dadbe9;color:#696c8c;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .auth-story h1 em{color:#5e607e;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .auth-story>p{color:#686b8b;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .auth-story li svg{color:#686a8a;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .auth-trial{background:#e4e5ef;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .auth-trial span{color:#616380;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .auth-card>p{color:#696c8c;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .auth-security{background:#f4f4f8;color:#6e7192;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .auth-switch a{color:#2d2f48;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .auth-plan-link{color:#5c5e79;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .pricing-intro>p{color:#696c8c;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .pricing-currency{color:#6e7091;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .price-card{border:1px solid #dadbe9;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .price-featured{border:2px solid #393b54;box-shadow:0 12px 32px #24253910;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .price-recommendation{background:#393b54;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .price-card-header p{color:#6d6f90;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .plan-price>span{color:#7c7e9c;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .plan-trial{color:#575a7d;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .price-card li svg{color:#6b6d8d;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .pricing-fine-print{color:#6f7192;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .billing-summary p,:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .billing-summary small{color:#6b6d8d;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .job-area-options label:has(input:checked){background:#e8e8f1;border-color:#686b8b;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .job-area-options input{accent-color:#363851;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .country-coverage-visible tr[data-selected=true] th{color:#333554;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .employer-proposal-list>li{border-top:1px solid var(--border,#dddeea);}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .import-mode{border:1px solid #d1d2dd;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .import-mode.selected{border-color:#2b2d48;background:#eeeff5;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .import-mode>input{accent-color:#2b2d48;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .import-mode small{color:#53556f;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .world-catalog-toolbar>span{color:#595b75;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .world-job-card{border:1px solid #d5d7e7;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .catalog-country-link{color:#2b2d48;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .setup-help>.button{box-shadow:0 4px 20px #1b1d3325;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .setup-help-chat{box-shadow:0 10px 45px #1b1d3330;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .billing-interval{border:1px solid var(--line,#d8d9e8);}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .billing-interval button{color:var(--ink,#28293a);}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .billing-interval button[aria-pressed=true]{background:#272946;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .billing-interval button span{background:#dcdded;color:#393a4d;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .annual-price-detail{color:#5e607c;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .discovery-metrics span{color:#5e607c;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .discovery-metrics strong{color:#292b46;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .landing-hero h1 em{color:#626482;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .landing-lead{color:#5f627f;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .landing-journey{border:1px solid #d3d4e5;background:#e6e7f0;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .landing-journey li{border-top:1px solid #cdceda;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .landing-journey li>svg{color:#4d4f66;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .landing-journey small{color:#626481;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .landing-section{border-top:1px solid #d5d6e6;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .landing-section p{color:#5f627f;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .landing-steps article>span{color:#666988;border-bottom:1px solid #b0b1c3;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .landing-example-list article{border-bottom:1px solid #d5d6e6;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .landing-example-list span{color:#6c6e8f;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .landing-feature-grid svg{color:#585a77;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .landing-faq details{border-bottom:1px solid #d5d6e6;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .landing-final{background:#e6e7f0;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .landing-final p{color:#5f627f;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .approved-run-choice{border-bottom:1px solid var(--border,#d6d7e7);}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .approved-run-packet,:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .approved-run-history{border-top:1px solid var(--border,#d6d7e7);}
+.admin-shell{background:#f2f2f7;color:#262734;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .admin-header{border-bottom:1px solid #dadbe9;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .admin-header .brand{color:#282a44;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .admin-badge{color:#48495f;border:1px solid #d3d3dd;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .admin-search-field svg{color:#636583;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .admin-table th,:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .admin-table td{border-bottom:1px solid #dddeea;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .admin-table thead th{color:#656786;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .admin-owner-id{color:#777a99;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .admin-pagination>span{color:#626481;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .admin-empty{color:#676988;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .admin-purpose{border-color:#9b9db4;background:#fafafc;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .admin-support-banner{background:#e8e8f1;color:#3d3e50;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .admin-metrics>div{background:#eff0f6;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .admin-metrics span{color:#666988;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .admin-section{border-top:1px solid #dddeea;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .admin-facts dt{color:#686a89;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .admin-footer{border-top:1px solid #dadbe9;color:#6b6d8e;}
+:where(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .admin-detail-heading h2:focus{outline:2px solid #8284a4;}
+
+/* Shared light tokens. The dark public landing page has its own palette. */
+:is(.app-shell,.admin-shell,.public-page:not(.orbit-public)){--bg:#fafafd;--paper:#fff;--ink:#272837;--muted:#686a89;--line:#e8e8f1;--forest:#5b63d0;--lime:#e4e5f7;--sage:#eeeffa;--light:#f7f8fd;color:var(--ink);background:var(--bg);font-family:Arial,Helvetica,sans-serif}
+.app-shell .sidebar{background:#fff;border-color:var(--line);padding-top:28px}
+.app-shell .brand{color:#272837;font-size:28px;letter-spacing:-1.3px;gap:10px}
+.app-shell .hirlo-brand-mark{width:34px;height:44px;object-fit:cover}
+.app-shell .sidebar-label{color:#8183a0;letter-spacing:1.8px;font-size:10px}
+.app-shell .nav-item{color:#666988;min-height:46px;border-radius:12px;font-size:13px;margin-bottom:6px;transition:background .16s,color .16s}
+.app-shell .nav-item:hover{background:#f7f8fd;color:#565ec4}
+.app-shell .nav-item.active{background:#eff0fb;color:#5158c1;box-shadow:inset 3px 0 #797fd8;font-weight:600}
+.app-shell .nav-count{background:#e2e4f7;color:#545aae}
+.app-shell .sidebar-note{border:1px solid #e5e7f8;background:#f9f9fd;border-radius:16px}
+.app-shell .sidebar-note h3{font-size:12px;line-height:1.6}
+.app-shell .sidebar-note p{font-size:11px;color:#6e7192}
+.app-shell .sidebar-note button,.app-shell .note-symbol{color:#666cc2}
+.app-shell .account{border-color:var(--line)}
+.app-shell .avatar{background:#ebecf8;color:#585eb3;font-family:inherit}
+.app-shell .topbar{background:#ffffffed;border-color:var(--line);min-height:79px;height:auto;padding-top:16px;padding-bottom:16px;gap:16px}
+.app-shell .breadcrumb{font-size:12px;color:#666988;flex-shrink:0}
+.app-shell .breadcrumb strong{color:#2a2b3c;font-weight:600}
+.app-shell .topbar-actions{gap:16px;flex-wrap:wrap;justify-content:flex-end}
+.app-shell .language-selector{border-color:#e2e3f0;border-radius:10px}
+.app-shell .content{padding-top:32px}
+.app-shell .page-heading h1{font-size:30px;font-weight:550;letter-spacing:-1.1px}
+.app-shell .page-heading p{font-size:13px;line-height:1.7}
+.app-shell .eyebrow{color:#8082a2;letter-spacing:1.7px}
+:is(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .button{border-radius:11px;font-size:13px;min-height:43px;line-height:1.5}
+:is(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .button.primary{background:#5b63d0;border-color:#5b63d0;color:#fff;box-shadow:0 3px 9px #5b63d015}
+:is(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .button.primary:hover:not(:disabled){background:#464eba;border-color:#464eba}
+:is(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .button.secondary{background:#fff;border-color:#e0e1ed;color:#595b76}
+:is(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .button.secondary:hover:not(:disabled){background:#f7f8fd;border-color:#bec0e5}
+:is(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .button:disabled{opacity:.55}
+:is(.app-shell,.admin-shell,.public-page:not(.orbit-public)) :is(button,a,summary):focus-visible{outline:3px solid #989ddc;outline-offset:3px}
+:is(.app-shell,.admin-shell,.public-page:not(.orbit-public)) :is(input,textarea,select):focus{outline:2px solid #8a8fd6;outline-offset:2px;border-color:#8a8fd6}
+:is(.app-shell,.admin-shell,.public-page:not(.orbit-public)) :is(input[type=checkbox],input[type=radio]){accent-color:#646bca}
+:is(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .icon-button:hover{background:#edeefa;color:#6369ba}
+.app-shell .panel,.admin-shell .panel{background:#fff;border:1px solid #e6e7f0;border-radius:17px;box-shadow:0 3px 16px #272a4903}
+.app-shell .form-panel{padding:26px}
+.app-shell .section-heading h2,.app-shell .panel h2,.app-shell .list-toolbar h2{font-weight:550;font-size:17px;letter-spacing:-.35px}
+.app-shell .field>span{font-size:12px;font-weight:500;color:#5b5d78}
+.app-shell .field :is(input,textarea,select){border-color:#dfe0ec;border-radius:10px;color:#2b2c3b;background:#fff;font-size:14px;min-height:45px}
+.app-shell .field :is(input,textarea)::placeholder{color:#8f91aa}
+.app-shell .field textarea{line-height:1.75}
+.app-shell .check-field{color:#606280;line-height:1.65}
+.app-shell .hero{border:1px solid #dddff3;background:#f3f3fb;border-radius:21px;min-height:320px}
+.app-shell .hero h2{font-weight:500;letter-spacing:-1.2px}
+.app-shell .hero h2 em{font-family:inherit;font-style:normal;color:#6268be;font-size:inherit;font-weight:500;letter-spacing:inherit}
+.app-shell .hero p{color:#6e7091;font-size:13px}
+.app-shell .hero-label{color:#797ca5}
+.app-shell .hero-label>span{background:#8c91d4}
+.app-shell .hero-paper{filter:drop-shadow(0 16px 18px #363a6a20)}
+.app-shell .art-orbit{border-color:#dbdcf0}
+.app-shell .art-spark{color:#8085ca}
+.app-shell .floating-tag{border-color:#e2e3f1;border-radius:12px;box-shadow:0 6px 20px #474b7c10}
+.app-shell .floating-tag>span{background:#edeefa;color:#7278c6}
+.app-shell .stats{border-color:var(--line);border-radius:17px;box-shadow:0 3px 15px #272a4903;padding:22px 4px}
+.app-shell .stats small{font-size:11px;color:#797b9a}
+.app-shell .stat-icon,.app-shell .connection-icon{background:#f3f3fb;color:#777cc7;border-radius:12px}
+.app-shell .stats strong{color:#2a2c40;font-size:23px}
+.app-shell .step-row{min-height:86px}
+.app-shell .step-row strong{font-size:13px;font-weight:550}
+.app-shell .step-row small{font-size:12px;color:#777998;line-height:1.6}
+.app-shell .step-number{border-color:#e1e2f3;color:#8286b7;background:#f9f9fd}
+.app-shell .step-number.complete{background:#e9eaf9;border-color:#dcdef3;color:#666cbd}
+.app-shell .agent-card{border:1px solid #d5d7f2;background:#f3f3fb;color:#32355e;border-radius:17px}
+.app-shell .agent-card h2{color:#393c6b}
+.app-shell .agent-card p{color:#6f7192;font-size:12px}
+.app-shell .agent-card button{color:#5f64ae;font-size:12px}
+.app-shell .agent-icon{background:#e1e2f6;color:#7378bf}
+.app-shell .job-card{border-color:var(--line);border-radius:16px;box-shadow:0 2px 12px #272a4902;padding:23px}
+.app-shell .job-info h3{font-size:16px;font-weight:550;letter-spacing:-.25px}
+.app-shell .job-info p{font-size:12px;color:#707293}
+.app-shell .company-logo{background:#eff0f9;color:#8082ab;border-color:#e3e4f1;border-radius:12px}
+.app-shell .empty-horizontal,.app-shell .empty-state{background:#fff;border-color:#e5e6f0;border-radius:17px}
+.app-shell .empty-symbol{background:#eeeffa;color:#7e82bb}
+.app-shell .inline-note{border-radius:12px;line-height:1.7}
+.app-shell .import-upload{background:#f9f9fd;border-color:#cdcfea;border-radius:16px}
+.app-shell .cv-tabs{border-color:#e1e2ee}
+.app-shell .cv-tabs button.active{background:#e9eaf9;color:#585eb2;border-color:#c9cbeb}
+.app-shell .tab-bar button.active{color:#585eb2;border-color:#777cc7}
+.app-shell .progress-track{background:#eaebf6}
+.app-shell .progress-track>span{background:#787dca}
+.app-shell .onboarding-progress button{border-radius:13px;color:#6e7192;background:#fff;border-color:#e1e2f0}
+.app-shell .onboarding-progress button.active{background:#ecedfa;color:#595fb1;border-color:#b5b9e6;box-shadow:inset 0 0 0 1px #b5b9e6}
+.app-shell .onboarding-panel :is(input,textarea,select){font-size:16px}
+.app-shell .onboarding-panel .field>span{font-size:14px}
+.app-shell .onboarding-entry,.app-shell .onboarding-summary,.app-shell .onboarding-source{border-radius:13px}
+.app-shell .onboarding-source,.app-shell .onboarding-summary{background:#f9f9fd}
+.app-shell .setup-help-chat{border-radius:17px;border-color:#dbdcef;box-shadow:0 15px 50px #33376b26}
+.app-shell .setup-help-chat>header{background:#5f64a9}
+.app-shell .setup-help-messages>div{border-radius:13px}
+.app-shell .setup-help-topics button{background:#ecedf8;color:#6d70a3}
+.app-shell .toast:not(.toast-error){background:#4d5084;color:#fff;border-radius:13px}
+.app-shell .modal{border-color:#dedfeb;border-radius:20px;box-shadow:0 20px 80px #191b3524}
+.app-shell .page-footer{border-color:var(--line);color:#8c8ea8}
+.app-shell .page-footer>span:first-child,.app-shell .brand-dot{color:#7176b2}
+.app-shell .price-featured{border-color:#8286c4;box-shadow:0 8px 30px #4d528e0a}
+.app-shell .price-recommendation{background:#6c71ad}
+.app-shell .billing-interval button[aria-pressed=true]{background:#6469ac}
+.public-page:not(.orbit-public) .auth-story h1 em{font-family:inherit;font-style:normal;color:#6d72ad}
+.public-page:not(.orbit-public) .brand{color:#28293b}
+.public-page:not(.orbit-public) .auth-card{box-shadow:0 12px 45px #26294f08}
+.admin-shell .admin-header .brand{color:#4f549a}
+.admin-shell .admin-main .page-heading h1{color:#28293b}
+@media(max-width:1000px){.app-shell .topbar-actions{gap:10px}.app-shell .hero p{font-size:12px}.app-shell .form-panel{padding:22px}}
+@media(max-width:700px){.app-shell .page-heading h1{font-size:26px}.app-shell .content{padding-top:25px}.app-shell .form-panel{padding:20px}.app-shell .field :is(input,textarea,select){font-size:16px}.app-shell .hero{min-height:0}.app-shell .hero h2{font-size:30px}.app-shell .hero p{font-size:12px}.app-shell .job-card{padding:18px}.app-shell .topbar{padding-top:12px;padding-bottom:12px}.app-shell .topbar-actions{gap:7px}.app-shell .breadcrumb{font-size:11px}.app-shell .nav-item{font-size:14px;min-height:48px}.app-shell .onboarding-panel{padding:20px}}
+@media(prefers-reduced-motion:reduce){.app-shell .nav-item{transition:none}}
+.app-shell .sidebar{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ced0e8 transparent}
+.app-shell .sidebar>*{flex-shrink:0}
+@media(max-height:960px){.app-shell .sidebar-note{display:none}.app-shell .sidebar-bottom{padding-top:16px}}
+.app-shell .language-settings{margin-bottom:24px}
+@media(max-width:700px){.app-shell:has(.sidebar.open) .setup-help{visibility:hidden}}
+.app-shell .import-mode.selected{border-color:#abaedc;background:#f4f5fc;box-shadow:inset 0 0 0 1px #cbcdeb;border-radius:13px}
+.app-shell .import-mode{border-radius:13px}
+.app-shell .editor-tabs button.active{color:#6167b8;border-color:#7a7fca}
+.app-shell .editor-tabs button{font-size:12px}
+.admin-shell .admin-header .brand{color:#28293b;gap:10px}
+.admin-shell .admin-header .hirlo-brand-mark{object-fit:cover}
+.admin-shell .admin-header .admin-badge{background:#fff;color:#656891;border-color:#dcdeee}
+.admin-shell .admin-main>.panel.admin-section{padding:28px;margin:0 0 24px;border:1px solid #e6e7f0}
+.admin-shell .admin-main .admin-metrics>div{background:#f3f4fb;border:1px solid #e7e8f4;border-radius:13px}
+.admin-shell .admin-main .admin-metrics span,.admin-shell .admin-main .admin-facts dt{color:#797b9a}
+.admin-shell .admin-main .admin-support-banner{background:#f3f3fb;color:#5b5e85;border-radius:13px}
+.admin-shell .admin-main .admin-table :is(th,td){border-color:#e6e7f1}
+@media(max-width:700px){.admin-shell .admin-main>.panel.admin-section{padding:20px}}
+/* Keep small labels readable on white and pale lavender. */
+.app-shell .eyebrow,.app-shell .hero-label{color:#676988}
+.app-shell .sidebar-label{color:#6e7091}
+.app-shell .stats small,.app-shell .step-row small,.app-shell .job-info p{color:#656785}
+.app-shell .agent-card p{color:#60627f}
+.app-shell .field :is(input,textarea)::placeholder{color:#6b6d8e}
+.admin-shell .admin-main .admin-metrics span,.admin-shell .admin-main .admin-facts dt{color:#626481}
+@media(min-width:701px) and (max-width:1100px){.app-shell .sidebar-label{font-size:9px;letter-spacing:1.25px}}
+
+/* Reference palette: frosted white, periwinkle and restrained midnight-blue actions. */
+:is(.app-shell,.admin-shell,.public-page:not(.orbit-public)){--bg:#f0f2ff;--paper:#fff;--ink:#242d42;--muted:#626d85;--line:#dfe4f5;--forest:#252e45;--lime:#e3e8ff;--sage:#e8ecff;--light:#f4f6ff;background:var(--bg);color:var(--ink)}
+.app-shell .sidebar,.app-shell .topbar{background:#fff;border-color:#dfe4f5}
+.app-shell .nav-item.active{background:#e6eaff;color:#505bb0;box-shadow:inset 3px 0 #9298eb}
+.app-shell .nav-item:hover{background:#f0f2ff;color:#505bb0}
+.app-shell .hero{background:#e6eaff;border-color:#d4daf5}
+.app-shell .hero h2 em{color:#5c65b9}
+.app-shell .panel,.admin-shell .panel{border-color:#dfe4f5;box-shadow:0 4px 20px #48589b05}
+:is(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .button.primary{background:#252e45;border-color:#252e45;color:#fff;box-shadow:0 3px 10px #27345316}
+:is(.app-shell,.admin-shell,.public-page:not(.orbit-public)) .button.primary:hover:not(:disabled){background:#3b4563;border-color:#3b4563}
+.app-shell .onboarding-progress button.active,.app-shell .import-mode.selected{background:#e9edff;color:#4f5ba8;border-color:#aeb8ee;box-shadow:inset 0 0 0 1px #c6cff6}
+.app-shell .agent-card,.app-shell .sidebar-note{background:#e9edff;border-color:#d8def5}
+.app-shell .setup-help-chat>header{background:#3e496d}
+.app-shell .price-recommendation,.app-shell .billing-interval button[aria-pressed=true]{background:#626dc2}
+
+/* Focused daily overview: one next step, then outcomes. */
+.app-shell .dashboard-heading{margin-bottom:25px}
+.app-shell .dashboard-heading h1{margin:8px 0 7px}
+.dashboard-next{display:flex;align-items:center;justify-content:space-between;gap:34px;background:#e6eaff;border:1px solid #d4daf5;border-radius:20px;padding:34px 38px;margin-bottom:24px}
+.dashboard-next-copy{max-width:650px;min-width:0}
+.dashboard-next h2{font-size:30px;line-height:1.2;letter-spacing:-.8px;margin:13px 0;font-weight:550;color:#242d42}
+.dashboard-next p{font-size:15px;line-height:1.7;color:#586580;max-width:600px}
+.dashboard-next .button{margin-top:23px}
+.dashboard-mark{object-fit:contain;flex-shrink:0;width:130px;height:160px}
+.dashboard-progress{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.dashboard-metric{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:13px;background:#fff;border:1px solid #dfe4f5;border-radius:15px;padding:20px;min-width:0;box-shadow:0 3px 16px #48589b04}
+.dashboard-metric:hover{border-color:#b5bdeb;background:#fcfcff}
+.dashboard-metric-label{display:flex;gap:8px;align-items:center;font-size:12px;color:#5b6884;font-weight:500;line-height:1.4}
+.dashboard-metric-label svg{color:#7d89c4;flex-shrink:0}
+.dashboard-metric strong{font-size:31px;line-height:1.2;font-weight:550;color:#263249}
+.dashboard-metric small{font-size:11px;line-height:1.6;color:#68758c}
+.dashboard-agent{border:1px solid #dfe4f5;border-radius:13px;background:#ffffff99;margin:20px 0 30px}
+.dashboard-agent summary{padding:17px 20px;cursor:pointer;color:#5f6a88;font-size:13px;line-height:1.5}
+.dashboard-agent>div{padding:0 20px 20px;color:#63718c;font-size:13px;line-height:1.75}
+.dashboard-agent .button-row{margin-top:12px}
+.dashboard-status-note{display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.7;color:#63708c;margin:14px 0}
+.dashboard-status-note svg{flex-shrink:0;margin-top:4px}
+.dashboard-opportunities .section-heading p{font-size:13px;margin-top:6px;line-height:1.65}
+.application-progress-panel{margin-bottom:24px}
+.application-progress-panel>p{font-size:13px;line-height:1.7;color:#606e88;max-width:850px;margin-bottom:18px}
+.application-filters{display:flex;gap:8px;flex-wrap:wrap}
+.application-filters button{display:flex;align-items:center;gap:9px;padding:10px 15px;min-height:43px;border:1px solid #dce2f3;background:#fff;border-radius:11px;color:#5b6886;font-size:13px}
+.application-filters button[aria-pressed=true]{border-color:#aeb8ee;background:#e5eaff;color:#4a58a3;font-weight:600}
+.application-filters button span{font-size:11px;min-width:18px;text-align:center}
+.application-phase{display:inline-block;font-size:12px;line-height:1.5;padding:5px 9px;border:1px solid transparent;border-radius:7px;margin-top:9px}
+.phase-neutral{color:#58698a;background:#edf0fa;border-color:#dce3f4}
+.phase-confirmed{color:#2d6c4d;background:#edf8f0;border-color:#cbe6d4}
+.phase-reported{color:#516199;background:#edf0ff;border-color:#d4ddf6}
+.phase-attention{color:#8a572a;background:#fff3e7;border-color:#efd6b9}
+.application-filter-empty{padding:30px;font-size:14px;color:#68748c}
+.application-setup-details,.application-queue-details{margin-top:24px;border-top:1px solid #dce2f3}
+.application-setup-details>summary,.application-queue-details>summary{padding:18px 0;cursor:pointer;font-size:14px;color:#596682;line-height:1.6}
+.application-queue-details .approved-runs{margin-top:0}
+@media(max-width:1100px){.dashboard-progress{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-next{padding:28px}.dashboard-mark{width:100px;height:130px}}
+@media(max-width:700px){.dashboard-next{padding:26px 22px;gap:0}.dashboard-next h2{font-size:27px}.dashboard-next p{font-size:14px}.dashboard-mark{display:none}.dashboard-progress{gap:10px}.dashboard-metric{padding:16px;gap:11px}.dashboard-metric-label{font-size:11px;align-items:flex-start}.dashboard-metric strong{font-size:28px}.dashboard-metric small{font-size:11px}.dashboard-heading .date-label{display:none}.application-filters button{padding:9px 12px}.app-shell .dashboard-next .button{white-space:normal;text-align:left;max-width:100%}}
+.application-status-refresh{display:flex;justify-content:flex-end;margin:0 0 8px}
+
+.app-shell .hirlo-brand-mark,.admin-shell .admin-header .hirlo-brand-mark{width:38px;height:38px;object-fit:contain}

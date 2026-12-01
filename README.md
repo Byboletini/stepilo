@@ -1,6 +1,6 @@
-# Stepilo
+# Hirlo
 
-Stepilo is a job-seeking workspace with email and ChatGPT sign-in, built with React, TypeScript, Vinext and a Cloudflare Worker. D1 stores private, owner-scoped records. The public landing page explains the current pilot; billing and production application sending remain disabled. See LAUNCH-STATUS.md for current release gates. Older version notes below describe the product's development history.
+Hirlo is a job-seeking workspace with email and ChatGPT sign-in, built with React, TypeScript, Vinext and a Cloudflare Worker. D1 stores private, owner-scoped records. The public landing page explains the current pilot; billing and production application sending remain disabled. See LAUNCH-STATUS.md for current release gates. Older version notes below describe the product's development history.
 
 ## Employer discovery and annual subscriptions (2026-11-25)
 

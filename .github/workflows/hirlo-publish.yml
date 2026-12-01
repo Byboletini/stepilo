@@ -1,0 +1,71 @@
+name: Publiser Hirlo til testmiljø
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publiser til det isolerte Hirlo-testmiljøet
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hirlo-staging-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  hirlo-staging:
+    if: github.repository == 'Byboletini/stepilo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+      PUBLISH: ${{ github.event_name == 'workflow_dispatch' && inputs.publish }}
+    steps:
+      - name: Hent kildekoden
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Velg Node-versjon
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+
+      - name: Installer avhengigheter
+        run: npm run install:ci
+
+      - name: Bygg Hirlo
+        env:
+          HIRLO_STAGING_DATABASE_ID: ${{ vars.HIRLO_STAGING_DATABASE_ID }}
+        run: |
+          if [ "$PUBLISH" = "true" ]; then
+            if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+              printf '%s\n' 'Publisering er bare tilgjengelig fra main.' >&2
+              exit 1
+            fi
+            npm run build:hirlo
+          else
+            npm run build:hirlo -- --local
+          fi
+
+      - name: Kontroller bygg og innlogging
+        run: |
+          node tests/email-auth.mjs
+          node tests/independent-hosting.mjs
+          npx --no-install wrangler deploy --config dist/server/wrangler.hirlo.json --dry-run
+
+      - name: Publiser det isolerte testmiljøet
+        if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.HIRLO_CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.HIRLO_CLOUDFLARE_API_TOKEN }}
+        run: |
+          : "${CLOUDFLARE_ACCOUNT_ID:?Mangler Cloudflare-konto for Hirlo}"
+          : "${CLOUDFLARE_API_TOKEN:?Mangler Cloudflare-nøkkel for Hirlo}"
+          npx --no-install wrangler d1 migrations apply DB --remote --config dist/server/wrangler.hirlo.json
+          npx --no-install wrangler deploy --config dist/server/wrangler.hirlo.json

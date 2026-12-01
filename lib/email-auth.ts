@@ -5,9 +5,10 @@ import {getChatGPTUser} from '@/app/chatgpt-auth';
 import {database,HttpError,sameOrigin} from './server';
 import {encryptCredential,decryptCredential} from './credentials';
 import type {StepiloUser} from './auth-user';
+import {usesSitesIdentity} from './hosting';
 
 const SESSION_AGE=30*86400, FLOW_AGE=30*60, RATE_WINDOW=10*60;
-export class AuthFlowExpiredError extends HttpError{constructor(){super(400,'Innloggingsøkten har utløpt eller er ikke lenger gyldig. Start på nytt fra Stepilo.');}}
+export class AuthFlowExpiredError extends HttpError{constructor(){super(400,'Innloggingsøkten har utløpt eller er ikke lenger gyldig. Start på nytt fra Hirlo.');}}
 type Config={apiKey:string;clientId:string;issuer:string;password:string;origin:string;secure:boolean};
 type Flow={verifier:string;returnTo:string;owner?:string;email?:string};
 type SessionRow={id:string;owner_id:string;provider_user_id:string;sealed:string;expires_at:number;refresh_lock:number};
@@ -32,7 +33,7 @@ function cookieHeader(c:Config,value:string,maxAge:number,flow=false){return `${
 function requestCookie(request:Request,name:string){return request.headers.get('cookie')?.split(';').map(p=>p.trim()).find(p=>p.startsWith(name+'='))?.slice(name.length+1)||'';}
 function response(location:string,status=303){return new Response(null,{status,headers:{Location:location,'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'}});}
 export function safeAuthReturn(value:string|null){if(!value||value.length>1000||!value.startsWith('/')||value.startsWith('//')||/[\\\r\n]/.test(value))return '/';try{const u=new URL(value,'https://stepilo.invalid');return u.origin==='https://stepilo.invalid'&&['/','/pricing','/admin'].includes(u.pathname)?u.pathname+u.search:'/';}catch{return '/';}}
-function requestOrigin(request:Request,c:Config){if(new URL(request.url).origin!==c.origin)throw new HttpError(403,'Innloggingen må starte fra Stepilos egen adresse.');}
+function requestOrigin(request:Request,c:Config){if(new URL(request.url).origin!==c.origin)throw new HttpError(403,'Innloggingen må starte fra Hirlos egen adresse.');}
 function verifiedUser(user:User){if(!user?.emailVerified||!/^user_[a-zA-Z0-9]+$/.test(user.id)||!user.email)throw new HttpError(401,'Bekreft e-postadressen før du fortsetter.');}
 async function authenticate(sealed:string,c:Config){const api=client(c);const result=await api.userManagement.loadSealedSession({sessionData:sealed,cookiePassword:c.password}).authenticate();if(!result.authenticated)return null;
  verifiedUser(result.user);const claims=await api.userManagement.verifyAccessToken(result.accessToken);
@@ -60,7 +61,7 @@ export async function beginEmailAuth(request:Request,link=false){const c=require
 }
 
 export async function finishEmailAuth(request:Request){const c=requireConfig();requestOrigin(request,c);const url=new URL(request.url),state=url.searchParams.get('state')||'',browserState=requestCookie(request,cookieName(c,true));
- if(!/^[a-f0-9]{64}$/.test(state))throw new HttpError(400,'Innloggingen kunne ikke bekreftes. Start på nytt fra Stepilo.');
+ if(!/^[a-f0-9]{64}$/.test(state))throw new HttpError(400,'Innloggingen kunne ikke bekreftes. Start på nytt fra Hirlo.');
  if(state!==browserState)throw new AuthFlowExpiredError();
  const id=await authHash(state),stored=await database().prepare('DELETE FROM auth_flows WHERE id=? RETURNING encrypted,expires_at').bind(id).first<{encrypted:string;expires_at:number}>();
  if(!stored||stored.expires_at<Date.now())throw new AuthFlowExpiredError();
@@ -102,7 +103,7 @@ export async function emailAuthUser():Promise<StepiloUser|null>{const c=config()
 }
 
 async function endLocalSession(request:Request,c:Config){const token=requestCookie(request,cookieName(c));if(!/^[a-f0-9]{64}$/.test(token))return null;return database().prepare('DELETE FROM auth_sessions WHERE id=? RETURNING sealed').bind(await authHash(token)).first<{sealed:string}>();}
-export async function logoutEmailAuth(request:Request,chatgpt=false){sameOrigin(request);const c=config();let target='/signout-with-chatgpt?return_to='+encodeURIComponent('/login');
+export async function logoutEmailAuth(request:Request,chatgpt=false){sameOrigin(request);const c=config();let target=usesSitesIdentity?'/signout-with-chatgpt?return_to='+encodeURIComponent('/login'):'/login';
  if(c){requestOrigin(request,c);const row=await endLocalSession(request,c);if(row&&!chatgpt)try{target=await client(c).userManagement.loadSealedSession({sessionData:row.sealed,cookiePassword:c.password}).getLogoutUrl({returnTo:c.origin+'/auth/signed-out'});}catch{/* Local revocation has already succeeded. */}}
  if(chatgpt)target='/signin-with-chatgpt?return_to='+encodeURIComponent(safeAuthReturn(new URL(request.url).searchParams.get('returnTo')));
  const out=response(target);for(const name of ['__Host-stepilo_session','stepilo_session','__Host-stepilo_auth_flow','stepilo_auth_flow'])out.headers.append('Set-Cookie',`${name}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${name.startsWith('__Host-')?'; Secure':''}`);return out;

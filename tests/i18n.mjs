@@ -37,7 +37,7 @@ assert.equal(document.querySelectorAll('.country-coverage-visible tbody tr[data-
 assert.ok(!document.querySelector('.country-coverage-visible').textContent.includes('Kosovo'),'countries without observed adverts are not offered');assert.match(document.querySelector('.country-coverage-visible').textContent,/USA/);
 await app.act(async()=>document.querySelectorAll('nav button')[1].click());
 assert.equal(document.querySelectorAll('.job-area-options input:checked').length,2,'navigation preserves area choices');
-assert.equal(document.querySelector('.brand').textContent,'stepilo.');assert.ok(!/Jobelai|GetHired/i.test(document.body.textContent));
+assert.equal(document.querySelector('.brand').textContent,'hirlo');assert.ok(!/Jobelai|GetHired/i.test(document.body.textContent));
 function selector(){return document.querySelector('.topbar .language-selector select');}
 assert.deepEqual([...selector().options].map(o=>o.value),localeCodes);
 async function language(code){await app.act(async()=>{selector().value=code;selector().dispatchEvent(new window.Event('change',{bubbles:true}));});assert.equal(document.documentElement.lang,code);assert.equal(window.localStorage.getItem('jobelai-language'),code);assert.match(document.cookie,new RegExp('jobelai_language='+code));assert.equal(document.querySelector('link[rel="manifest"]').getAttribute('href'),'/api/manifest?lang='+code);}
@@ -59,6 +59,8 @@ await app.act(async()=>{Object.getOwnPropertyDescriptor(window.HTMLInputElement.
 await language('en');assert.equal(input.value,'Original user text – Shqip','switching language preserves unsaved user input');
 const outputSelect=[...document.querySelectorAll('select')].find(select=>select.closest('.tone-field'));assert.ok(outputSelect);assert.deepEqual([...outputSelect.options].map(o=>o.value),localeCodes);
 await app.act(async()=>{outputSelect.value='fr';outputSelect.dispatchEvent(new window.Event('change',{bubbles:true}));});await language('de');assert.equal(outputSelect.value,'fr','interface language is independent from application writing language');
+assert.equal(app.translate('en','Slik fungerer Stepilo'),app.translate('en','Slik fungerer Hirlo'),'saved system messages use the current brand');
+assert.equal(app.translate('nb','STEPILO, DER DU ER'),'HIRLO, DER DU ER','legacy uppercase system messages use Hirlo');
 assert.equal(app.translate('en','Hei, {0}. Klar for neste steg?','<Test>'),messages.en['Hei, {0}. Klar for neste steg?'].replace('{0}','<Test>'));
 assert.ok(!app.translate('de','Søket er ferdig. 7 relevante stillinger ble oppdatert.').includes('Søket'));
 assert.equal(app.translate('en','Kilden er utilgjengelig akkurat nå (HTTP 503). Tidligere treff er beholdt.'),messages.en['Kilden er utilgjengelig akkurat nå (HTTP {0}). Tidligere treff er beholdt.'].replace('{0}','503'));

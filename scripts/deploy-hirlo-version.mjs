@@ -32,7 +32,8 @@ function run(...args) {
 }
 
 try {
-  run("versions", "upload");
+  // Both environments bind resources that are provisioned separately.
+  run("versions", "upload", "--no-experimental-provision");
   const entries = readFileSync(outputFile, "utf8").trim().split("\n").map((line) => JSON.parse(line));
   const upload = entries.findLast(({ type, worker_name }) => type === "version-upload" && worker_name === workerName);
   if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(upload?.version_id ?? "")) {

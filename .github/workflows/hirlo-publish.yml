@@ -67,5 +67,18 @@ jobs:
         run: |
           : "${CLOUDFLARE_ACCOUNT_ID:?Mangler Cloudflare-konto for Hirlo}"
           : "${CLOUDFLARE_API_TOKEN:?Mangler Cloudflare-nøkkel for Hirlo}"
-          npx --no-install wrangler d1 migrations apply DB --remote --config dist/server/wrangler.hirlo.json
-          npx --no-install wrangler deploy --config dist/server/wrangler.hirlo.json
+          config=dist/server/wrangler.hirlo.json
+          npx --no-install wrangler d1 migrations apply DB --remote --config "$config"
+          upload_result=$(mktemp)
+          WRANGLER_OUTPUT_FILE_PATH="$upload_result" npx --no-install wrangler versions upload --config "$config"
+          version_id=$(node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            const entries = readFileSync(process.argv[1], "utf8").trim().split("\n").map((line) => JSON.parse(line));
+            const upload = entries.findLast(({ type, worker_name }) => type === "version-upload" && worker_name === "hirlo-staging");
+            if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(upload?.version_id ?? "")) {
+              throw new Error("Wrangler did not return a version for hirlo-staging.");
+            }
+            process.stdout.write(upload.version_id);
+          ' "$upload_result")
+          npx --no-install wrangler versions deploy "${version_id}@100%" --config "$config" --yes
+          printf '%s\n' '[Åpne Hirlo-testmiljøet](https://hirlo-staging.kushtrim-peci.workers.dev/)' >> "$GITHUB_STEP_SUMMARY"

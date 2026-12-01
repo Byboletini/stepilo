@@ -1,5 +1,5 @@
 // Reviewed2026-11-25 against primary provider documentation. A candidate account
-// does not grant Stepilo a listing feed or an employer application API.
+// does not grant Hirlo a listing feed or an employer application API.
 export const restrictedSources=[
  {name:'Jooble',status:'Klargjort · venter på leverandørtilgang',url:'https://help.jooble.org/en/support/solutions/articles/60001448238-rest-api-documentation'},
  {name:'Reed · Storbritannia',status:'API finnes · nøkkel og bruksvilkår må avklares',url:'https://www.reed.co.uk/developers/Jobseeker'},

@@ -71,7 +71,7 @@ export async function checkPortalDelivery(ownerId:string,id:string){const data=a
 
 // Called only after the signed-in per-job quick-apply approval, never maintenance.
 export async function applyAsGuest(ownerId:string,job:Job,verifyApproval:()=>Promise<void>,beforeDispatch?:()=>Promise<void>){
- const prior=await database().prepare("SELECT data FROM portal_sessions WHERE owner_id=? AND job_id=? AND json_extract(data,'$.delivery.status') IN ('submitted','sending','unknown') ORDER BY created_at DESC LIMIT 1").bind(ownerId,job.id).first<{data:string}>();const previous=prior?safe(JSON.parse(prior.data)):null;if(previous)return {portalSession:previous,needsReview:previous.delivery?.status!=='submitted',message:previous.delivery?.status==='submitted'?'Søknad og CV er mottatt i portalen.':'Innsending er allerede forsøkt. Mottak må avklares; Stepilo sender ikke på nytt.'};
+ const prior=await database().prepare("SELECT data FROM portal_sessions WHERE owner_id=? AND job_id=? AND json_extract(data,'$.delivery.status') IN ('submitted','sending','unknown') ORDER BY created_at DESC LIMIT 1").bind(ownerId,job.id).first<{data:string}>();const previous=prior?safe(JSON.parse(prior.data)):null;if(previous)return {portalSession:previous,needsReview:previous.delivery?.status!=='submitted',message:previous.delivery?.status==='submitted'?'Søknad og CV er mottatt i portalen.':'Innsending er allerede forsøkt. Mottak må avklares; Hirlo sender ikke på nytt.'};
  if(!await browserReady())return {needsReview:true,message:'Gjesteinnsending kunne ikke forsøkes fordi portalnettleseren mangler tilkobling. Åpne stillingen for å fullføre selv.'};
  const session=await startPortal(ownerId,job.id);const origin=new URL(session.target).origin;
  try{
@@ -79,7 +79,7 @@ export async function applyAsGuest(ownerId:string,job:Job,verifyApproval:()=>Pro
  if(!ready)throw new HttpError(422,'Gjesteveien ble ikke fullført innen fire trinn. Fortsett selv i portalvinduet.');
  const filled=await fillPortal(ownerId,session.id) as {blocked?:string};if(filled.blocked)throw new HttpError(422,filled.blocked);
  const check=await evaluatePortal(ownerId,await activeSession(ownerId,session.id),guestScript({origin,title:job.title,company:job.company,checkOnly:true}));if(!check.ready)throw new HttpError(422,String(check.blocked||'Skjemaet er endret.'));
- await verifyApproval();const plan=await preparePortalSend(ownerId,session.id);await verifyApproval();const sent=await sendPortalApplication(ownerId,session.id,plan.hash,{authorize:verifyApproval,beforeDispatch});const completed=sent.session.delivery?.status==='submitted'?await finishPortal(ownerId,session.id,false):sent.session;return {portalSession:completed,needsReview:sent.session.delivery?.status!=='submitted',message:sent.session.delivery?.status==='submitted'?'Søknad og CV er mottatt via gjesteinnsending.':'Sending er forsøkt, men mottak er ikke bekreftet. Kontroller portalen; Stepilo sender ikke på nytt.'};
+ await verifyApproval();const plan=await preparePortalSend(ownerId,session.id);await verifyApproval();const sent=await sendPortalApplication(ownerId,session.id,plan.hash,{authorize:verifyApproval,beforeDispatch});const completed=sent.session.delivery?.status==='submitted'?await finishPortal(ownerId,session.id,false):sent.session;return {portalSession:completed,needsReview:sent.session.delivery?.status!=='submitted',message:sent.session.delivery?.status==='submitted'?'Søknad og CV er mottatt via gjesteinnsending.':'Sending er forsøkt, men mottak er ikke bekreftet. Kontroller portalen; Hirlo sender ikke på nytt.'};
  }catch(e){const current=await read(ownerId,session.id);return {portalSession:safe(current),needsReview:true,message:e instanceof HttpError?e.message:'Gjesteinnsendingen kunne ikke fullføres. Kontroller portalvinduet og leveringsstatus før du gjør noe mer.'};}
 }
 
@@ -106,7 +106,7 @@ export async function continuePortalApplication(ownerId:string,id:string,expecte
  }finally{await db.prepare("DELETE FROM sync_state WHERE id=? AND json_extract(data,'$.token')=?").bind(key,token).run();}
 }
 export async function recordPortalOutcome(ownerId:string,session:PortalSession){
- const status=session.delivery?.status;await recordApplicationNotice(ownerId,session.jobId,status==='submitted'?'Søknad og CV er mottatt.':status?'Sending er forsøkt, men mottak er ikke bekreftet. Stepilo sender ikke på nytt.':'Fullfør det som mangler i portalvinduet.',status==='submitted'?'submitted':status?'unknown':'needs_review',session);
+ const status=session.delivery?.status;await recordApplicationNotice(ownerId,session.jobId,status==='submitted'?'Søknad og CV er mottatt.':status?'Sending er forsøkt, men mottak er ikke bekreftet. Hirlo sender ikke på nytt.':'Fullfør det som mangler i portalvinduet.',status==='submitted'?'submitted':status?'unknown':'needs_review',session);
 }
 export async function recordPortalObstacle(ownerId:string,id:string,error:unknown){
  // Owner-scoped read: another user's session cannot be used to write a notification.
@@ -171,7 +171,7 @@ export async function sendApprovedSmartRecruiters(ownerId:string,job:Job,applica
    data.delivery={status:confirmed?'submitted':'unknown',updatedAt:at,evidence:confirmed?String(proof.evidence):undefined};await storeSession(ownerId,data);
    await settleDeliveryAllowance(ownerId,allowance,confirmed?'confirmed':'unknown').catch(()=>{});
    if(confirmed){await finishPortal(ownerId,data.id,false).catch(()=>{});return {state:'submitted' as const,receipt:{provider:'smartrecruiters',receivedAt:at,evidence:String(proof.evidence)},message:'Mottak er bekreftet i arbeidsgiverens skjema.'};}
-   return {state:'unknown' as const,message:'Sendeknappen er brukt, men mottak er ikke bekreftet. Stepilo sender ikke på nytt.'};
+   return {state:'unknown' as const,message:'Sendeknappen er brukt, men mottak er ikke bekreftet. Hirlo sender ikke på nytt.'};
   }
   throw new HttpError(422,'Skjemaet ble ikke ferdig innen denne avgrensede kjøringen.');
  }catch(error){

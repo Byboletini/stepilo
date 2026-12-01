@@ -20,7 +20,7 @@ export async function pausedEmployerKeys(ownerId:string){return (await employerP
 async function checkBoard(board:EmployerBoard):Promise<{count:number;countries:string[];name:string}|{reason:NonNullable<EmployerProposal['reason']>}>{
  const feed=employerFeed(board);let response:Response;
  const cooldown=await database().prepare('SELECT data FROM sync_state WHERE id=?').bind('source-cooldown:'+feed.url.hostname).first<{data:string}>();if(cooldown&&JSON.parse(cooldown.data).until>Date.now())return {reason:'rate_limited'};
- try{response=await fetch(feed.url,{method:'GET',headers:{Accept:'application/json','User-Agent':'Stepilo/1.0 (+https://gethired-jobbagent.kushtrim-peci.chatgpt.site)'},redirect:'manual',signal:AbortSignal.timeout(12000)});}catch{return {reason:'timeout'};}
+ try{response=await fetch(feed.url,{method:'GET',headers:{Accept:'application/json','User-Agent':'Hirlo/1.0 (+https://gethired-jobbagent.kushtrim-peci.chatgpt.site)'},redirect:'manual',signal:AbortSignal.timeout(12000)});}catch{return {reason:'timeout'};}
  if(response.status===429){const retry=response.headers.get('Retry-After');const seconds=retry&&/^\d+$/.test(retry)?Number(retry):retry?(Date.parse(retry)-Date.now())/1000:600;const until=Date.now()+Math.min(86400,Math.max(60,Number.isFinite(seconds)?seconds:600))*1000;await database().prepare('INSERT INTO sync_state (id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').bind('source-cooldown:'+feed.url.hostname,JSON.stringify({until})).run();}
  if(!response.ok)return {reason:response.status===429?'rate_limited':response.status===404||response.status===410?'not_found':'upstream'};
  const reader=response.body?.getReader();if(!reader)return {reason:'invalid_feed'};

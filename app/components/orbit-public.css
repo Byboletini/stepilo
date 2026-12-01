@@ -1,0 +1,151 @@
+/* Public presentation only. Workspace colors and application controls remain scoped separately. */
+.hirlo-brand-mark{display:block;object-fit:contain;flex-shrink:0}
+.orbit-public{--ink:#f6f6fc;--muted:#b7b8cc;--line:#343548;--paper:#13131f;--forest:#7076d5;--lime:#d8daf4;--sage:#1a1b2b;--light:#171723;background:#070813 url('/brand/orbit-atmosphere.png') center top/100% 1100px no-repeat;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+.orbit-public .public-header{max-width:1264px;width:86%;padding:22px 0;border:0;min-height:94px}
+.orbit-public .public-header .brand{font-size:38px;font-weight:600;letter-spacing:-1.5px;gap:15px;padding:0;color:#f9f9fd}
+.orbit-public .public-header nav{gap:42px;font-size:16px}
+.orbit-public .public-header nav>a{color:#f0f0f8}
+.orbit-public .public-header nav>a:hover{color:#c2c5ed}
+.orbit-public .public-login{border:1px solid #4a4c63;border-radius:12px;padding:9px 21px}
+.orbit-public .language-selector{color:#f0f0f8;background:transparent;border:0}
+.orbit-public .language-selector>svg{display:none}
+.orbit-public .language-selector select{color:inherit;background:#0a0b17;border:0;font-size:16px;max-width:116px;min-height:40px}
+.orbit-public .language-selector option{background:#13131f;color:#f6f6fc}
+.orbit-public main{max-width:1264px;width:86%;margin:0 auto;padding:0}
+.orbit-public .landing-content{max-width:none}
+.orbit-hero{text-align:center;padding:46px 0 0}
+.orbit-hero h1{font-size:clamp(38px,4.65vw,68px);font-weight:600;letter-spacing:-2.6px;line-height:1.18;margin:0 auto 20px;text-wrap:balance}
+.orbit-lead{font-size:clamp(19px,1.87vw,27px);line-height:1.38;color:#d1d3e7;max-width:950px;margin:0 auto;text-wrap:balance}
+.orbit-actions{display:flex;justify-content:center;gap:28px;margin:40px 0 27px}
+.orbit-public .button{border-radius:16px;min-height:57px;padding:15px 29px;font-size:18px;transition:background .18s,border-color .18s,transform .18s;white-space:normal;text-align:center}
+.orbit-public .button.primary{background:#686fd3;color:white;border:1px solid #7f85da;font-weight:600;box-shadow:0 5px 30px #6c73d420}
+.orbit-public .button.primary:hover:not(:disabled){background:#7e84d9;transform:translateY(-1px)}
+.orbit-public .button.secondary{background:#ffffff05;border:1px solid #6a6d90;color:#f4f5fc}
+.orbit-public .button.secondary:hover:not(:disabled){background:#ffffff0d;border-color:#a2a6e2}
+.orbit-public :is(a,button,select,summary):focus-visible{outline:3px solid #c1c4ed;outline-offset:5px}
+.orbit-pilot{font-size:clamp(15px,1.55vw,22px);font-weight:600;color:#d6d8f3;line-height:1.6;margin:auto;max-width:900px}
+.orbit-workflow{margin:66px auto 76px;border:1px solid #46485d;border-radius:28px;background:#15162375;padding:21px 7% 26px;box-shadow:0 0 66px #7a80d812;overflow:hidden}
+.orbit-example-label{text-align:center;color:#b9bdeb;font-size:19px;font-weight:500;margin-bottom:38px}
+.orbit-workflow-steps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px;align-items:start;text-align:center;min-height:249px}
+.orbit-workflow-steps article{display:flex;flex-direction:column;align-items:center;padding-top:20px;min-width:0}
+.orbit-workflow-steps .orbit-workflow-center{padding-top:0}
+.orbit-icon{display:grid;place-items:center;width:94px;height:94px;border:1px solid #7b7eab;border-radius:23px;background:#2c2d3f;box-shadow:inset 0 0 22px #a1a6e412;color:#c7caef}
+.orbit-workflow-center .orbit-icon{width:156px;height:152px;border-radius:36px;background:#27293d;box-shadow:0 0 52px #888edd40,inset 0 0 24px #a4a8e412}
+.orbit-workflow-center .orbit-icon img{width:112px;height:136px;object-fit:contain}
+.orbit-workflow-steps h2{font-size:23px;font-weight:600;line-height:1.3;letter-spacing:-.6px;margin:22px -15px 0}
+.orbit-workflow-steps p{font-size:16px;color:#f1f2fb;margin-top:16px}
+.orbit-workflow-steps small{font-size:15px;color:#c3c4da;margin-top:3px}
+.orbit-workflow-source{border-top:1px solid #44465b;padding-top:18px;margin-top:16px;text-align:center;font-size:20px;color:#d8daf3}
+.orbit-public .landing-section{border-color:#2d2e3f;padding:74px 0;scroll-margin-top:25px}
+.orbit-public .eyebrow{color:#a6aae0;font-size:11px;letter-spacing:1.7px}
+.orbit-public .landing-section h2,.orbit-public .landing-final h2{font-weight:500;letter-spacing:-1.3px}
+.orbit-public .landing-section p,.orbit-public .landing-final p{color:#b5b7c8}
+.orbit-public .landing-steps article>span{color:#b2b6e9;border-color:#54566f}
+.orbit-public .landing-example-list article,.orbit-public .landing-faq details{border-color:#333444}
+.orbit-public .landing-example-list span,.orbit-public .landing-feature-grid svg{color:#b2b6e9}
+.orbit-public .landing-faq summary{font-size:16px;padding-right:12px;min-height:28px}
+.orbit-public .landing-faq details[open] summary{color:#caccef;margin-bottom:12px}
+.orbit-public .landing-final{background:#161622;border:1px solid #35364a;border-radius:24px;padding:60px 24px}
+.orbit-public .billing-interval{background:#171723;border-color:#393a4b}
+.orbit-public .billing-interval button{color:#cacbdb}
+.orbit-public .billing-interval button[aria-pressed=true]{background:#686fd3;color:#fff}
+.orbit-public .billing-interval button span{background:#2b2d46;color:#d9dbf4}
+.orbit-public .price-card{background:#13131f;border-color:#37384b;border-radius:22px}
+.orbit-public .price-featured{border-color:#959ae0;box-shadow:0 0 36px #7c82d912}
+.orbit-public .price-recommendation{background:#6067ce}
+.orbit-public .price-card-header p,.orbit-public .pricing-fine-print,.orbit-public .annual-price-detail,.orbit-public .pricing-currency,.orbit-public .pricing-intro>p,.orbit-public .plan-price>span{color:#b5b7c8}
+.orbit-public .plan-trial,.orbit-public .price-card li svg{color:#bbbeeb}
+.orbit-public .billing-summary{background:#151623;border-color:#37384b}
+.orbit-public .billing-summary p,.orbit-public .billing-summary small{color:#c2c3d7}
+.orbit-public .inline-note{background:#202131;color:#dbdcf4}
+.orbit-public .pricing-intro{padding-top:54px}
+.orbit-public .public-footer{max-width:1264px;width:86%;padding:28px 0;border-color:#2d2e3f;color:#a8a9bd}
+@media(min-width:1400px){.orbit-workflow{margin-top:74px}.orbit-hero{padding-top:48px}.orbit-actions{margin-top:41px;margin-bottom:28px}.orbit-workflow-steps{min-height:290px}.orbit-workflow{padding-top:24px;padding-bottom:30px}.orbit-example-label{margin-bottom:40px}.orbit-icon{width:106px;height:106px}.orbit-workflow-center .orbit-icon{width:174px;height:170px}.orbit-workflow-center .orbit-icon img{width:124px;height:148px}.orbit-workflow-steps h2{font-size:25px}.orbit-workflow-source{padding-top:21px;margin-top:21px;font-size:22px}}
+@media(max-width:1000px){.orbit-public .public-header nav{gap:22px;font-size:14px}.orbit-public .public-header .brand{font-size:31px}.orbit-hero h1{letter-spacing:-1.8px}.orbit-workflow{padding-left:4%;padding-right:4%}.orbit-workflow-steps h2{font-size:19px}.orbit-workflow-steps p{font-size:13px}.orbit-workflow-steps small{font-size:13px}.orbit-public .button{font-size:16px}.orbit-workflow-source{font-size:18px}}
+@media(max-width:700px){.orbit-public .public-header,.orbit-public main,.orbit-public .public-footer{width:90%}.orbit-public .public-header{padding:18px 0;gap:15px;min-height:0;flex-wrap:wrap}.orbit-public .public-header .brand{font-size:29px;gap:9px}.orbit-public .hirlo-brand-mark{width:29px;height:36px}.orbit-public .public-header nav{width:100%;gap:18px;justify-content:space-between;flex-wrap:nowrap;font-size:12px}.orbit-public .public-login{padding:7px 10px;border-radius:9px}.orbit-public .language-selector{gap:0;padding:0;min-width:0}.orbit-public .language-selector select{font-size:12px;max-width:76px;padding:0}.orbit-hero{padding-top:38px}.orbit-hero h1{font-size:41px;letter-spacing:-1.9px;line-height:1.1;max-width:480px;margin-bottom:23px}.orbit-lead{font-size:18px;line-height:1.55}.orbit-actions{gap:12px;margin:28px 0 23px;flex-wrap:wrap}.orbit-public .orbit-actions .button{padding:13px 18px;min-height:51px;font-size:15px;border-radius:12px}.orbit-pilot{font-size:14px;max-width:340px}.orbit-workflow{margin:39px 0 46px;padding:22px 15px;border-radius:21px}.orbit-example-label{font-size:14px;margin-bottom:26px}.orbit-workflow-steps{gap:27px;grid-template-columns:1fr;min-height:0}.orbit-workflow-steps article{padding-top:0}.orbit-icon{width:76px;height:76px;border-radius:20px}.orbit-icon svg{width:36px;height:36px}.orbit-workflow-center .orbit-icon{width:112px;height:112px;border-radius:28px}.orbit-workflow-center .orbit-icon img{width:80px;height:98px}.orbit-workflow-steps h2{font-size:20px;margin-top:13px}.orbit-workflow-steps p{font-size:14px;margin-top:8px}.orbit-workflow-source{font-size:15px;padding-top:20px;margin-top:27px}.orbit-public .landing-section{padding:44px 0}.orbit-public .landing-final{padding:42px 21px}.orbit-public .public-footer{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){.orbit-public .button{transition:none}.orbit-public .button.primary:hover:not(:disabled){transform:none}}
+
+/* Reference alignment at the selected desktop viewport. */
+@media(min-width:1400px){.orbit-hero{padding-top:39px}.orbit-hero h1{font-size:72px;font-weight:500;margin-bottom:20px}.orbit-actions{margin-top:34px;margin-bottom:28px}.orbit-actions .button{font-size:24px;min-height:64px;padding:15px 34px}.orbit-pilot{font-size:24px}.orbit-workflow{margin-top:60px}.orbit-workflow-steps{min-height:274px}.orbit-public .public-header .hirlo-brand-mark{width:40px;height:60px;object-fit:cover}.orbit-workflow-center .orbit-icon img{width:148px;height:148px}}
+
+.orbit-workflow{background:#141523 url("/brand/orbit-workflow.png") center/100% 100% no-repeat}
+@media(max-width:700px){.orbit-public .public-header nav>a:first-child{display:none}.orbit-public .public-header nav{gap:12px}.orbit-public .language-selector select{flex-shrink:1}.orbit-workflow-steps h2{margin-left:0;margin-right:0}}
+
+/* Supplied photography stays atmospheric; text and controls remain the foreground. */
+.orbit-public{overflow-x:clip}
+.orbit-public .public-header{position:relative;z-index:2}
+.orbit-hero{position:relative;isolation:isolate}
+.orbit-hero-photo{position:absolute;z-index:-1;pointer-events:none;top:-115px;bottom:-100px;left:50%;width:100vw;transform:translateX(-50%);background-image:linear-gradient(180deg,rgba(5,8,21,.55),rgba(5,8,21,.42) 48%,#070813 100%),url('/images/nordic-careers.webp');background-position:center,center 47%;background-size:cover;opacity:.72}
+.orbit-hero h1{text-shadow:0 2px 24px #07081380}
+.orbit-lead,.orbit-pilot{text-shadow:0 2px 14px #070813}
+.orbit-public .landing-final{position:relative;isolation:isolate;overflow:hidden;text-align:left;min-height:340px;padding:64px 52px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.landing-final-photo{position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(90deg,#0e0e1af5 5%,#0e0e1ae8 34%,#0e0e1a35 100%),url('/images/next-chapter.webp');background-position:center,center 42%;background-size:cover}
+.orbit-public .landing-final h2{max-width:55%;margin-top:0}
+.orbit-public .landing-final p{max-width:52%;color:#d0d1df}
+.orbit-public .landing-final .button{max-width:100%}
+@media(max-width:700px){.orbit-hero-photo{top:-160px;bottom:-85px;background-position:center,57% center;opacity:.52}.orbit-public .landing-final{padding:38px 25px;min-height:320px}.landing-final-photo{background-image:linear-gradient(90deg,#0e0e1af0,#0e0e1a99),url('/images/next-chapter.webp');background-position:center,65% center}.orbit-public .landing-final h2,.orbit-public .landing-final p{max-width:100%}}
+.orbit-hero-photo{mask-image:linear-gradient(#000 0%,#000 65%,transparent 100%)}
+
+/* Midnight counterpart to the supplied periwinkle reference. */
+.orbit-public{--ink:#dfe6ff;--muted:#aeb8d0;--line:#35405a;--paper:#1b2538;--forest:#e9edff;--sage:#202b42;--light:#1b2538;background-color:#111827;background-blend-mode:luminosity;color:#dfe6ff}
+.orbit-hero h1{color:#dfe6ff}
+.orbit-lead{color:#bfc9e3}
+.orbit-pilot{color:#c4ceec}
+.orbit-public .button.primary{background:#eef1ff;border-color:#eef1ff;color:#202a40;box-shadow:0 3px 16px #9faeeb20}
+.orbit-public .button.primary:hover:not(:disabled){background:#dbe2ff;border-color:#dbe2ff}
+.orbit-public .button.secondary{background:#202b4266;border-color:#53607c;color:#e2e8ff}
+.orbit-public .price-card{background:#1b2538;border-color:#35405a}
+.orbit-public .price-recommendation,.orbit-public .billing-interval button[aria-pressed=true]{background:#6873b8;color:#fff}
+.orbit-public .billing-interval{background:#1b2538;border-color:#35405a}
+.orbit-public .orbit-workflow{background-color:#1b2538;background-blend-mode:luminosity;border-color:#3a4663}
+.orbit-icon,.orbit-workflow-center .orbit-icon{background:#27334e;border-color:#5f6e96;color:#becaf4}
+.orbit-hero-photo{background-image:linear-gradient(180deg,rgba(17,24,39,.65),rgba(17,24,39,.5) 48%,#111827 100%),url('/images/nordic-careers.webp')}
+.landing-final-photo{background-image:linear-gradient(90deg,#111827f5 5%,#111827e8 34%,#11182735 100%),url('/images/next-chapter.webp')}
+@media(max-width:700px){.landing-final-photo{background-image:linear-gradient(90deg,#111827f0,#11182799),url('/images/next-chapter.webp')}}
+
+/* An actual product view replaces the decorative workflow illustration. */
+.landing-product-preview{margin:60px 0 68px}
+.landing-product-heading{max-width:700px;margin:0 auto 27px;text-align:center}
+.landing-product-heading h2{font-size:clamp(25px,3vw,36px);font-weight:500;line-height:1.25;letter-spacing:-1px;margin-top:13px;color:#dfe6ff}
+.landing-product-preview figure{margin:0;border:1px solid #3a4663;border-radius:20px;overflow:hidden;background:#1b2538;box-shadow:0 12px 42px #080d1b33}
+.landing-product-preview img{width:100%;height:auto;display:block}
+.landing-product-preview figcaption{padding:13px 20px;font-size:12px;line-height:1.6;color:#aebbd9;text-align:center}
+@media(max-width:700px){.landing-product-preview{margin:40px 0}.landing-product-preview figure{border-radius:12px}.landing-product-preview figcaption{font-size:11px;padding:11px 14px}.landing-product-heading{margin-bottom:20px}}
+.orbit-install-link{display:inline-flex;align-items:center;gap:7px;color:#dfe6ff;font-size:15px;text-decoration:underline;text-underline-offset:4px;margin:0 0 18px}
+.public-header .public-download[aria-current="page"]{text-decoration:underline;text-underline-offset:7px}
+.download-page{padding:30px 0 40px}
+.download-hero{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;margin:10px 0 88px}
+.download-intro h1{font-size:clamp(38px,4.5vw,62px);line-height:1.08;letter-spacing:-2px;margin:20px 0 25px;color:#dfe6ff}
+.download-intro>p{max-width:550px;font-size:18px;line-height:1.7;color:#b7c1da}
+.download-actions{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin:30px 0 18px}
+.download-intro>.download-caption{font-size:13px;line-height:1.6;color:#aab5d0}
+.download-installed{display:flex;align-items:center;gap:9px;color:#dfe6ff;padding:12px 0}
+.download-preview{margin:0;border:1px solid #36415e;border-radius:24px;background:#192239;box-shadow:0 24px 65px #0003;overflow:hidden}
+.download-app-identity{display:flex;align-items:center;gap:15px;padding:24px}
+.download-app-identity>img{border-radius:17px;flex-shrink:0}
+.download-app-identity>div{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+.download-app-identity strong{font-size:25px;letter-spacing:-.5px;color:#eef1ff}
+.download-app-identity span{font-size:12px;line-height:1.5;color:#b7c1da}
+.download-app-identity>svg{color:#b5bef0;flex-shrink:0}
+.download-product-image{display:block;width:100%;height:auto;border-top:1px solid #36415e}
+.download-preview figcaption{padding:18px 15px;text-align:center;color:#c2cbed;font-size:12px;line-height:1.6}
+.download-guide{display:grid;grid-template-columns:minmax(220px,.7fr) minmax(0,1.3fr);gap:60px;align-items:start;scroll-margin-top:24px}
+.download-guide-intro h2{font-size:34px;line-height:1.15;letter-spacing:-1px;margin:17px 0 20px;color:#dfe6ff}
+.download-guide-intro p{font-size:16px;line-height:1.8;color:#b7c1da}
+.download-guide-card{--ink:#252e45;--muted:#5d6684;--line:#dbe1f4;--paper:#fff;--light:#eef1ff;--forest:#626dc2;background:#f8f9ff;color:#252e45;border:1px solid #cbd3ed;border-radius:24px;padding:30px}
+.download-guide-card .install-devices{margin:0 0 26px;gap:8px}
+.download-guide-card .install-devices button{font-size:14px;min-height:44px;padding:10px 13px}
+.download-guide-card h3{font-size:24px;letter-spacing:-.5px;line-height:1.3;margin:0}
+.download-guide-card .install-steps{font-size:16px;color:#3a4561;margin:20px 0 25px}
+.download-guide-card .install-steps li{margin:15px 0}
+.download-guide-note{font-size:13px;color:#5d6684;line-height:1.8;border-top:1px solid #dbe1f4;padding-top:20px;margin:0}
+.download-connection-note{max-width:700px;margin:40px auto 0;text-align:center;color:#b7c1da;font-size:13px;line-height:1.8}
+.download-page :is(a,button):focus-visible,.orbit-install-link:focus-visible{outline:3px solid #8e9bf0;outline-offset:4px}
+.install-dialog{--ink:#252e45;--muted:#5b647e;--line:#dce2f6;--paper:#fff;--forest:#626dc2;--light:#f0f2ff;box-shadow:0 24px 80px #161c3633}
+.install-dialog::backdrop{background:#10172d99}
+@media(max-width:1000px){.download-hero,.download-guide{gap:30px}.download-app-identity{padding:20px}.download-app-identity>svg{display:none}.download-guide-card{padding:25px}}
+@media(max-width:700px){.public-header nav>a[href="/pricing"]{display:none}.download-page{padding-top:15px}.download-hero,.download-guide{grid-template-columns:1fr;gap:30px}.download-hero{margin-bottom:52px}.download-intro h1{font-size:42px;letter-spacing:-1.5px}.download-intro>p{font-size:17px}.download-actions{gap:10px}.download-actions .button{font-size:14px;min-height:48px;padding:12px 16px}.download-preview{border-radius:18px}.download-guide-intro h2{font-size:30px}.download-guide-card{padding:22px 19px;border-radius:18px}.download-guide-card .install-devices{display:grid;grid-template-columns:1fr 1fr}.download-guide-card .install-devices button{justify-content:center}.download-guide-card h3{font-size:22px}.download-guide-card .install-steps{font-size:15px}.download-connection-note{text-align:left;margin-top:28px}.orbit-install-link{font-size:14px}}
+
+/* Hirlo keeps the folded mark fully visible at each navigation size. */
+.orbit-public .public-header .hirlo-brand-mark{width:44px;height:44px;object-fit:contain}
+@media(max-width:700px){.orbit-public .public-header .hirlo-brand-mark{width:36px;height:36px}}

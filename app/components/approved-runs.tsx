@@ -2,6 +2,7 @@
 import {useEffect,useState} from 'react';
 import {Clock3,FileText,LoaderCircle,ShieldCheck,RefreshCw} from 'lucide-react';
 import {DocumentPreview} from './documents-vault';
+import {approvedStatesFromRuns} from '@/lib/application-progress';
 import {missingJobLanguages} from '@/lib/language-skills';
 import type {Profile,Job,Application,SavedDocument} from '@/lib/model';
 import type {ApprovedRun,ApprovedItemState} from '@/lib/approved-run-model';
@@ -10,14 +11,14 @@ type Inventory={available:boolean;enabled:boolean;runs:ApprovedRun[]};
 const stateLabel={preview:'Klar til gjennomgang',queued:'Venter på bakgrunnskjøring',running:'Behandles i bakgrunnen',completed:'Kjøringen er avsluttet',cancelled:'Avbrutt',expired:'Utløpt'};
 const itemLabel={queued:'Venter',processing:'Behandles',submitted:'Mottak bekreftet',blocked:'Trenger gjennomgang',unknown:'Mottak må avklares',skipped:'Hoppet over'};
 
-export default function ApprovedRunsPanel({profile,jobs,applications,unavailableJobIds,onOpen,onDocuments,onStatus}:{profile:Profile;jobs:Job[];applications:Application[];unavailableJobIds:string[];onOpen:(job:Job)=>void;onDocuments:(documents:SavedDocument[])=>void;onStatus?:(value:Record<string,ApprovedItemState>)=>void}){
+export default function ApprovedRunsPanel({profile,jobs,applications,unavailableJobIds,onOpen,onDocuments,onStatus,onStatusError}:{profile:Profile;jobs:Job[];applications:Application[];unavailableJobIds:string[];onOpen:(job:Job)=>void;onDocuments:(documents:SavedDocument[])=>void;onStatus?:(value:Record<string,ApprovedItemState>,available?:boolean)=>void;onStatusError?:()=>void}){
  const [inventory,setInventory]=useState<Inventory|null>(null),[selected,setSelected]=useState<string[]>([]),[delay,setDelay]=useState('0'),[ack,setAck]=useState(false),[consent,setConsent]=useState(false),[noticeConsent,setNoticeConsent]=useState(false),[preview,setPreview]=useState<ApprovedRun|null>(null),[document,setDocument]=useState<SavedDocument|null>(null),[busy,setBusy]=useState(''),[error,setError]=useState('');
  const zone=profile.onboarding?.timeZone||'Europe/Oslo';
  const date=(value:string)=>new Intl.DateTimeFormat('nb-NO',{dateStyle:'medium',timeStyle:'short',timeZone:zone}).format(new Date(value));
  async function api<T>(body?:unknown):Promise<T>{const response=await fetch('/api/approved-runs',{credentials:'same-origin',...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});const result=await response.json() as T&{error?:string};if(!response.ok)throw Error(result.error||'Køen kunne ikke oppdateres.');return result;}
  async function refresh(){const result=await api<Inventory>();setInventory(result);return result;}
- useEffect(()=>{let live=true;api<Inventory>().then(value=>{if(live)setInventory(value);}).catch(e=>{if(live)setError(e.message);});return()=>{live=false;};},[]);
- useEffect(()=>{if(!inventory||!onStatus)return;const states:Record<string,ApprovedItemState>={};for(const run of inventory.runs)if(run.state!=='preview')for(const item of run.items)if(!states[item.jobId])states[item.jobId]=item.state;onStatus(states);},[inventory,onStatus]);
+ useEffect(()=>{let live=true;api<Inventory>().then(value=>{if(live)setInventory(value);}).catch(e=>{if(live){setError(e.message);onStatusError?.();}});return()=>{live=false;};},[onStatusError]);
+ useEffect(()=>{if(inventory&&onStatus)onStatus(approvedStatesFromRuns(inventory.runs),inventory.available);},[inventory,onStatus]);
  useEffect(()=>{if(!inventory?.runs.some(r=>['queued','running'].includes(r.state)))return;const timer=setInterval(()=>{if(globalThis.document.visibilityState==='visible')void refresh().catch(()=>{});},15000);return()=>clearInterval(timer);},[inventory]);
  useEffect(()=>{setPreview(null);setConsent(false);setNoticeConsent(false);},[selected,ack,delay,profile]);
  const candidates=jobs.filter(job=>applications.some(a=>a.jobId===job.id)&&!unavailableJobIds.includes(job.id)&&!missingJobLanguages(profile,job.content).length&&(job.match?.score||0)>20&&(job.match?.score||0)>=profile.preferences.minMatchScore&&(!job.expires||Date.parse(job.expires)>Date.now()));
@@ -29,7 +30,7 @@ export default function ApprovedRunsPanel({profile,jobs,applications,unavailable
  if(inventory&&!inventory.available)return null;
  return <section className="panel form-panel approved-runs" aria-labelledby="approved-runs-title">
   <div className="section-heading"><h2 id="approved-runs-title"><Clock3 size={20}/>Søknader i bakgrunnen</h2><button className="text-button" disabled={!!busy} onClick={()=>void refresh().catch(e=>setError(e.message))}><RefreshCw size={15}/>Oppdater</button></div>
-  <p>Velg opptil tre søknader. Kontroller CV, brev og mottakere én gang, så kan Stepilo behandle akkurat disse pakkene etter valgt tidspunkt.</p>
+  <p>Velg opptil tre søknader. Kontroller CV, brev og mottakere én gang, så kan Hirlo behandle akkurat disse pakkene etter valgt tidspunkt.</p>
   <p className="small muted">Køen kontrolleres hvert femte minutt. Nye vilkår, ukjente svar og sikkerhetskontroller stanser den enkelte søknaden. Et uklart mottak forsøkes ikke igjen automatisk.</p>
   {!active&&<>
    <fieldset className="approved-run-choices"><legend>Søknader over matchgrensen</legend>
@@ -42,7 +43,7 @@ export default function ApprovedRunsPanel({profile,jobs,applications,unavailable
   {preview&&<div className="send-review"><h3>Dette skal deles</h3><p>{profile.name} · {profile.email} · {profile.phone} · {profile.location}</p><p>CV-en, søknadsbrevet og bekreftede profilsvar deles bare med mottakerne nedenfor. Start {date(preview.runAt)}. Tillatelsen utløper {date(preview.expiresAt)}.</p>
    {preview.items.map(item=><div className="approved-run-packet" key={item.jobId}><strong>{item.title}</strong><p>{item.company} · {new URL(item.target).hostname}</p>{item.privacyNotice&&<p><a href={item.privacyNotice.url} target="_blank" rel="noopener noreferrer">Personvernmelding for denne søknaden</a></p>}<div className="button-row wrap">{item.documents.map(doc=><button className="button secondary compact" key={doc.id} onClick={()=>setDocument(doc)}>{doc.kind==='cv'?'Les CV':'Les søknad'}</button>)}</div>{item.answers?.length?<dl>{item.answers.map((answer,index)=><div key={index}><dt>{answer.label}</dt><dd>{answer.value}</dd></div>)}</dl>:null}</div>)}
    {preview.items.some(item=>item.privacyNotice)&&<><p className="small muted">Personvernmeldingen brukes fra en gjennomgått dokumentversjon. Den gjennomgangen gjelder til {date(preview.items.find(item=>item.privacyNotice?.expiresAt)?.privacyNotice?.expiresAt||preview.expiresAt)}. En endret lenke eller utløpt gjennomgang stanser sendingen.</p><label className="check-field"><input type="checkbox" checked={noticeConsent} onChange={e=>setNoticeConsent(e.target.checked)}/><span>Jeg har gjennomgått de lenkede personvernmeldingene for disse søknadene. Ekstra samtykke til fremtidig rekruttering gis ikke automatisk, og kjønn holdes privat.</span></label></>}
-   <label className="check-field"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>Jeg har kontrollert pakkene og godkjenner at Stepilo sender dem til de navngitte arbeidsgiverne, uten flere godkjenninger for disse søknadene. Nye vilkår eller ubesvarte spørsmål må fortsatt gjennomgås.</span></label>
+   <label className="check-field"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>Jeg har kontrollert pakkene og godkjenner at Hirlo sender dem til de navngitte arbeidsgiverne, uten flere godkjenninger for disse søknadene. Nye vilkår eller ubesvarte spørsmål må fortsatt gjennomgås.</span></label>
    <button className="button primary" disabled={!consent||preview.items.some(item=>item.privacyNotice)&&!noticeConsent||!!busy||!inventory?.enabled} onClick={()=>void approve()}><ShieldCheck size={16}/>{busy==='approve'?'Lagrer …':'Godkjenn og start køen'}</button>
    {!inventory?.enabled&&<p className="small muted">Bakgrunnskøen venter på aktivering. Pakkene dine er lagret privat.</p>}
   </div>}

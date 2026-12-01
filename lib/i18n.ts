@@ -1,3 +1,6 @@
+import clarityMessages from './i18n/clarity.json';
+import installMessages from './i18n/install.json';
+import orbitMessages from './i18n/orbit.json';
 import authMessages from './i18n/auth.json';
 import en from './i18n/en.json';
 import cvImportMessages from './i18n/cv-import.json';
@@ -19,12 +22,26 @@ export function normalizeLocale(value: string | null | undefined): Locale | null
   const code=value?.toLowerCase().split(/[-_]/)[0];
   return code==='no'||code==='nn'?'nb':isLocale(code)?code:null;
 }
-const catalogues: Partial<Record<Locale, Record<string,string>>> = Object.fromEntries(Object.entries({en,de,fr,es,sq}).map(([locale,messages])=>[locale,{...messages,...authMessages[locale as keyof typeof authMessages],...cvImportMessages[locale as keyof typeof cvImportMessages],...Object.fromEntries(Object.entries(supplement[locale as keyof typeof supplement]).map(([key,value])=>[key.trim(),value]))}]));
+const baseCatalogues: Record<Exclude<Locale,'nb'>,Record<string,string>> = {en,de,fr,es,sq};
+// Normalize catalogue types before merging; language-specific JSON unions otherwise
+// multiply across spreads and make the compiler allocate excessive memory.
+const messagesFor=(messages:Record<string,Record<string,string>>,locale:string):Record<string,string>=>messages[locale]||{};
+const catalogues: Partial<Record<Locale, Record<string,string>>> = Object.fromEntries(
+  Object.entries(baseCatalogues).map(([locale,messages])=>[locale,{
+    ...messages,
+    ...messagesFor(clarityMessages,locale),
+    ...messagesFor(installMessages,locale),
+    ...messagesFor(orbitMessages,locale),
+    ...messagesFor(authMessages,locale),
+    ...messagesFor(cvImportMessages,locale),
+    ...Object.fromEntries(Object.entries(messagesFor(supplement,locale)).map(([key,value])=>[key.trim(),value])),
+  }])
+);
 const patterns=Object.keys(en).concat(Object.keys(supplement.en)).filter(key=>/\{\d+\}/.test(key)).map(key=>{const indices:number[]=[];const escaped=key.trim().split(/(\{\d+\})/).map(part=>{const match=part.match(/^\{(\d+)\}$/);if(match){indices.push(Number(match[1]));return '(.+?)';}return part.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}).join('');return {key:key.trim(),indices,pattern:new RegExp('^'+escaped+'$')};});
 export function translate(locale: Locale, text: string | null | undefined, ...values: unknown[]): string {
   if(!text)return '';
   // Saved system messages may predate the rename. Keep their translations usable.
-  text=text.replace(/\b(?:Jobelai|GetHired)\b/g,'Stepilo').replace(/\bJOBELAI\b/g,'STEPILO');
+  text=text.replace(/\b(?:Jobelai|GetHired|Stepilo)\b/g,'Hirlo').replace(/\b(?:JOBELAI|STEPILO)\b/g,'HIRLO');
   const key=text.trim();
   let result=(locale!=='nb'?(matchMessages[locale] as Record<string,string>)[key]:undefined) ?? catalogues[locale]?.[key] ?? key;
   if(locale!=='nb'&&result===key&&!values.length){for(const {key:template,indices,pattern} of patterns){const match=key.match(pattern);if(match&&catalogues[locale]?.[template]){result=catalogues[locale]![template];indices.forEach((index,position)=>values[index]=match[position+1]);break;}}}

@@ -1,3 +1,4 @@
 import {logoutEmailAuth} from '@/lib/email-auth';
 import {failure} from '@/lib/server';
-export async function POST(request:Request){try{return await logoutEmailAuth(request,true);}catch(error){return failure(error);}}
+import {usesSitesIdentity} from '@/lib/hosting';
+export async function POST(request:Request){if(!usesSitesIdentity)return new Response(null,{status:404});try{return await logoutEmailAuth(request,true);}catch(error){return failure(error);}}

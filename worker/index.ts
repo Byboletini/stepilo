@@ -1,6 +1,7 @@
 import handler from "vinext/server/fetch-handler";
 import { runWithConnectorBinding } from "../lib/connector-context";
 import type { ConnectorBinding } from "../lib/connector-contract.mjs";
+import { usesSitesIdentity } from "../lib/hosting";
 
 const worker = {
   fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
@@ -24,6 +25,18 @@ const worker = {
       };
     }
     return runWithConnectorBinding(binding, () => handler.fetch(request, env, ctx));
+  },
+  async scheduled(controller: ScheduledController, env: Cloudflare.Env) {
+    if (usesSitesIdentity || env.HIRLO_SCHEDULED_SEARCH_ENABLED !== "true") return;
+
+    if (controller.cron === "7 3 * * *") {
+      const { worldCatalogMaintenance } = await import("../lib/world-catalog");
+      const result = await worldCatalogMaintenance();
+      if ("error" in result) throw new Error(result.error);
+    } else if (controller.cron === "*/15 * * * *") {
+      const { syncScheduled } = await import("../lib/search");
+      await syncScheduled({ maxProfiles: 1, scanLimit: 15 });
+    }
   },
 };
 

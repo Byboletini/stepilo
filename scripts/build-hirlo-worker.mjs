@@ -1,16 +1,29 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
 
 const projectRoot = fileURLToPath(new URL("../", import.meta.url));
 const localDatabaseId = "00000000-0000-4000-8000-000000000000";
-const [mode] = process.argv.slice(2);
-if (mode !== undefined && mode !== "--local") {
-  throw new Error("Use --local for an isolated build check.");
+const { values } = parseArgs({
+  options: { local: { type: "boolean" }, production: { type: "boolean" } },
+});
+const target = values.production ? "production" : "staging";
+const workerName = "hirlo-" + target;
+const databaseVariable = "HIRLO_" + target.toUpperCase() + "_DATABASE_ID";
+const databaseId = values.local ? localDatabaseId : process.env[databaseVariable];
+const productionOrigin = process.env.HIRLO_PRODUCTION_ORIGIN || "https://hirlo.work";
+if (values.production && !["https://hirlo.work", "https://hirlo-production.kushtrim-peci.workers.dev"].includes(productionOrigin)) {
+  throw new Error("HIRLO_PRODUCTION_ORIGIN must be the Hirlo domain or its dedicated test address.");
 }
-const databaseId = mode === "--local" ? localDatabaseId : process.env.HIRLO_STAGING_DATABASE_ID;
 if (!databaseId || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(databaseId)) {
-  throw new Error("HIRLO_STAGING_DATABASE_ID must identify the dedicated staging database.");
+  throw new Error(databaseVariable + " must identify the dedicated " + target + " database.");
+}
+if (!values.local && databaseId === localDatabaseId) {
+  throw new Error("The local database placeholder cannot be used for a hosted build.");
+}
+if (values.production && !values.local && databaseId === process.env.HIRLO_STAGING_DATABASE_ID) {
+  throw new Error("Hirlo production and staging require separate databases.");
 }
 
 const build = spawnSync(process.execPath, ["scripts/run-framework.mjs", "build"], {
@@ -27,28 +40,37 @@ const { main, assets, rules, no_bundle, compatibility_date, compatibility_flags 
 if (!main || !assets?.directory) throw new Error("The build did not produce a Worker and client assets.");
 
 const config = {
-  name: "hirlo-staging",
+  name: workerName,
   main,
   assets,
   rules,
   no_bundle,
   compatibility_date,
   compatibility_flags,
-  workers_dev: mode !== "--local",
+  workers_dev: !values.local && !values.production,
   preview_urls: false,
   d1_databases: [{
     binding: "DB",
-    database_name: "hirlo-staging",
+    database_name: workerName,
     database_id: databaseId,
     migrations_dir: "../../drizzle",
   }],
+  ...(values.production && {
+    r2_buckets: [{ binding: "BUCKET", bucket_name: "hirlo-production-documents" }],
+    keep_vars: true,
+  }),
   vars: {
-    WORKOS_AUTH_ENABLED: "false",
+    ...(values.production ? { APP_URL: productionOrigin } : {
+      WORKOS_AUTH_ENABLED: "false",
+      HIRLO_SCHEDULED_SEARCH_ENABLED: "false",
+      BILLING_ENABLED: "false",
+      BILLING_PUBLIC_WEBHOOK: "false",
+    }),
     APPLICATION_SENDING_ENABLED: "false",
     APPLICATION_SCHEDULE_ENABLED: "false",
     APPLICATION_MACHINE_SCHEDULER_ENABLED: "false",
     APPROVED_APPLICATION_RUNS_ENABLED: "false",
-    BILLING_PUBLIC_WEBHOOK: "false",
   },
 };
-writeFileSync(new URL("wrangler.hirlo.json", serverDirectory), JSON.stringify(config, null, 2) + "\n");
+const configFile = values.production ? "wrangler.hirlo-production.json" : "wrangler.hirlo.json";
+writeFileSync(new URL(configFile, serverDirectory), JSON.stringify(config, null, 2) + "\n");

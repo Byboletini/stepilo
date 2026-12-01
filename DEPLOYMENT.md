@@ -10,10 +10,18 @@ Opprett D1-databasen `hirlo-staging` i den godkjente Cloudflare-kontoen til Miku
 |---|---|---|
 | `HIRLO_CLOUDFLARE_ACCOUNT_ID` | Variabel | ID for Cloudflare-kontoen til Miku AS |
 | `HIRLO_STAGING_DATABASE_ID` | Variabel | ID for den dedikerte D1-databasen `hirlo-staging` |
-| `HIRLO_CLOUDFLARE_API_TOKEN` | Hemmelighet | Cloudflare-token begrenset til den valgte kontoen med tilgang til å publisere Workers og oppdatere D1 |
+| `HIRLO_CLOUDFLARE_API_TOKEN` | Hemmelighet | Redaktørtilgang til bare Cloudflare-arbeideren `hirlo-staging` |
 
-Publiseringsjobben kjører databasemigreringene og oppdaterer bare `hirlo-staging`. Cloudflare oppgir testadressen i den ferdige GitHub-jobben. Besøk forsiden og sjekk at innloggingssiden lastes. Testmiljøet har separat database og e-postinnlogging, betaling og søknadsutsending er deaktivert.
+Publiseringsjobben oppdaterer bare `hirlo-staging`. Databasemigreringer kjøres med egen autorisasjon når skjemaet endres. Cloudflare oppgir testadressen i den ferdige GitHub-jobben. Testmiljøet har separat database. E-postinnlogging, betaling og søknadsutsending er deaktivert.
 
-## Før hirlo.work flyttes
+## Selvstendig produksjonsmiljø
 
-Produksjonsflytting må bevare databasen, private dokumenter, konto-ID-ene og nødvendige krypteringsinnstillinger. Kontroller gjenoppretting, e-postinnlogging, Stripe og planleggeren på den nye driften før domenet pekes om. Eksisterende kontoer som bruker ChatGPT må ha en bekreftet e-postkobling, slik at de beholder dataene sine. Hold tidligere drift tilgjengelig frem til gjenoppretting og en reverserbar domeneflytting er verifisert.
+Det nye miljøet starter med tom brukerbase. Bruk en egen `hirlo-production` Worker, D1-databasen `hirlo-production` og den private R2-bøtten `hirlo-production-documents` i den godkjente Cloudflare-kontoen. Fjern kontoomfattende D1-tilgang fra testmiljøets GitHub-nøkkel før produksjonsdatabasen opprettes. De to publiseringsjobbene trenger redaktørtilgang til hver sin Worker.
+
+Kjør migreringene i `drizzle` i rekkefølge på den nye databasen. Jobben **Publiser Hirlo-produksjonsbygget** bruker `HIRLO_PRODUCTION_DATABASE_ID`, `HIRLO_PRODUCTION_API_TOKEN` og `HIRLO_CLOUDFLARE_ACCOUNT_ID` fra det private GitHub-repoet. Uten avkryssingen for publisering bygger den med en fiktiv database. Jobben laster opp en Worker-versjon uten å endre ruter.
+
+Sett `HIRLO_PRODUCTION_ORIGIN` til den dedikerte Cloudflare-adressen under testing. Bruk den samme adressen i WorkOS. Den endelige adressen er `https://hirlo.work`. Arbeideren må ha egne verdier for `WORKOS_API_KEY`, `WORKOS_CLIENT_ID`, `WORKOS_ISSUER`, `WORKOS_COOKIE_PASSWORD` og `CREDENTIAL_ENCRYPTION_KEY`. Aktiver `WORKOS_AUTH_ENABLED` etter at disse er konfigurert. Opprett første administratorkonto med den verifiserte Miku AS-eierens e-post og bind `APP_ADMIN_USER_ID` og `APP_ADMIN_EMAIL` til den kontoen.
+
+Planlagt jobbsøk kan kjøres i Cloudflare med `*/15 * * * *` for medlemmenes jobbsøk og `7 3 * * *` for verdenskatalogen. Sett `HIRLO_SCHEDULED_SEARCH_ENABLED=true` når kildene er verifisert. Planen bruker medlemmenes lagrede søkevalg og sender ingen søknader.
+
+Verifiser Stripe Checkout og signerte webhooks i Miku AS sitt testmiljø. Bruk fire priser for Basis og Pro, månedlig og årlig. Bruk et eget OpenAI-prosjekt for Hirlo dersom Miku AS skal dekke AI-kostnadene. Appen kan også bruke medlemmenes egne nøkler. CV-import uten AI kan testes separat.

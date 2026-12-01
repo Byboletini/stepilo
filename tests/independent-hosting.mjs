@@ -4,7 +4,8 @@ import { fileURLToPath } from "node:url";
 import { Miniflare } from "miniflare";
 
 const serverDirectory = new URL("../dist/server/", import.meta.url);
-const config = JSON.parse(await readFile(new URL("wrangler.hirlo.json", serverDirectory), "utf8"));
+const configName = process.argv.includes("--production") ? "wrangler.hirlo-production.json" : "wrangler.hirlo.json";
+const config = JSON.parse(await readFile(new URL(configName, serverDirectory), "utf8"));
 const chunks = (await readdir(serverDirectory, { recursive: true }))
   .filter((file) => file.endsWith(".js") && file !== config.main);
 const worker = new Miniflare({
@@ -17,6 +18,7 @@ const worker = new Miniflare({
   compatibilityFlags: config.compatibility_flags,
   bindings: config.vars,
   d1Databases: ["DB"],
+  r2Buckets: config.r2_buckets?.map(({ binding }) => binding),
 });
 
 const origin = "https://hirlo.test";
@@ -43,8 +45,19 @@ try {
   assert.equal(signedOut.headers.get("location"), "/login");
 
   const auth = await worker.dispatchFetch(origin + "/auth/start", { redirect: "manual" });
-  assert.equal(auth.status, 503, "Staging keeps live authentication disabled");
+  assert.equal(auth.status, 503, "An isolated build has no live authentication credentials");
   await auth.text();
+  if (config.name === "hirlo-production") {
+    assert.equal(config.d1_databases[0].database_name, "hirlo-production");
+    assert.equal(config.r2_buckets[0].bucket_name, "hirlo-production-documents");
+    assert.equal(config.workers_dev, false);
+    assert.equal(config.routes, undefined);
+    const bucket = await worker.getR2Bucket("BUCKET");
+    await bucket.put("fixture/document.txt", "Synthetic Hirlo document");
+    assert.equal(await (await bucket.get("fixture/document.txt")).text(), "Synthetic Hirlo document");
+    await bucket.delete("fixture/document.txt");
+    assert.equal(await bucket.get("fixture/document.txt"), null);
+  }
   console.log("Hirlo Worker smoke check passed with isolated storage and no live provider calls.");
 } finally {
   await worker.dispose();

@@ -1,4 +1,15 @@
-# Stepilo launch verification — 25 November 2026
+# Hirlo launch verification
+
+## Independent hosting — 2 December 2026
+
+- The standalone Cloudflare build is deployed to the closed `hirlo-production` Worker. It has its own migrated D1 database and private R2 bucket. The public domain still points to the existing service.
+- Hirlo has an isolated WorkOS project. A real staging email code opened a protected local workspace through Hirlo's callback. Sign-out revoked access. The new WorkOS Production environment is connected to the closed Worker through a Cloudflare secret. WorkOS accepted the configured callback and displayed the production sign-in page. The full production sign-in still needs to be exercised through a protected HTTPS address.
+- Cloudflare's 15-minute health check wrote a verified record in the production D1 database on 2 December 2026 at 04:00 UTC. Automated job search, sending and checkout are still gated. The GitHub deployment credential is scoped to the `hirlo-production` Worker and expires in one year.
+- Miku AS's live Stripe account can accept payments. Both products, all four prices and the customer portal exist. The live account showed zero active tax registrations and no enabled Hirlo webhook. Keep checkout gated until the applicable tax setup and signed production webhook are verified. The earlier Stripe test payment and cancellation remain sandbox evidence.
+- The local HTTP application test passed with the exact synthetic PDF, a durable receipt and duplicate prevention after restart. The built SmartRecruiters actor passed its synthetic form checks. Real unattended delivery across launch markets remains unverified.
+- All 57 local checks passed. Live read checks also imported 12 NAV matches for a synthetic profile using experimental access, and public employer feeds returned current vacancies. These reads do not certify unrestricted commercial job-feed access or actual employer submissions.
+
+## Pilot verification — 25 November 2026
 
 ## Release decision
 

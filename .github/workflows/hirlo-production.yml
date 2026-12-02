@@ -49,8 +49,15 @@ jobs:
         run: |
           node tests/independent-hosting.mjs --production
           node tests/email-auth.mjs
+          node tests/maintenance-auth.mjs
+          node tests/billing.mjs
           node tests/annual-billing.mjs
           node tests/generation-request.mjs
+          node tests/cv-local-import.mjs
+          node tests/application-agent.mjs
+          node tests/country-selection-ui.mjs
+          node tests/production-portal-test.mjs
+          npm run test:owned-application
           npx --no-install wrangler deploy --config dist/server/wrangler.hirlo-production.json --dry-run
       - name: Publiser versjonen på den eksisterende Hirlo-arbeideren
         if: inputs.publish

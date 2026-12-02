@@ -55,6 +55,14 @@ try {
     assert.equal(config.workers_dev, publishedPilot);
     assert.equal(config.routes, undefined);
     assert.deepEqual(config.triggers.crons, ["*/15 * * * *", "7 3 * * *"]);
+    if (config.vars.APP_URL === "https://hirlo.work") {
+      for (const alias of ["www.hirlo.work", "hirlo-production.kushtrim-peci.workers.dev"]) {
+        const redirect = await worker.dispatchFetch("https://" + alias + "/register?lang=nb", { redirect: "manual" });
+        assert.equal(redirect.status, 307);
+        assert.equal(redirect.headers.get("location"), "https://hirlo.work/register?lang=nb");
+        await redirect.text();
+      }
+    }
     const db = await worker.getD1Database("DB");
     await db.prepare("CREATE TABLE sync_state (id TEXT PRIMARY KEY, data TEXT NOT NULL)").run();
     const scheduledTime = Date.parse("2026-12-02T12:15:00.000Z");

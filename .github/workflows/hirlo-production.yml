@@ -38,7 +38,7 @@ jobs:
         env:
           HIRLO_PRODUCTION_DATABASE_ID: ${{ vars.HIRLO_PRODUCTION_DATABASE_ID }}
           HIRLO_STAGING_DATABASE_ID: ${{ vars.HIRLO_STAGING_DATABASE_ID }}
-          HIRLO_PRODUCTION_ORIGIN: ${{ vars.HIRLO_PRODUCTION_ORIGIN }}
+          HIRLO_PRODUCTION_ORIGIN: https://hirlo.work
         run: |
           if [ "$PUBLISH" = "true" ]; then
             npm run build:hirlo -- --production

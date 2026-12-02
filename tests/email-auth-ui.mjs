@@ -16,7 +16,7 @@ async function settings(key){await app.act(async()=>root.render(app.createElemen
 await settings('link');assert.equal(document.querySelector('form[action="/auth/link"]').method,'post');assert.ok(document.body.textContent.includes('CV, søknader og innstillinger beholdes'));
 status={...status,linked:true,provider:'workos'};await settings('linked');assert.equal(document.querySelector('form[action="/auth/link"]'),null);assert.ok(document.body.textContent.includes('koblet til dette arbeidsområdet'));
 await app.act(async()=>root.render(app.createElement(app.PublicPages,{mode:'register',signedIn:false,emailReady:true,paymentsEnabled:false,signInUrl:'/login',locale:'nb',hasSavedLocale:true,key:'free-pilot'})));
-assert.ok(document.body.textContent.includes('Pilottilgang'));
+assert.ok(document.body.textContent.includes('Gratis tilgang'));
 assert.ok(!document.body.textContent.includes('14 dager gratis'));
 assert.equal(new URL(document.querySelector('a[href*="/auth/start"]').href).searchParams.get('returnTo'),'/');
 await app.act(async()=>root.render(app.createElement(app.PublicPages,{mode:'landing',signedIn:false,paymentsEnabled:false,signInUrl:'/login',locale:'nb',hasSavedLocale:true,key:'pilot-landing'})));

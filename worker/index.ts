@@ -5,6 +5,11 @@ import { usesSitesIdentity } from "../lib/hosting";
 
 const worker = {
   fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
+    const incoming = new URL(request.url);
+    if (!usesSitesIdentity && env.APP_URL === "https://hirlo.work" &&
+        ["www.hirlo.work", "hirlo-production.kushtrim-peci.workers.dev"].includes(incoming.hostname)) {
+      return Response.redirect("https://hirlo.work" + incoming.pathname + incoming.search, 307);
+    }
     let binding = ctx.props?.CONNECTORS;
     // Local preview emulates the same request-scoped capability. This branch and
     // the auxiliary service binding are absent from production builds.

@@ -1,0 +1,43 @@
+{
+  "name": "hirlo-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Hirlo desktop app",
+  "author": "Miku AS",
+  "homepage": "https://hirlo.work",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "mac": "electron-builder --mac dmg --universal --publish never",
+    "windows": "electron-builder --win nsis --x64 --publish never",
+    "mac:preview": "npm run mac -- --config.forceCodeSigning=false --config.mac.identity=null --config.mac.hardenedRuntime=false --config.mac.notarize=false",
+    "windows:preview": "npm run windows -- --config.forceCodeSigning=false"
+  },
+  "devDependencies": {
+    "electron": "45.6.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "work.hirlo.desktop",
+    "productName": "Hirlo",
+    "forceCodeSigning": true,
+    "files": ["main.cjs", "navigation.cjs", "offline.html", "icon.png"],
+    "directories": {"output": "dist"},
+    "mac": {
+      "category": "public.app-category.productivity",
+      "icon": "icon.png",
+      "artifactName": "Hirlo-mac.dmg",
+      "hardenedRuntime": true,
+      "notarize": true
+    },
+    "win": {
+      "icon": "icon.png",
+      "artifactName": "Hirlo-Setup.exe"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true
+    }
+  }
+}

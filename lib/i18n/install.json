@@ -13,7 +13,15 @@
     "Velg enhet. Følg trinnene.": "Choose your device. Follow the steps.",
     "Vi har valgt veiledningen for denne enheten. Du kan også se hvordan du installerer på andre enheter.": "We have selected the guide for this device. You can also view the steps for your other devices.",
     "Menynavn kan variere med nettleseren. Du kan bli bedt om å logge inn igjen i appen. Bruk den samme Hirlo-kontoen.": "Menu names vary by browser. You may need to sign in again in the app. Use the same Hirlo account.",
-    "Installer Hirlo på PC og mobil": "Install Hirlo on your computer and phone"
+    "Installer Hirlo på PC og mobil": "Install Hirlo on your computer and phone",
+    "Last ned Hirlo": "Download Hirlo",
+    "Hirlo-apper": "Hirlo apps",
+    "Se tilgjengelighet for Mac, Windows og iPhone.": "See availability for Mac, Windows and iPhone.",
+    "Last ned for Mac": "Download for Mac",
+    "Last ned for Windows": "Download for Windows",
+    "Åpne i App Store": "Open in the App Store",
+    "Klargjøres for App Store": "Preparing for the App Store",
+    "Installasjonsfilen klargjøres": "Installer in preparation"
   },
   "de": {
     "HIRLO-APPEN": "DIE HIRLO-APP",
@@ -29,7 +37,15 @@
     "Velg enhet. Følg trinnene.": "Gerät wählen. Schritte befolgen.",
     "Vi har valgt veiledningen for denne enheten. Du kan også se hvordan du installerer på andre enheter.": "Die Anleitung für dieses Gerät ist ausgewählt. Du kannst auch die Schritte für andere Geräte ansehen.",
     "Menynavn kan variere med nettleseren. Du kan bli bedt om å logge inn igjen i appen. Bruk den samme Hirlo-kontoen.": "Menünamen unterscheiden sich je nach Browser. Möglicherweise musst du dich in der App erneut anmelden. Nutze dasselbe Hirlo-Konto.",
-    "Installer Hirlo på PC og mobil": "Hirlo auf Computer und Smartphone installieren"
+    "Installer Hirlo på PC og mobil": "Hirlo auf Computer und Smartphone installieren",
+    "Last ned Hirlo": "Hirlo herunterladen",
+    "Hirlo-apper": "Hirlo-Apps",
+    "Se tilgjengelighet for Mac, Windows og iPhone.": "Verfügbarkeit für Mac, Windows und iPhone prüfen.",
+    "Last ned for Mac": "Für Mac herunterladen",
+    "Last ned for Windows": "Für Windows herunterladen",
+    "Åpne i App Store": "Im App Store öffnen",
+    "Klargjøres for App Store": "Für den App Store in Vorbereitung",
+    "Installasjonsfilen klargjøres": "Installationsdatei in Vorbereitung"
   },
   "fr": {
     "HIRLO-APPEN": "L’APPLICATION HIRLO",
@@ -45,7 +61,15 @@
     "Velg enhet. Følg trinnene.": "Choisissez votre appareil. Suivez les étapes.",
     "Vi har valgt veiledningen for denne enheten. Du kan også se hvordan du installerer på andre enheter.": "Le guide de cet appareil est sélectionné. Vous pouvez aussi consulter les étapes pour vos autres appareils.",
     "Menynavn kan variere med nettleseren. Du kan bli bedt om å logge inn igjen i appen. Bruk den samme Hirlo-kontoen.": "Les menus varient selon le navigateur. Une nouvelle connexion peut être nécessaire dans l’application. Utilisez le même compte Hirlo.",
-    "Installer Hirlo på PC og mobil": "Installer Hirlo sur ordinateur et téléphone"
+    "Installer Hirlo på PC og mobil": "Installer Hirlo sur ordinateur et téléphone",
+    "Last ned Hirlo": "Télécharger Hirlo",
+    "Hirlo-apper": "Applications Hirlo",
+    "Se tilgjengelighet for Mac, Windows og iPhone.": "Voir la disponibilité sur Mac, Windows et iPhone.",
+    "Last ned for Mac": "Télécharger pour Mac",
+    "Last ned for Windows": "Télécharger pour Windows",
+    "Åpne i App Store": "Ouvrir dans l’App Store",
+    "Klargjøres for App Store": "En préparation pour l’App Store",
+    "Installasjonsfilen klargjøres": "Programme d’installation en préparation"
   },
   "es": {
     "HIRLO-APPEN": "LA APP DE HIRLO",
@@ -61,7 +85,15 @@
     "Velg enhet. Følg trinnene.": "Elige tu dispositivo. Sigue los pasos.",
     "Vi har valgt veiledningen for denne enheten. Du kan også se hvordan du installerer på andre enheter.": "Hemos seleccionado la guía para este dispositivo. También puedes consultar los pasos para tus otros dispositivos.",
     "Menynavn kan variere med nettleseren. Du kan bli bedt om å logge inn igjen i appen. Bruk den samme Hirlo-kontoen.": "Los menús varían según el navegador. Puede que debas iniciar sesión otra vez en la app. Usa la misma cuenta de Hirlo.",
-    "Installer Hirlo på PC og mobil": "Instalar Hirlo en ordenador y móvil"
+    "Installer Hirlo på PC og mobil": "Instalar Hirlo en ordenador y móvil",
+    "Last ned Hirlo": "Descargar Hirlo",
+    "Hirlo-apper": "Aplicaciones de Hirlo",
+    "Se tilgjengelighet for Mac, Windows og iPhone.": "Consulta la disponibilidad para Mac, Windows y iPhone.",
+    "Last ned for Mac": "Descargar para Mac",
+    "Last ned for Windows": "Descargar para Windows",
+    "Åpne i App Store": "Abrir en el App Store",
+    "Klargjøres for App Store": "En preparación para el App Store",
+    "Installasjonsfilen klargjøres": "Instalador en preparación"
   },
   "sq": {
     "HIRLO-APPEN": "APLIKACIONI HIRLO",
@@ -77,6 +109,14 @@
     "Velg enhet. Følg trinnene.": "Zgjidh pajisjen. Ndiq hapat.",
     "Vi har valgt veiledningen for denne enheten. Du kan også se hvordan du installerer på andre enheter.": "Kemi zgjedhur udhëzuesin për këtë pajisje. Mund të shohësh edhe hapat për pajisjet e tjera.",
     "Menynavn kan variere med nettleseren. Du kan bli bedt om å logge inn igjen i appen. Bruk den samme Hirlo-kontoen.": "Emrat e menyve ndryshojnë sipas shfletuesit. Mund të të kërkohet të hysh sërish në aplikacion. Përdor të njëjtën llogari Hirlo.",
-    "Installer Hirlo på PC og mobil": "Instalo Hirlo në kompjuter dhe telefon"
+    "Installer Hirlo på PC og mobil": "Instalo Hirlo në kompjuter dhe telefon",
+    "Last ned Hirlo": "Shkarko Hirlo",
+    "Hirlo-apper": "Aplikacionet Hirlo",
+    "Se tilgjengelighet for Mac, Windows og iPhone.": "Shiko disponueshmërinë për Mac, Windows dhe iPhone.",
+    "Last ned for Mac": "Shkarko për Mac",
+    "Last ned for Windows": "Shkarko për Windows",
+    "Åpne i App Store": "Hape në App Store",
+    "Klargjøres for App Store": "Në përgatitje për App Store",
+    "Installasjonsfilen klargjøres": "Skedari i instalimit po përgatitet"
   }
 }

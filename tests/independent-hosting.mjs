@@ -22,6 +22,9 @@ const worker = new Miniflare({
       HIRLO_SCHEDULED_SEARCH_ENABLED: "true",
       APPLICATION_SCHEDULE_ENABLED: "true",
       APPLICATION_SENDING_ENABLED: "true",
+      HIRLO_MAC_RELEASE: "1.0.0",
+      HIRLO_WINDOWS_RELEASE: "1.0.0",
+      HIRLO_APP_STORE_URL: "https://apps.apple.com/no/app/hirlo/id1234567890",
     } : {}),
   },
   d1Databases: ["DB"],
@@ -62,6 +65,20 @@ try {
     assert.equal(config.workers_dev, publishedPilot);
     assert.equal(config.routes, undefined);
     assert.deepEqual(config.triggers.crons, ["*/15 * * * *", "7 3 * * *"]);
+    const releaseBucket = await worker.getR2Bucket("BUCKET");
+    await releaseBucket.put("releases/1.0.0/Hirlo-mac.dmg", "fixture mac installer");
+    await releaseBucket.put("private/example", "private fixture");
+    const downloads = await worker.dispatchFetch(origin + "/download", { headers: { Cookie: "jobelai_language=en" } });
+    const downloadPage = await downloads.text();
+    assert.equal(downloads.status, 200);
+    assert.match(downloadPage, /href="\/download\/mac"/);
+    assert.doesNotMatch(downloadPage, /href="\/download\/windows"/);
+    const installer = await worker.dispatchFetch(origin + "/download/mac");
+    assert.equal(installer.status, 200);
+    assert.equal(installer.headers.get("content-disposition"), 'attachment; filename="Hirlo-mac.dmg"');
+    assert.equal(await installer.text(), "fixture mac installer");
+    assert.equal((await worker.dispatchFetch(origin + "/download/windows")).status, 404);
+    assert.equal((await worker.dispatchFetch(origin + "/download/private")).status, 404);
     if (config.vars.APP_URL === "https://hirlo.work") {
       for (const alias of ["www.hirlo.work", "hirlo-production.kushtrim-peci.workers.dev"]) {
         const redirect = await worker.dispatchFetch("https://" + alias + "/register?lang=nb", { redirect: "manual" });

@@ -51,3 +51,8 @@ yarn-error.log*
 
 # Separate scheduler local tool state
 /scheduler/.wrangler/
+
+/clients/desktop/node_modules/
+/clients/desktop/dist/
+/clients/ios/build/
+xcuserdata/

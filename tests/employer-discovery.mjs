@@ -30,3 +30,11 @@ const resultA=await app.syncEurope('owner-a',finance,false);assert.ok(resultA.di
 assert.equal(sql.prepare('SELECT COUNT(*) n FROM applications').get().n,0);assert.equal(sql.prepare('SELECT COUNT(*) n FROM submissions').get().n,0);console.log('PASS: profile/target-country sector plans; real keyset contract; official-link traversal and JSON-LD; shared daily cache; robots, private DNS, redirect and quota protections; retained outage data; no CV, credential or application actions.');
 
 assert.equal((await app.discoveryRoute.GET()).status,401);assert.equal((await app.discoveryRoute.POST(new Request('https://app.test/api/employer-discovery',{method:'POST',headers:{Origin:'https://app.test'}}))).status,401);sql.prepare('INSERT INTO profiles (owner_id,data,updated_at) VALUES (?,?,?)').run('owner-a',JSON.stringify(finance),new Date().toISOString());globalThis.__discoveryUser={userId:'owner-a',email:'a@example.test'};const beforeRouteCalls=calls.length;assert.equal((await app.discoveryRoute.GET()).status,200);assert.equal(calls.length,beforeRouteCalls,'status GET is read-only and never crawls');assert.equal((await app.discoveryRoute.POST(new Request('https://app.test/api/employer-discovery',{method:'POST',headers:{Origin:'https://evil.test'}}))).status,403);globalThis.__discoveryEnv.EMPLOYER_DISCOVERY_ENABLED='false';assert.equal((await app.discoveryRoute.POST(new Request('https://app.test/api/employer-discovery',{method:'POST',headers:{Origin:'https://app.test'}}))).status,503);assert.equal(calls.length,beforeRouteCalls,'blocked requests never read external pages');console.log('PASS: discovery API authentication, same-origin writes, disabled feature gate and read-only status.');
+
+globalThis.__discoveryEnv.EMPLOYER_DISCOVERY_ENABLED='true';
+sql.prepare('DELETE FROM jobs WHERE owner_id=?').run('owner-a');
+const response=await app.discoveryRoute.POST(new Request('https://app.test/api/employer-discovery',{method:'POST',headers:{Origin:'https://app.test'}}));
+assert.equal(response.status,200);
+assert.ok((await response.json()).summary.employers>=1);
+const matches=sql.prepare('SELECT data FROM jobs WHERE owner_id=?').all('owner-a');
+assert.ok(matches.some(({data})=>JSON.parse(data).sourceId==='career:https://firm.example.com/jobs/controller'),'the career search action saves jobs for the current profile');

@@ -15,7 +15,10 @@ export type DiscoverySummary={employers:number;checkedToday:number;pending:numbe
 async function state<T>(id:string){const r=await database().prepare('SELECT data FROM sync_state WHERE id=?').bind(id).first<{data:string}>();return r?JSON.parse(r.data) as T:null;}
 async function save(id:string,data:unknown){await database().prepare('INSERT INTO sync_state (id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').bind(id,JSON.stringify(data)).run();}
 function placeholders(items:unknown[]){return items.map(()=>'?').join(',');}
-async function registerSeeds(){const done=await state<{version:number}>('discovery-seeds');if(done?.version===1)return;for(const raw of seeds){const lead=raw as DirectoryEmployer;if(!careerUrl(lead.website))continue;await database().prepare('INSERT OR IGNORE INTO employer_directory (id,country,sector,website,data,updated_at) VALUES (?,?,?,?,?,?)').bind(lead.id,lead.country,lead.sector,lead.website,JSON.stringify(lead),lead.discoveredAt).run();}await save('discovery-seeds',{version:1});}
+async function registerSeeds(){const done=await state<{version:number}>('discovery-seeds');if(done?.version===1)return;const db=database();
+ const statements=(seeds as DirectoryEmployer[]).filter(lead=>careerUrl(lead.website)).map(lead=>
+  db.prepare('INSERT OR IGNORE INTO employer_directory (id,country,sector,website,data,updated_at) VALUES (?,?,?,?,?,?)').bind(lead.id,lead.country,lead.sector,lead.website,JSON.stringify(lead),lead.discoveredAt));
+ if(statements.length)await db.batch(statements);await save('discovery-seeds',{version:1});}
 export async function crawlEmployer(lead:DirectoryEmployer,pageBudget=3){
  const db=database(),now=Date.now(),token=crypto.randomUUID(),row=await db.prepare('SELECT data,next_at FROM employer_crawls WHERE website=?').bind(lead.website).first<{data:string;next_at:string}>();const old=row&&Array.isArray(JSON.parse(row.data).queue)?JSON.parse(row.data) as CareerSnapshot:null;
  if(row&&Date.parse(row.next_at)>now)return {snapshot:old!,read:0};

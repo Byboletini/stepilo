@@ -2,7 +2,7 @@ import {unzipSync} from 'fflate';
 import {CV_TEXT_LIMIT,parseCvText,type LocalCvResult} from './cv-text';
 
 type PdfJs=typeof import('pdfjs-dist');
-const pdfModule='/cv-reader/pdf.min.mjs';
+const pdfModule='/cv-reader/pdf.min.mjs?font-compat=1';
 const wordNamespaces=new Set(['http://schemas.openxmlformats.org/wordprocessingml/2006/main','http://purl.oclc.org/ooxml/wordprocessingml/main']);
 const abortIfNeeded=(signal?:AbortSignal)=>{if(signal?.aborted)throw new DOMException('Import cancelled','AbortError');};
 
@@ -36,8 +36,11 @@ export async function pdfText(bytes:Uint8Array,signal?:AbortSignal):Promise<{tex
  let pdfjs:PdfJs;
  try{pdfjs=await import(/* @vite-ignore */ new URL(pdfModule,window.location.href).href);}
  catch{throw Error('PDF-leseren kunne ikke lastes inn. Oppdater siden og prøv igjen.');}
- abortIfNeeded(signal);pdfjs.GlobalWorkerOptions.workerSrc='/cv-reader/pdf.worker.min.mjs';
- const task=pdfjs.getDocument({data:bytes,useWorkerFetch:false,cMapUrl:'/cv-reader/cmaps/',cMapPacked:true,standardFontDataUrl:'/cv-reader/standard_fonts/',wasmUrl:'/cv-reader/wasm/',disableFontFace:true});
+ abortIfNeeded(signal);pdfjs.GlobalWorkerOptions.workerSrc='/cv-reader/pdf.worker.min.mjs?font-compat=1';
+ const task=pdfjs.getDocument({
+  data:bytes,useWorkerFetch:false,useSystemFonts:false,disableFontFace:true,
+  cMapUrl:'/cv-reader/cmaps/',cMapPacked:true,standardFontDataUrl:'/cv-reader/standard_fonts/',wasmUrl:'/cv-reader/wasm/',
+ });
  const cancel=()=>{void task.destroy();};signal?.addEventListener('abort',cancel,{once:true});
  let timedOut=false;const timer=setTimeout(()=>{timedOut=true;cancel();},30_000);
  try{
@@ -57,7 +60,7 @@ export async function pdfText(bytes:Uint8Array,signal?:AbortSignal):Promise<{tex
  }catch(e){
   abortIfNeeded(signal);if(timedOut)throw Error('Det tok for lang tid å lese filen. Prøv en mindre PDF eller en Word-fil (.docx).');
   if((e as Error).name==='PasswordException')throw Error('PDF-en er passordbeskyttet. Lagre en kopi uten passord og prøv igjen.');
-  if(['InvalidPDFException','MissingPDFException','UnknownErrorException'].includes((e as Error).name))throw Error('PDF-en kunne ikke åpnes. Lagre den som en ny PDF og prøv igjen.');throw e;
+  if(['InvalidPDFException','MissingPDFException','UnknownErrorException','TypeError'].includes((e as Error).name))throw Error('PDF-en kunne ikke åpnes. Lagre den som en ny PDF og prøv igjen.');throw e;
  }finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel);await task.destroy();}
 }
 

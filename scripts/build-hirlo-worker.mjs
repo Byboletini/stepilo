@@ -9,6 +9,7 @@ const { values } = parseArgs({
   options: { local: { type: "boolean" }, production: { type: "boolean" } },
 });
 const target = values.production ? "production" : "staging";
+const hostedProduction = values.production && !values.local;
 const workerName = "hirlo-" + target;
 const databaseVariable = "HIRLO_" + target.toUpperCase() + "_DATABASE_ID";
 const databaseId = values.local ? localDatabaseId : process.env[databaseVariable];
@@ -64,12 +65,13 @@ const config = {
   vars: {
     ...(values.production ? { APP_URL: productionOrigin } : {
       WORKOS_AUTH_ENABLED: "false",
-      HIRLO_SCHEDULED_SEARCH_ENABLED: "false",
       BILLING_ENABLED: "false",
       BILLING_PUBLIC_WEBHOOK: "false",
     }),
-    APPLICATION_SENDING_ENABLED: "false",
-    APPLICATION_SCHEDULE_ENABLED: "false",
+    HIRLO_SCHEDULED_SEARCH_ENABLED: String(hostedProduction),
+    EMPLOYER_DISCOVERY_ENABLED: String(hostedProduction),
+    APPLICATION_SENDING_ENABLED: String(hostedProduction),
+    APPLICATION_SCHEDULE_ENABLED: String(hostedProduction),
     APPLICATION_MACHINE_SCHEDULER_ENABLED: "false",
     APPROVED_APPLICATION_RUNS_ENABLED: "false",
   },

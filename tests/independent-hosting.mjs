@@ -16,7 +16,14 @@ const worker = new Miniflare({
   })),
   compatibilityDate: config.compatibility_date,
   compatibilityFlags: config.compatibility_flags,
-  bindings: config.vars,
+  bindings: {
+    ...config.vars,
+    ...(config.name === "hirlo-production" ? {
+      HIRLO_SCHEDULED_SEARCH_ENABLED: "true",
+      APPLICATION_SCHEDULE_ENABLED: "true",
+      APPLICATION_SENDING_ENABLED: "true",
+    } : {}),
+  },
   d1Databases: ["DB"],
   r2Buckets: config.r2_buckets?.map(({ binding }) => binding),
 });
@@ -64,12 +71,24 @@ try {
       }
     }
     const db = await worker.getD1Database("DB");
-    await db.prepare("CREATE TABLE sync_state (id TEXT PRIMARY KEY, data TEXT NOT NULL)").run();
+    const migrations = new URL("../drizzle/", import.meta.url);
+    for (const file of (await readdir(migrations)).filter((name) => name.endsWith(".sql")).sort()) {
+      const sql = await readFile(new URL(file, migrations), "utf8");
+      for (const statement of sql.split("--> statement-breakpoint")) {
+        if (statement.trim()) await db.prepare(statement.trim()).run();
+      }
+    }
     const scheduledTime = Date.parse("2026-12-02T12:15:00.000Z");
     const scheduled = await (await worker.getWorker()).scheduled({ cron: "*/15 * * * *", scheduledTime });
     assert.equal(scheduled.outcome, "ok");
     const heartbeat = await db.prepare("SELECT data FROM sync_state WHERE id = ?").bind("agent:scheduler:health").first();
     assert.deepEqual(JSON.parse(heartbeat.data), { checkedAt: new Date(scheduledTime).toISOString(), mode: "health", source: "cloudflare" });
+    const search = await db.prepare("SELECT data FROM sync_state WHERE id = ?").bind("europe:service-status").first();
+    assert.equal(JSON.parse(search.data).updated, 0);
+    const applications = await (await worker.getWorker()).scheduled({ cron: "*/15 * * * *", scheduledTime: scheduledTime + 900000 });
+    assert.equal(applications.outcome, "ok");
+    const agent = await db.prepare("SELECT data FROM sync_state WHERE id = ?").bind("agent:service").first();
+    assert.equal(JSON.parse(agent.data).processed, 0);
     const bucket = await worker.getR2Bucket("BUCKET");
     await bucket.put("fixture/document.txt", "Synthetic Hirlo document");
     assert.equal(await (await bucket.get("fixture/document.txt")).text(), "Synthetic Hirlo document");

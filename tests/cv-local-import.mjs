@@ -3,6 +3,31 @@ import {JSDOM} from 'jsdom';
 import {zipSync,strToU8} from 'fflate';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
+import {pathToFileURL} from 'node:url';
+import {PDFDocument} from 'pdf-lib';
+import fontkit from '@pdf-lib/fontkit';
+import {prepareCvReader} from '../scripts/prepare-cv-reader.mjs';
+
+await prepareCvReader();
+const pdfReader=await import('../public/cv-reader/pdf.min.mjs');
+pdfReader.GlobalWorkerOptions.workerSrc=pathToFileURL('public/cv-reader/pdf.worker.min.mjs').href;
+const fixture=await PDFDocument.create();
+fixture.registerFontkit(fontkit);
+const font=await fixture.embedFont(readFileSync('node_modules/pdfjs-dist/standard_fonts/LiberationSans-Regular.ttf'),{subset:true});
+const pdfName='Alex Example – økonomi';
+fixture.addPage().drawText(pdfName,{font});
+const originalTransfer=Object.getOwnPropertyDescriptor(ArrayBuffer.prototype,'transferToFixedLength');
+Reflect.deleteProperty(ArrayBuffer.prototype,'transferToFixedLength');
+const loadPdf=pdfReader.getDocument({data:await fixture.save(),useSystemFonts:false,disableFontFace:true,stopAtErrors:true});
+try{
+ const page=await (await loadPdf.promise).getPage(1);
+ assert.equal((await page.getTextContent()).items.map(item=>item.str).join(''),pdfName);
+ const operators=await page.getOperatorList();
+ assert.ok(operators.fnArray.includes(pdfReader.OPS.showText),'embedded fonts work without ArrayBuffer.transferToFixedLength');
+}finally{
+ await loadPdf.destroy();
+ if(originalTransfer)Object.defineProperty(ArrayBuffer.prototype,'transferToFixedLength',originalTransfer);
+}
 const dom=new JSDOM('<html><body><div id="root"></div></body></html>',{url:'https://stepilo.example'});
 globalThis.window=dom.window;globalThis.document=dom.window.document;globalThis.DOMParser=dom.window.DOMParser;globalThis.HTMLElement=dom.window.HTMLElement;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 const built=await build({stdin:{contents:"export {default as CvImport} from './app/components/cv-import';export {readCvLocally,docxText} from './lib/cv-local';export {parseCvText} from './lib/cv-text';export {emptyProfile} from './lib/model';export {createRoot} from 'react-dom/client';export {act,createElement} from 'react';",resolveDir:process.cwd(),loader:'tsx'},bundle:true,jsx:'automatic',platform:'node',format:'esm',write:false,logLevel:'silent'});

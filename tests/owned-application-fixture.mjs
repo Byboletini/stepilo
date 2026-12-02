@@ -80,7 +80,7 @@ export async function startOwnedApplicationFixture({outputDir,port=0}={}){
  }
 
  async function runScenario(scenario){
-  const owner=ownerFor(scenario);const row=sqlite.prepare('SELECT data FROM sync_state WHERE id=?').get('agent:mandate:'+owner);if(!row)await app.agent.activateAgent(owner,true);
+  const owner=ownerFor(scenario);const row=sqlite.prepare('SELECT data FROM sync_state WHERE id=?').get('agent:mandate:'+owner);if(!row)await app.agent.activateAgent(owner,true,true);
   if(scenario==='expired'){
    const now=new Date().toISOString();sqlite.prepare("INSERT OR REPLACE INTO billing_accounts(owner_id,status,trial_started_at,trial_ends_at,updated_at) VALUES (?,'inactive','2020-01-01T00:00:00Z','2020-01-15T00:00:00Z',?)").run(owner,now);testEnv.BILLING_ENABLED='true';
   }

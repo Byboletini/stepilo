@@ -9,7 +9,11 @@
     "Økonomi · Sverige": "Finance · Sweden",
     "Tilpasser søknaden": "Tailors your application",
     "Sender med din fullmakt": "Submits with your authorization",
-    "Aktiver fullmakten din og velg tidspunkt. I støttede søknadsprosesser sender Hirlo for deg og viser bekreftet søknadsstatus.": "Activate your authorization and choose a time. For supported application processes, Hirlo submits for you and shows the confirmed application status."
+    "Aktiver fullmakten din og velg tidspunkt. I støttede søknadsprosesser sender Hirlo for deg og viser bekreftet søknadsstatus.": "Activate your authorization and choose a time. For supported application processes, Hirlo submits for you and shows the confirmed application status.",
+    "Automatisk jobbsøk, på dine vilkår.": "Automatic job search, on your terms.",
+    "Hirlo søker daglig på jobbportaler og bedriftenes egne karrieresider. Du velger land, roller og tidspunkt.": "Hirlo searches job boards and employers’ own careers pages every day. You choose countries, roles, and timing.",
+    "Med fullmakt kan Hirlo sende automatisk via støttede Recruitee-skjemaer.": "With your authorization, Hirlo can apply automatically through supported Recruitee forms.",
+    "Du velger om Hirlo skal lagre utkast eller sende automatisk via støttede Recruitee-skjemaer. Hirlo viser når arbeidsgiveren har bekreftet mottak.": "Choose whether Hirlo saves drafts or applies automatically through supported Recruitee forms. Hirlo shows when the employer confirms receipt."
   },
   "de": {
     "Din jobbsøker. På jobb for deg.": "Dein Jobsucher. Für dich im Einsatz.",
@@ -21,7 +25,11 @@
     "Økonomi · Sverige": "Finanzen · Schweden",
     "Tilpasser søknaden": "Passt die Bewerbung an",
     "Sender med din fullmakt": "Sendet mit deiner Vollmacht",
-    "Aktiver fullmakten din og velg tidspunkt. I støttede søknadsprosesser sender Hirlo for deg og viser bekreftet søknadsstatus.": "Aktiviere deine Vollmacht und wähle eine Uhrzeit. Bei unterstützten Bewerbungsverfahren sendet Hirlo für dich und zeigt den bestätigten Bewerbungsstatus."
+    "Aktiver fullmakten din og velg tidspunkt. I støttede søknadsprosesser sender Hirlo for deg og viser bekreftet søknadsstatus.": "Aktiviere deine Vollmacht und wähle eine Uhrzeit. Bei unterstützten Bewerbungsverfahren sendet Hirlo für dich und zeigt den bestätigten Bewerbungsstatus.",
+    "Automatisk jobbsøk, på dine vilkår.": "Automatische Jobsuche nach deinen Vorgaben.",
+    "Hirlo søker daglig på jobbportaler og bedriftenes egne karrieresider. Du velger land, roller og tidspunkt.": "Hirlo durchsucht täglich Jobportale und die Karriereseiten von Arbeitgebern. Du wählst Länder, Rollen und Uhrzeit.",
+    "Med fullmakt kan Hirlo sende automatisk via støttede Recruitee-skjemaer.": "Mit deiner Freigabe kann Hirlo Bewerbungen über unterstützte Recruitee-Formulare automatisch absenden.",
+    "Du velger om Hirlo skal lagre utkast eller sende automatisk via støttede Recruitee-skjemaer. Hirlo viser når arbeidsgiveren har bekreftet mottak.": "Du entscheidest, ob Hirlo Entwürfe speichert oder Bewerbungen über unterstützte Recruitee-Formulare automatisch absendet. Hirlo zeigt dir die Eingangsbestätigung des Arbeitgebers."
   },
   "fr": {
     "Din jobbsøker. På jobb for deg.": "Votre agent emploi. À votre service.",
@@ -33,7 +41,11 @@
     "Økonomi · Sverige": "Finance · Suède",
     "Tilpasser søknaden": "Adapte la candidature",
     "Sender med din fullmakt": "Envoie avec votre autorisation",
-    "Aktiver fullmakten din og velg tidspunkt. I støttede søknadsprosesser sender Hirlo for deg og viser bekreftet søknadsstatus.": "Activez votre autorisation et choisissez un horaire. Pour les processus compatibles, Hirlo envoie votre candidature et affiche son statut confirmé."
+    "Aktiver fullmakten din og velg tidspunkt. I støttede søknadsprosesser sender Hirlo for deg og viser bekreftet søknadsstatus.": "Activez votre autorisation et choisissez un horaire. Pour les processus compatibles, Hirlo envoie votre candidature et affiche son statut confirmé.",
+    "Automatisk jobbsøk, på dine vilkår.": "Une recherche d’emploi automatique, à votre rythme.",
+    "Hirlo søker daglig på jobbportaler og bedriftenes egne karrieresider. Du velger land, roller og tidspunkt.": "Hirlo consulte chaque jour les sites d’emploi et les pages carrières des entreprises. Vous choisissez les pays, les postes et l’heure.",
+    "Med fullmakt kan Hirlo sende automatisk via støttede Recruitee-skjemaer.": "Avec votre autorisation, Hirlo peut postuler automatiquement via les formulaires Recruitee compatibles.",
+    "Du velger om Hirlo skal lagre utkast eller sende automatisk via støttede Recruitee-skjemaer. Hirlo viser når arbeidsgiveren har bekreftet mottak.": "Choisissez si Hirlo enregistre les brouillons ou postule automatiquement via les formulaires Recruitee compatibles. Hirlo vous indique quand l’employeur confirme la réception."
   },
   "es": {
     "Din jobbsøker. På jobb for deg.": "Tu agente de empleo. Trabaja para ti.",
@@ -45,7 +57,11 @@
     "Økonomi · Sverige": "Finanzas · Suecia",
     "Tilpasser søknaden": "Adapta la candidatura",
     "Sender med din fullmakt": "Envía con tu autorización",
-    "Aktiver fullmakten din og velg tidspunkt. I støttede søknadsprosesser sender Hirlo for deg og viser bekreftet søknadsstatus.": "Activa tu autorización y elige una hora. En los procesos compatibles, Hirlo envía la candidatura por ti y muestra su estado confirmado."
+    "Aktiver fullmakten din og velg tidspunkt. I støttede søknadsprosesser sender Hirlo for deg og viser bekreftet søknadsstatus.": "Activa tu autorización y elige una hora. En los procesos compatibles, Hirlo envía la candidatura por ti y muestra su estado confirmado.",
+    "Automatisk jobbsøk, på dine vilkår.": "Búsqueda de empleo automática, a tu medida.",
+    "Hirlo søker daglig på jobbportaler og bedriftenes egne karrieresider. Du velger land, roller og tidspunkt.": "Hirlo busca cada día en portales de empleo y en las páginas de empleo de las empresas. Tú eliges países, puestos y horario.",
+    "Med fullmakt kan Hirlo sende automatisk via støttede Recruitee-skjemaer.": "Con tu autorización, Hirlo puede postular automáticamente mediante formularios compatibles de Recruitee.",
+    "Du velger om Hirlo skal lagre utkast eller sende automatisk via støttede Recruitee-skjemaer. Hirlo viser når arbeidsgiveren har bekreftet mottak.": "Tú decides si Hirlo guarda borradores o envía candidaturas automáticamente mediante formularios compatibles de Recruitee. Hirlo te muestra cuándo la empresa confirma la recepción."
   },
   "sq": {
     "Din jobbsøker. På jobb for deg.": "Agjenti yt i punës. Punon për ty.",
@@ -57,6 +73,10 @@
     "Økonomi · Sverige": "Financë · Suedi",
     "Tilpasser søknaden": "Përshtat aplikimin",
     "Sender med din fullmakt": "Dërgon me autorizimin tënd",
-    "Aktiver fullmakten din og velg tidspunkt. I støttede søknadsprosesser sender Hirlo for deg og viser bekreftet søknadsstatus.": "Aktivizo autorizimin dhe zgjidh orarin. Për proceset e mbështetura, Hirlo aplikon për ty dhe tregon statusin e konfirmuar të aplikimit."
+    "Aktiver fullmakten din og velg tidspunkt. I støttede søknadsprosesser sender Hirlo for deg og viser bekreftet søknadsstatus.": "Aktivizo autorizimin dhe zgjidh orarin. Për proceset e mbështetura, Hirlo aplikon për ty dhe tregon statusin e konfirmuar të aplikimit.",
+    "Automatisk jobbsøk, på dine vilkår.": "Kërkim automatik pune, sipas zgjedhjeve të tua.",
+    "Hirlo søker daglig på jobbportaler og bedriftenes egne karrieresider. Du velger land, roller og tidspunkt.": "Hirlo kërkon çdo ditë në portalet e punës dhe në faqet e karrierës së punëdhënësve. Ti zgjedh shtetet, rolet dhe orarin.",
+    "Med fullmakt kan Hirlo sende automatisk via støttede Recruitee-skjemaer.": "Me autorizimin tënd, Hirlo mund të aplikojë automatikisht përmes formularëve të mbështetur të Recruitee.",
+    "Du velger om Hirlo skal lagre utkast eller sende automatisk via støttede Recruitee-skjemaer. Hirlo viser når arbeidsgiveren har bekreftet mottak.": "Ti zgjedh nëse Hirlo ruan draftet apo aplikon automatikisht përmes formularëve të mbështetur të Recruitee. Hirlo tregon kur punëdhënësi konfirmon marrjen."
   }
 }

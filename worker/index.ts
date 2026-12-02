@@ -41,13 +41,20 @@ const worker = {
         .bind("agent:scheduler:health", JSON.stringify({ checkedAt, mode: "health", source: "cloudflare" })).run();
     }
 
-    if (env.HIRLO_SCHEDULED_SEARCH_ENABLED !== "true") return;
-
-    if (controller.cron === "7 3 * * *") {
+    if (controller.cron === "7 3 * * *" && env.HIRLO_SCHEDULED_SEARCH_ENABLED === "true") {
       const { worldCatalogMaintenance } = await import("../lib/world-catalog");
       const result = await worldCatalogMaintenance();
       if ("error" in result) throw new Error(result.error);
-    } else if (controller.cron === "*/15 * * * *") {
+      return;
+    }
+
+    if (controller.cron !== "*/15 * * * *") return;
+    // Give search and application processing separate invocations and budgets.
+    const minute = new Date(controller.scheduledTime).getUTCMinutes();
+    if (minute % 30 === 0 && env.APPLICATION_SCHEDULE_ENABLED === "true") {
+      const { runApplicationAgents } = await import("../lib/application-agent");
+      await runApplicationAgents(new Date(controller.scheduledTime), 8000);
+    } else if (env.HIRLO_SCHEDULED_SEARCH_ENABLED === "true") {
       const { syncScheduled } = await import("../lib/search");
       await syncScheduled({ maxProfiles: 1, scanLimit: 15 });
     }

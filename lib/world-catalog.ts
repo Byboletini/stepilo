@@ -5,7 +5,7 @@ import {plainText} from './job-match';
 import seedData from './world-catalog-seed.json';
 import type {WorldCatalogJob,WorldCatalogCountry,WorldCatalogSummary} from './world-catalog-types';
 
-const DAY=86400000,MAX_AGE=7*DAY;
+const DAY=86400000,MAX_AGE=7*DAY,JOBS_PER_COUNTRY=6;
 const stateKey='world-catalog:progress';
 const registered=new Map(employerBoards.filter(b=>b.provider==='smartrecruiters').map(b=>[b.board,b]));
 const safeText=(value:unknown,max:number)=>typeof value==='string'?value.slice(0,max).trim():'';
@@ -41,7 +41,7 @@ async function writeCountries(countries:WorldCatalogCountry[]){
 }
 export async function bootstrapWorldCatalog(){const countries=seedCountries();if(countries.length)await writeCountries(countries);return (await worldCatalog()).summary;}
 async function sourceJson(board:EmployerBoard,postingId?:string,code?:string){
- const url=new URL('https://api.smartrecruiters.com/v1/companies/'+board.board+'/postings'+(postingId?'/'+postingId:''));if(!postingId){url.searchParams.set('country',code!.toLowerCase());url.searchParams.set('limit','8');url.searchParams.set('visibility','PUBLIC');}
+ const url=new URL('https://api.smartrecruiters.com/v1/companies/'+board.board+'/postings'+(postingId?'/'+postingId:''));if(!postingId){url.searchParams.set('country',code!.toLowerCase());url.searchParams.set('limit','20');url.searchParams.set('destination','PUBLIC');}
  const saved=await database().prepare('SELECT data FROM sync_state WHERE id=?').bind('source-cooldown:'+url.hostname).first<{data:string}>();if(saved&&JSON.parse(saved.data).until>Date.now())throw new HttpError(503,'Arbeidsgiverkilden har en midlertidig forespørselspause.');
  let response:Response;try{response=await fetch(url,{headers:{Accept:'application/json','User-Agent':'Hirlo/1.0 (+https://gethired-jobbagent.kushtrim-peci.chatgpt.site)'},redirect:'manual',signal:AbortSignal.timeout(10000)});}catch{throw new HttpError(502,'Arbeidsgiverkilden svarte ikke i tide.');}
  if(response.status===404||response.status===410)return null;
@@ -50,26 +50,44 @@ async function sourceJson(board:EmployerBoard,postingId?:string,code?:string){
  const text=await response.text();if(text.length>2_000_000)throw new HttpError(502,'Arbeidsgiverkilden returnerte for mye data.');try{return rec(JSON.parse(text));}catch{throw new HttpError(502,'Arbeidsgiverkilden svarte i et ukjent format.');}
 }
 export function worldJobFromPosting(board:EmployerBoard,raw:Record<string,unknown>,code:string,previous?:WorldCatalogJob):WorldCatalogJob|null{
- const location=rec(raw.location),id=String(raw.id||'');if(raw.visibility!=='PUBLIC'||location.remote===true||countryCode(String(location.country||''))!==code)return null;
+ const location=rec(raw.location),id=String(raw.id||''),expires=Date.parse(String(raw.unpublishOn||''));if(raw.visibility!=='PUBLIC'||location.remote===true||countryCode(String(location.country||''))!==code||Number.isFinite(expires)&&expires<=Date.now())return null;
  for(const value of Array.isArray(raw.customField)?raw.customField:[]){const field=rec(value);if(/^(working country|country of work|arbeidsland)$/i.test(String(field.fieldLabel||''))){const actual=countryCode(String(field.valueLabel||''));if(actual&&actual!==code)return null;}}
  const sections=rec(rec(raw.jobAd).sections);const excerpt=plainText(Object.values(sections).map(v=>String(rec(v).text||'')).join('\n')).replace(/\b[\w.+-]+@[\w.-]+\.[a-z]{2,}\b/gi,'').slice(0,700);
- return validatedWorldJob({provider:'smartrecruiters',postingId:id,board:board.board,title:raw.name,company:rec(raw.company).name||board.name,country:code,city:location.city,url:raw.postingUrl||(previous?.postingId===id?previous.url:undefined),publishedAt:raw.releasedDate,checkedAt:new Date().toISOString(),excerpt:excerpt||previous?.excerpt||'',employmentType:rec(raw.typeOfEmployment).label||previous?.employmentType||''},code);
+ return validatedWorldJob({provider:'smartrecruiters',postingId:id,board:board.board,title:raw.name,company:rec(raw.company).name||board.name,country:code,city:location.city,url:raw.postingUrl||(previous?.postingId===id?previous.url:undefined)||'https://jobs.smartrecruiters.com/'+board.board+'/'+id,publishedAt:raw.releasedDate,checkedAt:new Date().toISOString(),excerpt:excerpt||previous?.excerpt||'',employmentType:rec(raw.typeOfEmployment).label||previous?.employmentType||''},code);
 }
 export async function refreshWorldCountry(country:WorldCatalogCountry):Promise<WorldCatalogCountry>{
- const witness=(seedData.countries as {code:string;jobs:{board:string}[]}[]).find(c=>c.code===country.code);const boards=[...new Set([...country.jobs,...(witness?.jobs||[])].map(j=>j.board))].map(id=>registered.get(id)).filter((b):b is EmployerBoard=>!!b).slice(0,2);let successful=false;const jobs:WorldCatalogJob[]=[];
- for(const board of boards){const result=await sourceJson(board,undefined,country.code);if(!result||!Array.isArray(result.content))throw new HttpError(502,'Arbeidsgiverkilden svarte i et ukjent format.');successful=true;if(result.content.some(value=>{const row=rec(value);return !/^\d{1,100}$/.test(String(row.id||''))||typeof row.name!=='string'||!countryCode(String(rec(row.location).country||''));}))throw new HttpError(502,'Arbeidsgiverkilden svarte i et ukjent format.');
-  for(const entry of result.content){const raw=rec(entry),existing=country.jobs.find(j=>j.board===board.board&&j.postingId===String(raw.id));let job=existing?worldJobFromPosting(board,raw,country.code,existing):null;
-   if(!job&&jobs.length<3&&/^\d{1,100}$/.test(String(raw.id))&&rec(raw.location).remote!==true&&countryCode(String(rec(raw.location).country||''))===country.code){const detail=await sourceJson(board,String(raw.id));job=detail?worldJobFromPosting(board,detail,country.code):null;}
-   if(job)jobs.push(job);if(jobs.length>=3)break;
-  }
-  if(jobs.length)break;if(result.content.some(value=>rec(rec(value).location).remote!==true&&countryCode(String(rec(rec(value).location).country||''))===country.code))throw new HttpError(502,'Arbeidsgiverkilden kunne ikke bekrefte annonsene i listen.');
+ const witness=(seedData.countries as {code:string;jobs:{board:string}[]}[]).find(c=>c.code===country.code);
+ const boards=[...new Set([...country.jobs,...(witness?.jobs||[])].map(j=>j.board).concat(
+  [...registered.values()].filter(board=>board.countries.includes(country.code)).map(board=>board.board)
+ ))].map(id=>registered.get(id)).filter((board):board is EmployerBoard=>!!board).slice(0,3);
+ const jobs:WorldCatalogJob[]=[];
+ let successful=0,failure:unknown;
+ for(const board of boards){
+  try{
+   const result=await sourceJson(board,undefined,country.code);
+   if(!result||!Array.isArray(result.content)||result.content.some(value=>{
+    const row=rec(value);
+    return !/^\d{1,100}$/.test(String(row.id))||typeof row.visibility!=='string'||!countryCode(String(rec(row.location).country||''));
+   }))throw new HttpError(502,'Arbeidsgiverkilden svarte i et ukjent format.');
+   successful++;
+   for(const value of result.content){
+    const raw=rec(value);
+    const previous=country.jobs.find(j=>j.board===board.board&&j.postingId===String(raw.id));
+    const job=worldJobFromPosting(board,raw,country.code,previous);
+    if(job&&!jobs.some(existing=>existing.id===job.id))jobs.push(job);
+    if(jobs.length>=JOBS_PER_COUNTRY)break;
+   }
+   if(jobs.length>=JOBS_PER_COUNTRY)break;
+  }catch(error){failure??=error;}
  }
- if(!successful)throw new HttpError(502,'Ingen verifisert arbeidsgiverkilde svarte.');return {code:country.code,checkedAt:new Date().toISOString(),jobs};
+ if(!successful||!jobs.length&&failure)throw failure||new HttpError(502,'Ingen verifisert arbeidsgiverkilde svarte.');
+ return {code:country.code,checkedAt:new Date().toISOString(),jobs};
 }
-export async function refreshWorldCatalog(budgetMs=25000){
+
+export async function refreshWorldCatalog(budgetMs=25000,maxCountries=Infinity){
  const db=database(),token=crypto.randomUUID(),lock='world-catalog:lock';const acquired=await db.prepare('INSERT INTO sync_state (id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data WHERE CAST(json_extract(sync_state.data,\'$.until\') AS INTEGER)<? RETURNING id').bind(lock,JSON.stringify({token,until:Date.now()+120000}),Date.now()).first();if(!acquired)throw new HttpError(409,'Verdensutvalget oppdateres allerede.');
- try{await bootstrapWorldCatalog();const saved=await storedCountries();const countries=(seedData.countries as {code:string}[]).map(c=>saved.get(c.code)?.value||{code:c.code,checkedAt:'1970-01-01T00:00:00.000Z',jobs:[]});const state=await db.prepare('SELECT data FROM sync_state WHERE id=?').bind(stateKey).first<{data:string}>();let offset=state?Number(JSON.parse(state.data).offset)||0:0;if(offset>=countries.length)offset=0;const start=Date.now();let checked=0,failed=0;
-  while(checked+failed<countries.length&&Date.now()-start<budgetMs){const index=offset%countries.length,group=countries.slice(index,Math.min(index+2,countries.length));if(!group.length)break;
+ try{const saved=await storedCountries();const countries=(seedData.countries as {code:string}[]).map(c=>saved.get(c.code)?.value||{code:c.code,checkedAt:'1970-01-01T00:00:00.000Z',jobs:[]});const state=await db.prepare('SELECT data FROM sync_state WHERE id=?').bind(stateKey).first<{data:string}>();let offset=state?Number(JSON.parse(state.data).offset)||0:0;if(offset>=countries.length)offset=0;const start=Date.now();let checked=0,failed=0;
+  while(checked+failed<Math.min(countries.length,maxCountries)&&Date.now()-start<budgetMs){const index=offset%countries.length,group=countries.slice(index,Math.min(index+2,countries.length,index+maxCountries-checked-failed));if(!group.length)break;
    const results=await Promise.allSettled(group.map(refreshWorldCountry));for(let i=0;i<results.length;i++){const r=results[i];if(r.status==='fulfilled'){await writeCountries([r.value]);checked++;}else{failed++;await db.prepare('UPDATE world_catalog SET last_error=? WHERE country=?').bind('Kilden kunne ikke kontrolleres nå. Sist kontrollerte annonser er beholdt.',group[i].code).run();}}
    offset+=group.length;await db.prepare('INSERT INTO sync_state (id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').bind(stateKey,JSON.stringify({offset:offset%countries.length,lastChecked:new Date().toISOString(),checked,failed})).run();if(offset>=countries.length)break;
   }
@@ -84,4 +102,4 @@ export async function openWorldJob(code:string,id:string){
  return fresh.url;
 }
 
-export async function worldCatalogMaintenance(){try{return await refreshWorldCatalog();}catch{return {error:'Verdensutvalget kunne ikke oppdateres nå. Lagrede annonser er beholdt.'};}}
+export async function worldCatalogMaintenance(){try{return await refreshWorldCatalog(25000,4);}catch{return {error:'Verdensutvalget kunne ikke oppdateres nå. Lagrede annonser er beholdt.'};}}

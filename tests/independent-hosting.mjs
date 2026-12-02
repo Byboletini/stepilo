@@ -64,7 +64,7 @@ try {
       config.d1_databases[0].database_id !== "00000000-0000-4000-8000-000000000000";
     assert.equal(config.workers_dev, publishedPilot);
     assert.equal(config.routes, undefined);
-    assert.deepEqual(config.triggers.crons, ["*/15 * * * *", "7 3 * * *"]);
+    assert.deepEqual(config.triggers.crons, ["*/15 * * * *", "2-57/5 * * * *", "9 * * * *"]);
     const releaseBucket = await worker.getR2Bucket("BUCKET");
     await releaseBucket.put("releases/1.0.0/Hirlo-mac.dmg", "fixture mac installer");
     await releaseBucket.put("private/example", "private fixture");
@@ -102,6 +102,9 @@ try {
     assert.deepEqual(JSON.parse(heartbeat.data), { checkedAt: new Date(scheduledTime).toISOString(), mode: "health", source: "cloudflare" });
     const search = await db.prepare("SELECT data FROM sync_state WHERE id = ?").bind("europe:service-status").first();
     assert.equal(JSON.parse(search.data).updated, 0);
+    const searchTime = scheduledTime + 120000;
+    const dedicatedSearch = await (await worker.getWorker()).scheduled({ cron: "2-57/5 * * * *", scheduledTime: searchTime });
+    assert.equal(dedicatedSearch.outcome, "ok");
     const applications = await (await worker.getWorker()).scheduled({ cron: "*/15 * * * *", scheduledTime: scheduledTime + 900000 });
     assert.equal(applications.outcome, "ok");
     const agent = await db.prepare("SELECT data FROM sync_state WHERE id = ?").bind("agent:service").first();

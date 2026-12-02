@@ -59,7 +59,7 @@ const config = {
   }],
   ...(values.production && {
     r2_buckets: [{ binding: "BUCKET", bucket_name: "hirlo-production-documents" }],
-    triggers: { crons: ["*/15 * * * *", "7 3 * * *"] },
+    triggers: { crons: ["*/15 * * * *", "2-57/5 * * * *", "9 * * * *"] },
     keep_vars: true,
   }),
   vars: {

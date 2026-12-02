@@ -12,7 +12,7 @@ type Timing={lastAttemptAt?:string;nextBatchAt?:string;cycleStartedAt?:string;cr
 type LastSearch={lastRunAt?:string;cycleStartedAt?:string;partial?:boolean;navComplete?:boolean;euComplete?:boolean;sources?:SourceCheck[]};
 async function stored<T>(id:string):Promise<T|null>{const row=await database().prepare('SELECT data FROM sync_state WHERE id=?').bind(id).first<{data:string}>();return row?JSON.parse(row.data):null;}
 async function storedTiming(ownerId:string){return await stored<Timing>('search-timing:'+ownerId)||{};}
-async function criteriaFor(p:Profile){const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([p.preferences.roles,p.preferences.areas,p.preferences.locations,p.preferences.geography,p.preferences.workplace,p.preferences.employment,p.preferences.minMatchScore,p.skills,p.languages,p.experience,p.education,p.headline,p.summary])));return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');}
+async function criteriaFor(p:Profile){const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(['hirlo-source-v3',p.preferences.roles,p.preferences.areas,p.preferences.locations,p.preferences.geography,p.preferences.workplace,p.preferences.employment,p.preferences.minMatchScore,p.skills,p.languages,p.experience,p.education,p.headline,p.summary])));return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');}
 function pendingCycle(timing:Timing){const start=Date.parse(timing.cycleStartedAt||'');return !!timing.nextBatchAt&&Number.isFinite(start)&&start<=Date.now()&&Date.now()-start<72*3600000;}
 function canContinue(timing:Timing){return pendingCycle(timing)&&Date.parse(timing.nextBatchAt!)<=Date.now();}
 const retryDelay=(failures=0)=>Math.min(60,5*2**Math.max(0,Math.min(5,failures)-1))*60000;
@@ -29,7 +29,7 @@ async function due(ownerId:string,p:Profile){
  if(!await canAutoSearch(ownerId))return false;
  const [rawTiming,last]=await Promise.all([storedTiming(ownerId),stored<LastSearch>('search:'+ownerId)]),timing=recoveryTiming(rawTiming,last);
  const next=nextRegularSearch(p,timing,last);
- return canContinue(timing)&&timing.criteria===await criteriaFor(p)||!next||Date.parse(next)<=Date.now();
+ return timing.criteria!==await criteriaFor(p)||canContinue(timing)||!next||Date.parse(next)<=Date.now();
 }
 async function executeSearch(ownerId:string,scheduled=false){
  const lock='search-lock:'+ownerId,token=crypto.randomUUID();

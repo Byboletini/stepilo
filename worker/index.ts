@@ -41,10 +41,16 @@ const worker = {
         .bind("agent:scheduler:health", JSON.stringify({ checkedAt, mode: "health", source: "cloudflare" })).run();
     }
 
-    if (controller.cron === "7 3 * * *" && env.HIRLO_SCHEDULED_SEARCH_ENABLED === "true") {
+    if ((controller.cron === "9 * * * *" || controller.cron === "7 3 * * *") && env.HIRLO_SCHEDULED_SEARCH_ENABLED === "true") {
       const { worldCatalogMaintenance } = await import("../lib/world-catalog");
       const result = await worldCatalogMaintenance();
       if ("error" in result) throw new Error(result.error);
+      return;
+    }
+
+    if (controller.cron === "2-57/5 * * * *" && env.HIRLO_SCHEDULED_SEARCH_ENABLED === "true") {
+      const { syncScheduled } = await import("../lib/search");
+      await syncScheduled({ maxProfiles: 1, scanLimit: 15 });
       return;
     }
 

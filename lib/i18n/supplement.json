@@ -423,7 +423,21 @@
     "Siste søknadskjøring: {0}": "Last application run: {0}",
     "{0} bekreftet sendt": "{0} confirmed sent",
     "{0} trenger avklaring": "{0} need clarification",
-    "Venter på første søknadskjøring.": "Waiting for the first application run."
+    "Venter på første søknadskjøring.": "Waiting for the first application run.",
+    "Bruker Hirlos felles AI-kreditter.": "Uses Hirlo’s shared AI credits.",
+    "AI-skrivehjelpen kan bruke Hirlos felles kreditter når de er koblet til.": "AI writing can use Hirlo’s shared credits once they are connected.",
+    "Stillingssøk, vanlige søknadsutkast og støttet innsending fungerer uten AI.": "Job search, standard application drafts and supported submissions work without AI.",
+    "Valgfri egen AI-tilkobling": "Optional personal AI connection",
+    "AI-skrivehjelpen venter på en tilkobling med tilgjengelige kreditter.": "AI writing is waiting for a connection with available credits.",
+    "Venter på Hirlos felles AI-tilkobling.": "Waiting for Hirlo’s shared AI connection.",
+    "Søk i jobbportaler og hos relevante bedrifter er aktivert": "Searches of job boards and relevant employers are enabled",
+    "Hirlo sjekker jobbportaler og relevante bedrifters egne nettsider i landene du har valgt, også når appen er lukket.": "Hirlo checks job boards and relevant employers’ own websites in the countries you selected, even when the app is closed.",
+    "Lager opptil to utkast per kjøring. Med tilgjengelig AI kan Hirlo tilpasse teksten. Ellers bruker Hirlo opplysningene du har lagret.": "Creates up to two drafts per run. Hirlo can tailor the text when AI is available. Otherwise, Hirlo uses the information you saved.",
+    "Lagre for å oppdatere søket. Automatisk innsending styres under Søknadsprofil.": "Save to update your search. Manage automatic submission under Application profile.",
+    "Globalt · flere kilder": "Global · multiple sources",
+    "Portalvindu utilgjengelig": "Portal window unavailable",
+    "Hirlo kan søke på bedriftenes nettsider og sende via støttede Recruitee-skjemaer uten portalvinduet.": "Hirlo can search employer websites and submit through supported Recruitee forms without the portal window.",
+    "Direkte innsending via støttede Recruitee-skjemaer. Andre portaler åpnes hos arbeidsgiveren.": "Direct submission via supported Recruitee forms. Other portals open on the employer’s website."
   },
   "de": {
     "Økonomi": "Wirtschaft",

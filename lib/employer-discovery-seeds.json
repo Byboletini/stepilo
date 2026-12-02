@@ -97,5 +97,77 @@
     "website": "https://vulpiusklinik.de/karriere/",
     "sourceUrl": "https://vulpiusklinik.de/karriere/",
     "discoveredAt": "2026-11-25T14:27:01.638885+00:00"
+  },
+  {
+    "id": "SE:banks:verified-handelsbanken",
+    "name": "Handelsbanken",
+    "country": "SE",
+    "sector": "banks",
+    "website": "https://www.handelsbanken.se/sv/om-oss/jobba-hos-oss/lediga-jobb",
+    "sourceUrl": "https://www.handelsbanken.se/sv/om-oss/jobba-hos-oss/lediga-jobb",
+    "discoveredAt": "2026-12-02T22:54:53.653321+00:00"
+  },
+  {
+    "id": "SE:accounting:verified-pwc-sweden",
+    "name": "PwC Sverige",
+    "country": "SE",
+    "sector": "accounting",
+    "website": "https://www.pwc.se/sv/karriar/lediga-jobb.html",
+    "sourceUrl": "https://www.pwc.se/sv/karriar/lediga-jobb.html",
+    "discoveredAt": "2026-12-02T22:54:53.653321+00:00"
+  },
+  {
+    "id": "SE:accounting:verified-kpmg-sweden",
+    "name": "KPMG Sverige",
+    "country": "SE",
+    "sector": "accounting",
+    "website": "https://kpmg.com/se/sv/karriar/lediga-tjanster.html",
+    "sourceUrl": "https://kpmg.com/se/sv/karriar/lediga-tjanster.html",
+    "discoveredAt": "2026-12-02T22:54:53.653321+00:00"
+  },
+  {
+    "id": "SE:business:verified-ica-gruppen",
+    "name": "ICA Gruppen",
+    "country": "SE",
+    "sector": "business",
+    "website": "https://karriar.icagruppen.se/se/sv/search-results",
+    "sourceUrl": "https://karriar.icagruppen.se/se/sv/search-results",
+    "discoveredAt": "2026-12-02T22:54:53.653321+00:00"
+  },
+  {
+    "id": "DE:hospitals:verified-charite",
+    "name": "Charité Berlin",
+    "country": "DE",
+    "sector": "hospitals",
+    "website": "https://karriere.charite.de/gesundheitsfachberufe/pflege",
+    "sourceUrl": "https://karriere.charite.de/gesundheitsfachberufe/pflege",
+    "discoveredAt": "2026-12-02T22:54:53.653321+00:00"
+  },
+  {
+    "id": "DE:hospitals:verified-asklepios",
+    "name": "Asklepios Kliniken",
+    "country": "DE",
+    "sector": "hospitals",
+    "website": "https://karriere.asklepios.com/stellenangebote.html",
+    "sourceUrl": "https://karriere.asklepios.com/stellenangebote.html",
+    "discoveredAt": "2026-12-02T22:54:53.653321+00:00"
+  },
+  {
+    "id": "DE:clinics:verified-zahneins",
+    "name": "Zahneins",
+    "country": "DE",
+    "sector": "clinics",
+    "website": "https://karriere.zahneins.com/jobs/",
+    "sourceUrl": "https://karriere.zahneins.com/jobs/",
+    "discoveredAt": "2026-12-02T22:54:53.653321+00:00"
+  },
+  {
+    "id": "DE:clinics:verified-charite-dental",
+    "name": "Charité Zahnmedizin",
+    "country": "DE",
+    "sector": "clinics",
+    "website": "https://zahnerhaltung.charite.de/karriere",
+    "sourceUrl": "https://zahnerhaltung.charite.de/karriere",
+    "discoveredAt": "2026-12-02T22:54:53.653321+00:00"
   }
 ]

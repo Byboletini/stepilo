@@ -34,7 +34,11 @@ export function parseCareerHtml(html:string,pageUrl:string,employerName:string){
  }
  const priority=(a:{url:string;text:string})=>(employerBoardFromUrl(a.url)?100:0)+(/^(jobs|careers|karriar|karriere)\./i.test(new URL(a.url).hostname)?70:0)+(/recruitment portal|all job|open positions|ledig[a-e] (jobb|tjänst)|offene stellen|stellenangebote|vacancies/i.test(a.text)?60:0)+(/\/(jobs|stellenangebote|vacancies)\/?$/.test(new URL(a.url).pathname)?40:0)-(/student|graduate|benefit|contact|kontak|culture|kultur|stories|berattelser|förmåner|formaner|engagement/i.test(a.url+' '+a.text)?50:0);
  const careerLinks=anchors.filter(a=>careers.test(a.text+' '+new URL(a.url).pathname)).sort((a,b)=>priority(b)-priority(a)).map(a=>a.url);
- const jobLinks=anchors.filter(a=>new URL(a.url).origin===new URL(pageUrl).origin&&a.url!==pageUrl&&(/\bnext\b|nächste|weiter|nästa|suivant|neste/i.test(a.text+' '+a.rel)||/\/(jobs?|stellenangebote?|vacancies|vacatures|positions?|offres|o|ledig[a-e])\/[^/?]+/i.test(new URL(a.url).pathname))).map(a=>a.url);
+ const jobDetails=/\/(jobs?|stellenangebote?|vacancies|vacatures|positions?|offres|o|ledig[a-e])\/[^/?]+/i;
+ const sameOriginLinks=anchors.filter(a=>new URL(a.url).origin===new URL(pageUrl).origin&&a.url!==pageUrl);
+ const detailLinks=sameOriginLinks.filter(a=>jobDetails.test(new URL(a.url).pathname)).map(a=>a.url);
+ const paginationLinks=sameOriginLinks.filter(a=>/\bnext\b|nächste|weiter|nästa|suivant|neste/i.test(a.text+' '+a.rel)).map(a=>a.url);
+ const jobLinks=[...detailLinks,...paginationLinks];
  const rss=teamtailor?new URL('/jobs.rss?per_page=50&offset=0',pageUrl).href:undefined;
  return {jobs:rawJobs.map(v=>structuredCareerJob(v,pageUrl,employerName)).filter((j):j is Job=>!!j),careerLinks:[...new Set(careerLinks)].slice(0,15),jobLinks:[...new Set(jobLinks)].slice(0,100),boards:[...new Map(boards.map(b=>[employerBoardKey(b),b])).values()].slice(0,8),rss};
 }

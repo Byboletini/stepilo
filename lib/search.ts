@@ -32,7 +32,7 @@ async function due(ownerId:string,p:Profile){
  const criteriaChanged=!!timing.criteria&&timing.criteria!==await criteriaFor(p);
  return criteriaChanged||canContinue(timing)||!next||Date.parse(next)<=Date.now();
 }
-async function executeSearch(ownerId:string,scheduled=false){
+async function executeSearch(ownerId:string,scheduled=false,preferDiscovery=false){
  const lock='search-lock:'+ownerId,token=crypto.randomUUID();
  const acquired=await database().prepare("INSERT INTO sync_state (id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data WHERE CAST(json_extract(sync_state.data,'$.until') AS INTEGER)<? RETURNING id").bind(lock,JSON.stringify({token,until:Date.now()+180000}),Date.now()).first();
  if(!acquired)throw new HttpError(409,'Et søk pågår allerede for profilen din. Vent litt.');
@@ -52,7 +52,7 @@ async function executeSearch(ownerId:string,scheduled=false){
   let nav:SearchStatus|undefined;const sources:SourceCheck[]=[];
   let navComplete=!selectedCountryCodes(p).includes('NO')||prior?.navComplete===true;
   if(!navComplete){try{nav=await syncNavOne(ownerId);navComplete=nav.upToDate!==false;sources.push({id:'nav',key:'nav',name:'NAV · Norge',status:'ok',matched:nav.matched,checkedAt:nav.lastRunAt||now});}catch(e){sources.push({id:'nav',key:'nav',name:'NAV · Norge',status:'error',matched:0,checkedAt:now,error:e instanceof HttpError?e.message:'NAV kunne ikke oppdateres.'});}}
-  const eu=prior?.euComplete?{lastRunAt:now,matched:0,scanned:0,autoDrafts:0,newMatches:0,sources:[] as SourceCheck[],partial:false,remainingQueries:0,draftError:undefined as string|undefined,pushFailed:false}:await syncEurope(ownerId,p,p.preferences.monitoring&&!nav?.draftError,Math.max(0,2-(nav?.autoDrafts||0)),!continuing);
+  const eu=prior?.euComplete&&!preferDiscovery?{lastRunAt:now,matched:0,scanned:0,autoDrafts:0,newMatches:0,sources:[] as SourceCheck[],partial:false,remainingQueries:0,draftError:undefined as string|undefined,pushFailed:false}:await syncEurope(ownerId,p,p.preferences.monitoring&&!nav?.draftError,Math.max(0,2-(nav?.autoDrafts||0)),!continuing,preferDiscovery);
   const current=[...sources,...eu.sources];
   const retained=(prior?.sources||[]).filter(old=>old.key||!current.some(s=>s.name===old.name||s.name.startsWith(old.name+' · ')));
   const all=[...new Map([...retained,...current].map(s=>[s.key||s.name,s])).values()].slice(-200);
@@ -65,7 +65,7 @@ async function executeSearch(ownerId:string,scheduled=false){
   return status;
  }finally{await database().prepare("DELETE FROM sync_state WHERE id=? AND json_extract(data,'$.token')=?").bind(lock,token).run();}
 }
-export async function syncOne(ownerId:string){const result=await executeSearch(ownerId);if(!result)throw new HttpError(500,'Søket kunne ikke fullføres.');return result;}
+export async function syncOne(ownerId:string,preferDiscovery=false){const result=await executeSearch(ownerId,false,preferDiscovery);if(!result)throw new HttpError(500,'Søket kunne ikke fullføres.');return result;}
 export async function syncScheduled({maxProfiles=10,scanLimit=100}={}){
  // Rotate through bounded, stable pages. Paused profiles and large accounts
  // cannot permanently hide users beyond the first page.

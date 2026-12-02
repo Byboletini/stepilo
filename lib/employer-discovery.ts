@@ -15,10 +15,10 @@ export type DiscoverySummary={employers:number;checkedToday:number;pending:numbe
 async function state<T>(id:string){const r=await database().prepare('SELECT data FROM sync_state WHERE id=?').bind(id).first<{data:string}>();return r?JSON.parse(r.data) as T:null;}
 async function save(id:string,data:unknown){await database().prepare('INSERT INTO sync_state (id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').bind(id,JSON.stringify(data)).run();}
 function placeholders(items:unknown[]){return items.map(()=>'?').join(',');}
-async function registerSeeds(){const done=await state<{version:number}>('discovery-seeds');if(done?.version===1)return;const db=database();
+async function registerSeeds(){const done=await state<{version:number}>('discovery-seeds');if(done?.version===2)return;const db=database();
  const statements=(seeds as DirectoryEmployer[]).filter(lead=>careerUrl(lead.website)).map(lead=>
   db.prepare('INSERT OR IGNORE INTO employer_directory (id,country,sector,website,data,updated_at) VALUES (?,?,?,?,?,?)').bind(lead.id,lead.country,lead.sector,lead.website,JSON.stringify(lead),lead.discoveredAt));
- if(statements.length)await db.batch(statements);await save('discovery-seeds',{version:1});}
+ if(statements.length)await db.batch(statements);await save('discovery-seeds',{version:2});}
 export async function crawlEmployer(lead:DirectoryEmployer,pageBudget=3){
  const db=database(),now=Date.now(),token=crypto.randomUUID(),row=await db.prepare('SELECT data,next_at FROM employer_crawls WHERE website=?').bind(lead.website).first<{data:string;next_at:string}>();const old=row&&Array.isArray(JSON.parse(row.data).queue)?JSON.parse(row.data) as CareerSnapshot:null;
  if(row&&Date.parse(row.next_at)>now)return {snapshot:old!,read:0};
@@ -58,15 +58,15 @@ export async function employerDiscoveryStatus(p:Profile):Promise<DiscoverySummar
  let checkedToday=0,connected=0,jobs=0,lastCheckedAt:string|null=null,pending=0,limited=rows.length===10000;
  for(const c of rows){if(c.checked_at&&Date.now()-Date.parse(c.checked_at)<DAY){checkedToday++;if(!lastCheckedAt||c.checked_at>lastCheckedAt)lastCheckedAt=c.checked_at;}if(c.status==='ready')connected++;if(c.status==='limited')limited=true;if(!c.status||c.queue_count||!c.next_at||Date.parse(c.next_at)<=Date.now())pending++;if(c.checked_at&&Date.now()-Date.parse(c.checked_at)<2*DAY)jobs+=c.job_count||0;}
  const keys=plan.countries.flatMap(country=>plan.sectors.map(sector=>'employer-directory:'+country+':'+sector));let directoryPending=false;
- for(let i=0;i<keys.length;i+=50){const group=keys.slice(i,i+50),states=(await database().prepare(`SELECT data FROM sync_state WHERE id IN (${placeholders(group)})`).bind(...group).all<{data:string}>()).results;if(states.length<group.length||states.some(row=>{const d=JSON.parse(row.data);return !d.checkedAt||!!d.after;}))directoryPending=true;}
+ for(let i=0;i<keys.length;i+=50){const group=keys.slice(i,i+50),states=(await database().prepare(`SELECT data FROM sync_state WHERE id IN (${placeholders(group)})`).bind(...group).all<{data:string}>()).results;if(states.length<group.length||states.some(row=>{const d=JSON.parse(row.data);return !d.checkedAt||!!d.after||!!d.page;}))directoryPending=true;}
  return {employers:rows.length,checkedToday,pending,connected,jobs,lastCheckedAt,sectors:plan.sectors,countries:plan.countries,directoryPending,limited};
 }
-async function advance(ownerId:string,p:Profile){
+async function advance(ownerId:string,p:Profile,limitedWorker:boolean){
  await registerSeeds();const plan=employerDiscoveryPlan(p),signature=JSON.stringify([plan.countries,plan.sectors]),id='employer-discovery:'+ownerId,old=await state<{signature:string;query:number;after:string}>(id),cursor=old?.signature===signature?old:{signature,query:0,after:''};let directoryError=false;
  const queries=plan.countries.flatMap(country=>plan.sectors.map(sector=>({country,sector})));if(queries.length){const q=queries[cursor.query%queries.length];try{await refreshEmployerDirectory(q.country,q.sector);}catch{directoryError=true;}cursor.query=(cursor.query+1)%queries.length;}
  let rows=await selectedRows(plan,cursor.after,12);if(!rows.length&&cursor.after){cursor.after='';rows=await selectedRows(plan,'',12);}const jobs:Job[]=[],boards:EmployerBoard[]=[];let crawled=0,read=0;const seen=new Set<string>(),started=Date.now();
- for(const row of rows){const lead=JSON.parse(row.data) as DirectoryEmployer;let c=row.crawl?JSON.parse(row.crawl) as CareerSnapshot:null;const needs=!row.next_at||Date.parse(row.next_at)<=Date.now();if(needs&&crawled>=2||Date.now()-started>18000)break;cursor.after=row.id;if(seen.has(lead.website))continue;seen.add(lead.website);
-  if(needs){const result=await crawlEmployer(lead,3);c=result.snapshot;read+=result.read;crawled++;}if(c&&Date.now()-Date.parse(c.checkedAt||'')<2*DAY){jobs.push(...c.jobs.filter(j=>(!j.expires||Date.parse(j.expires)>Date.now())&&Date.now()-Date.parse(j.sourceCheckedAt||c.checkedAt||'')<2*DAY));boards.push(...c.boards);}
+ for(const row of rows){const lead=JSON.parse(row.data) as DirectoryEmployer;let c=row.crawl?JSON.parse(row.crawl) as CareerSnapshot:null;const needs=!row.next_at||Date.parse(row.next_at)<=Date.now();if(needs&&crawled>=(limitedWorker?1:2)||Date.now()-started>18000)break;cursor.after=row.id;if(seen.has(lead.website))continue;seen.add(lead.website);
+  if(needs){const result=await crawlEmployer(lead,limitedWorker?2:3);c=result.snapshot;read+=result.read;crawled++;}if(c&&Date.now()-Date.parse(c.checkedAt||'')<2*DAY){jobs.push(...c.jobs.filter(j=>(!j.expires||Date.parse(j.expires)>Date.now())&&Date.now()-Date.parse(j.sourceCheckedAt||c.checkedAt||'')<2*DAY));boards.push(...c.boards);}
  }
  await save(id,cursor);const summary=await employerDiscoveryStatus(p);return {jobs:[...new Map(jobs.map(j=>[canonicalJobKey(j),j])).values()],boards:[...new Map(boards.map(b=>[employerBoardKey(b),b])).values()],summary:{...summary,directoryError},partial:summary.pending>0||summary.directoryPending,read};
 }
@@ -78,7 +78,7 @@ export async function verifyCareerJob(ownerId:string,job:Job){
  const parsed=parseCareerHtml(page.text,page.url,job.company),next=parsed.jobs.find(j=>canonicalJobKey(j)===canonicalJobKey(job));if(!next)throw new CareerReadError('format');const verified={...next,id:job.id,reasons:job.reasons,match:job.match};await database().prepare('UPDATE jobs SET data=? WHERE owner_id=? AND id=?').bind(JSON.stringify(verified),ownerId,job.id).run();return verified;
 }
 
-export async function advanceEmployerDiscovery(ownerId:string,p:Profile){
+export async function advanceEmployerDiscovery(ownerId:string,p:Profile,limitedWorker=false){
  const db=database(),key='employer-discovery-lock:'+ownerId,token=crypto.randomUUID();const row=await db.prepare("INSERT INTO sync_state (id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data WHERE CAST(json_extract(sync_state.data,'$.until') AS INTEGER)<=? RETURNING id").bind(key,JSON.stringify({token,until:Date.now()+120000}),Date.now()).first();if(!row)throw new HttpError(409,'Arbeidsgiversøket er allerede i gang.');
- try{return await advance(ownerId,p);}finally{await db.prepare("DELETE FROM sync_state WHERE id=? AND json_extract(data,'$.token')=?").bind(key,token).run();}
+ try{return await advance(ownerId,p,limitedWorker);}finally{await db.prepare("DELETE FROM sync_state WHERE id=? AND json_extract(data,'$.token')=?").bind(key,token).run();}
 }

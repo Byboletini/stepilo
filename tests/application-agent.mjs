@@ -26,6 +26,11 @@ function job(id,slug='good',extra={}){const j={id,title:'Controller',company:'Ex
 job('legal','legal');job('good');let posts=0,ai=0,gets=0,revokeAt=0,timeout=false;const original=globalThis.fetch;globalThis.fetch=async(url,options={})=>{if(String(url).includes('openai.com')){ai++;throw Error('Paid AI must never run');}if(String(url).endsWith('/candidates')){posts++;assert.ok(!options.body.get('candidate[cover_letter]').includes('Trade union'));if(timeout)throw Error('unknown outcome');return Response.json({candidate:{id:posts}},{status:201});}gets++;if(revokeAt===gets)await app.agent.pauseAgent('owner');const legal=String(url).includes('/legal');return Response.json({offer:{slug:legal?'legal':'good',title:'Controller',company_name:'Example',status:'published',open_questions:legal?[{id:1,body:'Accept new employer terms?',kind:'legal',required:true}]:[]}});};
 assert.equal((await app.agent.runAgentForOwner('owner',new Date('2026-11-23T07:55:00Z'))).reason,'not_due');assert.equal(posts,0);
 let result=await app.agent.runAgentForOwner('owner',new Date(now));assert.equal(result.submitted,1,JSON.stringify(result));assert.equal(result.needsInfo,1,'one unknown legal question does not block the next candidate');assert.equal(posts,1);assert.equal(ai,0);assert.equal((await app.agent.runAgentForOwner('owner',new Date(now))).reason,'daily_limit');assert.equal(posts,1,'same-day repeated ticks never duplicate sending');
+const manual=job('direct-without-ai');
+const directResult=await app.quickApply('owner',manual.id,await app.approvalHash(manual,profile));
+assert.equal(directResult.submission?.status,'submitted');
+assert.equal(posts,2);
+assert.equal(ai,0,'direct application creates a factual draft without an AI request');
 // Unknown delivery consumes the limit and cannot be retried on the following day.
 db.prepare('DELETE FROM jobs').run();job('uncertain');timeout=true;result=await app.agent.runAgentForOwner('owner',new Date('2026-11-24T09:00:00Z'));assert.equal(result.processed,1);const count=posts;await app.agent.runAgentForOwner('owner',new Date('2026-11-25T09:00:00Z'));assert.equal(posts,count);
 // A reported manual submission is not a provider receipt and is never resent.

@@ -19,6 +19,7 @@ declare namespace Cloudflare {
     APP_OPERATOR_USER_ID?: string;
     APP_ADMIN_USER_ID?: string;
     APP_ADMIN_EMAIL?: string;
+    HIRLO_COMPLIMENTARY_EMAIL?: string;
     BILLING_ENABLED?: string;
     APPLICATION_SENDING_ENABLED?: string;
     APPLICATION_SCHEDULE_ENABLED?: string;

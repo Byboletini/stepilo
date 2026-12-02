@@ -78,6 +78,10 @@ export async function finishEmailAuth(request:Request){const c=requireConfig();r
  await db.prepare('INSERT OR IGNORE INTO auth_identities (provider_user_id,owner_id,created_at) VALUES (?,?,?)').bind(user.id,ownerId,new Date().toISOString()).run();
  identity=await db.prepare('SELECT owner_id FROM auth_identities WHERE provider_user_id=?').bind(user.id).first<{owner_id:string}>();
  if(identity?.owner_id!==ownerId)throw new HttpError(409,'Denne kontokoblingen finnes allerede. Ingen data er flyttet.');
+ if (env.HIRLO_COMPLIMENTARY_EMAIL && checked.user.email.trim().toLowerCase() === env.HIRLO_COMPLIMENTARY_EMAIL.trim().toLowerCase()) {
+  await db.prepare("INSERT OR IGNORE INTO sync_state (id,data) VALUES (?, 'true')")
+    .bind('billing:complimentary:' + ownerId).run();
+ }
  const token=random(),sessionId=await authHash(token);await db.prepare('INSERT INTO auth_sessions (id,owner_id,provider_user_id,sealed,expires_at,refresh_lock) VALUES (?,?,?,?,?,0)').bind(sessionId,ownerId,user.id,result.sealedSession,Date.now()+SESSION_AGE*1000).run();
  const previous=requestCookie(request,cookieName(c));if(/^[a-f0-9]{64}$/.test(previous))await db.prepare('DELETE FROM auth_sessions WHERE id=?').bind(await authHash(previous)).run();
  const out=response(c.origin+flow.returnTo);out.headers.append('Set-Cookie',cookieHeader(c,token,SESSION_AGE));out.headers.append('Set-Cookie',cookieHeader(c,'',0,true));return out;

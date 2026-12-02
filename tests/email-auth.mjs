@@ -26,7 +26,10 @@ for(const path of ['//evil.test/','https://evil.test/','/auth/logout','/\\evil.t
 let flow=await begin('//evil.test/');const target=new URL(flow.r.headers.get('location'));assert.equal(target.origin,'https://api.workos.com');assert.equal(target.searchParams.get('code_challenge_method'),'S256');assert.equal(target.searchParams.get('redirect_uri'),'https://stepilo.test/auth/callback');assert.match(flow.r.headers.get('set-cookie'),/HttpOnly/);assert.match(flow.r.headers.get('set-cookie'),/Secure/);
 await assert.rejects(app.auth.finishEmailAuth(req('/auth/callback?code=good&state='+flow.state)),e=>e.status===400);assert.equal(tokenCalls,0,'A state URL without the browser cookie cannot authenticate');
 const stored=sqlite.prepare('SELECT encrypted FROM auth_flows').get().encrypted;assert.ok(!stored.includes('verifier'),'PKCE storage is encrypted');
-let result=await complete(flow);assert.equal(result.headers.get('location'),'https://stepilo.test/');const token=cookieValue(result,sessionCookie);assert.match(token,/^[a-f0-9]{64}$/);assert.ok(!token.includes('.'),'Browser receives only an opaque cookie');assert.match(result.headers.getSetCookie()[0],/HttpOnly; SameSite=Lax/);
+__authEnv.HIRLO_COMPLIMENTARY_EMAIL=codeEmail.toUpperCase();
+let result=await complete(flow);
+assert.ok(sqlite.prepare("SELECT 1 FROM sync_state WHERE id=?").get('billing:complimentary:workos:'+codeUser));
+assert.equal(result.headers.get('location'),'https://stepilo.test/');const token=cookieValue(result,sessionCookie);assert.match(token,/^[a-f0-9]{64}$/);assert.ok(!token.includes('.'),'Browser receives only an opaque cookie');assert.match(result.headers.getSetCookie()[0],/HttpOnly; SameSite=Lax/);
 await assert.rejects(complete(flow),e=>e.status===400);assert.equal(tokenCalls,1,'OAuth callbacks are one-use');
 __authCookies[sessionCookie]=token;assert.equal(await app.server.owner(),'workos:user_A');assert.equal((await app.status.GET()).status,200);assert.equal((await(await app.status.GET()).json()).provider,'workos');await assert.rejects(app.maintenance.requireMaintenanceOperator(),e=>e.status===403);
 const row=sqlite.prepare('SELECT * FROM auth_sessions').get();assert.notEqual(row.id,token);assert.ok(!row.sealed.includes('candidate@example.test'));assert.ok(!row.sealed.includes('test-refresh'));

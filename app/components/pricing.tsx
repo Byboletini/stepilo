@@ -4,7 +4,7 @@ import {ArrowRight,Check,CheckCircle2,ChevronLeft,LoaderCircle,ShieldCheck,Spark
 import {useI18n} from './i18n';
 import {plans,planIds,planPriceCents,type BillingInterval,type PlanId,type BillingSummary} from '@/lib/plans';
 
-export function Pricing({signedIn=false,compact=false}:{signedIn?:boolean;compact?:boolean}){
+export function Pricing({signedIn=false,compact=false,paymentsEnabled=true}:{signedIn?:boolean;compact?:boolean;paymentsEnabled?:boolean}){
  const i18n=useI18n();const [interval,setInterval]=useState<BillingInterval>('month');const [summary,setSummary]=useState<BillingSummary|null>(null);const [busy,setBusy]=useState('');const [error,setError]=useState('');
  async function refresh(){if(!signedIn)return;try{const response=await fetch('/api/billing',{credentials:'same-origin'});const data=await response.json() as {billing:BillingSummary};if(response.ok)setSummary(data.billing);}catch{}}
  useEffect(()=>{void refresh();},[signedIn]);
@@ -12,6 +12,13 @@ export function Pricing({signedIn=false,compact=false}:{signedIn?:boolean;compac
  async function manage(){setBusy('portal');setError('');try{const response=await fetch('/api/billing/portal',{method:'POST',credentials:'same-origin'});const data=await response.json() as {url:string;error?:string};if(!response.ok)throw Error(data.error||'Abonnementet kunne ikke åpnes.');const url=new URL(data.url);if(url.protocol!=='https:'||url.hostname!=='billing.stripe.com')throw Error('Betalingsadressen kunne ikke bekreftes.');window.location.assign(url.href);}catch(error){setError((error as Error).message);}finally{setBusy('');}}
  const price=(cents:number)=>i18n.locale==='en'?'$'+(cents/100).toFixed(2):(cents/100).toFixed(2).replace('.',',')+' $';
  const current=summary?.plan?plans[summary.plan]:null;const ready=interval==='year'?summary?.annualCheckoutReady:summary?.checkoutReady;
+ if (!paymentsEnabled || summary?.enabled === false) {
+  return <section className="pricing-section">
+   <h2>{i18n.t('Pilottilgang')}</h2>
+   <p>{i18n.t('Du bruker pilotversjonen. Betaling er ikke aktivert ennå.')}</p>
+   <a className="button primary" href={signedIn ? '/' : '/register'}>{i18n.t(signedIn ? 'Åpne arbeidsområdet' : 'Opprett konto')}</a>
+  </section>;
+ }
  return <section className={'pricing-section '+(compact?'pricing-compact':'')}>
   {!compact&&<div className="pricing-intro"><span className="eyebrow">{i18n.t('DIN NESTE MULIGHET STARTER HER')}</span><h1>{i18n.t('Mindre jobb med å finne jobben.')}</h1><p>{i18n.t('Prøv Basis gratis i 14 dager. Velg planen som passer jobbsøkingen din.')}</p><span className="pricing-currency">{i18n.t('Priser i USD, inkludert MVA der det gjelder.')}</span></div>}
   {summary&&<div className="billing-summary panel"><div><span className="eyebrow">{i18n.t('DITT ABONNEMENT')}</span><h2>{summary.status==='admin'?i18n.t('Administratortilgang'):summary.status==='pilot'?i18n.t('Pilottilgang'):current?i18n.t(current.name):i18n.t('Velg din plan')}</h2><p>{summary.status==='trialing'?i18n.t('Gratis prøveperiode til {0}.',i18n.date(summary.trialEndsAt!,{dateStyle:'long'})):summary.status==='expired'?i18n.t('Prøveperioden er over. Profilen og utkastene dine er beholdt.'):summary.status==='past_due'?i18n.t('Betalingen må oppdateres for å fortsette.'):summary.status==='pilot'?i18n.t('Du bruker pilotversjonen. Betaling er ikke aktivert ennå.'):summary.cancelAtPeriodEnd&&summary.periodEnd?i18n.t('Abonnementet avsluttes {0}.',i18n.date(summary.periodEnd,{dateStyle:'long'})):i18n.t('Du har kontroll på abonnementet ditt.')}</p>{summary.plan&&!['pilot','admin'].includes(summary.status)&&<small>{i18n.t('{0} av {1} søknader bekreftet sendt denne perioden.',summary.used,summary.limit)}</small>}{!!summary.pending&&<p className="small muted">{i18n.t('{0} innsendinger venter på bekreftelse og holder av plass i kvoten.',summary.pending)}</p>}</div>{summary.canManage&&<button className="button secondary" onClick={manage} disabled={!!busy}>{busy==='portal'?<LoaderCircle size={16} className="spin"/>:<ShieldCheck size={16}/>} {i18n.t('Administrer abonnement')}</button>}</div>}

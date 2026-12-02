@@ -60,4 +60,25 @@ const running=app.agent.runApplicationAgents(new Date());await reached;save(race
 // drafts but cannot visit/dispatch any of the many due automatic mandates.
 const safeOwner='safe-drafts-owner',safeProfile={...profile,onboarding:{...profile.onboarding,mode:'drafts',time:'00:00',timeZone:'UTC'}};save(safeProfile,safeOwner);globalThis.__testEnv.APPLICATION_SENDING_ENABLED='false';await app.agent.activateAgent(safeOwner,true,true);const safeJob=job('safe-draft-job');db.prepare('UPDATE jobs SET owner_id=? WHERE id=?').run(safeOwner,safeJob.id);const providerPostsBeforeSafeTick=rejectedPosts;const safeTick=await app.agent.runApplicationAgents(new Date('2026-12-05T12:00:00Z'));assert.equal(safeTick.profiles,1,'automatic mandates are excluded while sending is gated');assert.equal(rejectedPosts,providerPostsBeforeSafeTick);assert.equal(db.prepare('SELECT count(*) AS n FROM applications WHERE owner_id=?').get(safeOwner).n,1,'draft mode remains available without employer transmission');globalThis.__testEnv.APPLICATION_SENDING_ENABLED='true';
 console.log('PASS: rejected-attempt budget, old manual history, active ads behind expired pages, and 55 due users processed fairly without paused-profile starvation.');
-globalThis.fetch=original;console.log('PASS: persisted owner-scoped mandates, complete onboarding, time zones/DST, profile-change invalidation, free factual templates, scoped CV content, required-term queues, daily limits, no duplicate or unknown retries, manual-send protection, late revocation, and explicit sponsorship checks.');
+const retryOwner='retry-source-owner';
+save(safeProfile,retryOwner);
+await app.agent.activateAgent(retryOwner,true);
+const originalFingerprint=await app.agent.agentFingerprint(safeProfile);
+const displayProfile=app.profileSchema.parse({...safeProfile,cvLanguage:'en'});
+assert.equal(await app.agent.agentFingerprint(displayProfile),originalFingerprint,'the private CV display language preserves the existing mandate');
+assert.equal(await app.approvalHash(safeJob,displayProfile),await app.approvalHash(safeJob,safeProfile),'the private CV display language does not change the application payload');
+save(displayProfile,retryOwner);
+const queuedRetry=await app.agent.agentStatus(retryOwner);
+assert.equal(queuedRetry.enabled,true);
+assert.ok(queuedRetry.nextRunAt);
+let sourceCalls=0;
+globalThis.__agentSearch=async()=>{if(++sourceCalls===1)throw new Error('Search already running');return {partial:false};};
+const firstAttempt=await app.agent.runAgentForOwner(retryOwner,new Date());
+assert.equal(firstAttempt.continue,true,'a temporarily busy search remains queued');
+assert.equal((await app.agent.agentStatus(retryOwner)).lastRun.searchPending,true);
+mock.timers.tick(360000);
+await app.agent.runAgentForOwner(retryOwner,new Date());
+assert.equal(sourceCalls,2,'the next eligible batch retries the search');
+assert.equal((await app.agent.agentStatus(retryOwner)).lastRun.searchPending,false);
+delete globalThis.__agentSearch;
+globalThis.fetch=original;console.log('PASS: persisted owner-scoped mandates, complete onboarding, time zones/DST, profile-change invalidation, free factual templates, scoped CV content, required-term queues, daily limits, no duplicate or unknown retries, manual-send protection, late revocation, explicit sponsorship checks, and retry after a busy search.');

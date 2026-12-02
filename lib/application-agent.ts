@@ -5,7 +5,7 @@ import {syncOne} from './search';
 import {database,HttpError} from './server';
 import {profileSchema,type Profile,type Job,type Application} from './model';
 import {onboardingMissing,sendingProfile,scheduleClock,automaticJobBlock} from './onboarding';
-import {approvalHash} from './approval';
+import {applicationFacts,approvalHash} from './approval';
 import {digest,applicationTarget} from './recruitee';
 import {quickApply} from './quick-apply';
 import {scoredJob,compareMatches} from './match-score';
@@ -22,8 +22,8 @@ type Run={scan?:{createdAt:string;id:string};searchCheckedAt?:string;searchPendi
 async function read<T>(id:string):Promise<T|null>{const row=await database().prepare('SELECT data FROM sync_state WHERE id=?').bind(id).first<{data:string}>();return row?JSON.parse(row.data):null;}
 async function write(id:string,value:unknown){await database().prepare('INSERT INTO sync_state (id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').bind(id,JSON.stringify(value)).run();}
 const stable=(v:unknown):unknown=>Array.isArray(v)?v.map(stable):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a.localeCompare(b)).map(([k,x])=>[k,stable(x)])):v;
-export async function agentFingerprint(p:Profile){return digest(JSON.stringify(stable({...p,applicationProfile:p.applicationProfile?{...p.applicationProfile,reviewedAt:undefined}:undefined,onboarding:p.onboarding?{...p.onboarding,step:0,completedAt:undefined}:undefined})));}
-export async function agentStatus(ownerId:string,profile?:Profile){const p=profile||await savedProfile(ownerId),mandate=await read<Mandate>('agent:mandate:'+ownerId),current=!!mandate&&hasCurrentConsent(mandate)&&mandate.fingerprint===await agentFingerprint(p),lastRun=await read<Run>('agent:last:'+ownerId);const schedulePaused=!!mandate?.enabled&&current&&!applicationScheduleEnabled();const automaticPaused=!!mandate?.enabled&&current&&p.onboarding?.mode==='automatic'&&!applicationSendingEnabled();return {enabled:!!mandate?.enabled&&current&&!automaticPaused&&!schedulePaused,scheduleAvailable:applicationScheduleEnabled(),schedulePaused,sendingAvailable:applicationSendingEnabled(),supportedAutomaticPortals:['Recruitee'],automaticPaused,needsReview:!!mandate?.enabled&&!current,approvedAt:mandate?.approvedAt||null,mode:p.onboarding?.mode||'drafts',lastRun};}
+export async function agentFingerprint(p:Profile){return digest(JSON.stringify(stable({...applicationFacts(p),applicationProfile:p.applicationProfile?{...p.applicationProfile,reviewedAt:undefined}:undefined,onboarding:p.onboarding?{...p.onboarding,step:0,completedAt:undefined}:undefined})));}
+export async function agentStatus(ownerId:string,profile?:Profile){const p=profile||await savedProfile(ownerId),mandate=await read<Mandate>('agent:mandate:'+ownerId),current=!!mandate&&hasCurrentConsent(mandate)&&mandate.fingerprint===await agentFingerprint(p),lastRun=await read<Run>('agent:last:'+ownerId);const schedulePaused=!!mandate?.enabled&&current&&!applicationScheduleEnabled();const automaticPaused=!!mandate?.enabled&&current&&p.onboarding?.mode==='automatic'&&!applicationSendingEnabled();const enabled=!!mandate?.enabled&&current&&!automaticPaused&&!schedulePaused;const queued=enabled?await database().prepare('SELECT due_at FROM agent_queue WHERE owner_id=?').bind(ownerId).first<{due_at:string}>():null;return {enabled,nextRunAt:queued?.due_at||null,scheduleAvailable:applicationScheduleEnabled(),schedulePaused,sendingAvailable:applicationSendingEnabled(),supportedAutomaticPortals:['Recruitee'],automaticPaused,needsReview:!!mandate?.enabled&&!current,approvedAt:mandate?.approvedAt||null,mode:p.onboarding?.mode||'drafts',lastRun};}
 async function savedProfile(ownerId:string){const row=await database().prepare('SELECT data FROM profiles WHERE owner_id=?').bind(ownerId).first<{data:string}>();if(!row)throw new HttpError(400,'Lagre profilen først.');return profileSchema.parse(JSON.parse(row.data));}
 export async function activateAgent(ownerId:string,confirm:boolean,authorizeAutomatic=false){const p=await savedProfile(ownerId);await requireFeatureAccess(ownerId);await assertPlanPreferences(ownerId,p);const missing=onboardingMissing(p);if(missing.length||!p.onboarding?.completedAt||!p.applicationProfile?.reviewedAt)throw new HttpError(400,'Fullfør profiloppsettet: '+missing.join(' · '));if(!confirm)throw new HttpError(400,'Bekreft oppsettet og fullmakten før agenten aktiveres.');if(!applicationScheduleEnabled())throw new HttpError(503,'Daglig planlegging venter på aktivering. Profilen og utkastene dine er beholdt.');if(p.onboarding.mode==='automatic'&&!applicationSendingEnabled())throw new HttpError(503,'Automatisk innsending er under verifisering. Du kan starte daglig søk og utkast nå.');if(p.onboarding.mode==='automatic'&&!authorizeAutomatic)throw new HttpError(400,'Bekreft fullmakten for automatisk innsending.');
  const mandate:Mandate={enabled:true,fingerprint:await agentFingerprint(p),approvedAt:new Date().toISOString(),mode:p.onboarding.mode,...(p.onboarding.mode==='automatic'?{automaticConsentVersion}:{})};await write('agent:mandate:'+ownerId,mandate);await enqueueAgent(ownerId,p.onboarding!);return agentStatus(ownerId,p);}
@@ -33,10 +33,26 @@ export async function verifyCurrentAgent(ownerId:string,expected:Profile){const 
 
 export function templateApplication(profile:Profile,job:Job){const p=sendingProfile(profile),nb=profile.onboarding?.letterLanguage==='nb',e=p.experience.slice(0,2);const facts=[p.summary,...e.map(x=>[x.title,x.organization,x.period,x.description].filter(Boolean).join(' · ')),p.skills&&(nb?'Kompetanse: ':'Skills: ')+p.skills,p.languages&&(nb?'Språk: ':'Languages: ')+p.languages].filter(Boolean);return {letter:[nb?'Til rekrutteringsteamet,':'Dear Hiring Team,',nb?`Jeg søker stillingen ${job.title} hos ${job.company}. Nedenfor er bakgrunnen jeg ønsker å bidra med.`:`I am applying for the ${job.title} position at ${job.company}. My relevant background is outlined below.`,...facts,nb?'Jeg ser frem til muligheten til å diskutere hvordan bakgrunnen min kan bidra i stillingen.':'I would welcome the opportunity to discuss how my background could contribute to this role.',nb?'Med vennlig hilsen':'Kind regards,',p.name].join('\n\n').slice(0,12000),cvSummary:p.summary,questions:[],fit:[]};}
 async function ensureDraft(ownerId:string,p:Profile,job:Job){const old=await database().prepare('SELECT data FROM applications WHERE owner_id=? AND job_id=?').bind(ownerId,job.id).first<{data:string}>();if(old)return JSON.parse(old.data) as Application;const now=new Date().toISOString(),application:Application={...templateApplication(p,job),id:ownerId+':'+job.id,jobId:job.id,language:p.onboarding?.letterLanguage||'en',profile:p,status:'draft',approvedAt:null,updatedAt:now};await withApplicationAllowance(ownerId,job.id,()=>database().prepare('INSERT OR IGNORE INTO applications (id,owner_id,job_id,data,updated_at) VALUES (?,?,?,?,?)').bind(application.id,ownerId,job.id,JSON.stringify(application),now).run());return application;}
+async function refreshAgentSearch(ownerId:string,key:string,run:Run){
+ run.searchCheckedAt=new Date().toISOString();
+ run.searchPending=true;
+ run.searchMessage='Stillingssøket pågår.';
+ run.updatedAt=run.searchCheckedAt;
+ await write(key,run);
+ try{
+  const search=await syncOne(ownerId);
+  run.searchPending=!!(search.partial||search.error);
+  run.searchMessage=search.error?'Kildesøket venter. Tidligere treff er beholdt.':search.partial?'Stillingssøket fortsetter i senere puljer.':'Stillingskildene er kontrollert.';
+ }catch{
+  run.searchMessage='Kildesøket venter. Tidligere treff er beholdt.';
+ }
+ await write(key,run);
+ await write('agent:last:'+ownerId,run);
+}
 export async function runAgentForOwner(ownerId:string,now=new Date(),budgetMs=20000){const profile=await savedProfile(ownerId),o=profile.onboarding;if(!o)return {processed:0,reason:'not_configured'};const status=await agentStatus(ownerId,profile);if(!status.enabled)return {processed:0,reason:status.schedulePaused?'schedule_paused':status.automaticPaused?'automatic_paused':status.needsReview?'profile_changed':'paused'};const clock=scheduleClock(o.timeZone,now);if(clock.time<o.time)return {processed:0,reason:'not_due'};
  const fingerprint=await agentFingerprint(profile);const db=database(),lock='agent:lock:'+ownerId,token=crypto.randomUUID(),at=Date.now();const acquired=await db.prepare("INSERT INTO sync_state (id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data WHERE CAST(json_extract(sync_state.data,'$.until') AS INTEGER)<? RETURNING id").bind(lock,JSON.stringify({token,until:at+180000}),at).first();if(!acquired)return {processed:0,reason:'running'};
  try{await verifyCurrentAgent(ownerId,profile);const key='agent:run:'+ownerId+':'+clock.day;const run=await read<Run>(key)||{day:clock.day,startedAt:now.toISOString(),updatedAt:now.toISOString(),items:[]};
- if(!run.searchCheckedAt){run.searchCheckedAt=now.toISOString();run.updatedAt=now.toISOString();await write(key,run);try{const search=await syncOne(ownerId);run.searchPending=!!search.partial;run.searchMessage=search.partial?'Stillingssøket fortsetter i senere puljer.':'Stillingskildene er kontrollert.';}catch{run.searchMessage='Noen stillingskilder kunne ikke oppdateres. Lagrede treff er beholdt.';}await write(key,run);await write('agent:last:'+ownerId,run);}
+ if(!run.searchCheckedAt)await refreshAgentSearch(ownerId,key,run);
  const workStartedAt=Date.now();const used=()=>run.items.filter(i=>!!i.attemptedAt||['processing','submitted','unknown',...(o.mode==='drafts'?['draft']:[])].includes(i.status)).length;if(used()>=o.dailyLimit)return {processed:0,reason:'daily_limit'};
  let processed=0,scanMore=true;
  scan: while(Date.now()-workStartedAt<=budgetMs&&processed<8&&used()<o.dailyLimit){
@@ -60,7 +76,7 @@ export async function runAgentForOwner(ownerId:string,now=new Date(),budgetMs=20
  const last=rows.results.at(-1)!;run.scan={createdAt:last.created_at,id:last.id};await write(key,run);
  if(rows.results.length<250){scanMore=false;break;}
  }
- if(!processed&&run.searchPending&&Date.now()-Date.parse(run.searchCheckedAt)>300000){try{const search=await syncOne(ownerId);run.searchPending=!!search.partial;delete run.scan;scanMore=true;}catch{run.searchMessage='Kildesøket venter. Tidligere treff er beholdt.';}run.searchCheckedAt=new Date().toISOString();await write(key,run);await write('agent:last:'+ownerId,run);}
+ if(!processed&&run.searchPending&&Date.now()-Date.parse(run.searchCheckedAt)>300000){delete run.scan;await refreshAgentSearch(ownerId,key,run);scanMore=true;}
  return {processed,submitted:run.items.filter(i=>i.status==='submitted').length,drafts:run.items.filter(i=>i.status==='draft').length,needsInfo:run.items.filter(i=>i.status==='needs_info').length,continue:used()<o.dailyLimit&&(run.searchPending||scanMore)};
  }finally{await db.prepare("DELETE FROM sync_state WHERE id=? AND json_extract(data,'$.token')=?").bind(lock,token).run();}
 }

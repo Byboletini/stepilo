@@ -4,10 +4,11 @@ import {useI18n} from './i18n';
 import {onboardingMissing} from '@/lib/onboarding';
 import type {Profile} from '@/lib/model';
 import type {AgentState} from './onboarding';
+import type {SearchInfo} from './search-controls';
 import type {ApplicationProgress,ApplicationFilter} from '@/lib/application-progress';
 
-type Props={profile:Profile;agent:AgentState|null;progress:ApplicationProgress;jobs:number;loading:boolean;statusReady:boolean;statusError:boolean;onSetup:()=>void;onJobs:()=>void;onApplications:(filter:ApplicationFilter)=>void;onPause:()=>void};
-export default function HomeDashboard({profile,agent,progress,jobs,loading,statusReady,statusError,onSetup,onJobs,onApplications,onPause}:Props){
+type Props={profile:Profile;agent:AgentState|null;search:SearchInfo;progress:ApplicationProgress;jobs:number;loading:boolean;statusReady:boolean;statusError:boolean;onSetup:()=>void;onJobs:()=>void;onApplications:(filter:ApplicationFilter)=>void;onPause:()=>void};
+export default function HomeDashboard({profile,agent,search,progress,jobs,loading,statusReady,statusError,onSetup,onJobs,onApplications,onPause}:Props){
  const i18n=useI18n(),first=profile.name.trim().split(' ')[0];
  const needsProfile=onboardingMissing(profile).length>0||!profile.applicationProfile?.reviewedAt||agent?.needsReview;
  const available=agent?.scheduleAvailable===true&&(profile.onboarding?.mode!=='automatic'||agent.sendingAvailable===true);
@@ -18,7 +19,12 @@ export default function HomeDashboard({profile,agent,progress,jobs,loading,statu
  else if(agent?.enabled){title='Hirlo følger jobbønskene dine';description='Du finner nye muligheter og fremdriften på søknadene her.';action='Se stillinger';}
  if(statusReady&&progress.attention){title='Noen søknader trenger en avklaring';description='Se hva som mangler eller om mottaket må bekreftes før du går videre.';action='Se hva som må avklares';go=()=>onApplications('attention');}
  const active=agent?.enabled===true;
- const agentLabel=active?(profile.onboarding?.mode==='automatic'?'Automatisk innsending er aktiv':'Daglig søk og utkast er aktivt'):agent?.scheduleAvailable===false||agent?.sendingAvailable===false?'Automatisk innsending er i pilot':'Søknadsagenten er ikke aktiv';
+ const agentLabel=active?(agent.mode==='automatic'?'Automatisk innsending er aktiv':'Daglig søk og utkast er aktivt'):agent?.needsReview?'Kontroller endringene før du fortsetter':agent?.schedulePaused||agent?.automaticPaused?'Planlegging venter på aktivering':'Søknadsagenten er ikke aktiv';
+ const dateTime=(value:string)=>i18n.date(value,{dateStyle:'short',timeStyle:'short'});
+ const lastSearch=search.lastSearch,lastRun=agent?.lastRun;
+ const sent=lastRun?.items.filter(item=>item.status==='submitted').length??0;
+ const needsReview=lastRun?.items.filter(item=>item.status==='needs_info').length??0;
+ const detail=lastRun?.items.find(item=>item.status==='needs_info')?.message;
  return <>
  <div className="page-heading dashboard-heading"><div><span className="eyebrow">{i18n.t('DIN JOBBSØKING')}</span><h1>{first?i18n.t('Hei, {0}.',first):i18n.t('Din jobbsøking, samlet.')}</h1><p>{i18n.t('Neste steg og faktisk fremdrift, på ett sted.')}</p></div><span className="date-label">{i18n.date(new Date(),{day:'numeric',month:'long',timeZone:'Europe/Oslo'})}</span></div>
  <section className="dashboard-next" aria-labelledby="next-step-title"><div className="dashboard-next-copy"><span className="eyebrow">{i18n.t('DITT NESTE STEG')}</span><h2 id="next-step-title">{i18n.t(loading?'Henter arbeidsområdet ditt …':title)}</h2><p>{i18n.t(description)}</p><button className="button primary" onClick={go} disabled={loading}>{i18n.t(action)}<ArrowRight size={18}/></button></div><img className="dashboard-mark" src="/brand/hirlo-orbit-h.png" alt="" width="150" height="180"/></section>
@@ -27,7 +33,31 @@ export default function HomeDashboard({profile,agent,progress,jobs,loading,statu
  </section>
  {!statusReady&&<p className="dashboard-status-note" role="status">{i18n.t(statusError?'Søknadsstatus kunne ikke hentes fullstendig. Åpne Søknader for å oppdatere.':'Henter søknadsstatus …')}</p>}
  {statusReady&&progress.queued>0&&<p className="dashboard-status-note"><Clock size={15}/>{i18n.t('{0} søknader er i kø eller under behandling. De er ikke bekreftet sendt.',progress.queued)}</p>}
- <details className="dashboard-agent"><summary>{i18n.t(agentLabel)}</summary><div><p>{i18n.t(active?'Hirlo følger det lagrede oppsettet ditt. Nye spørsmål eller manglende opplysninger kan kreve din hjelp.':'Stillingssøk og CV-verktøy kan brukes mens automatisk innsending testes. Ingen utkast teller som en sendt søknad.')}</p>{active&&profile.onboarding&&<p>{i18n.t('Valgt tidspunkt: {0} · {1}.',profile.onboarding.time,profile.onboarding.timeZone)}</p>}<div className="button-row wrap"><button className="text-button" onClick={onSetup}>{i18n.t('Se oppsett og kjøretid')}</button>{active&&<button className="text-button" onClick={onPause}>{i18n.t('Pause agenten')}</button>}</div></div></details>
+ <details className="dashboard-agent" open>
+  <summary>{i18n.t(profile.preferences.monitoring?'Automatisk stillingssøk er aktivt':'Automatiske søk er pauset.')}</summary>
+  <div>
+   <p>{lastSearch?.lastRunAt
+    ?i18n.t(lastSearch.error?'Siste søkeforsøk: {0}':'Siste stillingssøk: {0}',dateTime(lastSearch.lastRunAt))
+    :i18n.t('Ikke kjørt for din profil ennå.')}
+    {lastSearch?.lastRunAt&&!lastSearch.error&&i18n.t(' · {0} relevante treff i siste kjøring',lastSearch.matched)}</p>
+   {profile.preferences.monitoring&&search.schedule?.nextBatchAt&&<p>{i18n.t('Uferdig søk fortsetter automatisk ved neste oppdatering.')}</p>}
+   {profile.preferences.monitoring&&!search.schedule?.nextBatchAt&&search.schedule?.nextRunAt&&<p>{i18n.t('Neste automatiske søk: {0}',dateTime(search.schedule.nextRunAt))}</p>}
+   <button className="text-button" onClick={onJobs}>{i18n.t('Se stillinger')}</button>
+  </div>
+ </details>
+ <details className="dashboard-agent" open>
+  <summary>{i18n.t(agentLabel)}</summary>
+  <div>
+   {agent?.needsReview&&<p>{i18n.t('Gjennomgå den oppdaterte søknadsprofilen for å gjenoppta innsending.')}</p>}
+   {active&&agent.mode==='automatic'&&<p>{i18n.t('Automatisk innsending er tilgjengelig for støttede Recruitee-skjemaer.')}</p>}
+   {active&&agent.nextRunAt&&<p>{i18n.t('Neste planlagte søknadskjøring: {0}',dateTime(agent.nextRunAt))}</p>}
+   {lastRun&&<p>{i18n.t('Siste søknadskjøring: {0}',dateTime(lastRun.updatedAt))} · {i18n.t('{0} bekreftet sendt',sent)} · {i18n.t('{0} trenger avklaring',needsReview)}</p>}
+   {active&&!lastRun&&<p>{i18n.t('Venter på første søknadskjøring.')}</p>}
+   {lastRun?.searchMessage&&<p>{i18n.t(lastRun.searchMessage)}</p>}
+   {detail&&<p>{i18n.t(detail)}</p>}
+   <div className="button-row wrap"><button className="text-button" onClick={onSetup}>{i18n.t('Se oppsett og kjøretid')}</button>{active&&<button className="text-button" onClick={onPause}>{i18n.t('Pause agenten')}</button>}</div>
+  </div>
+ </details>
  </>;
 }
 

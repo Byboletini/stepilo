@@ -70,6 +70,7 @@ const config = {
     }),
     HIRLO_SCHEDULED_SEARCH_ENABLED: String(hostedProduction),
     EMPLOYER_DISCOVERY_ENABLED: String(hostedProduction),
+    JOBICY_ENABLED: String(hostedProduction),
     APPLICATION_SENDING_ENABLED: String(hostedProduction),
     APPLICATION_SCHEDULE_ENABLED: String(hostedProduction),
     APPLICATION_MACHINE_SCHEDULER_ENABLED: "false",

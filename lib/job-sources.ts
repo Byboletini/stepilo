@@ -18,4 +18,4 @@ export function externalSearch(p:Profile,source:'finn'|'linkedin',selectedRole?:
  else{if(role)url.searchParams.set('keywords',role);if(place)url.searchParams.set('location',place);}
  return url.href;
 }
-export const sourceLabel=(source:Job['source'])=>({nav:'NAV',finn:'FINN',linkedin:'LinkedIn',manual:'Egen annonse',jobtech:'Platsbanken',arbeitnow:'Arbeitnow',himalayas:'Himalayas',remotli:'Remotli',employer:'Arbeidsgiver',jooble:'Jooble'}[source]);
+export const sourceLabel=(source:Job['source'])=>({nav:'NAV',finn:'FINN',linkedin:'LinkedIn',manual:'Egen annonse',jobtech:'Platsbanken',arbeitnow:'Arbeitnow',himalayas:'Himalayas',jobicy:'Jobicy',remotli:'Remotli',employer:'Arbeidsgiver',jooble:'Jooble'}[source]);

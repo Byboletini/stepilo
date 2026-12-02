@@ -74,4 +74,44 @@ for(const d of definitions){
  if(['ashby','recruitee'].includes(d.provider)){mode='invalid-list';await assert.rejects(()=>app.employers.verifyEmployerJob('audit-user',key),e=>e.status===502);assert.equal(JSON.parse(sql.prepare('SELECT data FROM jobs WHERE id=?').get(key).data).expires,undefined);}
  mode='removed';await assert.rejects(()=>app.employers.verifyEmployerJob('audit-user',key),e=>e.status===410);assert.ok(Date.parse(JSON.parse(sql.prepare('SELECT data FROM jobs WHERE id=?').get(key).data).expires)<Date.now());
 }
-console.log('PASS: authoritative Jobtech countries, paging and failure recovery, cursor isolation, explicit API bounds, retained-country repair, 150-profile scheduler fairness, active jobs before row limit, fresh verification for five providers, owner isolation, and preserved jobs on provider failures.');
+clear();
+globalThis.__reviewEnv.JOBICY_ENABLED='true';
+const jobicyPost=(id,geo)=>({
+ id,jobTitle:'Controller',companyName:'Example Employer',jobGeo:geo,jobType:['Full-Time'],pubDate:new Date().toISOString(),
+ jobDescription:'Controller with accounting, budgeting and financial reporting responsibilities.',
+ url:'https://jobicy.com/jobs/example-'+id,
+});
+let jobicyCalls=0;
+globalThis.fetch=async(input,options)=>{
+ const url=new URL(input);
+ if(url.hostname!=='jobicy.com')throw Error('Other providers unavailable');
+ assert.equal(url.href,'https://jobicy.com/api/jobs?count=100');
+ assert.ok(!options.headers.Authorization);
+ jobicyCalls++;
+ return Response.json({jobs:[jobicyPost(1,'USA, UK'),jobicyPost(2,'Canada'),jobicyPost(3,'Unknown')]});
+};
+await app.sources.syncEurope('great-britain',profile('GB'),false);
+await app.sources.syncEurope('canada',profile('CA'),false);
+assert.equal(jobicyCalls,1,'all profiles share one public source refresh');
+const storedSourceIds=owner=>sql.prepare("SELECT json_extract(data,'$.sourceId') id FROM jobs WHERE owner_id=?").all(owner).map(row=>row.id);
+assert.deepEqual(storedSourceIds('great-britain'),['1']);
+assert.deepEqual(storedSourceIds('canada'),['2']);
+
+clear();
+const multiMarket=profile('GB');
+multiMarket.preferences.geography.countries=['GB','US','CA','NZ','AU'];
+const fixtureBoard={provider:'smartrecruiters',board:'Fixture',name:'Example Employer',scope:'international',countries:['GB'],careerUrl:'https://careers.smartrecruiters.com/Fixture'};
+const targetedRequests=[];
+const targeted={id:'123',name:'Financial Controller',location:{country:'gb',city:'London'},
+ jobAd:{sections:{jobDescription:{text:'Financial Controller with accounting and budgeting duties.'}}}};
+globalThis.fetch=async(input)=>{
+ const url=new URL(input);
+ if(url.pathname.endsWith('/123'))return Response.json(targeted);
+ targetedRequests.push([url.searchParams.get('q'),url.searchParams.get('country'),url.searchParams.get('destination')]);
+ return Response.json({totalFound:url.searchParams.has('q')?1:0,content:url.searchParams.has('q')?[targeted]:[]});
+};
+assert.equal((await app.employers.loadEmployerJobs(fixtureBoard,multiMarket,'global-owner')).jobs.length,1);
+assert.equal((await app.employers.loadEmployerJobs(fixtureBoard,multiMarket,'global-owner')).partial,false);
+assert.deepEqual(targetedRequests,[['Financial controller',null,'PUBLIC'],[null,null,'PUBLIC']],'wide search starts with a role and still checks the general public feed');
+
+console.log('PASS: source paging, scheduler fairness, owner isolation, preserved jobs during outages, shared Jobicy refresh and geographic filtering, and targeted public career searches.');

@@ -9,6 +9,7 @@ const sources=[
  ['Arbeitnow · Tyskland','Automatisk henting støttes','https://www.arbeitnow.com/api'],
  ['Remotli · Sveits','Automatisk henting støttes','https://remotli.ch'],
  ['Himalayas','Henting støttes · leverandørtilgang kan kreves','https://himalayas.app/api'],
+ ['Jobicy','Automatisk henting støttes','https://jobicy.com/jobs-rss-feed'],
 ];
 export default function ProviderStatus(){const i18n=useI18n();const [countries,setCountries]=useState<string[]|null>(null);const [failed,setFailed]=useState(false);
  useEffect(()=>{const abort=new AbortController();fetch('/api/source-access',{credentials:'same-origin',signal:abort.signal}).then(async r=>{if(!r.ok)throw new Error();const data=await r.json() as {joobleCountries?:unknown};if(!Array.isArray(data.joobleCountries))throw new Error();setCountries(data.joobleCountries.filter((v:unknown)=>typeof v==='string'));}).catch(()=>{if(!abort.signal.aborted)setFailed(true);});return()=>abort.abort();},[]);

@@ -28,7 +28,10 @@ export function boardFromJob(job:Job):EmployerBoard|null{
  const countries=[...new Set((job.workLocations||[]).map(l=>countryCode(l.country||'')).filter(Boolean))];if(!countries.length)return null;
  return {...board,scope:undefined,name:job.company,countries};
 }
-export function selectedBoards(profile:Profile,jobs:Job[],saved:EmployerBoard[]=[]){const countries=selectedCountryCodes(profile);const boards=new Map<string,EmployerBoard>();for(const b of [...employerBoards,...saved,...jobs.map(boardFromJob).filter((b):b is EmployerBoard=>!!b)]){const key=employerBoardKey(b);const old=boards.get(key);const next=old?{...b,...old,countries:[...new Set([...old.countries,...b.countries])]}:b;if(next.scope==='international'||next.countries.some(c=>countries.includes(c)))boards.set(key,next);}const personal=new Set(saved.map(employerBoardKey));return [...boards.values()].sort((a,b)=>Number(personal.has(employerBoardKey(b)))-Number(personal.has(employerBoardKey(a))));}
+export function selectedBoards(profile:Profile,jobs:Job[],saved:EmployerBoard[]=[]){const countries=selectedCountryCodes(profile);const boards=new Map<string,EmployerBoard>();for(const b of [...employerBoards,...saved,...jobs.map(boardFromJob).filter((b):b is EmployerBoard=>!!b)]){const key=employerBoardKey(b);const old=boards.get(key);const next=old?{...b,...old,countries:[...new Set([...old.countries,...b.countries])]}:b;if(next.scope==='international'||next.countries.some(c=>countries.includes(c)))boards.set(key,next);}const personal=new Set(saved.map(employerBoardKey)),discovered=[...boards.values()];
+ const coverage=new Map(countries.map(code=>[code,discovered.filter(board=>board.countries.includes(code)).length]));
+ const relevance=(board:EmployerBoard)=>board.countries.reduce((total,code)=>total+1/(coverage.get(code)||Infinity),0);
+ return discovered.sort((a,b)=>Number(personal.has(employerBoardKey(b)))-Number(personal.has(employerBoardKey(a)))||(countries.length>=5?relevance(b)-relevance(a):0));}
 export const employerUsesXml=(board:EmployerBoard)=>board.provider==='personio'||board.provider==='teamtailor'||board.provider==='recruitee'&&board.feedFormat==='xml';
 export function employerOrigin(board:EmployerBoard){
  const native=board.provider==='personio'?/^[-a-z0-9]+\.jobs\.personio\.(com|de)$/:board.provider==='teamtailor'?/^[-a-z0-9]+\.teamtailor\.com$/:null;

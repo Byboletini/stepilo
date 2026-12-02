@@ -7,6 +7,7 @@ declare namespace Cloudflare {
     CREDENTIAL_ENCRYPTION_KEY?: string;
     NAV_FEED_TOKEN?: string;
     HIMALAYAS_API_KEY?: string;
+    JOBICY_ENABLED?: string;
     JOOBLE_USAGE_APPROVED?: string;
     JOOBLE_COUNTRY_ACCESS?: string;
     EMPLOYER_DISCOVERY_ENABLED?: string;

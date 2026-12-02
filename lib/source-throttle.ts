@@ -6,12 +6,12 @@ export function retryUntil(response:Response,fallbackMs:number,now=Date.now()){
  const retry=header&&/^\d+$/.test(header)?now+Number(header)*1000:header?Date.parse(header):NaN;
  return Number.isFinite(retry)&&retry>now?Math.max(now+1000,retry):now+fallbackMs;
 }
-export async function reserveHimalayasRequest(intervalMs:number){
- const now=Date.now();
+export async function reserveSourceRequest(source:'himalayas'|'jobicy',intervalMs:number){
+ const now=Date.now(),id='source-request:'+source;
  // One atomic provider-wide reservation also protects concurrent profiles and
  // workers. Deferred queries retain their owner cursor for the next batch.
- const row=await database().prepare("INSERT INTO sync_state (id,data) VALUES ('source-request:himalayas',?) ON CONFLICT(id) DO UPDATE SET data=excluded.data WHERE CAST(json_extract(sync_state.data,'$.until') AS INTEGER)<=? RETURNING id").bind(JSON.stringify({until:now+intervalMs}),now).first();
+ const row=await database().prepare("INSERT INTO sync_state (id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data WHERE CAST(json_extract(sync_state.data,'$.until') AS INTEGER)<=? RETURNING id").bind(id,JSON.stringify({until:now+intervalMs}),now).first();
  if(row)return null;
- const saved=await database().prepare("SELECT data FROM sync_state WHERE id='source-request:himalayas'").first<{data:string}>();
+ const saved=await database().prepare("SELECT data FROM sync_state WHERE id=?").bind(id).first<{data:string}>();
  return new Date(saved?JSON.parse(saved.data).until:now+intervalMs).toISOString();
 }

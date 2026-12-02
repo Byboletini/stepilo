@@ -1276,5 +1276,137 @@
     "observedCountries": [
       "NL"
     ]
+  },
+  {
+    "provider": "smartrecruiters",
+    "board": "InterIKEAGroup",
+    "name": "Inter IKEA Group",
+    "scope": "regional",
+    "countries": [
+      "CN",
+      "NL",
+      "SE"
+    ],
+    "sectors": [
+      "Retail",
+      "logistics and finance"
+    ],
+    "careerUrl": "https://careers.smartrecruiters.com/InterIKEAGroup",
+    "verifiedAt": "2026-12-02T19:27:48.670Z",
+    "sampleTotal": 44,
+    "observedCountries": [
+      "CN",
+      "NL",
+      "SE"
+    ]
+  },
+  {
+    "provider": "smartrecruiters",
+    "board": "TheWarehouseGroup1",
+    "name": "The Warehouse Group",
+    "scope": "regional",
+    "countries": [
+      "NZ"
+    ],
+    "sectors": [
+      "Retail and logistics"
+    ],
+    "careerUrl": "https://careers.smartrecruiters.com/TheWarehouseGroup1",
+    "verifiedAt": "2026-12-02T19:27:48.676Z",
+    "sampleTotal": 75,
+    "observedCountries": [
+      "NZ"
+    ]
+  },
+  {
+    "provider": "smartrecruiters",
+    "board": "HatoHoneStJohn",
+    "name": "Hato Hone St John",
+    "scope": "regional",
+    "countries": [
+      "NZ"
+    ],
+    "sectors": [
+      "Health and community services"
+    ],
+    "careerUrl": "https://careers.smartrecruiters.com/HatoHoneStJohn",
+    "verifiedAt": "2026-12-02T19:27:48.676Z",
+    "sampleTotal": 50,
+    "observedCountries": [
+      "NZ"
+    ]
+  },
+  {
+    "provider": "smartrecruiters",
+    "board": "AFRY",
+    "name": "AFRY",
+    "scope": "regional",
+    "countries": [
+      "FI",
+      "SE",
+      "NO"
+    ],
+    "sectors": [
+      "Engineering and consulting"
+    ],
+    "careerUrl": "https://careers.smartrecruiters.com/AFRY",
+    "verifiedAt": "2026-12-02T19:27:48.676Z",
+    "sampleTotal": 286,
+    "observedCountries": [
+      "FI",
+      "SE",
+      "NO"
+    ]
+  },
+  {
+    "provider": "smartrecruiters",
+    "board": "Ramboll3",
+    "name": "Ramboll",
+    "scope": "regional",
+    "countries": [
+      "FI",
+      "AU",
+      "GB",
+      "US",
+      "FR",
+      "NL",
+      "CA",
+      "IT"
+    ],
+    "sectors": [
+      "Engineering and consulting"
+    ],
+    "careerUrl": "https://careers.smartrecruiters.com/Ramboll3",
+    "verifiedAt": "2026-12-02T19:27:48.676Z",
+    "sampleTotal": 381,
+    "observedCountries": [
+      "FI",
+      "AU",
+      "GB",
+      "US",
+      "FR",
+      "NL",
+      "CA",
+      "IT"
+    ]
+  },
+  {
+    "provider": "smartrecruiters",
+    "board": "EndeavourGroupCareers",
+    "name": "Endeavour Group",
+    "scope": "regional",
+    "countries": [
+      "AU"
+    ],
+    "sectors": [
+      "Retail",
+      "hospitality and finance"
+    ],
+    "careerUrl": "https://careers.smartrecruiters.com/EndeavourGroupCareers",
+    "verifiedAt": "2026-12-02T19:27:48.676Z",
+    "sampleTotal": 586,
+    "observedCountries": [
+      "AU"
+    ]
   }
 ]

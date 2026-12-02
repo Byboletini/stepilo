@@ -4,7 +4,7 @@ import {employerFeed,employerJob,employerCountryLocations,employerUsesXml,employ
 import {parseEmployerXml,publicFeedText} from './employer-xml';
 import {contains} from './job-match';
 import {geographyReason} from './geography';
-import {searchRoleQueries} from './roles';
+import {roleQueries,searchRoles,searchRoleQueries} from './roles';
 import {selectedCountryCodes} from './europe';
 import type {Profile,Job} from './model';
 async function cachedJson(key:string,url:URL,ttl=1800000,board?:EmployerBoard){
@@ -19,15 +19,18 @@ async function cachedJson(key:string,url:URL,ttl=1800000,board?:EmployerBoard){
 async function saveCache(id:string,value:unknown,checkedAt:string){await database().prepare('INSERT INTO sync_state (id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').bind(id,JSON.stringify({value,checkedAt})).run();}
 export async function loadEmployerJobs(board:EmployerBoard,p:Profile,ownerId:string,detailLimit=6){
  const db=database();const key='v4:'+employerBoardKey(board)+':'+(board.feedFormat||'json');const selected=selectedCountryCodes(p);const countries=board.scope==='international'?selected:selected.filter(c=>board.countries.includes(c));const targets=countries.length?countries:selected;
- // Broad searches scan a single paginated public inventory across all selected
- // countries. Fifty independent country cursors made empty markets delay real jobs.
+ // Search the public inventory by role before walking the unfiltered pages.
+ // A broad setup keeps one cursor per employer, even across many target countries.
  const broad=board.provider==='smartrecruiters'&&targets.length>=5;
- const progress='career-progress:'+ownerId+':'+key+(broad?':global-v1':'');const row=await db.prepare('SELECT data FROM sync_state WHERE id=?').bind(progress).first<{data:string}>();const old=row?JSON.parse(row.data):{};
+ const targeted=board.provider==='smartrecruiters'&&selected.length>=5;
+ const queries=targeted?[...new Set(searchRoles(p).slice(0,4).map(role=>roleQueries(role,'en')[0]?.slice(0,100)).filter(Boolean)),'']:[''];
+ const progress='career-progress:'+ownerId+':'+key+(broad?':global-v2':targeted?':role-v1':'');const row=await db.prepare('SELECT data FROM sync_state WHERE id=?').bind(progress).first<{data:string}>();const old=row?JSON.parse(row.data):{};
  const criteria=JSON.stringify([p.preferences.roles,p.preferences.areas,targets,p.preferences.locations,p.preferences.geography,p.preferences.workplace,p.preferences.employment]);const cursor=old.criteria===criteria?old:{};const offset=Number(cursor.offset)||0;const countryIndex=board.provider==='smartrecruiters'?(Number(cursor.countryIndex)||0)%targets.length:0;const checkedCountry=board.provider==='smartrecruiters'?targets[countryIndex]:undefined;
- const feed=employerFeed(board);if(board.provider==='smartrecruiters'){if(checkedCountry&&!broad)feed.url.searchParams.set('country',checkedCountry.toLowerCase());feed.url.searchParams.set('offset',String(offset));}
+ const queryIndex=(Number(cursor.queryIndex)||0)%queries.length,query=queries[queryIndex];
+ const feed=employerFeed(board);if(board.provider==='smartrecruiters'){if(checkedCountry&&!broad)feed.url.searchParams.set('country',checkedCountry.toLowerCase());feed.url.searchParams.set('offset',String(offset));if(query)feed.url.searchParams.set('q',query);feed.url.searchParams.set('destination','PUBLIC');}
  if(board.provider==='lever')feed.url.searchParams.set('skip',String(offset));
  if(board.provider==='teamtailor')feed.url.searchParams.set('offset',String(offset));
- const response=await cachedJson(key+':'+(broad?'global':checkedCountry||'all')+':'+offset,feed.url,1800000,board);let rows=response.value[feed.field];if(!Array.isArray(rows))throw new HttpError(502,'Arbeidsgiverens stillingsliste har et ukjent format.');
+ const response=await cachedJson(key+':'+(broad?'global':checkedCountry||'all')+':'+offset+(query?':q:'+encodeURIComponent(query):''),feed.url,1800000,board);let rows=response.value[feed.field];if(!Array.isArray(rows))throw new HttpError(502,'Arbeidsgiverens stillingsliste har et ukjent format.');
  let pageLength:number,totalFound:number,pageIdentity:string|undefined;
  if(!response.cached){const serverPaged=board.provider==='lever'||board.provider==='teamtailor';if(serverPaged&&rows.length>50)throw new HttpError(502,'Arbeidsgiverkilden respekterte ikke sidestørrelsen. Fremdriften er beholdt.');totalFound=board.provider==='smartrecruiters'?Number(response.value.totalFound):serverPaged?offset+rows.length+(rows.length===50?1:0):rows.length;rows=board.provider==='smartrecruiters'?rows.slice(0,100):serverPaged?rows.slice(0,50):rows.slice(offset,offset+50);pageLength=rows.length;
   if(board.provider==='teamtailor'){pageIdentity=JSON.stringify(rows.map((r:Record<string,unknown>)=>r.id));if(offset>0&&pageLength&&cursor.pageIdentity===pageIdentity)throw new HttpError(502,'Arbeidsgiverkilden gjentok samme side. Fremdriften er beholdt.');}
@@ -48,9 +51,12 @@ export async function loadEmployerJobs(board:EmployerBoard,p:Profile,ownerId:str
   for(const row of batch){const id=String(row.id);if(!/^\d+$/.test(id))continue;const detail=await cachedJson(key+':job:'+id,new URL('https://boards-api.greenhouse.io/v1/boards/'+board.board+'/jobs/'+id));const job=detail.cached?detail.value:employerJob(board,detail.value);if(!detail.cached)await saveCache(detail.key!,job,detail.checkedAt);if(job)jobs.push(job);}
   if(start+batch.length<candidates.length){nextDetail=start+batch.length;nextOffset=offset;moreInCountry=true;}else if(offset+pageLength<totalFound){nextOffset=offset+pageLength;moreInCountry=true;}
  }else{jobs=rows;if(offset+pageLength<totalFound){nextOffset=offset+pageLength;moreInCountry=true;}}
- const nextCountry=checkedCountry&&!broad&&!moreInCountry?(countryIndex+1)%targets.length:countryIndex;const pendingCountries=checkedCountry&&!broad?targets.length-countryIndex-1:0;const partial=moreInCountry||pendingCountries>0;
- await db.prepare('INSERT INTO sync_state (id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').bind(progress,JSON.stringify({criteria,offset:nextOffset,detail:nextDetail,countryIndex:nextCountry,...(pageIdentity&&nextOffset?{pageIdentity}:{})})).run();
- return {jobs,checkedAt:response.checkedAt,cached:response.cached,partial,checkedCountry:broad?undefined:checkedCountry,checkedCountries:broad?targets:checkedCountry?[checkedCountry]:targets,pendingQueries:pendingCountries+(moreInCountry?1:0)};
+ const lastQuery=queryIndex===queries.length-1;
+ const nextCountry=checkedCountry&&!broad&&!moreInCountry&&lastQuery?(countryIndex+1)%targets.length:countryIndex;
+ const nextQuery=moreInCountry?queryIndex:(queryIndex+1)%queries.length;
+ const pendingQueries=(checkedCountry&&!broad?targets.length-countryIndex-1:0)*queries.length+queries.length-queryIndex-1+(moreInCountry?1:0);
+ await db.prepare('INSERT INTO sync_state (id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').bind(progress,JSON.stringify({criteria,offset:nextOffset,detail:nextDetail,countryIndex:nextCountry,queryIndex:nextQuery,...(pageIdentity&&nextOffset?{pageIdentity}:{})})).run();
+ return {jobs,checkedAt:response.checkedAt,cached:response.cached,partial:pendingQueries>0,checkedCountry:broad?undefined:checkedCountry,checkedCountries:broad?targets:checkedCountry?[checkedCountry]:targets,pendingQueries};
 }
 
 async function publicVerification(url:URL){

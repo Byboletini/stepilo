@@ -1,6 +1,6 @@
 import {build} from 'esbuild';import {DatabaseSync} from 'node:sqlite';import {readFileSync,readdirSync,writeFileSync} from 'node:fs';import assert from 'node:assert/strict';
 const sql=new DatabaseSync(':memory:');for(const f of readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())sql.exec(readFileSync('drizzle/'+f,'utf8'));
-const DB={prepare(query){let args=[];const q={bind(...v){args=v;return q},async first(){return sql.prepare(query).get(...args)||null},async all(){return {results:sql.prepare(query).all(...args)}},async run(){return {meta:{changes:Number(sql.prepare(query).run(...args).changes)}}}};return q}};globalThis.__discoveryEnv={DB,EMPLOYER_DISCOVERY_ENABLED:'true'};
+const DB={prepare(query){let args=[];const q={bind(...v){args=v;return q},async first(){return sql.prepare(query).get(...args)||null},async all(){return {results:sql.prepare(query).all(...args)}},async run(){return {meta:{changes:Number(sql.prepare(query).run(...args).changes)}}}};return q},async batch(statements){return Promise.all(statements.map(statement=>statement.run()))}};globalThis.__discoveryEnv={DB,EMPLOYER_DISCOVERY_ENABLED:'true'};
 const bundled=await build({stdin:{contents:"export * from './lib/employer-discovery-plan';export * from './lib/employer-directory';export * from './lib/employer-discovery';export * from './lib/career-fetch';export * from './lib/career-parser';export {emptyProfile} from './lib/model';export {syncEurope} from './lib/europe-search';export * as discoveryRoute from './app/api/employer-discovery/route';",resolveDir:process.cwd(),loader:'ts'},bundle:true,format:'esm',platform:'node',write:false,logLevel:'silent',plugins:[{name:'boundaries',setup(b){b.onResolve({filter:/^cloudflare:workers$/},()=>({path:'env',namespace:'test'}));b.onResolve({filter:/^@\/app\/chatgpt-auth$/},()=>({path:'auth',namespace:'test'}));b.onLoad({filter:/.*/,namespace:'test'},a=>({contents:a.path==='env'?'export const env=globalThis.__discoveryEnv':'export async function getChatGPTUser(){return globalThis.__discoveryUser||null}',loader:'js'}))}}]});const app=await import('data:text/javascript;base64,'+Buffer.from(bundled.outputFiles[0].text).toString('base64'));
 const finance=structuredClone(app.emptyProfile);finance.preferences.roles='Økonomi';finance.preferences.areas=['økonomi'];finance.preferences.geography.countries=['SE'];finance.preferences.minMatchScore=0;
 const nursing=structuredClone(finance);nursing.preferences.roles='Sykepleier';nursing.preferences.areas=['helse'];nursing.preferences.geography.countries=['DE'];
@@ -38,3 +38,20 @@ assert.equal(response.status,200);
 assert.ok((await response.json()).summary.employers>=1);
 const matches=sql.prepare('SELECT data FROM jobs WHERE owner_id=?').all('owner-a');
 assert.ok(matches.some(({data})=>JSON.parse(data).sourceId==='career:https://firm.example.com/jobs/controller'),'the career search action saves jobs for the current profile');
+
+const template=JSON.parse(matches.find(({data})=>JSON.parse(data).source==='employer').data);
+const careerJobs=Array.from({length:60},(_,index)=>{
+ const url='https://firm.example.com/jobs/controller-'+index;
+ return {...template,id:url,sourceId:'career:'+url,url,sourceUrl:url,applicationUrl:url,title:'Financial Controller '+index};
+});
+sql.prepare("UPDATE employer_crawls SET data=json_set(data,'$.jobs',json(?)) WHERE website=?").run(JSON.stringify(careerJobs),lead.website);
+const monitored={...finance,preferences:{...finance.preferences,monitoring:true,notifyMatches:true}};
+sql.prepare('INSERT INTO profiles (owner_id,data,updated_at) VALUES (?,?,?)').run('owner-c',JSON.stringify(monitored),new Date().toISOString());
+globalThis.__discoveryUser={userId:'owner-c',email:'c@example.test'};
+const search=()=>app.discoveryRoute.POST(new Request('https://app.test/api/employer-discovery',{method:'POST',headers:{Origin:'https://app.test'}}));
+assert.equal((await search()).status,200);
+assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM jobs WHERE owner_id=? AND json_extract(data,'$.source')='employer'").get('owner-c').n,60);
+const noticeCount=()=>sql.prepare('SELECT COUNT(*) AS n FROM notifications WHERE owner_id=?').get('owner-c').n;
+assert.equal(noticeCount(),60);
+assert.equal((await search()).status,200);
+assert.equal(noticeCount(),60,'repeated discovery does not resend match notifications');

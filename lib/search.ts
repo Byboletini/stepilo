@@ -29,7 +29,8 @@ async function due(ownerId:string,p:Profile){
  if(!await canAutoSearch(ownerId))return false;
  const [rawTiming,last]=await Promise.all([storedTiming(ownerId),stored<LastSearch>('search:'+ownerId)]),timing=recoveryTiming(rawTiming,last);
  const next=nextRegularSearch(p,timing,last);
- return timing.criteria!==await criteriaFor(p)||canContinue(timing)||!next||Date.parse(next)<=Date.now();
+ const criteriaChanged=!!timing.criteria&&timing.criteria!==await criteriaFor(p);
+ return criteriaChanged||canContinue(timing)||!next||Date.parse(next)<=Date.now();
 }
 async function executeSearch(ownerId:string,scheduled=false){
  const lock='search-lock:'+ownerId,token=crypto.randomUUID();

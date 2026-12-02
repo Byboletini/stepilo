@@ -12,8 +12,9 @@ const target = values.production ? "production" : "staging";
 const workerName = "hirlo-" + target;
 const databaseVariable = "HIRLO_" + target.toUpperCase() + "_DATABASE_ID";
 const databaseId = values.local ? localDatabaseId : process.env[databaseVariable];
+const pilotOrigin = "https://hirlo-production.kushtrim-peci.workers.dev";
 const productionOrigin = process.env.HIRLO_PRODUCTION_ORIGIN || "https://hirlo.work";
-if (values.production && !["https://hirlo.work", "https://hirlo-production.kushtrim-peci.workers.dev"].includes(productionOrigin)) {
+if (values.production && !["https://hirlo.work", pilotOrigin].includes(productionOrigin)) {
   throw new Error("HIRLO_PRODUCTION_ORIGIN must be the Hirlo domain or its dedicated test address.");
 }
 if (!databaseId || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(databaseId)) {
@@ -47,7 +48,7 @@ const config = {
   no_bundle,
   compatibility_date,
   compatibility_flags,
-  workers_dev: !values.local && !values.production,
+  workers_dev: !values.local && (!values.production || productionOrigin === pilotOrigin),
   preview_urls: false,
   d1_databases: [{
     binding: "DB",

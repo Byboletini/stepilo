@@ -12,7 +12,7 @@ export default function Landing({signedIn,paymentsEnabled=true}:{signedIn:boolea
  <div className="orbit-hero-photo" aria-hidden="true"/>
  <h1 id="orbit-title">{i18n.t('Din jobbsøker. På jobb for deg.')}</h1>
  <p className="orbit-lead">{i18n.t('Hirlo finner relevante jobber, tilpasser CV og søknad og sender automatisk — med din profil og fullmakt.')}</p>
- <div className="orbit-actions"><a className="button primary" href={cta}>{i18n.t(signedIn?'Åpne arbeidsområdet':'Få tidlig tilgang')}</a><a className="button secondary" href="#slik-fungerer-det">{i18n.t('Slik fungerer Hirlo')}</a></div>
+ <div className="orbit-actions"><a className="button primary" href={cta}>{i18n.t(signedIn?'Åpne arbeidsområdet':'Opprett konto')}</a><a className="button secondary" href="#slik-fungerer-det">{i18n.t('Slik fungerer Hirlo')}</a></div>
  <a className="orbit-install-link" href="/download">{i18n.t('Installer Hirlo på PC og mobil')}<ArrowUpRight size={16}/></a>
  <p className="orbit-pilot">{i18n.t('Pilot: Automatisk innsending testes for utvalgte portaler.')}</p>
  </section>

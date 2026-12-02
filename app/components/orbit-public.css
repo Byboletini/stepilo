@@ -149,3 +149,37 @@
 /* Hirlo keeps the folded mark fully visible at each navigation size. */
 .orbit-public .public-header .hirlo-brand-mark{width:44px;height:44px;object-fit:contain}
 @media(max-width:700px){.orbit-public .public-header .hirlo-brand-mark{width:36px;height:36px}}
+
+.public-account-links {
+  display: inline-flex;
+  align-items: center;
+  gap: .75rem;
+  white-space: nowrap;
+}
+.public-account-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+.public-account-links .public-login { color: inherit; }
+.public-account-links .public-register {
+  padding: 9px 17px;
+  border-radius: 12px;
+  background: #d6d9ff;
+  color: #171b39;
+  font-weight: 650;
+}
+.public-account-links .public-register:hover { background: #eaebff; }
+.public-account-links a:focus-visible {
+  outline: 3px solid #858ef4;
+  outline-offset: 3px;
+}
+@media (max-width: 1000px) {
+  .orbit-public .public-header nav { flex-wrap: wrap; }
+}
+@media (max-width: 700px) {
+  .orbit-public .public-header nav { justify-content: flex-start; }
+  .public-account-links { order: -1; gap: .5rem; }
+}

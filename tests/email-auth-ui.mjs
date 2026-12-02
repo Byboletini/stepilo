@@ -19,4 +19,9 @@ await app.act(async()=>root.render(app.createElement(app.PublicPages,{mode:'regi
 assert.ok(document.body.textContent.includes('Pilottilgang'));
 assert.ok(!document.body.textContent.includes('14 dager gratis'));
 assert.equal(new URL(document.querySelector('a[href*="/auth/start"]').href).searchParams.get('returnTo'),'/');
+await app.act(async()=>root.render(app.createElement(app.PublicPages,{mode:'landing',signedIn:false,paymentsEnabled:false,signInUrl:'/login',locale:'nb',hasSavedLocale:true,key:'pilot-landing'})));
+for(const selector of ['header nav .public-register','.orbit-actions .primary']){
+ const link=document.querySelector(selector);assert.equal(link.textContent,'Opprett konto');assert.equal(link.getAttribute('href'),'/register');
+}
+assert.equal(document.querySelector('header nav .public-login').getAttribute('href'),'/login');
 await app.act(async()=>root.unmount());dom.window.close();assert.equal(calls,2);console.log('PASS: honest disabled state, email signup/login routes, preserved legacy login, account-link guidance, six-language auth labels and errors, private read-only account status, and no credential or AI calls.');process.exit(0);

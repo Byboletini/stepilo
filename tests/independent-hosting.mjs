@@ -50,7 +50,9 @@ try {
   if (config.name === "hirlo-production") {
     assert.equal(config.d1_databases[0].database_name, "hirlo-production");
     assert.equal(config.r2_buckets[0].bucket_name, "hirlo-production-documents");
-    assert.equal(config.workers_dev, false);
+    const publishedPilot = config.vars.APP_URL === "https://hirlo-production.kushtrim-peci.workers.dev" &&
+      config.d1_databases[0].database_id !== "00000000-0000-4000-8000-000000000000";
+    assert.equal(config.workers_dev, publishedPilot);
     assert.equal(config.routes, undefined);
     assert.deepEqual(config.triggers.crons, ["*/15 * * * *", "7 3 * * *"]);
     const db = await worker.getD1Database("DB");

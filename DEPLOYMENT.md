@@ -25,3 +25,9 @@ Sett `HIRLO_PRODUCTION_ORIGIN` til den dedikerte Cloudflare-adressen under testi
 Produksjonsbygget definerer Cloudflare-kjøring hvert kvarter og daglig kl. 03.07 UTC. Versjonspublisering og tidsplanen lagres separat. Bruk `wrangler triggers deploy` med `dist/server/wrangler.hirlo-production.json` etter at den lukkede versjonen er publisert. Kontroller tidsstempelet i **Drift og automatikk**. Sett `HIRLO_SCHEDULED_SEARCH_ENABLED=true` når kildene er verifisert. Da oppdateres medlemmenes stillinger etter lagrede søkevalg, og verdenskatalogen oppdateres daglig.
 
 Verifiser Stripe Checkout og signerte webhooks i Miku AS sitt testmiljø. Bruk fire priser for Basis og Pro, månedlig og årlig. Bruk et eget OpenAI-prosjekt for Hirlo dersom Miku AS skal dekke AI-kostnadene. Appen kan også bruke medlemmenes egne nøkler. CV-import uten AI kan testes separat.
+
+## Gratis brukertest
+
+Den publiserte pilotens registrering er på `https://hirlo-production.kushtrim-peci.workers.dev/register`. Domenet `hirlo.work` bruker en midlertidig 302-videresending hos Spaceship. Behold pilotadressen som `HIRLO_PRODUCTION_ORIGIN` og i WorkOS under testen. Bruk den dedikerte produksjonskonfigurasjonen ved publisering.
+
+La `BILLING_ENABLED` og `BILLING_PUBLIC_WEBHOOK` være avslått under piloten. `HIRLO_COMPLIMENTARY_EMAIL` settes privat på arbeideren. Ved bekreftet WorkOS-innlogging lagrer Hirlo betalingsunntaket på brukerens konto-ID. Kontoen beholder gratis tilgang når ordinær betaling aktiveres. Administrator krever både `APP_ADMIN_EMAIL` og `APP_ADMIN_USER_ID` fra riktig WorkOS-miljø. Sett `APP_OPERATOR_USER_ID` til samme verifiserbare konto for operatørfunksjonene.

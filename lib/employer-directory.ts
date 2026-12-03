@@ -9,7 +9,7 @@ export function employerDirectoryQuery(country:string,sector:EmployerSector,afte
  return `PREFIX wd: <http://www.wikidata.org/entity/>\nPREFIX wdt: <http://www.wikidata.org/prop/direct/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nSELECT ?employer ?website ?label WHERE { {SELECT DISTINCT ?employer WHERE { ?country wdt:P297 "${country}". {{?employer wdt:P17 ?country} UNION {?employer wdt:P159/wdt:P17 ?country} UNION {?employer wdt:P159 ?country}} {${category}} ?employer wdt:P856 ?knownWebsite. FILTER NOT EXISTS {?employer wdt:P576 ?dissolved} ${after?`FILTER(STR(?employer)>"${after}")`:''} } ORDER BY STR(?employer) LIMIT 20} ?employer wdt:P856 ?website. OPTIONAL {?employer rdfs:label ?label. FILTER(LANG(?label)="en")} } ORDER BY STR(?employer) STR(?website)`;
 }
 const norwayIndustry:Partial<Record<EmployerSector,string>>={
- banks:'64.1',accounting:'69.2',hospitals:'86.1',clinics:'86.2',care:'87,88.1'
+ banks:'64.1',accounting:'69.2',insurance:'65.1,65.2,66.22',hospitals:'86.1',clinics:'86.2',care:'87,88.1'
 };
 const norwayCompanyForms='AS,ASA,STI,IKS,KOMM,FYLK,STAT,SF,SÆR,SPA';
 const norwayPublicForms='KOMM,FYLK,STAT,ORGL,IKS,KF,FKF,SÆR';

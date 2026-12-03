@@ -1,10 +1,39 @@
 import {build} from 'esbuild';import {DatabaseSync} from 'node:sqlite';import {readFileSync,readdirSync,writeFileSync} from 'node:fs';import assert from 'node:assert/strict';
 const sql=new DatabaseSync(':memory:');for(const f of readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())sql.exec(readFileSync('drizzle/'+f,'utf8'));
 const DB={prepare(query){let args=[];const q={bind(...v){args=v;return q},async first(){return sql.prepare(query).get(...args)||null},async all(){return {results:sql.prepare(query).all(...args)}},async run(){return {meta:{changes:Number(sql.prepare(query).run(...args).changes)}}}};return q},async batch(statements){return Promise.all(statements.map(statement=>statement.run()))}};globalThis.__discoveryEnv={DB,EMPLOYER_DISCOVERY_ENABLED:'true'};
-const bundled=await build({stdin:{contents:"export * from './lib/employer-discovery-plan';export * from './lib/employer-directory';export * from './lib/employer-discovery';export * from './lib/career-fetch';export * from './lib/career-parser';export {emptyProfile} from './lib/model';export {syncEurope} from './lib/europe-search';export * as discoveryRoute from './app/api/employer-discovery/route';",resolveDir:process.cwd(),loader:'ts'},bundle:true,format:'esm',platform:'node',write:false,logLevel:'silent',plugins:[{name:'boundaries',setup(b){b.onResolve({filter:/^cloudflare:workers$/},()=>({path:'env',namespace:'test'}));b.onResolve({filter:/^@\/app\/chatgpt-auth$/},()=>({path:'auth',namespace:'test'}));b.onLoad({filter:/.*/,namespace:'test'},a=>({contents:a.path==='env'?'export const env=globalThis.__discoveryEnv':'export async function getChatGPTUser(){return globalThis.__discoveryUser||null}',loader:'js'}))}}]});const app=await import('data:text/javascript;base64,'+Buffer.from(bundled.outputFiles[0].text).toString('base64'));
+const bundled=await build({stdin:{contents:"export * from './lib/employer-discovery-plan';export * from './lib/employer-directory';export * from './lib/employer-discovery';export * from './lib/career-fetch';export * from './lib/career-parser';export {emptyProfile} from './lib/model';export {syncEurope} from './lib/europe-search';export {scoreJob} from './lib/match-score';export * as discoveryRoute from './app/api/employer-discovery/route';",resolveDir:process.cwd(),loader:'ts'},bundle:true,format:'esm',platform:'node',write:false,logLevel:'silent',plugins:[{name:'boundaries',setup(b){b.onResolve({filter:/^cloudflare:workers$/},()=>({path:'env',namespace:'test'}));b.onResolve({filter:/^@\/app\/chatgpt-auth$/},()=>({path:'auth',namespace:'test'}));b.onLoad({filter:/.*/,namespace:'test'},a=>({contents:a.path==='env'?'export const env=globalThis.__discoveryEnv':'export async function getChatGPTUser(){return globalThis.__discoveryUser||null}',loader:'js'}))}}]});const app=await import('data:text/javascript;base64,'+Buffer.from(bundled.outputFiles[0].text).toString('base64'));
 const finance=structuredClone(app.emptyProfile);finance.preferences.roles='Økonomi';finance.preferences.areas=['økonomi'];finance.preferences.geography.countries=['SE'];finance.preferences.minMatchScore=0;
 const nursing=structuredClone(finance);nursing.preferences.roles='Sykepleier';nursing.preferences.areas=['helse'];nursing.preferences.geography.countries=['DE'];
-assert.deepEqual(app.employerDiscoveryPlan(finance).sectors,['banks','accounting','business','organisations']);assert.deepEqual(app.employerDiscoveryPlan(nursing).sectors,['hospitals','clinics','care','business']);assert.deepEqual(app.employerDiscoveryPlan(nursing).countries,['DE'],'target country follows preference, not candidate residence');
+assert.deepEqual(app.employerDiscoveryPlan(finance).sectors,['banks','accounting','insurance','business','organisations']);assert.deepEqual(app.employerDiscoveryPlan(nursing).sectors,['hospitals','clinics','care','business']);assert.deepEqual(app.employerDiscoveryPlan(nursing).countries,['DE'],'target country follows preference, not candidate residence');
+const economist=structuredClone(finance);
+economist.preferences.roles='Økonom';
+economist.preferences.areas=[];
+economist.preferences.geography.countries=['NO'];
+assert.deepEqual(app.employerDiscoveryPlan(economist).sectors,['banks','accounting','insurance','business','organisations']);
+assert.ok(app.employerDirectoryQuery('SE','insurance').includes('wd:Q2143354'));
+const microdataUrl='https://bank.example.com/job/Haugesund-Finansradgiver/123/';
+const microdata=(address,deadline='2099-12-06T22:00:00Z')=>`
+ <article itemscope itemtype="http://schema.org/JobPosting">
+  <span itemprop="jobLocation" itemscope itemtype="https://schema.org/Place">
+   <span itemprop="address" itemscope itemtype="https://schema.org/PostalAddress">
+    <meta itemprop="streetAddress" content="${address}">
+   </span>
+  </span>
+  <meta itemprop="hiringOrganization" content="Eksempelbank">
+  <meta itemprop="validThrough" content="${deadline}">
+  <h1 itemprop="title">Finansrådgiver</h1>
+  <div itemprop="description">Rådgivning innen lån, sparing og forsikring. Heltid på vårt lokalkontor.</div>
+ </article>`;
+const bankJob=app.parseCareerHtml(microdata('Haugesund, Norge, 5528'),microdataUrl,'Bank').jobs[0];
+assert.ok(bankJob);
+assert.equal(bankJob.company,'Eksempelbank');
+assert.equal(bankJob.applicationUrl,microdataUrl);
+assert.equal(bankJob.expires,'2099-12-06T22:00:00.000Z');
+assert.deepEqual(bankJob.workLocations.map(({country,city})=>[country,city]),[['NO','Haugesund']]);
+assert.equal(app.scoreJob(economist,bankJob).selected,true,'a local adviser vacancy matches an economist job search');
+assert.equal(app.parseCareerHtml(microdata('Haugesund, 5528'),microdataUrl,'Bank').jobs.length,0);
+assert.equal(app.parseCareerHtml(microdata('San Francisco, CA, 94103'),microdataUrl,'Bank').jobs.length,0);
+assert.equal(app.parseCareerHtml(microdata('Haugesund, Norge, 5528','2000-01-01'),microdataUrl,'Bank').jobs.length,0);
 for(const bad of ['https://127.0.0.1','https://[::1]/','https://2130706433','https://metadata.internal','https://example.com/?token=secret','https://example.com/login','https://user:pass@example.com'])assert.equal(app.careerUrl(bad),null,bad);assert.equal(app.careerUrl('https://public.example.com:443/careers?utm_source=advert'),'https://public.example.com/careers');for(const ip of ['127.0.0.1','10.0.0.1','169.254.169.254','100.64.0.1','::1','fd00::1','::ffff:127.0.0.1','2001:db8::1'])assert.equal(app.publicIp(ip),false,ip);assert.equal(app.publicIp('8.8.8.8'),true);
 assert.equal(app.robotsPermission('User-agent: *\nDisallow: /jobs\nAllow: /jobs/public',new URL('https://firm.example.com/jobs/public/1')).allowed,true);assert.equal(app.robotsPermission('User-agent: *\nDisallow: /\nUser-agent: StepiloBot\nAllow: /jobs',new URL('https://firm.example.com/jobs/1')).allowed,true);assert.equal(app.robotsPermission('User-agent: *\nDisallow: /*?private=*',new URL('https://firm.example.com/jobs?private=yes')).allowed,false);assert.equal(app.robotsPermission('User-agent: *\nCrawl-delay: 30',new URL('https://firm.example.com/')).delayMs,30000);
 const posting=(title='Financial Controller',country='SE')=>({'@context':'https://schema.org','@type':'JobPosting',title,url:'https://firm.example.com/jobs/controller',description:'Financial reporting, budgeting and accounting responsibilities. Full-time.',hiringOrganization:{name:'Synthetic Firm'},jobLocation:{address:{addressCountry:country,addressLocality:'Stockholm'}},datePosted:'2026-11-25'});
@@ -47,7 +76,7 @@ mode='blocked';sql.prepare("DELETE FROM sync_state WHERE id LIKE 'career-robots:
 mode='private';sql.prepare("DELETE FROM sync_state WHERE id LIKE 'career-dns:%'").run();result=await app.crawlEmployer({...lead,website:'https://private.example.com/'},2);assert.equal(result.snapshot.status,'blocked');assert.ok(!calls.some(u=>u.startsWith('https://private.example.com/')),'private DNS answers never cause target request');
 mode='redirect';result=await app.crawlEmployer({...lead,website:'https://redirect.example.com/'},2);assert.equal(result.snapshot.status,'blocked');assert.ok(!calls.some(u=>u.includes('127.0.0.1')),'redirects cannot reach internal hosts');
 mode='outage';sql.prepare('UPDATE employer_crawls SET next_at=? WHERE website=?').run('2000-01-01',lead.website);result=await app.crawlEmployer(lead,3);assert.equal(result.snapshot.jobs.length,1,'outage keeps prior jobs');assert.equal(result.snapshot.status,'unavailable');
-mode='ok';sql.prepare('DELETE FROM employer_directory').run();sql.prepare("INSERT INTO sync_state (id,data) VALUES ('discovery-seeds',?) ON CONFLICT(id) DO UPDATE SET data=excluded.data").run(JSON.stringify({version:2}));sql.prepare('INSERT INTO employer_directory VALUES (?,?,?,?,?,?)').run(lead.id,lead.country,lead.sector,lead.website,JSON.stringify(lead),new Date().toISOString());sql.prepare('UPDATE employer_crawls SET next_at=? WHERE website=?').run(new Date(Date.now()+86400000).toISOString(),lead.website);
+mode='ok';sql.prepare('DELETE FROM employer_directory').run();sql.prepare("INSERT INTO sync_state (id,data) VALUES ('discovery-seeds',?) ON CONFLICT(id) DO UPDATE SET data=excluded.data").run(JSON.stringify({version:3}));sql.prepare('INSERT INTO employer_directory VALUES (?,?,?,?,?,?)').run(lead.id,lead.country,lead.sector,lead.website,JSON.stringify(lead),new Date().toISOString());sql.prepare('UPDATE employer_crawls SET next_at=? WHERE website=?').run(new Date(Date.now()+86400000).toISOString(),lead.website);
 const resultA=await app.syncEurope('owner-a',finance,false);assert.ok(resultA.discovery.employers>=1);assert.ok(sql.prepare('SELECT data FROM jobs WHERE owner_id=?').all('owner-a').some(row=>JSON.parse(row.data).sourceId==='career:https://firm.example.com/jobs/controller'),'discovered real career data reaches personal job matching');await app.syncEurope('owner-b',finance,false);assert.ok(sql.prepare('SELECT COUNT(*) n FROM jobs WHERE owner_id=?').get('owner-b').n>=1,'public data reused while private matches remain owner scoped');assert.ok(sql.prepare('SELECT id FROM jobs WHERE owner_id=?').all('owner-b').every(r=>r.id.startsWith('owner-b:')));
 assert.equal(sql.prepare('SELECT COUNT(*) n FROM applications').get().n,0);assert.equal(sql.prepare('SELECT COUNT(*) n FROM submissions').get().n,0);console.log('PASS: profile/target-country sector plans; real keyset contract; official-link traversal and JSON-LD; shared daily cache; robots, private DNS, redirect and quota protections; retained outage data; no CV, credential or application actions.');
 
@@ -77,3 +106,25 @@ const noticeCount=()=>sql.prepare('SELECT COUNT(*) AS n FROM notifications WHERE
 assert.equal(noticeCount(),60);
 assert.equal((await search()).status,200);
 assert.equal(noticeCount(),60,'repeated discovery does not resend match notifications');
+
+const nordic=structuredClone(economist);
+nordic.preferences.geography.countries=['NO','SE'];
+const timestamp=new Date().toISOString(),nextAt=new Date(Date.now()+86400000).toISOString();
+for(const country of ['NO','SE']){
+ const cursorKey='employer-directory:'+country+':banks';
+ sql.prepare('INSERT OR REPLACE INTO sync_state (id,data) VALUES (?,?)').run(cursorKey,JSON.stringify({checkedAt:timestamp,nextAt:Date.parse(nextAt)}));
+}
+for(let i=0;i<14;i++){
+ const website='https://bank'+i+'.example.com/';
+ const id='NO:banks:'+String(i).padStart(2,'0');
+ const employer={...lead,id,country:'NO',website};
+ const job={...bankJob,workLocations:[{country:'NO'}],sourceCheckedAt:timestamp};
+ sql.prepare('INSERT INTO employer_directory VALUES (?,?,?,?,?,?)').run(id,'NO','banks',website,JSON.stringify(employer),timestamp);
+ sql.prepare('INSERT INTO employer_crawls (website,data,next_at,checked_at,lease_until) VALUES (?,?,?,?,0)')
+  .run(website,JSON.stringify({jobs:[job],boards:[],queue:[],checkedAt:timestamp,status:'ready'}),nextAt,timestamp);
+}
+const norwayBatch=await app.advanceEmployerDiscovery('nordic-test',nordic,true);
+const swedenBatch=await app.advanceEmployerDiscovery('nordic-test',nordic,true);
+assert.ok(norwayBatch.jobs.some(job=>job.workLocations.some(place=>place.country==='NO')));
+assert.ok(swedenBatch.jobs.some(job=>job.workLocations.some(place=>place.country==='SE')),
+ 'Swedish banks are reached while Norwegian banks still have pending entries');

@@ -169,5 +169,68 @@
     "website": "https://zahnerhaltung.charite.de/karriere",
     "sourceUrl": "https://zahnerhaltung.charite.de/karriere",
     "discoveredAt": "2026-12-02T22:54:53.653321+00:00"
+  },
+  {
+    "id": "NO:banks:0verified-dnb",
+    "name": "DNB",
+    "country": "NO",
+    "sector": "banks",
+    "website": "https://jobb.dnb.no/go/Erfarne/4223801/",
+    "sourceUrl": "https://jobb.dnb.no/go/Erfarne/4223801/",
+    "discoveredAt": "2026-12-03T11:55:00Z"
+  },
+  {
+    "id": "NO:insurance:0verified-gjensidige",
+    "name": "Gjensidige",
+    "country": "NO",
+    "sector": "insurance",
+    "website": "https://www.gjensidige.no/om-oss/jobb",
+    "sourceUrl": "https://www.gjensidige.no/om-oss/jobb",
+    "discoveredAt": "2026-12-03T11:55:00Z"
+  },
+  {
+    "id": "NO:accounting:0verified-bdo",
+    "name": "BDO Norge",
+    "country": "NO",
+    "sector": "accounting",
+    "website": "https://www.bdo.no/nb-no/karriere/ledige-stillinger",
+    "sourceUrl": "https://www.bdo.no/nb-no/karriere/ledige-stillinger",
+    "discoveredAt": "2026-12-03T11:55:00Z"
+  },
+  {
+    "id": "NO:hospitals:0verified-ous",
+    "name": "Oslo universitetssykehus",
+    "country": "NO",
+    "sector": "hospitals",
+    "website": "https://www.oslo-universitetssykehus.no/om-oss/jobb-og-utdanning/vare-ledige-stillinger/",
+    "sourceUrl": "https://www.oslo-universitetssykehus.no/om-oss/jobb-og-utdanning/vare-ledige-stillinger/",
+    "discoveredAt": "2026-12-03T11:55:00Z"
+  },
+  {
+    "id": "NO:clinics:0verified-aleris",
+    "name": "Aleris Norge",
+    "country": "NO",
+    "sector": "clinics",
+    "website": "https://www.aleris.no/mer-om-oss/jobb-hos-aleris/",
+    "sourceUrl": "https://www.aleris.no/mer-om-oss/jobb-hos-aleris/",
+    "discoveredAt": "2026-12-03T11:55:00Z"
+  },
+  {
+    "id": "SE:hospitals:0verified-karolinska",
+    "name": "Karolinska Universitetssjukhuset",
+    "country": "SE",
+    "sector": "hospitals",
+    "website": "https://www.karolinska.se/jobba-hos-oss/lediga-jobb/",
+    "sourceUrl": "https://www.karolinska.se/jobba-hos-oss/lediga-jobb/",
+    "discoveredAt": "2026-12-03T11:55:00Z"
+  },
+  {
+    "id": "SE:clinics:0verified-capio",
+    "name": "Capio Sverige",
+    "country": "SE",
+    "sector": "clinics",
+    "website": "https://jobba.capio.se/jobs",
+    "sourceUrl": "https://jobba.capio.se/jobs",
+    "discoveredAt": "2026-12-03T11:55:00Z"
   }
 ]

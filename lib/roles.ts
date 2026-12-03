@@ -87,7 +87,20 @@ export function searchRoles(p:Profile){
  return [...new Set([...explicit,...broad,...(!explicit.length&&!broad.length?[p.headline].filter(Boolean):[])])];
 }
 export function searchRoleQueries(p:Profile,language:'en'|'sv'|'nb'='nb'){return [...new Set(searchRoles(p).flatMap(role=>roleQueries(role,language)))];}
-function buildRoleQueries(value:string,language:'en'|'sv'|'nb'='nb'){return [...new Set(selectedRoles(value).flatMap(role=>{const row=roleSuggestions.find(r=>[r[0],r[2],r[3],...(translations[r[0]]||[])].some(alias=>alias.toLocaleLowerCase()===role.toLocaleLowerCase()));if(language==='en'&&['økonomi','finans'].includes((row?.[0]||role).toLocaleLowerCase()))return ['Finance','Financial','Controller','Accountant','Accounting','Treasury','Payroll','Auditor','Economist','Buchhalter','Comptable','Controlling',role,...(row?translations[row[0]]:[])];if(language==='en'&&(row?.[0]||role).toLocaleLowerCase()==='sykepleier')return ['Nurse','Nursing','Pflegefachperson','Pflegefachfrau','Pflegefachmann','Infirmier','Infirmière',role,...(row?translations[row[0]]:[])];return language==='nb'||!row?[role]:[row[language==='en'?2:3],role,row[0],row[2],row[3],...(translations[row[0]]||[])];}))];}
+function buildRoleQueries(value:string,language:'en'|'sv'|'nb'='nb'){
+ return [...new Set(selectedRoles(value).flatMap(role=>{
+  const row=roleSuggestions.find(r=>[r[0],r[2],r[3],...(translations[r[0]]||[])].some(alias=>alias.toLocaleLowerCase()===role.toLocaleLowerCase()));
+  const category=(row?.[0]||role).toLocaleLowerCase();
+  const aliases=row?translations[row[0]]||[]:[];
+  if(['økonom','ekonom','økonomi','finans'].includes(category)){
+   if(language==='en')return ['Finance','Financial','Controller','Accountant','Accounting','Treasury','Payroll','Auditor','Economist','Buchhalter','Comptable','Controlling','Finansrådgiver','Regnskapsfører','Forsikringsrådgiver',role,...aliases];
+   if(language==='sv')return ['Ekonom',role,'Controller','Redovisningsekonom','Finansiell rådgivare','Försäkringsrådgivare',...aliases];
+   return [role,'Finansrådgiver','Regnskapsfører','Controller','Forsikringsrådgiver'];
+  }
+  if(language==='en'&&category==='sykepleier')return ['Nurse','Nursing','Pflegefachperson','Pflegefachfrau','Pflegefachmann','Infirmier','Infirmière',role,...aliases];
+  return language==='nb'||!row?[role]:[row[language==='en'?2:3],role,row[0],row[2],row[3],...aliases];
+ }))];
+}
 
 const queryCache=new Map<string,string[]>();
 export function roleQueries(value:string,language:'en'|'sv'|'nb'='nb'){

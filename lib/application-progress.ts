@@ -23,7 +23,7 @@ export function applicationProgress(applications:Application[],submissions:Appli
  for(const a of applications){phases[a.jobId]??='draft';set(a.jobId,a.status==='approved'?'approved':'draft');if(a.externalDelivery)set(a.jobId,'reported');}
  for(const s of submissions)set(s.jobId,s.status==='submitted'?'confirmed':s.status==='unknown'?'uncertain':s.status==='sending'?'processing':s.status==='failed'?'attention':'draft');
  for(const s of sessions){if(s.status==='reported')set(s.jobId,'reported');if(s.delivery)set(s.jobId,s.delivery.status==='submitted'?'confirmed':s.delivery.status==='unknown'?'uncertain':'processing');}
- for(const notice of notices){if(notice.applicationStatus==='needs_review')set(notice.jobId,'attention');else if(notice.applicationStatus==='unknown')set(notice.jobId,'uncertain');else if(notice.applicationStatus==='submitted')set(notice.jobId,'confirmed');}
+ for(const notice of notices){if(notice.applicationStatus==='needs_review')set(notice.jobId,'attention');else if(notice.applicationStatus==='queued')set(notice.jobId,'queued');else if(notice.applicationStatus==='unknown')set(notice.jobId,'uncertain');else if(notice.applicationStatus==='submitted')set(notice.jobId,'confirmed');}
  for(const [id,state] of Object.entries(approved))set(id,state==='submitted'?'confirmed':state==='unknown'?'uncertain':state==='processing'?'processing':state==='queued'?'queued':'attention');
  const counts:Record<ApplicationPhase,number>={draft:0,approved:0,queued:0,processing:0,attention:0,reported:0,uncertain:0,confirmed:0};
  for(const phase of Object.values(phases))counts[phase]++;

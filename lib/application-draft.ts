@@ -1,4 +1,5 @@
 import {withApplicationAllowance} from './billing';
+import {sameProfileFacts} from './approval';
 import {sendingProfile} from './onboarding';
 import {database,HttpError} from './server';
 import type {Application,Job,Profile} from './model';
@@ -22,11 +23,49 @@ export function templateApplication(profile:Profile,job:Job){
  return {letter,cvSummary:p.summary,questions:[],fit:[]};
 }
 
-export async function ensureTemplateDraft(ownerId:string,profile:Profile,job:Job){
+async function refreshTemplateDraft(ownerId:string,profile:Profile,job:Job,existing:{data:string},application:Application){
+ if(application.status!=='draft'||application.approvedAt||application.externalDelivery||
+  application.answers!==undefined||application.questions?.length||application.fit?.length||
+  sameProfileFacts(application.profile,profile))return null;
+ const original=templateApplication(application.profile,job);
+ if(application.letter!==original.letter||application.cvSummary!==original.cvSummary||
+  application.language!==(application.profile.onboarding?.letterLanguage||'en'))return null;
+ const now=new Date().toISOString();
+ const updatedAt=new Date(Math.max(Date.now(),(Date.parse(application.updatedAt)||0)+1)).toISOString();
+ const updated:Application={
+  ...application,...templateApplication(profile,job),profile,updatedAt,
+  language:profile.onboarding?.letterLanguage||'en'
+ };
+ const result=await database().prepare(`
+  UPDATE applications SET data=?,updated_at=?
+  WHERE id=? AND owner_id=? AND data=?
+  AND NOT EXISTS (SELECT 1 FROM submissions WHERE owner_id=? AND job_id=? AND status IN ('ready','sending','submitted','unknown'))
+  AND NOT EXISTS (
+   SELECT 1 FROM portal_sessions WHERE owner_id=? AND job_id=? AND (
+    (json_extract(data,'$.status')='active' AND json_extract(data,'$.expiresAt')>?)
+    OR json_extract(data,'$.status')='reported'
+    OR json_extract(data,'$.delivery.status') IN ('sending','submitted','unknown')
+   )
+  )
+  AND NOT EXISTS (SELECT 1 FROM sync_state WHERE id=?)
+ `).bind(JSON.stringify(updated),updatedAt,application.id,ownerId,existing.data,
+  ownerId,job.id,ownerId,job.id,now,'submit:'+ownerId+':'+job.id).run();
+ return result.meta?.changes?updated:null;
+}
+
+export async function ensureTemplateDraft(ownerId:string,profile:Profile,job:Job,refreshForAutomatic=false){
  const db=database();
  const read=()=>db.prepare('SELECT data FROM applications WHERE owner_id=? AND job_id=?').bind(ownerId,job.id).first<{data:string}>();
  const existing=await read();
- if(existing)return {application:JSON.parse(existing.data) as Application,created:false};
+ if(existing){
+  const application=JSON.parse(existing.data) as Application;
+  if(!refreshForAutomatic)return {application,created:false};
+  const updated=await refreshTemplateDraft(ownerId,profile,job,existing,application);
+  if(updated)return {application:updated,created:false};
+  const current=await read();
+  if(!current)throw new HttpError(409,'Utkastet ble endret samtidig. Oppdater søknaden og prøv igjen.');
+  return {application:JSON.parse(current.data) as Application,created:false};
+ }
  const now=new Date().toISOString(),application:Application={
   ...templateApplication(profile,job),
   id:ownerId+':'+job.id,jobId:job.id,language:profile.onboarding?.letterLanguage||'en',

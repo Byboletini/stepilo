@@ -1,7 +1,7 @@
 import {needsEmployerBrowser} from './portal-challenge';
 import {portalRecipient,recipientGuard,type PortalRecipient} from './portal-recipient';
 import {requireFeatureAccess,reserveDeliveryAllowance,settleDeliveryAllowance,reconcileDeliveryAllowance} from './billing';
-import {reserveBrowserSession} from './browser-budget';
+import {releaseBrowserReservation,reserveBrowserSession} from './browser-budget';
 import {deliveryHistory} from './delivery-history';
 import {applicationAutofillScript} from './application-autofill';
 import {savedApplicationAnswer} from './application-profile';
@@ -9,7 +9,7 @@ import {approvalHash,sameProfileFacts} from './approval';
 import {profileSchema} from './model';
 import {recordApplicationNotice} from './notifications';
 import {guestScript,type GuestForm} from './guest-dom';
-import {acquireCloudflareBrowser,closeCloudflareBrowser,connectCloudflareBrowser} from './cloudflare-browser';
+import {acquireCloudflareBrowser,checkCloudflareBrowserCapacity,closeCloudflareBrowser,CloudflareBrowserCapacityError,connectCloudflareBrowser} from './cloudflare-browser';
 import {smartRecruitersScript,type SmartRecruitersPayload} from './smartrecruiters-dom';
 import {verifyPortalPrivacy,type PortalPrivacyNotice} from './portal-privacy';
 import {supportedPortal} from './portal-host';export {supportedPortal} from './portal-host';import {accountScript,submissionScript} from './portal-dom';import {ensurePortalAccount,portalAccount} from './portal-accounts';import {digest} from './recruitee';
@@ -63,11 +63,20 @@ async function view(ownerId:string,data:StoredSession){
 }
 async function startPortalUnlocked(ownerId:string,jobId:string,approvedDocuments?:SavedDocument[],access:'interactive'|'prepare'|'background'='interactive'){const cloud=!!env.HIRLO_BROWSER;const [j,a]=await Promise.all([database().prepare('SELECT data FROM jobs WHERE id=? AND owner_id=?').bind(jobId,ownerId).first<{data:string}>(),database().prepare('SELECT data FROM applications WHERE job_id=? AND owner_id=?').bind(jobId,ownerId).first<{data:string}>()]);if(!j||!a)throw new HttpError(400,'Lagre søknadsutkastet først.');const job=JSON.parse(j.data) as Job;job.url=job.applicationUrl||job.url;if(job.expires&&Date.parse(job.expires)<Date.now())throw new HttpError(410,'Stillingen er utløpt.');const application=JSON.parse(a.data) as Application;if(!supportedPortal(job.url))throw new HttpError(422,'Denne portaladressen er ikke støttet i portalnettleseren ennå.');if(!application.letter.trim()||!application.profile.name.trim())throw new HttpError(400,'Fyll inn navn og søknadstekst først.');
  const existing=await database().prepare("SELECT data FROM portal_sessions WHERE owner_id=? AND job_id=? AND json_extract(data,'$.status')='active' AND json_extract(data,'$.expiresAt')>? ORDER BY created_at DESC LIMIT 1").bind(ownerId,jobId,new Date().toISOString()).first<{data:string}>();if(existing){if(access!=='interactive'&&!approvedDocuments)throw new HttpError(409,'Du har allerede en åpen økt for denne stillingen. Hirlo lar deg fullføre den selv.');const data=JSON.parse(existing.data) as StoredSession;if(approvedDocuments&&JSON.stringify(data.documents.map(d=>d.id).sort())!==JSON.stringify(approvedDocuments.map(d=>d.id).sort()))throw new HttpError(409,'En annen portalpakke er allerede åpen. Avslutt den før denne kjøringen.');if(data.application.updatedAt!==application.updatedAt)throw new HttpError(409,'En økt med et eldre utkast er allerede åpen. Avslutt den før du starter en ny.');return access==='interactive'?view(ownerId,data):safe(data);}
- const active=await database().prepare("SELECT count(*) AS n FROM portal_sessions WHERE owner_id=? AND json_extract(data,'$.status')='active' AND json_extract(data,'$.expiresAt')>?").bind(ownerId,new Date().toISOString()).first<{n:number}>();if((active?.n||0)>=2)throw new PortalCapacityError();const recipient=await portalRecipient(job);await reserveBrowserSession(ownerId);const documents=approvedDocuments||await buildApplicationDocuments(ownerId,application,job);
+ const active=await database().prepare("SELECT count(*) AS n FROM portal_sessions WHERE owner_id=? AND json_extract(data,'$.status')='active' AND json_extract(data,'$.expiresAt')>?").bind(ownerId,new Date().toISOString()).first<{n:number}>();if((active?.n||0)>=2)throw new PortalCapacityError();
+ if(cloud)await checkCloudflareBrowserCapacity();
+ const recipient=await portalRecipient(job);
+ const reservation=await reserveBrowserSession(ownerId);
+ const documents=approvedDocuments||await buildApplicationDocuments(ownerId,application,job);
  let providerId:string,encryptedConnection:string|undefined;
  const keepAlive=access==='background'?45000:180000;
  if(cloud){
-  providerId=await acquireCloudflareBrowser(keepAlive);
+  try{
+   providerId=await acquireCloudflareBrowser(keepAlive);
+  }catch(error){
+   if(error instanceof CloudflareBrowserCapacityError)await releaseBrowserReservation(reservation);
+   throw error;
+  }
  }else{
   const c=await config();
   const created=await provider('/sessions',c,{projectId:c.projectId,region:'eu-central-1',keepAlive:true,timeout:300,browserSettings:{recordSession:false,logSession:false,solveCaptchas:false,viewport:{width:1280,height:900}}});

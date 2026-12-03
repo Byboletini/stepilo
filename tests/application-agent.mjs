@@ -164,6 +164,82 @@ assert.equal(db.prepare('SELECT due_at FROM agent_queue WHERE owner_id=?').get(r
 assert.equal((await app.agent.runApplicationAgents(new Date('2026-12-07T12:30:00Z'),8000,true)).processed,0);
 await app.agent.runApplicationAgents(new Date('2026-12-07T13:00:00Z'),8000,true);
 assert.equal(rejectedPosts,postCountBeforeRecovery+1,'the later tick retries and receives a synthetic receipt');
+await app.agent.pauseAgent(retryBeforeSendOwner);
 delete globalThis.__agentSearch;
+
+// Recover a persisted same-day stop with the already approved current profile.
+const recoveryOwner='stale-template-owner',recoveryAt=new Date('2026-12-08T12:00:00Z');
+const previousProfile={...monitoredProfile,summary:'Earlier synthetic CV'};
+save(monitoredProfile,recoveryOwner);
+await app.agent.activateAgent(recoveryOwner,true,true);
+const seedDraft=(value,overrides={})=>{
+ db.prepare('UPDATE jobs SET owner_id=? WHERE id=?').run(recoveryOwner,value.id);
+ const draft={...app.agent.templateApplication(previousProfile,value),profile:previousProfile,
+  id:recoveryOwner+':'+value.id,jobId:value.id,status:'draft',approvedAt:null,
+  updatedAt:now,language:previousProfile.onboarding.letterLanguage,...overrides};
+ db.prepare('INSERT INTO applications VALUES (?,?,?,?,?)').run(draft.id,recoveryOwner,value.id,JSON.stringify(draft),now);
+ return draft;
+};
+const pristine=job('stale-template'),edited=job('stale-user-edited'),prepared=job('stale-prepared');
+seedDraft(pristine);
+const userDraft=seedDraft(edited,{letter:'A letter written by the candidate.',answers:[]});
+const preparedDraft=seedDraft(prepared);
+db.prepare('INSERT INTO submissions (id,owner_id,job_id,application_id,status,data,updated_at) VALUES (?,?,?,?,?,?,?)')
+ .run('stale-ready-packet',recoveryOwner,prepared.id,preparedDraft.id,'ready','{}',now);
+const priorItems=[pristine,edited,prepared].map(j=>({jobId:j.id,title:j.title,company:j.company,status:'needs_info',
+ message:'CV-profilen er endret etter utkastet. Kontroller søknaden før innsending.'}));
+db.prepare('INSERT INTO sync_state VALUES (?,?)').run('agent:run:'+recoveryOwner+':2026-12-08',JSON.stringify({
+ day:'2026-12-08',startedAt:now,updatedAt:now,routeScope:'portal-v5:direct',searchCheckedAt:now,
+ scan:{createdAt:'2000-01-01',id:'older',direct:0},items:priorItems
+}));
+db.prepare('INSERT INTO sync_state VALUES (?,?)').run('search:'+recoveryOwner,JSON.stringify({lastRunAt:now}));
+const fingerprint=await app.agent.agentFingerprint(monitoredProfile);
+const serialized=JSON.stringify(['confirmed-delivery-v3',pristine.title,pristine.company,pristine.content,pristine.url,pristine.applicationUrl,pristine.expires,pristine.workLocations]);
+const jobHash=Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(serialized))).toString('hex');
+db.prepare('INSERT INTO sync_state VALUES (?,?)').run('agent:job:'+recoveryOwner+':'+pristine.id,JSON.stringify({fingerprint,jobHash,status:'needs_info'}));
+const currentDraft=id=>JSON.parse(db.prepare('SELECT data FROM applications WHERE owner_id=? AND job_id=?').get(recoveryOwner,id).data);
+const recoveryPosts=rejectedPosts;
+const recovered=await app.agent.runAgentForOwner(recoveryOwner,recoveryAt,8000,true);
+assert.equal(recovered.submitted,1);
+assert.equal(rejectedPosts,recoveryPosts+1);
+assert.equal(currentDraft(pristine.id).profile.summary,monitoredProfile.summary);
+assert.match(currentDraft(pristine.id).letter,/Financial analysis and process documentation/);
+assert.deepEqual(currentDraft(edited.id),userDraft);
+assert.deepEqual(currentDraft(prepared.id),preparedDraft);
+await app.agent.pauseAgent(recoveryOwner);
+
+const capacityOwner='browser-capacity-owner';
+mock.timers.setTime(Date.parse('2026-12-09T12:00:00Z'));
+save(monitoredProfile,capacityOwner);
+let browserStarts=0;
+globalThis.__testEnv.HIRLO_BROWSER={async fetch(url,options){
+ assert.equal(options.method,'POST');
+ browserStarts++;
+ return new Response(null,{status:429,headers:{'Retry-After':'1800'}});
+}};
+await app.agent.activateAgent(capacityOwner,true,true,true);
+const capacityJob=(id,url)=>{
+ const value=job(id,'good',url?{url}:{});
+ db.prepare('UPDATE jobs SET owner_id=? WHERE id=?').run(capacityOwner,value.id);
+};
+capacityJob('capacity-guest-one','https://jobs.lever.co/example/00000000-0000-4000-8000-000000000001');
+capacityJob('capacity-guest-two','https://jobs.lever.co/example/00000000-0000-4000-8000-000000000002');
+const firstCapacityRun=await app.agent.runAgentForOwner(capacityOwner,new Date(),8000,true);
+assert.equal(firstCapacityRun.nextRetryAt,'2026-12-09T12:30:00.000Z');
+assert.equal(browserStarts,1,'a rejected browser start defers all further browser starts until the retry time');
+const browserBudget=db.prepare("SELECT json_extract(data,'$.used') AS used FROM sync_state WHERE id LIKE ?").get('browser-budget:'+capacityOwner+':%');
+assert.equal(browserBudget.used,0,'a rejected start does not consume a browser reservation');
+assert.equal((await app.agent.agentStatus(capacityOwner)).lastRun.items.filter(i=>i.status==='waiting').length,2);
+const queuedNotices=db.prepare("SELECT count(*) AS n FROM notifications WHERE owner_id=? AND json_extract(data,'$.applicationStatus')='queued'").get(capacityOwner);
+assert.equal(queuedNotices.n,2);
+capacityJob('capacity-direct');
+db.prepare('INSERT INTO sync_state VALUES (?,?)').run('search:'+capacityOwner,JSON.stringify({lastRunAt:new Date().toISOString()}));
+assert.equal((await app.agent.runAgentForOwner(capacityOwner,new Date(),8000,true)).submitted,1,'direct sending continues during the browser cooldown');
+assert.equal(browserStarts,1);
+mock.timers.tick(30*60*1000);
+await app.agent.runAgentForOwner(capacityOwner,new Date(),8000,true);
+assert.equal(browserStarts,2,'the browser is retried after the provider wait');
+delete globalThis.__testEnv.HIRLO_BROWSER;
+console.log('PASS: stale template recovery with one receipt, manual draft and prepared packet protection, and isolated browser capacity retries.');
 
 globalThis.fetch=original;console.log('PASS: persisted owner-scoped mandates, complete onboarding, time zones/DST, profile-change invalidation, free factual templates, scoped CV content, required-term queues, daily limits, no duplicate or unknown retries, manual-send protection, late revocation, explicit sponsorship checks, and retry after a busy search.');

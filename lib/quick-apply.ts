@@ -35,7 +35,9 @@ export async function quickApply(ownerId:string,jobId:string,expectedHash:string
  validateAnswers(form,profile,savedFields);
  }
  const previous=await db.prepare('SELECT data FROM applications WHERE owner_id=? AND job_id=?').bind(ownerId,jobId).first<{data:string}>();let app=previous?JSON.parse(previous.data) as Application:null;
- if(app&&!sameProfileFacts(app.profile,profile))return {needsReview:true,message:'CV-profilen er endret etter utkastet. Kontroller søknaden før innsending.'};
+ if(app&&!sameProfileFacts(app.profile,profile))return {needsReview:true,message:automatic
+  ?'Åpne søknaden og lagre utkastet med den oppdaterte CV-profilen.'
+  :'CV-profilen er endret etter utkastet. Kontroller søknaden før innsending.'};
  if(!app&&automatic?.template)return {needsReview:true,message:'Søknadsutkastet må klargjøres fra den godkjente profilen først.'};
  if(!app)app=(await ensureTemplateDraft(ownerId,profile,job)).application;
  if(!app.letter.trim()||app.questions?.length)return {needsReview:true,message:'Utkastet er lagret, men inneholder spørsmål som må avklares før det sendes.'};

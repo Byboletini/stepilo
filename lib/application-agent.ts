@@ -12,6 +12,7 @@ import {digest,applicationTarget} from './recruitee';
 import {quickApply} from './quick-apply';
 import {needsEmployerBrowser} from './portal-challenge';
 import {browserReady} from './portal-browser';
+import {CloudflareBrowserCapacityError} from './cloudflare-browser';
 import {applicationPortalLabel,portalInfo,supportsGuestPortal} from './portal-host';
 import {scoredJob,compareMatches} from './match-score';
 import {geographyReason} from './geography';
@@ -24,10 +25,11 @@ const browserSendingEnabled=()=>env.HIRLO_BROWSER?env.APPLICATION_BROWSER_SENDIN
 const browserSendingAvailable=async()=>applicationSendingEnabled()&&browserSendingEnabled()&&(!!env.HIRLO_BROWSER||await browserReady());
 type Mandate={enabled:boolean;fingerprint:string;approvedAt:string;mode:'drafts'|'automatic';automaticConsentVersion?:number;browserAuthorized?:boolean;portalAccountEmail?:string};
 const hasCurrentConsent=(mandate:Mandate)=>mandate.mode==='drafts'||mandate.automaticConsentVersion===automaticConsentVersion;
-export type AgentItem={jobId:string;title:string;company:string;portal?:string;attemptedAt?:string;retryAfter?:string;status:'processing'|'draft'|'submitted'|'unknown'|'needs_info'|'skipped';message:string};
-const pendingRetry=(item:AgentItem)=>item.status==='needs_info'&&!item.attemptedAt?item.retryAfter:undefined;
+export type AgentItem={jobId:string;title:string;company:string;portal?:string;attemptedAt?:string;retryAfter?:string;status:'processing'|'draft'|'submitted'|'unknown'|'needs_info'|'waiting'|'skipped';message:string};
+const pendingRetry=(item:AgentItem)=>(item.status==='needs_info'||item.status==='waiting')&&!item.attemptedAt?item.retryAfter:undefined;
+const oldProfileMismatch='CV-profilen er endret etter utkastet. Kontroller søknaden før innsending.';
 type CandidateCursor={createdAt:string;id:string;direct:number};
-type Run={routeScope?:string;scan?:CandidateCursor;searchCheckedAt?:string;searchPending?:boolean;searchMessage?:string;day:string;startedAt:string;updatedAt:string;items:AgentItem[]};
+type Run={routeScope?:string;retryStaleDrafts?:boolean;scan?:CandidateCursor;searchCheckedAt?:string;searchPending?:boolean;searchMessage?:string;day:string;startedAt:string;updatedAt:string;items:AgentItem[]};
 async function read<T>(id:string):Promise<T|null>{const row=await database().prepare('SELECT data FROM sync_state WHERE id=?').bind(id).first<{data:string}>();return row?JSON.parse(row.data):null;}
 async function write(id:string,value:unknown){await database().prepare('INSERT INTO sync_state (id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').bind(id,JSON.stringify(value)).run();}
 const stable=(v:unknown):unknown=>Array.isArray(v)?v.map(stable):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a.localeCompare(b)).map(([k,x])=>[k,stable(x)])):v;
@@ -75,6 +77,7 @@ export async function runAgentForOwner(ownerId:string,now=new Date(),budgetMs=20
  }else if(!run.searchCheckedAt)await refreshAgentSearch(ownerId,key,run);
  const workStartedAt=Date.now();const used=()=>run.items.filter(i=>!!i.attemptedAt||['processing','submitted','unknown',...(o.mode==='drafts'?['draft']:[])].includes(i.status)).length;if(used()>=o.dailyLimit)return {processed:0,reason:'daily_limit'};
  let processed=0,scanMore=true;
+ if(!run.retryStaleDrafts){run.retryStaleDrafts=true;if(run.items.some(i=>i.status==='needs_info'&&!i.attemptedAt&&i.message===oldProfileMismatch))delete run.scan;}
  if(run.scan&&(typeof run.scan.direct!=='number'||run.items.some(i=>Date.parse(pendingRetry(i)||'')<=now.getTime())))delete run.scan;
  scan: while(Date.now()-workStartedAt<=budgetMs&&processed<8&&used()<o.dailyLimit){
  const cursor=run.scan;
@@ -100,27 +103,28 @@ export async function runAgentForOwner(ownerId:string,now=new Date(),budgetMs=20
  };
  jobs.sort(o.mode==='automatic'?(a,b)=>priority(b)-priority(a)||compareMatches(a,b):compareMatches);
  for(const job of jobs){if(Date.now()-workStartedAt>budgetMs||processed>=8||used()>=o.dailyLimit)break scan;const previousIndex=run.items.findIndex(item=>item.jobId===job.id);
+  const previous=run.items[previousIndex];
+  const staleDraft=previous?.status==='needs_info'&&!previous.attemptedAt&&previous.message===oldProfileMismatch;
   if(previousIndex>=0){
-   const previous=run.items[previousIndex];
    const wasUnavailable=previous.status==='needs_info'&&!previous.attemptedAt&&/^(Automatisk innsending støttes ikke|Automatisk gjesteinnsending er ikke aktivert|Portalnettleseren er utilgjengelig|Gjesteinnsending kunne ikke forsøkes fordi portalnettleseren mangler tilkobling|Denne portalen krever at du fullfører)/.test(previous.message);
    const corrected=previous.status==='needs_info'&&!previous.attemptedAt&&/^(Arbeidslandet må bekreftes|Sponsing må avklares med arbeidsgiveren)/.test(previous.message)&&!automaticJobBlock(profile,job);
    const accountAuthorized=!!mandate.portalAccountEmail&&browserAvailable&&previous.status==='needs_info'&&!previous.attemptedAt&&/^(Ingen entydig gjestevei|Portalen krever kandidatkonto)/.test(previous.message);
    const smartRecruitersUpgrade=browserAvailable&&(job.applicationUrl||job.url).startsWith('https://jobs.smartrecruiters.com/')&&previous.status==='needs_info'&&!previous.attemptedAt&&previous.message.startsWith('Ingen entydig støttet vei til gjestesøknaden');
    const retryDue=Date.parse(pendingRetry(previous)||'')<=now.getTime();
-   if(o.mode!=='automatic'||!priority(job)||!(retryDue||wasUnavailable||corrected||accountAuthorized||smartRecruitersUpgrade))continue;
+   if(o.mode!=='automatic'||!priority(job)||!(retryDue||staleDraft||wasUnavailable||corrected||accountAuthorized||smartRecruitersUpgrade))continue;
   }
   if(await deliveryHistory(ownerId,job.id))continue;
   const browserCandidate=o.mode==='automatic'&&!applicationTarget(job.applicationUrl||job.url)&&supportsGuestPortal(job.applicationUrl||job.url);
   const browserPath=browserCandidate&&browserAvailable;
   const decisionKey='agent:job:'+ownerId+':'+job.id,jobHash=await digest(JSON.stringify(['confirmed-delivery-v3',...(browserCandidate&&browserAllowed?[routeScope]:[]),job.title,job.company,job.content,job.url,job.applicationUrl,job.expires,job.workLocations]));
-  const priorDecision=await read<{fingerprint:string;jobHash:string;retryAfter?:string}>(decisionKey);if(priorDecision?.fingerprint===fingerprint&&priorDecision.jobHash===jobHash&&(!priorDecision.retryAfter||Date.parse(priorDecision.retryAfter)>now.getTime()))continue;
+  const priorDecision=await read<{fingerprint:string;jobHash:string;retryAfter?:string}>(decisionKey);if(!staleDraft&&priorDecision?.fingerprint===fingerprint&&priorDecision.jobHash===jobHash&&(!priorDecision.retryAfter||Date.parse(priorDecision.retryAfter)>now.getTime()))continue;
   if(previousIndex>=0)run.items.splice(previousIndex,1);
   const item:AgentItem={jobId:job.id,title:job.title,company:job.company,portal:applicationPortalLabel(job.applicationUrl||job.url),status:'processing',message:''};run.items.push(item);processed++;
   const blocked=automaticJobBlock(profile,job);if(blocked){item.status=blocked.startsWith('Hoppet over:')?'skipped':'needs_info';item.message=blocked;}else if(o.mode==='automatic'&&!priority(job)){
    item.status='needs_info';
    item.message=browserCandidate?(browserAllowed?'Portalnettleseren er utilgjengelig for automatisk innsending.':'Automatisk gjesteinnsending er ikke aktivert for denne profilen.'):portalInfo(job.applicationUrl||job.url)?.mode==='assisted'?'Denne portalen krever at du fullfører innsendingen. Hirlo kan klargjøre CV og søknad.':'Automatisk innsending støttes ikke for denne portalen ennå. Du kan klargjøre søknaden fra stillingen.';
   }else{
-   try{await verifyCurrentAgent(ownerId,profile);await ensureTemplateDraft(ownerId,profile,job);}catch(error){item.status='needs_info';item.message=error instanceof HttpError?error.message:'Utkastet kunne ikke klargjøres.';await write(key,run);await write('agent:last:'+ownerId,run);await recordApplicationNotice(ownerId,job.id,item.message,'needs_review');return {processed,reason:'setup_or_plan_changed'};}if(o.mode==='drafts'){item.status='draft';item.message='Søknadsutkast er lagret fra den gjennomgåtte profilen.';}else{
+   try{await verifyCurrentAgent(ownerId,profile);await ensureTemplateDraft(ownerId,profile,job,o.mode==='automatic');}catch(error){item.status='needs_info';item.message=error instanceof HttpError?error.message:'Utkastet kunne ikke klargjøres.';await write(key,run);await write('agent:last:'+ownerId,run);await recordApplicationNotice(ownerId,job.id,item.message,'needs_review');return {processed,reason:'setup_or_plan_changed'};}if(o.mode==='drafts'){item.status='draft';item.message='Søknadsutkast er lagret fra den gjennomgåtte profilen.';}else{
     run.updatedAt=new Date().toISOString();await write(key,run);await write('agent:last:'+ownerId,run);
     try{const result=await quickApply(ownerId,job.id,await approvalHash(job,profile),{authorize:async()=>{
      const current=await verifyCurrentAgent(ownerId,profile);
@@ -130,12 +134,19 @@ export async function runAgentForOwner(ownerId:string,now=new Date(),budgetMs=20
       const current=await verifyCurrentAgent(ownerId,profile);
       if(!current.browserAuthorized||current.portalAccountEmail!==mandate.portalAccountEmail||!browserSendingEnabled())throw new HttpError(409,'Fullmakten til portalkontoer er endret.');
      }
-    }:undefined,beforeDispatch:async()=>{await requireFeatureAccess(ownerId);if(used()>o.dailyLimit)throw new HttpError(429,'Dagsgrensen for søknadsforsøk er nådd.');item.attemptedAt=new Date().toISOString();await write(key,run);await write('agent:last:'+ownerId,run);},template:true});const submission='submission' in result?result.submission:undefined;const session='portalSession' in result?result.portalSession:undefined;const delivery=submission?.status||session?.delivery?.status;item.status=delivery==='submitted'?'submitted':['sending','unknown'].includes(delivery||'')?'unknown':'needs_info';item.message=('message' in result?result.message:undefined)||submission?.error||(item.status==='submitted'?'Arbeidsgiveren har bekreftet mottak.':'Arbeidsgiverens skjema trenger nye svar eller samtykke.');}catch(error){item.status='needs_info';item.message=error instanceof HttpError?error.message:'Denne søknaden kunne ikke fullføres. Ingen bekreftet innsending.';if(!item.attemptedAt&&error instanceof HttpError&&[429,500,502,503,504].includes(error.status))item.retryAfter=new Date(now.getTime()+3600000).toISOString();}
+    }:undefined,beforeDispatch:async()=>{await requireFeatureAccess(ownerId);if(used()>o.dailyLimit)throw new HttpError(429,'Dagsgrensen for søknadsforsøk er nådd.');item.attemptedAt=new Date().toISOString();await write(key,run);await write('agent:last:'+ownerId,run);},template:true});const submission='submission' in result?result.submission:undefined;const session='portalSession' in result?result.portalSession:undefined;const delivery=submission?.status||session?.delivery?.status;item.status=delivery==='submitted'?'submitted':['sending','unknown'].includes(delivery||'')?'unknown':'needs_info';item.message=('message' in result?result.message:undefined)||submission?.error||(item.status==='submitted'?'Arbeidsgiveren har bekreftet mottak.':'Arbeidsgiverens skjema trenger nye svar eller samtykke.');}catch(error){
+     item.status='needs_info';
+     item.message=error instanceof HttpError?error.message:'Denne søknaden kunne ikke fullføres. Ingen bekreftet innsending.';
+     if(!item.attemptedAt&&error instanceof CloudflareBrowserCapacityError){
+      item.status='waiting';
+      item.retryAfter=error.retryAfter;
+     }else if(!item.attemptedAt&&error instanceof HttpError&&[429,500,502,503,504].includes(error.status))item.retryAfter=new Date(now.getTime()+3600000).toISOString();
+    }
    }
   }
   if(browserPath&&item.status==='needs_info'&&!item.attemptedAt&&!item.retryAfter&&!needsEmployerBrowser(item.message))item.retryAfter=new Date(now.getTime()+86400000).toISOString();
-  if(['needs_info','draft','skipped'].includes(item.status))await write(decisionKey,{fingerprint,jobHash,status:item.status,retryAfter:item.retryAfter,updatedAt:new Date().toISOString()});
-  run.updatedAt=new Date().toISOString();await write(key,run);await write('agent:last:'+ownerId,run);await notifyMatch(ownerId,job);if(!['draft','skipped'].includes(item.status))await recordApplicationNotice(ownerId,job.id,item.message,item.status==='submitted'?'submitted':item.status==='unknown'?'unknown':'needs_review');
+  if(['needs_info','waiting','draft','skipped'].includes(item.status))await write(decisionKey,{fingerprint,jobHash,status:item.status,retryAfter:item.retryAfter,updatedAt:new Date().toISOString()});
+  run.updatedAt=new Date().toISOString();await write(key,run);await write('agent:last:'+ownerId,run);await notifyMatch(ownerId,job);if(!['draft','skipped'].includes(item.status))await recordApplicationNotice(ownerId,job.id,item.message,item.status==='submitted'?'submitted':item.status==='unknown'?'unknown':item.status==='waiting'?'queued':'needs_review');
  }
  const last=rows.results.at(-1)!;run.scan={createdAt:last.created_at,id:last.id,direct:last.direct};await write(key,run);
  if(rows.results.length<250){scanMore=false;break;}

@@ -50,7 +50,7 @@ export function applicationFollowUp({job,profile,phase,message='',failedSubmissi
   description:'Portalsiden endret seg mens Hirlo jobbet. Se etter en kvittering hos arbeidsgiveren eller i e-posten din før du prøver å sende igjen.',
   action:'receipt',
  };
- if(/CV-profilen er endret etter utkastet|søknadsutkastet må klargjøres|utkastet er lagret, men inneholder spørsmål/i.test(message))return {
+ if(/CV-profilen er endret etter utkastet|lagre utkastet med den oppdaterte CV-profilen|søknadsutkastet må klargjøres|utkastet er lagret, men inneholder spørsmål/i.test(message))return {
   title:draftQuestions.length?'Gå gjennom spørsmålene i utkastet':'Søknadsutkastet må gjennomgås',
   description:'Kontroller søknadsteksten og CV-profilen, og lagre utkastet etter at du har gjort eventuelle endringer.',
   action:'draft',

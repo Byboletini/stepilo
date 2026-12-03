@@ -1,5 +1,5 @@
 'use client';
-import {hasLegacyLetterIntroduction} from '@/lib/tailored-letter';
+import {hasOutdatedLetterText} from '@/lib/tailored-letter';
 import AuthenticationSettings from './components/authentication-settings';
 import ApprovedRunsPanel from './components/approved-runs';
 import HomeDashboard,{ApplicationProgressBar} from './components/home-dashboard';
@@ -183,7 +183,7 @@ export default function Workspace({user,admin=false,signInUrl,reviewJobId}:{user
  async function addJob(event:React.FormEvent){event.preventDefault();setBusy('job');try{const {job,duplicate}=await api<{job:Job;duplicate?:boolean}>('/api/jobs','POST',jobForm);setJobs(j=>[job,...j.filter(existing=>existing.id!==job.id)]);setModal(null);setJobForm(blankJob);notify(duplicate?i18n.t("Denne stillingen er allerede lagret. Den eksisterende annonsen er beholdt."):i18n.t("Stillingen er lagt til."));}catch(e){notify((e as Error).message,true);}finally{setBusy('');}}
  async function openJob(job:Job,savedApplication=false,draftOverride?:Application){const opening=++generationRef.current;setFormCheck(null);if(!savedApplication&&(job.source==='nav'||job.source==='employer')){setBusy('verify');try{const verified=await api<{job:Job}>('/api/jobs/verify','POST',{id:job.id});job=verified.job;setJobs(list=>list.map(j=>j.id===job.id?job:j));}catch(e){notify((e as Error).message,true);await load(true);return;}finally{setBusy('');}}if(opening!==generationRef.current)return;
  let draft=draftOverride||applications.find(a=>a.jobId===job.id);
- if(draft?.letter&&draft.status==='draft'&&!draft.tailoredLetterSource&&!draft.generated&&hasLegacyLetterIntroduction(draft.letter)){
+ if(draft?.letter&&draft.status==='draft'&&!draft.generated&&hasOutdatedLetterText(draft.letter)){
   try{
    const {application}=await api<{application:Application|null}>('/api/applications','PATCH',{jobId:job.id});
    if(opening!==generationRef.current)return;

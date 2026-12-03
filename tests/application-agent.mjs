@@ -397,7 +397,7 @@ globalThis.fetch=async(url,options={})=>{
   weakSent++;
   const letter=String(options.body.get('candidate[cover_letter]'));
   assert.match(letter,/Controller position at Example/);
-  assert.match(letter,/My CV is attached/);
+  assert.match(letter,/I have included my CV/);
   assert.doesNotMatch(letter,/Gardening|volunteers|neighbourhood garden|My relevant background is outlined below/i);
   return Response.json({candidate:{id:'synthetic-weak-match-receipt'}},{status:201});
  }
@@ -409,3 +409,33 @@ assert.equal(weakRun.submitted,1);
 assert.equal(weakSent,1);
 await app.agent.pauseAgent(weakOwner);
 console.log('PASS: weak evidence uses a short factual cover letter and an otherwise valid application can still be sent.');
+
+const transferableOwner='transferable-letter-owner';
+const transferableTitle='Clinical Chemist';
+const transferableProfile={...weakProfile,summary:'Administrative case handling.',skills:'Trade union representation, Gardening',
+ preferences:{...weakProfile.preferences,roles:transferableTitle},experience:[
+  {...profile.experience[0],title:'Case Officer',organization:'Example Benefits Agency',description:'Reviewed wage claims, employment records and supporting documentation. Supported workflow improvements.'},
+  {...profile.experience[0],id:'union',title:'Trade union representative',description:'Prepared reports in support of union membership.'},
+ ]};
+save(transferableProfile,transferableOwner);
+await app.agent.activateAgent(transferableOwner,true,true);
+const clinical=job('transferable-clinical','clinical',{title:transferableTitle,content:'Clinical Chemist. Laboratory chemistry, assay validation and patient diagnostics.'});
+db.prepare('UPDATE jobs SET owner_id=? WHERE id=?').run(transferableOwner,clinical.id);
+let transferableSent=0;
+globalThis.fetch=async(url,options={})=>{
+ if(String(url).endsWith('/candidates')){
+  transferableSent++;
+  const letter=String(options.body.get('candidate[cover_letter]'));
+  assert.match(letter,/Clinical Chemist position at Example/);
+  assert.match(letter,/at Example Benefits Agency, I reviewed wage claims, employment records and supporting documentation/i);
+  assert.match(letter,/I supported workflow improvements/);
+  assert.doesNotMatch(letter,/union|gardening|I have experience in laboratory chemistry|assay validation|patient diagnostics/i);
+  return Response.json({candidate:{id:'synthetic-transferable-receipt'}},{status:201});
+ }
+ return Response.json({offer:{slug:'clinical',title:transferableTitle,company_name:'Example',status:'published',open_questions:[]}});
+};
+const transferableRun=await app.agent.runAgentForOwner(transferableOwner,new Date('2026-12-13T17:00:00Z'),8000,true);
+assert.equal(transferableRun.submitted,1);
+assert.equal(transferableSent,1);
+await app.agent.pauseAgent(transferableOwner);
+console.log('PASS: a weak specialist match uses concrete transferable facts and can still send without claiming specialist experience.');

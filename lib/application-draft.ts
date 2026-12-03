@@ -1,7 +1,7 @@
 import {withApplicationAllowance} from './billing';
 import {sameProfileFacts} from './approval';
 import {sendingProfile} from './onboarding';
-import {legacyLetterIntro,tailoredLetter} from './tailored-letter';
+import {earlierShortLetter,legacyLetterIntro,tailoredLetter} from './tailored-letter';
 import {digest} from './recruitee';
 import {database,HttpError} from './server';
 import type {Application,Job,Profile} from './model';
@@ -31,21 +31,28 @@ export function isLegacyTemplate(application:Application,job:Job){
   application.language===(application.profile.onboarding?.letterLanguage||'en');
 }
 
+export function isOutdatedTemplate(application:Application,job:Job){
+ if(isLegacyTemplate(application,job))return true;
+ const language=application.language;
+ return (language==='en'||language==='nb')&&application.cvSummary===application.profile.summary&&
+  application.letter===earlierShortLetter(application.profile,job,language);
+}
+
 const letterSource=(job:Job)=>digest(JSON.stringify([job.title,job.company,job.content]));
 
 async function refreshTemplateDraft(ownerId:string,profile:Profile,job:Job,existing:{data:string},application:Application){
  if(application.status!=='draft'||application.approvedAt||application.externalDelivery||
-  application.answers!==undefined||application.questions?.length||application.fit?.length)return null;
- const oldTemplate=isLegacyTemplate(application,job);
+  application.answers?.length||application.questions?.length||application.fit?.length)return null;
+ const oldTemplate=isOutdatedTemplate(application,job);
  const source=await letterSource(job);
  if(!oldTemplate&&(!application.tailoredLetterSource||
   (source===application.tailoredLetterSource&&sameProfileFacts(application.profile,profile))))return null;
  return replaceDraft(ownerId,job,existing,application,{...tailoredLetter(profile,job),profile,tailoredLetterSource:source});
 }
 
-export function unreviewedLegacyLetter(application:Application,job:Job){
+export function unreviewedOutdatedLetter(application:Application,job:Job){
  return application.status==='draft'&&!application.approvedAt&&!application.externalDelivery&&
-  !application.questions?.length&&!application.fit?.length&&isLegacyTemplate(application,job);
+  !application.questions?.length&&!application.fit?.length&&isOutdatedTemplate(application,job);
 }
 
 // Opening a draft for review may replace an unapproved legacy letter. An older
@@ -55,7 +62,7 @@ export async function applicationForReview(ownerId:string,job:Job,stored?:{data:
  const row=stored||await read();
  if(!row)return null;
  const application=JSON.parse(row.data) as Application;
- if(!unreviewedLegacyLetter(application,job))return application;
+ if(!unreviewedOutdatedLetter(application,job))return application;
  const update=await replaceDraft(ownerId,job,row,application,{
   ...tailoredLetter(application.profile,job),tailoredLetterSource:await letterSource(job)
  },true);
@@ -114,5 +121,5 @@ export async function ensureApplicationDraft(ownerId:string,profile:Profile,job:
 }
 
 export async function currentTailoredLetter(application:Application,job:Job){
- return application.tailoredLetterSource?application.tailoredLetterSource===await letterSource(job):!isLegacyTemplate(application,job);
+ return !isOutdatedTemplate(application,job)&&(!application.tailoredLetterSource||application.tailoredLetterSource===await letterSource(job));
 }

@@ -2,7 +2,7 @@ import {env} from 'cloudflare:workers';
 import {withApplicationAllowance} from './billing';
 import {sameProfileFacts} from './approval';
 import {sharedAiReady} from './credentials';
-import {ensureApplicationDraft,isLegacyTemplate,replaceDraft} from './application-draft';
+import {ensureApplicationDraft,isOutdatedTemplate,replaceDraft} from './application-draft';
 import {writeUnattendedLetter} from './generator';
 import {letterLanguageFor} from './letter-language';
 import {sendingProfile} from './onboarding';
@@ -70,7 +70,7 @@ async function write(ownerId:string,profile:Profile,job:Job){
 function rewritable(application:Application,job:Job){
  if(application.status!=='draft'||application.approvedAt||application.externalDelivery||application.answers!==undefined)return false;
  if(application.generated&&application.generatedLetter===application.letter)return true;
- return !application.questions?.length&&!application.fit?.length&&(!!application.tailoredLetterSource||isLegacyTemplate(application,job));
+ return !application.questions?.length&&!application.fit?.length&&(!!application.tailoredLetterSource||isOutdatedTemplate(application,job));
 }
 
 export async function ensureAgentDraft(ownerId:string,profile:Profile,job:Job,refresh:boolean):Promise<Draft>{

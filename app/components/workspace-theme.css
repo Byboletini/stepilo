@@ -440,3 +440,18 @@
 .application-help-popup .button{min-height:2.75rem;font-size:1rem;}
 .application-help-footer,.application-help-count{font-size:.875rem;color:#555772;margin:.8rem 0 0;}
 @media(max-width:680px){.application-help-popup{right:1rem;bottom:max(1rem,env(safe-area-inset-bottom));padding:1.1rem;}}
+
+.application-review-window{display:block;min-height:100dvh;padding:clamp(20px,4vw,48px) 20px;}
+.review-window-header,.review-window-content{width:min(100%,820px);margin-inline:auto;}
+.review-window-header{margin-bottom:26px;}
+.review-window-content{display:grid;gap:16px;}
+.review-window-content h1{font-size:clamp(1.8rem,4vw,2.7rem);line-height:1.15;margin:0;}
+.review-window-company{margin:0;color:var(--muted);}
+.review-window-reason{white-space:pre-line;overflow-wrap:anywhere;margin:0;padding:16px 18px;border-inline-start:3px solid var(--forest);background:var(--paper);border-radius:8px;}
+.review-window-draft summary{cursor:pointer;font-weight:650;}
+.review-window-draft[open] summary{margin-bottom:16px;}
+.review-window-draft .field{margin-bottom:12px;}
+.application-review-window .portal-live-view{height:min(70dvh,750px);}
+
+.application-review-window .portal-question-missing{border-inline-start:3px solid var(--forest);padding-inline-start:13px;}
+.application-review-window .portal-question-missing .field{margin:0;}

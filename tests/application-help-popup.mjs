@@ -88,9 +88,38 @@ notices=[{...first,id:'live-notice',jobId:job.id,title:job.title,body:job.compan
 await app.act(async()=>{window.dispatchEvent(new window.Event('focus'));});
 assert.ok(popup(),'new stops pop up outside the dashboard with push disabled');
 assert.match(popup().textContent,/Synthetic Employer/);
+const openedReview={opener:window,location:{replace(url){openedReview.url=url;}}};
+window.open=()=>openedReview;
 await app.act(async()=>button('Åpne og fullfør').click());
+assert.equal(openedReview.opener,null,'the review window has no access to its opener');
+assert.equal(new URL(openedReview.url,window.location.href).searchParams.get('review'),job.id);
+assert.equal(document.querySelector('#application-draft'),null,'the workspace does not open a second editor');
+await app.act(async()=>root.render(null));
+await app.act(async()=>root.render(app.createElement(app.I18nProvider,{initialLocale:'nb',hasSavedLocale:true},app.createElement(app.AppInstallProvider,null,app.createElement(app.Workspace,{user:profile,signInUrl:'/login',reviewJobId:job.id})))));
+assert.ok(document.querySelector('.application-review-window'));
+assert.equal(document.querySelector('nav'),null,'the review window has no workspace navigation');
+assert.equal(document.querySelector('#review-window-title').textContent,job.title);
 assert.equal(document.querySelector('#application-draft textarea').value,'Saved application text','the exact saved draft is opened');
+assert.match(document.querySelector('.review-window-reason').textContent,/sikkerhetskontrollen/);
 assert.equal(requests.filter(r=>r.method!=='GET').length,0,'neither popup nor opening sends an application, solves a challenge or changes a mandate');
+await app.act(async()=>root.render(null));
+const directJob={...job,url:'https://example.recruitee.com/o/controller'};
+const directNotices=[{...notices[0],applicationReason:'Bekreft samtykket i skjemaet. «Godtar du vilkårene?»'}];
+const directReads=[];
+globalThis.fetch=async(url,options={})=>{
+ if(url==='/api/workspace')return Response.json({...workspace(),jobs:[directJob],notifications:directNotices});
+ if(url==='/api/submissions/form'){
+  assert.equal(options.method,'POST');
+  assert.equal(JSON.parse(options.body).jobId,directJob.id);
+  directReads.push(url);
+  return Response.json({form:{provider:'recruitee',target:'https://example.recruitee.com',slug:'controller',title:directJob.title,company:directJob.company,phoneRequired:false,fingerprint:'test',questions:[{id:'consent',label:'Godtar du vilkårene?',kind:'legal',options:[],required:true}]}});
+ }
+ throw Error('Unexpected review request '+url);
+};
+await app.act(async()=>root.render(app.createElement(app.I18nProvider,{initialLocale:'nb',hasSavedLocale:true},app.createElement(app.AppInstallProvider,null,app.createElement(app.Workspace,{user:profile,signInUrl:'/login',reviewJobId:job.id})))));
+assert.equal(directReads.length,1,'the separate window loads the direct screening questions');
+assert.match(document.querySelector('.portal-question-missing').textContent,/Godtar du vilkårene\?/);
+assert.ok(![...document.querySelectorAll('button')].some(button=>button.textContent==='Godkjenn og send'),'opening the window does not authorize any submission');
 await app.act(async()=>root.unmount());
 globalThis.setInterval=realSetInterval;globalThis.clearInterval=realClearInterval;dom.window.close();
 console.log('PASS: persistent popup, actual obstacle, exact application, new background stops, no focus theft, per-account deduplication, receipts/queue filtering, six languages and no sending.');

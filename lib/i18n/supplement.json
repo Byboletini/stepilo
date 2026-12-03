@@ -1,5 +1,12 @@
 {
   "en": {
+    "Søknadsutkastet må klargjøres. Legg til et konkret eksempel fra din erfaring som passer oppgavene i annonsen.": "The cover letter needs an edit. Add a specific example from your experience that relates to the duties in the vacancy.",
+    "Bekreft samtykket i skjemaet. «{0}»": "Confirm the consent in the form. “{0}”",
+    "Svar på spørsmålet i skjemaet. «{0}»": "Answer the question in the form. “{0}”",
+    "Flere obligatoriske felt vises i skjemaet.": "The form shows more required fields.",
+    "Søknaden er klar. Trykk «Fullfør og send»: Hirlo fyller ut skjemaet, og du fullfører steget som vises.": "Your application is ready. Press “Finish and send” to let Hirlo fill in the form. Then complete the step shown.",
+    "Søknaden og CV-en er klare. Hirlo fyller ut skjemaet. Fullfør steget som vises, og trykk send.": "Your application and CV are ready. Hirlo fills in the form. Complete the step shown and press send.",
+    "Hirlo har laget søknad og CV og fyller ut skjemaet. Du fullfører steget som vises og trykker send.": "Hirlo prepares your application and CV and fills in the form. Complete the step shown and press send.",
     "Økonomi": "Finance",
     "økonomi": "finance",
     "Finans": "Finance",
@@ -467,6 +474,13 @@
     "{0} andre søknader trenger også hjelp.": "{0} other applications also need help."
   },
   "de": {
+    "Søknadsutkastet må klargjøres. Legg til et konkret eksempel fra din erfaring som passer oppgavene i annonsen.": "Das Anschreiben muss ergänzt werden. Füge ein konkretes Beispiel aus deiner Erfahrung hinzu, das zu den Aufgaben der Stelle passt.",
+    "Bekreft samtykket i skjemaet. «{0}»": "Bestätige die Einwilligung im Formular. „{0}“",
+    "Svar på spørsmålet i skjemaet. «{0}»": "Beantworte die Frage im Formular. „{0}“",
+    "Flere obligatoriske felt vises i skjemaet.": "Das Formular zeigt weitere Pflichtfelder.",
+    "Søknaden er klar. Trykk «Fullfør og send»: Hirlo fyller ut skjemaet, og du fullfører steget som vises.": "Deine Bewerbung ist bereit. Tippe auf „Abschließen und senden“. Hirlo füllt das Formular aus. Schließe den angezeigten Schritt ab.",
+    "Søknaden og CV-en er klare. Hirlo fyller ut skjemaet. Fullfør steget som vises, og trykk send.": "Bewerbung und Lebenslauf sind bereit. Hirlo füllt das Formular aus. Schließe den angezeigten Schritt ab und tippe auf Senden.",
+    "Hirlo har laget søknad og CV og fyller ut skjemaet. Du fullfører steget som vises og trykker send.": "Hirlo hat Bewerbung und Lebenslauf vorbereitet und füllt das Formular aus. Schließe den angezeigten Schritt ab und tippe auf Senden.",
     "Økonomi": "Wirtschaft",
     "økonomi": "Wirtschaft",
     "Finans": "Finanzen",
@@ -920,6 +934,13 @@
     "{0} andre søknader trenger også hjelp.": "{0} weitere Bewerbungen benötigen ebenfalls Hilfe."
   },
   "fr": {
+    "Søknadsutkastet må klargjøres. Legg til et konkret eksempel fra din erfaring som passer oppgavene i annonsen.": "La lettre de motivation doit être complétée. Ajoutez un exemple précis de votre expérience qui correspond aux missions de l’annonce.",
+    "Bekreft samtykket i skjemaet. «{0}»": "Validez le consentement dans le formulaire. « {0} »",
+    "Svar på spørsmålet i skjemaet. «{0}»": "Répondez à la question dans le formulaire. « {0} »",
+    "Flere obligatoriske felt vises i skjemaet.": "Le formulaire affiche d’autres champs obligatoires.",
+    "Søknaden er klar. Trykk «Fullfør og send»: Hirlo fyller ut skjemaet, og du fullfører steget som vises.": "Votre candidature est prête. Appuyez sur « Terminer et envoyer ». Hirlo remplit le formulaire. Suivez ensuite l’étape affichée.",
+    "Søknaden og CV-en er klare. Hirlo fyller ut skjemaet. Fullfør steget som vises, og trykk send.": "Votre candidature et votre CV sont prêts. Hirlo remplit le formulaire. Suivez l’étape affichée, puis appuyez sur envoyer.",
+    "Hirlo har laget søknad og CV og fyller ut skjemaet. Du fullfører steget som vises og trykker send.": "Hirlo a préparé votre candidature et votre CV et remplit le formulaire. Suivez l’étape affichée, puis appuyez sur envoyer.",
     "Økonomi": "Économie",
     "økonomi": "économie",
     "Finans": "Finance",
@@ -1373,6 +1394,13 @@
     "{0} andre søknader trenger også hjelp.": "{0} autres candidatures nécessitent aussi votre aide."
   },
   "es": {
+    "Søknadsutkastet må klargjøres. Legg til et konkret eksempel fra din erfaring som passer oppgavene i annonsen.": "Hay que completar la carta de presentación. Añade un ejemplo concreto de tu experiencia que encaje con las funciones de la oferta.",
+    "Bekreft samtykket i skjemaet. «{0}»": "Confirma el consentimiento en el formulario. «{0}»",
+    "Svar på spørsmålet i skjemaet. «{0}»": "Responde a la pregunta en el formulario. «{0}»",
+    "Flere obligatoriske felt vises i skjemaet.": "El formulario muestra más campos obligatorios.",
+    "Søknaden er klar. Trykk «Fullfør og send»: Hirlo fyller ut skjemaet, og du fullfører steget som vises.": "Tu candidatura está lista. Pulsa «Completar y enviar». Hirlo rellena el formulario. Luego completa el paso que aparezca.",
+    "Søknaden og CV-en er klare. Hirlo fyller ut skjemaet. Fullfør steget som vises, og trykk send.": "Tu candidatura y tu CV están listos. Hirlo rellena el formulario. Completa el paso que aparezca y pulsa enviar.",
+    "Hirlo har laget søknad og CV og fyller ut skjemaet. Du fullfører steget som vises og trykker send.": "Hirlo ha preparado tu candidatura y tu CV y rellena el formulario. Completa el paso que aparezca y pulsa enviar.",
     "Økonomi": "Economía",
     "økonomi": "economía",
     "Finans": "Finanzas",
@@ -1826,6 +1854,13 @@
     "{0} andre søknader trenger også hjelp.": "Otras {0} candidaturas también necesitan ayuda."
   },
   "sq": {
+    "Søknadsutkastet må klargjøres. Legg til et konkret eksempel fra din erfaring som passer oppgavene i annonsen.": "Letra e motivimit duhet plotësuar. Shto një shembull konkret nga përvoja jote që lidhet me detyrat në shpallje.",
+    "Bekreft samtykket i skjemaet. «{0}»": "Konfirmo pëlqimin në formular. “{0}”",
+    "Svar på spørsmålet i skjemaet. «{0}»": "Përgjigju pyetjes në formular. “{0}”",
+    "Flere obligatoriske felt vises i skjemaet.": "Formulari tregon fusha të tjera të detyrueshme.",
+    "Søknaden er klar. Trykk «Fullfør og send»: Hirlo fyller ut skjemaet, og du fullfører steget som vises.": "Aplikimi yt është gati. Shtyp «Përfundo dhe dërgo». Hirlo plotëson formularin. Pastaj përfundo hapin që shfaqet.",
+    "Søknaden og CV-en er klare. Hirlo fyller ut skjemaet. Fullfør steget som vises, og trykk send.": "Aplikimi dhe CV-ja janë gati. Hirlo plotëson formularin. Përfundo hapin që shfaqet dhe shtyp dërgo.",
+    "Hirlo har laget søknad og CV og fyller ut skjemaet. Du fullfører steget som vises og trykker send.": "Hirlo ka përgatitur aplikimin dhe CV-në dhe plotëson formularin. Përfundo hapin që shfaqet dhe shtyp dërgo.",
     "Økonomi": "Ekonomi",
     "økonomi": "ekonomi",
     "Finans": "Financa",

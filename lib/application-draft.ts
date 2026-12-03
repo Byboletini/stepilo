@@ -1,6 +1,8 @@
 import {withApplicationAllowance} from './billing';
 import {sameProfileFacts} from './approval';
 import {sendingProfile} from './onboarding';
+import {tailoredLetter} from './tailored-letter';
+import {digest} from './recruitee';
 import {database,HttpError} from './server';
 import type {Application,Job,Profile} from './model';
 
@@ -23,18 +25,25 @@ export function templateApplication(profile:Profile,job:Job){
  return {letter,cvSummary:p.summary,questions:[],fit:[]};
 }
 
+export function isLegacyTemplate(application:Application,job:Job){
+ const original=templateApplication(application.profile,job);
+ return application.letter===original.letter&&application.cvSummary===original.cvSummary&&
+  application.language===(application.profile.onboarding?.letterLanguage||'en');
+}
+
+const letterSource=(job:Job)=>digest(JSON.stringify([job.title,job.company,job.content]));
+
 async function refreshTemplateDraft(ownerId:string,profile:Profile,job:Job,existing:{data:string},application:Application){
  if(application.status!=='draft'||application.approvedAt||application.externalDelivery||
-  application.answers!==undefined||application.questions?.length||application.fit?.length||
-  sameProfileFacts(application.profile,profile))return null;
- const original=templateApplication(application.profile,job);
- if(application.letter!==original.letter||application.cvSummary!==original.cvSummary||
-  application.language!==(application.profile.onboarding?.letterLanguage||'en'))return null;
+  application.answers!==undefined||application.fit?.length)return null;
+ const oldTemplate=isLegacyTemplate(application,job);
+ const source=await letterSource(job);
+ if(!oldTemplate&&(!application.tailoredLetterSource||
+  (source===application.tailoredLetterSource&&sameProfileFacts(application.profile,profile))))return null;
  const now=new Date().toISOString();
  const updatedAt=new Date(Math.max(Date.now(),(Date.parse(application.updatedAt)||0)+1)).toISOString();
  const updated:Application={
-  ...application,...templateApplication(profile,job),profile,updatedAt,
-  language:profile.onboarding?.letterLanguage||'en'
+  ...application,...tailoredLetter(profile,job),profile,updatedAt,tailoredLetterSource:source
  };
  const result=await database().prepare(`
   UPDATE applications SET data=?,updated_at=?
@@ -53,7 +62,7 @@ async function refreshTemplateDraft(ownerId:string,profile:Profile,job:Job,exist
  return result.meta?.changes?updated:null;
 }
 
-export async function ensureTemplateDraft(ownerId:string,profile:Profile,job:Job,refreshForAutomatic=false){
+export async function ensureApplicationDraft(ownerId:string,profile:Profile,job:Job,refreshForAutomatic=false){
  const db=database();
  const read=()=>db.prepare('SELECT data FROM applications WHERE owner_id=? AND job_id=?').bind(ownerId,job.id).first<{data:string}>();
  const existing=await read();
@@ -67,8 +76,8 @@ export async function ensureTemplateDraft(ownerId:string,profile:Profile,job:Job
   return {application:JSON.parse(current.data) as Application,created:false};
  }
  const now=new Date().toISOString(),application:Application={
-  ...templateApplication(profile,job),
-  id:ownerId+':'+job.id,jobId:job.id,language:profile.onboarding?.letterLanguage||'en',
+  ...tailoredLetter(profile,job),tailoredLetterSource:await letterSource(job),
+  id:ownerId+':'+job.id,jobId:job.id,
   profile,status:'draft',approvedAt:null,updatedAt:now
  };
  const result=await withApplicationAllowance(ownerId,job.id,()=>db.prepare(
@@ -78,4 +87,8 @@ export async function ensureTemplateDraft(ownerId:string,profile:Profile,job:Job
  const saved=await read();
  if(!saved)throw new HttpError(409,'Utkastet ble endret samtidig. Oppdater søknaden og prøv igjen.');
  return {application:JSON.parse(saved.data) as Application,created:false};
+}
+
+export async function currentTailoredLetter(application:Application,job:Job){
+ return application.tailoredLetterSource?application.tailoredLetterSource===await letterSource(job):!isLegacyTemplate(application,job);
 }

@@ -7,7 +7,7 @@ const built=await build({stdin:{contents:"export * as agent from './lib/applicat
 const now='2026-11-23T09:00:00.000Z',profile=app.profileSchema.parse({...app.emptyProfile,name:'Test Candidate',email:'candidate@example.test',phone:'12345678',location:'Oslo, NO',summary:'Financial analysis and process documentation.',skills:'Excel, analysis',languages:'English C1',experience:[{id:'e',title:'Analyst',organization:'Example',period:'2020–2026',description:'Financial analysis and documentation.'},{id:'union',title:'Trade union representative',organization:'Union',period:'',description:'Protected optional content'}],applicationProfile:{residenceCountry:'NO',workRights:[{country:'NO',authorized:'yes',sponsorship:'no'}],relocation:'discuss',availability:'discuss',salaryMode:'discuss',futureRecruitment:'no',genderDisclosure:'decline',reviewedAt:now},preferences:{...app.emptyProfile.preferences,roles:'Controller',minMatchScore:0},onboarding:{...app.setup.defaultOnboarding(),completedAt:now,time:'09:00',timeZone:'Europe/Oslo',mode:'automatic',dailyLimit:1,portalStepReviewed:true,excludedExperienceIds:['union']}});
 function save(p=profile,id='owner'){db.prepare('INSERT OR REPLACE INTO profiles VALUES (?,?,?)').run(id,JSON.stringify(p),now);}save();
 const req=(body,origin='https://app.test')=>new Request('https://app.test/api/agent',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(body)});
-const env=globalThis.__testEnv;env.OPENAI_API_KEY='synthetic-hirlo-key';env.AGENT_AI_LETTERS_ENABLED='true';
+const env=globalThis.__testEnv;env.OPENAI_API_KEY='synthetic-hirlo-key';env.AGENT_AI_LETTERS_ENABLED='true';env.OPENAI_MODEL='gpt-6.1-sol';
 // --- language choice ---
 const no={title:'Controller',content:'Vi søker en controller som skal jobbe med analyse og rapportering. Du har erfaring med Excel og er en del av teamet vårt hos oss. Stillingen er fast og vi tilbyr gode betingelser og en spennende arbeidshverdag for deg som søker.'};
 const de={title:'Controller',content:'Wir suchen einen Controller für die Analyse und das Reporting. Sie haben Erfahrung mit Excel und Kenntnisse in der Prozessdokumentation. Die Stelle bietet Ihnen spannende Aufgaben bei uns und für Ihre Entwicklung mit dem Team.'};
@@ -41,6 +41,7 @@ make('good');
 const run=await app.agent.runAgentForOwner('owner',new Date(now));
 assert.equal(run.submitted,1,JSON.stringify(run));assert.equal(ai,1);assert.equal(posts,1);
 assert.equal(cover,reply,'the employer receives the tailored letter');
+assert.equal(lastBody.model,'gpt-6-luna','the agent uses Luna independently of the writing assistant model');
 assert.match(lastBody.input,/sendes uten at kandidaten leser/,'unattended letters use the stricter prompt');
 assert.ok(!JSON.stringify(lastBody).includes('Trade union'),'excluded experience never reaches the AI');
 const saved=JSON.parse(db.prepare("SELECT data FROM applications WHERE owner_id='owner' AND job_id='good'").get().data);

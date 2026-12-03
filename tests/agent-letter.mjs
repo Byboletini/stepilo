@@ -82,9 +82,8 @@ assert.equal(app.setup.shareableSkills('Excel\nFagforening: tillitsvalgt 2024\nS
 const unionProfile={...profile,skills:imported,languages:'Albanian — native\nEnglish — advanced\nNorwegian — fluent'};
 const plain=app.templateApplication(unionProfile,make('union-job')).letter;
 assert.ok(!/union|avyo|delta|employee participation/i.test(plain),plain);
-assert.match(plain,/Skills: Analysis and reporting Excel, Power Query, Power BI; Programming and data SQL, Python, R, C#; Core strengths Documentation control, financial assessment\./);
-assert.match(plain,/Languages: Albanian — native, English — advanced, Norwegian — fluent\./);
-assert.match(plain,/Relevant experience:\nAnalyst at Example \(2020–2026\)\. Work: Financial analysis and documentation\./);
+assert.match(plain,/financial analysis and documentation/i);
+assert.doesNotMatch(plain,/POWER BI|Python|documentation control|Albanian/i,'unrelated facts stay in the CV');
 assert.equal(app.setup.sendingProfile({...unionProfile,onboarding:{...unionProfile.onboarding,applicationSkills:'Union work I want to share'}}).skills,'Union work I want to share','an explicit choice by the candidate is respected');
 // --- drafts holding the old template are replaced without sending ---
 const legacyJob=make('legacy');const legacyLetter=app.legacyTemplateLetter(unionProfile,legacyJob);assert.match(legacyLetter,/TRADE UNION/);
@@ -150,4 +149,18 @@ inputTokens=1;
 d=await draft('after-timeout');
 assert.equal(ai,1,'a full budget cannot start another generation');
 assert.equal(d.application.generated,undefined);
+
+const budgetSendOwner='budget-send-owner';
+const budgetSendAt=new Date('2026-11-24T08:00:00Z');
+mock.timers.setTime(budgetSendAt.getTime());
+save(profile,budgetSendOwner);
+make('budget-send',{},budgetSendOwner);
+await app.agent.activateAgent(budgetSendOwner,true,true);
+const beforeBudgetSubmit=posts;
+const budgetSend=await app.agent.runAgentForOwner(budgetSendOwner,budgetSendAt);
+assert.equal(budgetSend.submitted,1,'exhausting the AI budget still allows a valid simulated application: '+JSON.stringify(budgetSend));
+assert.equal(posts,beforeBudgetSubmit+1);
+assert.equal(ai,1,'a paid request was not made for the application that used the fallback');
+assert.match(cover,/financial analysis and documentation/i);
+assert.doesNotMatch(cover,/union|My relevant background is outlined below/i);
 console.log('agent letter tests passed');

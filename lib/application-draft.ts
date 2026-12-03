@@ -2,30 +2,21 @@ import {withApplicationAllowance} from './billing';
 import {sameProfileFacts} from './approval';
 import {sendingProfile} from './onboarding';
 import {digest} from './recruitee';
-import {earlierShortLetter} from './tailored-letter';
+import {coverLetterEvidence,earlierShortLetter} from './tailored-letter';
 import {database,HttpError} from './server';
 import type {Application,Job,Profile} from './model';
 
-const lines=(text:string)=>text.split('\n').map(line=>line.trim().replace(/[.;,]+$/,'')).filter(Boolean);
-
-// Fallback letter when no tailored letter can be written: short paragraphs, the
-// candidate's own facts only, and lists folded into sentences instead of pasted blocks.
+// Use only evidence that fits the vacancy or shows a documented transferable skill.
 export function templateApplication(profile:Profile,job:Job){
- const p=sendingProfile(profile),nb=profile.onboarding?.letterLanguage==='nb';
- const roles=p.experience.slice(0,2).filter(e=>e.title||e.organization).map(e=>{
-  const role=[e.title,e.organization&&(nb?'hos ':'at ')+e.organization].filter(Boolean).join(' ');
-  const work=lines(e.description).join('; ');
-  return role+(e.period?' ('+e.period+')':'')+(work?(nb?'. Arbeidsoppgaver: ':'. Work: ')+work:'')+'.';
- });
- const skills=lines(p.skills).join('; '),languages=lines(p.languages).join(', ');
+ const p=sendingProfile(profile),language=profile.onboarding?.letterLanguage||'en',nb=language==='nb';
+ const evidence=coverLetterEvidence(p,job,language);
+ const closing=evidence.length
+  ?nb?'Jeg utdyper gjerne hvordan jeg kan bidra i en samtale.':'I would welcome the opportunity to discuss how I could contribute to this role.'
+  :nb?'Jeg legger ved CV-en min og utdyper gjerne bakgrunnen min i en samtale.':'I have included my CV for your review and would be happy to discuss my background with you.';
  const letter=[
   nb?'Til rekrutteringsteamet,':'Dear Hiring Team,',
   nb?`Jeg søker stillingen ${job.title} hos ${job.company}.`:`I am applying for the ${job.title} position at ${job.company}.`,
-  p.summary.trim(),
-  roles.length?(nb?'Relevant erfaring:\n':'Relevant experience:\n')+roles.join('\n'):'',
-  skills&&(nb?'Kompetanse: ':'Skills: ')+skills+'.',
-  languages&&(nb?'Språk: ':'Languages: ')+languages+'.',
-  nb?'Jeg ser frem til muligheten til å fortelle mer om hvordan jeg kan bidra i stillingen.':'I would welcome the opportunity to discuss how I could contribute to this role.',
+  ...evidence,closing,
   nb?'Med vennlig hilsen':'Kind regards,',
   p.name
  ].filter(Boolean).join('\n\n').slice(0,12000);
@@ -52,7 +43,7 @@ export function legacyTemplateLetter(profile:Profile,job:Job){
   p.name
  ].join('\n\n').slice(0,12000);
 }
-export const legacyTemplate=(application:Application,job:Job)=>application.letter===legacyTemplateLetter(application.profile,job)&&application.letter!==templateApplication(application.profile,job).letter;
+export const legacyTemplate=(application:Application,job:Job)=>application.letter===legacyTemplateLetter(application.profile,job);
 export const isTemplateLetter=(application:Application,job:Job)=>application.letter===templateApplication(application.profile,job).letter||legacyTemplate(application,job);
 
 export function isOutdatedTemplate(application:Application,job:Job){
@@ -64,8 +55,8 @@ export function isOutdatedTemplate(application:Application,job:Job){
 
 const letterSource=(job:Job)=>digest(JSON.stringify([job.title,job.company,job.content]));
 
-function templateUpdate(profile:Profile,job:Job):Partial<Application>{
- return {...templateApplication(profile,job),profile,language:profile.onboarding?.letterLanguage||'en',tailoredLetterSource:undefined};
+async function templateUpdate(profile:Profile,job:Job){
+ return {...templateApplication(profile,job),profile,language:profile.onboarding?.letterLanguage||'en',tailoredLetterSource:await letterSource(job)};
 }
 
 async function refreshTemplateDraft(ownerId:string,profile:Profile,job:Job,existing:{data:string},application:Application){
@@ -79,7 +70,7 @@ async function refreshTemplateDraft(ownerId:string,profile:Profile,job:Job,exist
    application.cvSummary!==sendingProfile(application.profile).summary||
    application.language!==(application.profile.onboarding?.letterLanguage||'en'))return null;
  }
- return replaceDraft(ownerId,job,existing,application,templateUpdate(profile,job));
+ return replaceDraft(ownerId,job,existing,application,await templateUpdate(profile,job));
 }
 
 export function unreviewedOutdatedLetter(application:Application,job:Job){
@@ -94,7 +85,7 @@ export async function applicationForReview(ownerId:string,job:Job,stored?:{data:
  if(!row)return null;
  const application=JSON.parse(row.data) as Application;
  if(!unreviewedOutdatedLetter(application,job))return application;
- const updated=await replaceDraft(ownerId,job,row,application,templateUpdate(application.profile,job),true);
+ const updated=await replaceDraft(ownerId,job,row,application,await templateUpdate(application.profile,job),true);
  if(updated)return updated;
  const current=await read();
  return current?JSON.parse(current.data) as Application:null;
@@ -137,9 +128,8 @@ export async function ensureTemplateDraft(ownerId:string,profile:Profile,job:Job
   return {application:JSON.parse(current.data) as Application,created:false};
  }
  const now=new Date().toISOString(),application:Application={
-  ...templateApplication(profile,job),
-  id:ownerId+':'+job.id,jobId:job.id,language:profile.onboarding?.letterLanguage||'en',
-  profile,status:'draft',approvedAt:null,updatedAt:now
+  ...await templateUpdate(profile,job),
+  id:ownerId+':'+job.id,jobId:job.id,status:'draft',approvedAt:null,updatedAt:now
  };
  const result=await withApplicationAllowance(ownerId,job.id,()=>db.prepare(
   'INSERT OR IGNORE INTO applications (id,owner_id,job_id,data,updated_at) VALUES (?,?,?,?,?)'

@@ -1,7 +1,7 @@
 import {env} from 'cloudflare:workers';
 import {enqueueAgent,removeQueuedAgent,nextAgentTime,nextApplicationCheck} from './agent-queue';
 import {requireFeatureAccess,assertPlanPreferences} from './billing';
-import {ensureTemplateDraft} from './application-draft';
+import {ensureAgentDraft} from './agent-letter';
 export {templateApplication} from './application-draft';
 import {syncOne} from './search';
 import {database,HttpError} from './server';
@@ -153,7 +153,7 @@ export async function runAgentForOwner(ownerId:string,now=new Date(),budgetMs=20
   const jobHash=await digest(JSON.stringify(['confirmed-delivery-v4-candidate-help',...(browserCandidate&&browserAllowed?[routeScope]:[]),job.title,job.company,job.content,job.url,job.applicationUrl,job.expires,job.workLocations]));
   // Run items are per day, decisions are not. A stale-profile stop from an earlier
   // day only exists as a decision, so detect it from the saved draft itself and
-  // allow exactly one recheck; ensureTemplateDraft still protects candidate text.
+  // allow exactly one recheck; ensureAgentDraft still protects candidate text.
   const carriedStale=!staleDraft&&previousIndex<0&&o.mode==='automatic'&&!priorDecision?.draftRecheck&&draftState.stale;
   const recheckDraft=staleDraft||carriedStale||savedAfterStop;
   if(!recheckDraft&&priorDecision?.fingerprint===fingerprint&&priorDecision.jobHash===jobHash&&(!priorDecision.retryAfter||Date.parse(priorDecision.retryAfter)>now.getTime()))continue;
@@ -164,7 +164,7 @@ export async function runAgentForOwner(ownerId:string,now=new Date(),budgetMs=20
    item.status='needs_info';
    item.message=browserCandidate?(browserAllowed?'Portalnettleseren er utilgjengelig for automatisk innsending.':'Automatisk gjesteinnsending er ikke aktivert for denne profilen.'):portalInfo(job.applicationUrl||job.url)?.mode==='assisted'?'Denne portalen krever at du fullfører innsendingen. Hirlo kan klargjøre CV og søknad.':'Automatisk innsending støttes ikke for denne portalen ennå. Du kan klargjøre søknaden fra stillingen.';
   }else{
-   try{await verifyCurrentAgent(ownerId,profile);await ensureTemplateDraft(ownerId,profile,job,o.mode==='automatic');}catch(error){item.status='needs_info';item.message=error instanceof HttpError?error.message:'Utkastet kunne ikke klargjøres.';await write(key,run);await write('agent:last:'+ownerId,run);await recordApplicationNotice(ownerId,job.id,item.message,'needs_review');return {processed,reason:'setup_or_plan_changed'};}if(o.mode==='drafts'){item.status='draft';item.message='Søknadsutkast er lagret fra den gjennomgåtte profilen.';}else{
+   try{await verifyCurrentAgent(ownerId,profile);await ensureAgentDraft(ownerId,profile,job,o.mode==='automatic');}catch(error){item.status='needs_info';item.message=error instanceof HttpError?error.message:'Utkastet kunne ikke klargjøres.';await write(key,run);await write('agent:last:'+ownerId,run);await recordApplicationNotice(ownerId,job.id,item.message,'needs_review');return {processed,reason:'setup_or_plan_changed'};}if(o.mode==='drafts'){item.status='draft';item.message='Søknadsutkast er lagret fra den gjennomgåtte profilen.';}else{
     // Only this candidate and this job remember a verified security stop:
     // no background browser session is spent on a form that will stop again.
     const portalHost=portalHostOf(job.applicationUrl||job.url);
@@ -202,7 +202,7 @@ export async function runAgentForOwner(ownerId:string,now=new Date(),budgetMs=20
     item.message='Hirlo klargjør denne søknaden ved neste kjøring.';
     item.retryAfter=new Date(Date.parse(nextAgentTime(o,now,false))).toISOString();
    }else try{
-    await ensureTemplateDraft(ownerId,profile,job,true);
+    await ensureAgentDraft(ownerId,profile,job,true);
     item.reason=item.message;
     item.status='ready';
     // A portal that blocked Hirlo's own browser can only be finished at the employer.

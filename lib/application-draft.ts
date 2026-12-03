@@ -30,12 +30,15 @@ async function refreshTemplateDraft(ownerId:string,profile:Profile,job:Job,exist
  const original=templateApplication(application.profile,job);
  if(application.letter!==original.letter||application.cvSummary!==original.cvSummary||
   application.language!==(application.profile.onboarding?.letterLanguage||'en'))return null;
+ return replaceDraft(ownerId,job,existing,application,{...templateApplication(profile,job),profile,language:profile.onboarding?.letterLanguage||'en'});
+}
+
+// Rewrites an unsent draft only while nothing is being sent, reported or locked
+// for this job, and only if the stored row is still exactly what was read.
+export async function replaceDraft(ownerId:string,job:Job,existing:{data:string},application:Application,changes:Partial<Application>){
  const now=new Date().toISOString();
  const updatedAt=new Date(Math.max(Date.now(),(Date.parse(application.updatedAt)||0)+1)).toISOString();
- const updated:Application={
-  ...application,...templateApplication(profile,job),profile,updatedAt,
-  language:profile.onboarding?.letterLanguage||'en'
- };
+ const updated:Application={...application,...changes,updatedAt};
  const result=await database().prepare(`
   UPDATE applications SET data=?,updated_at=?
   WHERE id=? AND owner_id=? AND data=?

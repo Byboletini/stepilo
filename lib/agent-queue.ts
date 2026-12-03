@@ -21,6 +21,14 @@ export function nextAgentTime(o:Onboarding,now=new Date(),includeToday=true){
  throw new Error('Fant ikke neste kjøretid i den valgte tidssonen.');
 }
 
+export function nextApplicationCheck(dueAt:string|null,now=Date.now()){
+ if(!dueAt)return null;
+ const due=Date.parse(dueAt);
+ if(!Number.isFinite(due))return null;
+ const interval=30*60000;
+ return new Date(Math.ceil(Math.max(due,now)/interval)*interval).toISOString();
+}
+
 export async function enqueueAgent(ownerId:string,o:Onboarding,now=new Date()){
  await database().prepare('INSERT INTO agent_queue (owner_id,due_at,updated_at) VALUES (?,?,?) ON CONFLICT(owner_id) DO UPDATE SET due_at=excluded.due_at,lease_until=0,lease_token=NULL,updated_at=excluded.updated_at').bind(ownerId,nextAgentTime(o,now),now.toISOString()).run();
 }

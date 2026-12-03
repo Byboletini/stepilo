@@ -75,3 +75,8 @@ export const portalUrl=(value:string)=>parsedPortal(value)?.url??null;
 export const supportedPortal=(value:string)=>!!parsedPortal(value);
 export const supportsGuestPortal=(value:string)=>parsedPortal(value)?.entry.mode==='guest';
 export const portalInfo=(value:string)=>parsedPortal(value)?.entry;
+export function applicationPortalLabel(value:string){
+ const portal=portalInfo(value);
+ if(portal)return portal.name;
+ try{const url=new URL(value);return url.protocol==='https:'||url.protocol==='http:'?url.hostname:'';}catch{return '';}
+}

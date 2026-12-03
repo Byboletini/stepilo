@@ -24,7 +24,7 @@ export default function HomeDashboard({profile,agent,search,progress,jobs,loadin
  const lastSearch=search.lastSearch,lastRun=agent?.lastRun;
  const sent=lastRun?.items.filter(item=>item.status==='submitted').length??0;
  const needsReview=lastRun?.items.filter(item=>item.status==='needs_info').length??0;
- const detail=lastRun?.items.find(item=>item.status==='needs_info')?.message;
+ const unresolved=lastRun?.items.filter(item=>['needs_info','unknown','skipped'].includes(item.status))??[];
  return <>
  <div className="page-heading dashboard-heading"><div><span className="eyebrow">{i18n.t('DIN JOBBSØKING')}</span><h1>{first?i18n.t('Hei, {0}.',first):i18n.t('Din jobbsøking, samlet.')}</h1><p>{i18n.t('Neste steg og faktisk fremdrift, på ett sted.')}</p></div><span className="date-label">{i18n.date(new Date(),{day:'numeric',month:'long',timeZone:'Europe/Oslo'})}</span></div>
  <section className="dashboard-next" aria-labelledby="next-step-title"><div className="dashboard-next-copy"><span className="eyebrow">{i18n.t('DITT NESTE STEG')}</span><h2 id="next-step-title">{i18n.t(loading?'Henter arbeidsområdet ditt …':title)}</h2><p>{i18n.t(description)}</p><button className="button primary" onClick={go} disabled={loading}>{i18n.t(action)}<ArrowRight size={18}/></button></div><img className="dashboard-mark" src="/brand/hirlo-orbit-h.png" alt="" width="150" height="180"/></section>
@@ -54,7 +54,7 @@ export default function HomeDashboard({profile,agent,search,progress,jobs,loadin
    {lastRun&&<p>{i18n.t('Siste søknadskjøring: {0}',dateTime(lastRun.updatedAt))} · {i18n.t('{0} bekreftet sendt',sent)} · {i18n.t('{0} trenger avklaring',needsReview)}</p>}
    {active&&!lastRun&&<p>{i18n.t('Venter på første søknadskjøring.')}</p>}
    {lastRun?.searchMessage&&<p>{i18n.t(lastRun.searchMessage)}</p>}
-   {detail&&<p>{i18n.t(detail)}</p>}
+   {unresolved.length>0&&<details className="small"><summary>{i18n.t('Se hvorfor søknader stoppet')}</summary><ul>{unresolved.map(item=><li key={item.jobId}><strong>{item.title} · {item.company}</strong>{item.portal&&<span> · {item.portal}</span>}<br/>{i18n.t(item.message)}</li>)}</ul></details>}
    <div className="button-row wrap"><button className="text-button" onClick={onSetup}>{i18n.t('Se oppsett og kjøretid')}</button>{active&&<button className="text-button" onClick={onPause}>{i18n.t('Pause agenten')}</button>}</div>
   </div>
  </details>

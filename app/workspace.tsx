@@ -104,6 +104,23 @@ export default function Workspace({user,admin=false,signInUrl}:{user:{name:strin
   void refreshApplicationStatus(controller.signal).then(active=>{if(active&&!controller.signal.aborted)timer=setInterval(()=>{if(document.visibilityState==='visible')void refreshApplicationStatus(controller.signal).then(stillActive=>{if(!stillActive&&timer)clearInterval(timer);});},30000);});
   return()=>{controller.abort();if(timer)clearInterval(timer);};
  },[user?.email,view,refreshApplicationStatus]);
+ useEffect(()=>{
+  if(!user||view!=='home')return;
+  const controller=new AbortController();
+  async function refreshAgent(){
+   if(document.visibilityState!=='visible')return;
+   try{
+    const response=await fetch('/api/agent',{credentials:'same-origin',cache:'no-store',signal:controller.signal});
+    if(!response.ok)return;
+    const status=await response.json() as AgentState;
+    if(!controller.signal.aborted)setAgent(status);
+   }catch{}
+  }
+  void refreshAgent();
+  const timer=setInterval(refreshAgent,60000);
+  window.addEventListener('focus',refreshAgent);
+  return()=>{controller.abort();clearInterval(timer);window.removeEventListener('focus',refreshAgent);};
+ },[user?.email,view]);
  useEffect(()=>{if(!user)return;const timer=setInterval(()=>{if(document.visibilityState==='visible')api<{notifications:JobNotification[]}>('/api/notifications').then(d=>setNotifications(d.notifications)).catch(()=>{});},60000);return()=>clearInterval(timer);},[user]);
  useEffect(()=>{if(!notice)return;const id=setTimeout(()=>setNotice(null),5500);return()=>clearTimeout(id);},[notice]);
  useEffect(()=>{const warn=(e:BeforeUnloadEvent)=>{if(dirty){e.preventDefault();e.returnValue='';}};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[dirty]);

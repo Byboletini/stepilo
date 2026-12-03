@@ -1,4 +1,6 @@
 import {parse} from 'parse5';
+import {portalLanguage} from './portal-language';
+import {portalUrl,supportsGuestPortal} from './portal-host';
 import {careerUrl} from './career-fetch';
 import {countryCode} from './europe';
 import {plainText} from './job-match';
@@ -23,11 +25,18 @@ export function structuredCareerJob(value:unknown,pageUrl:string,fallbackName:st
  return {id:url,source:'employer',sourceId:'career:'+url,sourceCheckedAt:new Date().toISOString(),title,company,url,sourceUrl:pageUrl,applicationUrl:url,content:content.slice(0,20000),createdAt:date(v.datePosted)||new Date().toISOString(),expires,remote,...(remote&&eligible.length?{eligibleCountries:eligible}:{}),workLocations,location:workLocations.map(l=>['city'in l?l.city:'',l.country].filter(Boolean).join(', ')).join('; ').slice(0,250)};
 }
 export function parseCareerHtml(html:string,pageUrl:string,employerName:string){
- if(html.length>1_500_000)throw new Error('Page limit');const document=parse(html) as unknown as HtmlNode,stack=[document];let nodes=0;const anchors:{url:string;text:string;rel:string}[]=[],rawJobs:unknown[]=[],boards:EmployerBoard[]=[];let teamtailor=false;
+ if(html.length>1_500_000)throw new Error('Page limit');const document=parse(html) as unknown as HtmlNode,stack=[document];let nodes=0;const anchors:{url:string;text:string;rel:string}[]=[],rawJobs:unknown[]=[],boards:EmployerBoard[]=[];let teamtailor=false;const applyTargets=new Set<string>();const applyWord=portalLanguage().apply;
  const text=(n:HtmlNode):string=>(n.value||'')+(n.childNodes||[]).map(text).join(' ');
  while(stack.length){const node=stack.pop()!;if(++nodes>40000)throw new Error('Page structure limit');stack.push(...(node.childNodes||[]));const attrs=Object.fromEntries((node.attrs||[]).map(a=>[a.name,a.value]));
   if(node.tagName==='script'&&attrs.type?.split(';')[0].trim().toLowerCase()==='application/ld+json'){try{const json=JSON.parse(text(node));const pending=[json];let visited=0;while(pending.length){const v=pending.pop();if(++visited>5000)throw new Error('JSON structure limit');if(Array.isArray(v)){pending.push(...v);continue;}if(!v||typeof v!=='object')continue;if(array(v['@type']).some(t=>String(t).endsWith('JobPosting')))rawJobs.push(v);for(const key of ['@graph','mainEntity','itemListElement','item'])if(v[key])pending.push(v[key]);}}catch{}}
-  if(['a','iframe','link'].includes(node.tagName||'')){const raw=attrs.href||attrs.src,url=raw?careerUrl(raw,pageUrl):null;if(!url)continue;const label=text(node).trim().slice(0,180)+' '+(attrs.title||'');if(/(^|\.)teamtailor\.com$/.test(new URL(url).hostname))teamtailor=true;if(['www.teamtailor.com','teamtailor.com'].includes(new URL(url).hostname))continue;const board=employerBoardFromUrl(url);if(board)boards.push({...board,name:employerName});
+  if(['a','iframe','link'].includes(node.tagName||'')){const raw=attrs.href||attrs.src;
+   if(node.tagName==='a'&&attrs.href&&applyWord.test(text(node).trim().replace(/\s+/g,' '))){
+    try{
+     const target=portalUrl(new URL(attrs.href,pageUrl).href);
+     if(target&&supportsGuestPortal(target.href)&&![...target.searchParams.keys()].some(key=>/token|session|password|secret|email/i.test(key)))applyTargets.add(target.href);
+    }catch{}
+   }
+   const url=raw?careerUrl(raw,pageUrl):null;if(!url)continue;const label=text(node).trim().slice(0,180)+' '+(attrs.title||'');if(/(^|\.)teamtailor\.com$/.test(new URL(url).hostname))teamtailor=true;if(['www.teamtailor.com','teamtailor.com'].includes(new URL(url).hostname))continue;const board=employerBoardFromUrl(url);if(board)boards.push({...board,name:employerName});
    if(node.tagName==='a'&&!unsafeLink.test(url)&&!/(^|\.)(linkedin\.com|facebook\.com|instagram\.com|twitter\.com|x\.com|youtube\.com|tiktok\.com|whatsapp\.com)$/.test(new URL(url).hostname))anchors.push({url,text:label,rel:attrs.rel||''});
   }
   if(node.tagName==='meta'&&attrs.name==='generator'&&/teamtailor/i.test(attrs.content||''))teamtailor=true;
@@ -40,7 +49,9 @@ export function parseCareerHtml(html:string,pageUrl:string,employerName:string){
  const paginationLinks=sameOriginLinks.filter(a=>/\bnext\b|nächste|weiter|nästa|suivant|neste/i.test(a.text+' '+a.rel)).map(a=>a.url);
  const jobLinks=[...detailLinks,...paginationLinks];
  const rss=teamtailor?new URL('/jobs.rss?per_page=50&offset=0',pageUrl).href:undefined;
- return {jobs:rawJobs.map(v=>structuredCareerJob(v,pageUrl,employerName)).filter((j):j is Job=>!!j),careerLinks:[...new Set(careerLinks)].slice(0,15),jobLinks:[...new Set(jobLinks)].slice(0,100),boards:[...new Map(boards.map(b=>[employerBoardKey(b),b])).values()].slice(0,8),rss};
+ const jobs=rawJobs.map(v=>structuredCareerJob(v,pageUrl,employerName)).filter((j):j is Job=>!!j);
+ if(jobs.length===1&&jobs[0].url===pageUrl&&applyTargets.size===1)jobs[0].applicationUrl=[...applyTargets][0];
+ return {jobs,careerLinks:[...new Set(careerLinks)].slice(0,15),jobLinks:[...new Set(jobLinks)].slice(0,100),boards:[...new Map(boards.map(b=>[employerBoardKey(b),b])).values()].slice(0,8),rss};
 }
 export function parseCareerRss(xml:string,pageUrl:string,name:string){
  const board:EmployerBoard={provider:'teamtailor',board:new URL(pageUrl).hostname,name,countries:[],careerUrl:new URL(pageUrl).origin};const rows=parseEmployerXml(board,xml);

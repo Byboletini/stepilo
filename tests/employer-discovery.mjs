@@ -14,6 +14,12 @@ assert.equal(app.structuredCareerJob(posting('Pflegefachkraft','Deutschland'),'h
 const pageLinks=app.parseCareerHtml('<a href="/stellenangebote/detail/8653">Pflegefachkraft</a><a href="/karrieremagazin/weiter">Weiter</a><a rel="next" href="/stellenangebote?page=2">Weiter</a>','https://firm.example.com/stellenangebote','Firm').jobLinks;
 assert.equal(pageLinks[0],'https://firm.example.com/stellenangebote/detail/8653','job details are read before pagination and generic next links');
 assert.ok(pageLinks.includes('https://firm.example.com/stellenangebote?page=2'));
+const candidateUrl='https://firm.example.com/jobs/controller';
+const personio='https://firm.jobs.personio.de/job/123?display=en';
+const applyButton='<a href="'+personio+'">Apply now</a>';
+assert.equal(app.parseCareerHtml(ld+applyButton,candidateUrl,'Firm').jobs[0].applicationUrl,personio,'a single explicit portal link is retained from the matching employer page');
+assert.equal(app.parseCareerHtml(ld+applyButton,'https://firm.example.com/careers','Firm').jobs[0].applicationUrl,candidateUrl,'a listing page cannot assign its form to a different job');
+assert.equal(app.parseCareerHtml(ld+applyButton+'<a href="https://another.jobs.personio.de/job/456">Apply now</a>',candidateUrl,'Firm').jobs[0].applicationUrl,candidateUrl,'ambiguity leaves the original job link');
 const html='<a href="/careers">Jobb hos oss</a><a href="https://jobs.lever.co/real-firm">Vacancies</a><a href="/login">Login</a><a href="https://127.0.0.1/">Careers</a>';
 const links=app.parseCareerHtml(html,'https://firm.example.com/','Firm');assert.ok(links.careerLinks.includes('https://firm.example.com/careers'));assert.equal(links.boards[0].board,'real-firm');assert.ok(!links.careerLinks.some(u=>u.includes('127.0.0.1')));
 if(process.argv.includes('--live')){

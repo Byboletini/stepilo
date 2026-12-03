@@ -1,5 +1,5 @@
 import {env} from 'cloudflare:workers';
-import {enqueueAgent,removeQueuedAgent,nextAgentTime} from './agent-queue';
+import {enqueueAgent,removeQueuedAgent,nextAgentTime,nextApplicationCheck} from './agent-queue';
 import {requireFeatureAccess,assertPlanPreferences} from './billing';
 import {ensureTemplateDraft} from './application-draft';
 export {templateApplication} from './application-draft';
@@ -11,7 +11,7 @@ import {applicationFacts,approvalHash} from './approval';
 import {digest,applicationTarget} from './recruitee';
 import {quickApply} from './quick-apply';
 import {browserReady} from './portal-browser';
-import {portalInfo,supportsGuestPortal} from './portal-host';
+import {applicationPortalLabel,portalInfo,supportsGuestPortal} from './portal-host';
 import {scoredJob,compareMatches} from './match-score';
 import {geographyReason} from './geography';
 import {deliveryHistory} from './delivery-history';
@@ -23,13 +23,13 @@ const browserSendingEnabled=()=>env.HIRLO_BROWSER?env.APPLICATION_BROWSER_SENDIN
 const browserSendingAvailable=async()=>applicationSendingEnabled()&&browserSendingEnabled()&&(!!env.HIRLO_BROWSER||await browserReady());
 type Mandate={enabled:boolean;fingerprint:string;approvedAt:string;mode:'drafts'|'automatic';automaticConsentVersion?:number;browserAuthorized?:boolean};
 const hasCurrentConsent=(mandate:Mandate)=>mandate.mode==='drafts'||mandate.automaticConsentVersion===automaticConsentVersion;
-export type AgentItem={jobId:string;title:string;company:string;attemptedAt?:string;retryAfter?:string;status:'processing'|'draft'|'submitted'|'unknown'|'needs_info'|'skipped';message:string};
-type Run={scan?:{createdAt:string;id:string};searchCheckedAt?:string;searchPending?:boolean;searchMessage?:string;day:string;startedAt:string;updatedAt:string;items:AgentItem[]};
+export type AgentItem={jobId:string;title:string;company:string;portal?:string;attemptedAt?:string;retryAfter?:string;status:'processing'|'draft'|'submitted'|'unknown'|'needs_info'|'skipped';message:string};
+type Run={routeScope?:string;scan?:{createdAt:string;id:string};searchCheckedAt?:string;searchPending?:boolean;searchMessage?:string;day:string;startedAt:string;updatedAt:string;items:AgentItem[]};
 async function read<T>(id:string):Promise<T|null>{const row=await database().prepare('SELECT data FROM sync_state WHERE id=?').bind(id).first<{data:string}>();return row?JSON.parse(row.data):null;}
 async function write(id:string,value:unknown){await database().prepare('INSERT INTO sync_state (id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').bind(id,JSON.stringify(value)).run();}
 const stable=(v:unknown):unknown=>Array.isArray(v)?v.map(stable):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a.localeCompare(b)).map(([k,x])=>[k,stable(x)])):v;
 export async function agentFingerprint(p:Profile){return digest(JSON.stringify(stable({...applicationFacts(p),applicationProfile:p.applicationProfile?{...p.applicationProfile,reviewedAt:undefined}:undefined,onboarding:p.onboarding?{...p.onboarding,step:0,completedAt:undefined}:undefined})));}
-export async function agentStatus(ownerId:string,profile?:Profile){const p=profile||await savedProfile(ownerId),mandate=await read<Mandate>('agent:mandate:'+ownerId),current=!!mandate&&hasCurrentConsent(mandate)&&mandate.fingerprint===await agentFingerprint(p),lastRun=await read<Run>('agent:last:'+ownerId);const schedulePaused=!!mandate?.enabled&&current&&!applicationScheduleEnabled();const automaticPaused=!!mandate?.enabled&&current&&p.onboarding?.mode==='automatic'&&!applicationSendingEnabled();const enabled=!!mandate?.enabled&&current&&!automaticPaused&&!schedulePaused;const browserAvailable=applicationScheduleEnabled()&&await browserSendingAvailable();const queued=enabled?await database().prepare('SELECT due_at FROM agent_queue WHERE owner_id=?').bind(ownerId).first<{due_at:string}>():null;return {enabled,nextRunAt:queued?.due_at||null,scheduleAvailable:applicationScheduleEnabled(),schedulePaused,sendingAvailable:applicationSendingEnabled(),supportedAutomaticPortals:['Recruitee'],browserAvailable,browserAuthorized:!!mandate?.browserAuthorized&&current,automaticPaused,needsReview:!!mandate?.enabled&&!current,approvedAt:mandate?.approvedAt||null,mode:p.onboarding?.mode||'drafts',lastRun};}
+export async function agentStatus(ownerId:string,profile?:Profile){const p=profile||await savedProfile(ownerId),mandate=await read<Mandate>('agent:mandate:'+ownerId),current=!!mandate&&hasCurrentConsent(mandate)&&mandate.fingerprint===await agentFingerprint(p),lastRun=await read<Run>('agent:last:'+ownerId);const schedulePaused=!!mandate?.enabled&&current&&!applicationScheduleEnabled();const automaticPaused=!!mandate?.enabled&&current&&p.onboarding?.mode==='automatic'&&!applicationSendingEnabled();const enabled=!!mandate?.enabled&&current&&!automaticPaused&&!schedulePaused;const browserAvailable=applicationScheduleEnabled()&&await browserSendingAvailable();const queued=enabled?await database().prepare('SELECT due_at FROM agent_queue WHERE owner_id=?').bind(ownerId).first<{due_at:string}>():null;return {enabled,nextRunAt:nextApplicationCheck(queued?.due_at||null),scheduleAvailable:applicationScheduleEnabled(),schedulePaused,sendingAvailable:applicationSendingEnabled(),supportedAutomaticPortals:['Recruitee'],browserAvailable,browserAuthorized:!!mandate?.browserAuthorized&&current,automaticPaused,needsReview:!!mandate?.enabled&&!current,approvedAt:mandate?.approvedAt||null,mode:p.onboarding?.mode||'drafts',lastRun};}
 async function savedProfile(ownerId:string){const row=await database().prepare('SELECT data FROM profiles WHERE owner_id=?').bind(ownerId).first<{data:string}>();if(!row)throw new HttpError(400,'Lagre profilen først.');return profileSchema.parse(JSON.parse(row.data));}
 export async function activateAgent(ownerId:string,confirm:boolean,authorizeAutomatic=false,authorizeBrowser=false){const p=await savedProfile(ownerId);await requireFeatureAccess(ownerId);await assertPlanPreferences(ownerId,p);const missing=onboardingMissing(p);if(missing.length||!p.onboarding?.completedAt||!p.applicationProfile?.reviewedAt)throw new HttpError(400,'Fullfør profiloppsettet: '+missing.join(' · '));if(!confirm)throw new HttpError(400,'Bekreft oppsettet og fullmakten før agenten aktiveres.');if(!applicationScheduleEnabled())throw new HttpError(503,'Daglig planlegging venter på aktivering. Profilen og utkastene dine er beholdt.');if(p.onboarding.mode==='automatic'&&!applicationSendingEnabled())throw new HttpError(503,'Automatisk innsending er under verifisering. Du kan starte daglig søk og utkast nå.');if(p.onboarding.mode==='automatic'&&!authorizeAutomatic)throw new HttpError(400,'Bekreft fullmakten for automatisk innsending.');
  if(authorizeBrowser&&(p.onboarding.mode!=='automatic'||!await browserSendingAvailable()))throw new HttpError(503,'Automatisk gjesteinnsending er ikke tilgjengelig. Lagre med Recruitee eller prøv igjen senere.');
@@ -57,6 +57,8 @@ async function refreshAgentSearch(ownerId:string,key:string,run:Run){
 export async function runAgentForOwner(ownerId:string,now=new Date(),budgetMs=20000){const profile=await savedProfile(ownerId),o=profile.onboarding;if(!o)return {processed:0,reason:'not_configured'};const status=await agentStatus(ownerId,profile);if(!status.enabled)return {processed:0,reason:status.schedulePaused?'schedule_paused':status.automaticPaused?'automatic_paused':status.needsReview?'profile_changed':'paused'};const clock=scheduleClock(o.timeZone,now);if(clock.time<o.time)return {processed:0,reason:'not_due'};
  const fingerprint=await agentFingerprint(profile);const db=database(),lock='agent:lock:'+ownerId,token=crypto.randomUUID(),at=Date.now();const acquired=await db.prepare("INSERT INTO sync_state (id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data WHERE CAST(json_extract(sync_state.data,'$.until') AS INTEGER)<? RETURNING id").bind(lock,JSON.stringify({token,until:at+180000}),at).first();if(!acquired)return {processed:0,reason:'running'};
  try{const mandate=await verifyCurrentAgent(ownerId,profile);const browserAllowed=o.mode==='automatic'&&mandate.browserAuthorized===true;const browserAvailable=browserAllowed&&await browserSendingAvailable();const key='agent:run:'+ownerId+':'+clock.day;const run=await read<Run>(key)||{day:clock.day,startedAt:now.toISOString(),updatedAt:now.toISOString(),items:[]};
+ const routeScope=browserAvailable?'portal-v3:guest':'portal-v3:direct';
+ if(run.routeScope!==routeScope){run.routeScope=routeScope;delete run.scan;}
  if(!run.searchCheckedAt)await refreshAgentSearch(ownerId,key,run);
  const workStartedAt=Date.now();const used=()=>run.items.filter(i=>!!i.attemptedAt||['processing','submitted','unknown',...(o.mode==='drafts'?['draft']:[])].includes(i.status)).length;if(used()>=o.dailyLimit)return {processed:0,reason:'daily_limit'};
  let processed=0,scanMore=true;
@@ -70,12 +72,19 @@ export async function runAgentForOwner(ownerId:string,now=new Date(),budgetMs=20
   return applicationTarget(url)?2:browserAvailable&&supportsGuestPortal(url)?1:0;
  };
  jobs.sort(o.mode==='automatic'?(a,b)=>priority(b)-priority(a)||compareMatches(a,b):compareMatches);
- for(const job of jobs){if(Date.now()-workStartedAt>budgetMs||processed>=8||used()>=o.dailyLimit)break scan;if(run.items.some(i=>i.jobId===job.id))continue;if(await deliveryHistory(ownerId,job.id))continue;
+ for(const job of jobs){if(Date.now()-workStartedAt>budgetMs||processed>=8||used()>=o.dailyLimit)break scan;const previousIndex=run.items.findIndex(item=>item.jobId===job.id);
+  if(previousIndex>=0){
+   const previous=run.items[previousIndex];
+   const wasUnavailable=previous.status==='needs_info'&&!previous.attemptedAt&&/^(Automatisk innsending støttes ikke|Automatisk gjesteinnsending er ikke aktivert|Portalnettleseren er utilgjengelig|Denne portalen krever at du fullfører)/.test(previous.message);
+   if(o.mode!=='automatic'||!priority(job)||!wasUnavailable)continue;
+   run.items.splice(previousIndex,1);
+  }
+  if(await deliveryHistory(ownerId,job.id))continue;
   const browserCandidate=o.mode==='automatic'&&!applicationTarget(job.applicationUrl||job.url)&&supportsGuestPortal(job.applicationUrl||job.url);
   const browserPath=browserCandidate&&browserAvailable;
   const decisionKey='agent:job:'+ownerId+':'+job.id,jobHash=await digest(JSON.stringify(['confirmed-delivery-v2',...(browserCandidate&&browserAllowed?[browserAvailable?'browser':'browser-unavailable']:[]),job.title,job.company,job.content,job.url,job.applicationUrl,job.expires,job.workLocations]));
   const priorDecision=await read<{fingerprint:string;jobHash:string;retryAfter?:string}>(decisionKey);if(priorDecision?.fingerprint===fingerprint&&priorDecision.jobHash===jobHash&&(!priorDecision.retryAfter||Date.parse(priorDecision.retryAfter)>Date.now()))continue;
-  const item:AgentItem={jobId:job.id,title:job.title,company:job.company,status:'processing',message:''};run.items.push(item);processed++;
+  const item:AgentItem={jobId:job.id,title:job.title,company:job.company,portal:applicationPortalLabel(job.applicationUrl||job.url),status:'processing',message:''};run.items.push(item);processed++;
   const blocked=automaticJobBlock(profile,job);if(blocked){item.status=blocked.startsWith('Hoppet over:')?'skipped':'needs_info';item.message=blocked;}else if(o.mode==='automatic'&&!priority(job)){
    item.status='needs_info';
    item.message=browserCandidate?(browserAllowed?'Portalnettleseren er utilgjengelig for automatisk innsending.':'Automatisk gjesteinnsending er ikke aktivert for denne profilen.'):portalInfo(job.applicationUrl||job.url)?.mode==='assisted'?'Denne portalen krever at du fullfører innsendingen. Hirlo kan klargjøre CV og søknad.':'Automatisk innsending støttes ikke for denne portalen ennå. Du kan klargjøre søknaden fra stillingen.';

@@ -75,7 +75,7 @@ export async function verifyCareerJob(ownerId:string,job:Job){
  // authorises verification; a user-supplied arbitrary URL is never fetched.
  const allowed=await database().prepare("SELECT website FROM employer_crawls c WHERE c.checked_at>? AND EXISTS (SELECT 1 FROM json_each(c.data,'$.jobs') j WHERE json_extract(j.value,'$.sourceId')=?) LIMIT 1").bind(new Date(Date.now()-2*DAY).toISOString(),job.sourceId).first();if(!allowed)throw new CareerReadError('unsafe');
  const page=await fetchCareerPage(job.url);if(page.status===404||page.status===410){await database().prepare('UPDATE jobs SET data=? WHERE owner_id=? AND id=?').bind(JSON.stringify({...job,expires:new Date(Date.now()-1000).toISOString()}),ownerId,job.id).run();return null;}
- const parsed=parseCareerHtml(page.text,page.url,job.company),next=parsed.jobs.find(j=>canonicalJobKey(j)===canonicalJobKey(job));if(!next)throw new CareerReadError('format');const verified={...next,id:job.id,reasons:job.reasons,match:job.match};await database().prepare('UPDATE jobs SET data=? WHERE owner_id=? AND id=?').bind(JSON.stringify(verified),ownerId,job.id).run();return verified;
+ const parsed=parseCareerHtml(page.text,page.url,job.company),next=parsed.jobs.find(j=>j.sourceId===job.sourceId||canonicalJobKey(j)===canonicalJobKey(job));if(!next)throw new CareerReadError('format');const verified={...next,id:job.id,reasons:job.reasons,match:job.match};await database().prepare('UPDATE jobs SET data=? WHERE owner_id=? AND id=?').bind(JSON.stringify(verified),ownerId,job.id).run();return verified;
 }
 
 export async function advanceEmployerDiscovery(ownerId:string,p:Profile,limitedWorker=false){

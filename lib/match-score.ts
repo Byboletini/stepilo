@@ -2,6 +2,7 @@ import {memoizedNormalizer} from './match-normalize';
 import type {Job, Profile} from './model';
 import {contains, matchReasons, norm, phrases, plainText} from './job-match';
 import {roleQueries,searchRoles,searchRoleQueries} from './roles';
+import {advertLanguage} from './letter-language';
 
 export type MatchPart = {key:'role'|'skills'|'experience'|'education'|'languages'|'preferences'; points:number; max:number; evidence:string[]; missing:string[]; unknown:boolean};
 export type MatchScore = {version:1; score:number; eligible:boolean; selected:boolean; threshold:number; confidence:'low'|'medium'|'high'; parts:MatchPart[]; blockers:string[]};
@@ -15,7 +16,7 @@ export function hasEvidence(text:string, term:string){
  return (' '+evidenceNorm(text)+' ').includes(' '+evidenceNorm(term)+' ');
 }
 const skillGroups=[['Excel'],['Power BI','PowerBI'],['SQL'],['Python'],['Java'],['JavaScript'],['TypeScript'],['C++'],['C#'],['.NET'],['SAP'],['regnskap','accounting','buchhaltung','comptabilite','contabilidad'],['budsjettering','budgeting','budgetierung'],['prosjektledelse','project management','projektmanagement','gestion de projet'],['kundeservice','customer service','kundenservice'],['sykepleie','nursing','krankenpflege'],['pasientbehandling','patient care'],['sveising','welding','schweissen'],['elektro','electrical'],['logistikk','logistics','logistik'],['renhold','cleaning','reinigung'],['salg','sales','vertrieb'],['rekruttering','recruitment','recruiting'],['matlaging','cooking','cuisine'],['trucksertifikat','forklift licence','forklift license']];
-const languageGroups=[['Engelsk','english','engelsk','englisch','anglais','ingles'],['Tysk','german','tysk','deutsch','allemand','aleman'],['Fransk','french','fransk','franzosisch','francais','frances'],['Norsk','norwegian','norsk','norwegisch','norvegien','noruego'],['Svensk','swedish','svensk','schwedisch','suedois','sueco'],['Spansk','spanish','spansk','spanisch','espagnol','espanol'],['Albansk','albanian','albansk','albanisch','albanais','shqip'],['Italiensk','italian','italiensk','italienisch','italien','italiano'],['Nederlandsk','dutch','nederlandsk','nederlands'],['Polsk','polish','polsk','polnisch','polonais','polaco']];
+const languageGroups=[['Engelsk','english','engelsk','englisch','anglais','ingles'],['Tysk','german','tysk','deutsch','allemand','aleman'],['Fransk','french','fransk','franzosisch','francais','frances'],['Norsk','norwegian','norsk','norwegisch','norvegien','noruego'],['Svensk','swedish','svensk','schwedisch','suedois','sueco'],['Spansk','spanish','spansk','spanisch','espagnol','espanol'],['Albansk','albanian','albansk','albanisch','albanais','shqip'],['Italiensk','italian','italiensk','italienisch','italien','italiano'],['Nederlandsk','dutch','nederlandsk','nederlands'],['Polsk','polish','polsk','polnisch','polonais','polaco'],['Dansk','danish','dansk','danisch','danois','danes'],['Finsk','finnish','finsk','finnisch','finnois','finlandes']];
 const degrees=[['Doktorgrad','phd','doctorate','doktorgrad','doctorat'],['Master','master','msc','maitrise'],['Bachelor','bachelor','bsc','bachelorgrad'],['Fagbrev','fagbrev','apprenticeship','berufsausbildung','vocational qualification']];
 const any=(text:string,terms:string[])=>terms.some(t=>hasEvidence(text,t));
 const tokens=(text:string)=>[...new Set(norm(text).split(' ').filter(w=>w.length>=4&&!stop.has(w)))];
@@ -62,16 +63,20 @@ export function scoreJob(p:Profile,job:Listing):MatchScore{
  const hasDegree=degreeIndex>=0&&(degreeIndex===3?[degrees[3]]:degrees.slice(0,degreeIndex+1)).some(g=>any(eduText,g.slice(1)));
  const eduHits=requiredDegree&&hasDegree?[requiredDegree[0]]:overlap(eduText,tokens(text).filter(t=>!['bachelor','master','degree','university'].includes(t)));
  const education=part('education',10,eduHits,requiredDegree&&!hasDegree?[requiredDegree[0]]:[],!eduText.trim()||!requiredDegree&&!eduHits.length,requiredDegree?Number(hasDegree):eduHits.length?1:0);
- const languageSentences=text.split(/[.!?;\n]+/).filter(s=>/required|must|fluent|fluency|proficien|essential|kreves|krav|behersk|flytende|erforderlich|voraussetz|obligatoire|exige|requis|indispensable/i.test(s)&&!/not required|not essential|ikke (?:et )?krav|nicht erforderlich|pas requis/i.test(s));
+ const languageSentences=text.split(/[.!?;\n]+/).filter(s=>/required|must|fluent|fluency|proficien|essential|kreves|krav|behersk|flytende|flytande|flydende|kræves|påkrævet|vereist|vloeiend|noodzakelijk|erforderlich|voraussetz|obligatoire|exige|requis|indispensable/i.test(s)&&!/not required|not essential|ikke (?:et )?krav|nicht erforderlich|pas requis/i.test(s));
  // Do not mistake “English or German” for two mandatory languages.
  const languageRequirements=languageSentences.flatMap(sentence=>{const found=languageGroups.filter(g=>any(sentence,g.slice(1)));return found.length?[/\b(or|eller|oder|ou|o)\b/i.test(sentence)?found.flatMap(g=>g.slice(1)):found.flatMap(g=>[g[0]])]:[];});
  const requiredLanguages=[...new Set(languageRequirements.flat())].filter(label=>languageGroups.some(g=>g[0]===label));
  const alternatives=languageSentences.filter(s=>/\b(or|eller|oder|ou|o)\b/i.test(s)).map(s=>languageGroups.filter(g=>any(s,g.slice(1))));
- const knowsLanguage=(label:string)=>{const aliases=languageGroups.find(g=>g[0]===label)!.slice(1);const entries=phrases(p.languages).filter(s=>any(s,aliases));const fluent=languageSentences.some(s=>any(s,aliases)&&/fluent|fluency|flytende|flie[sß]end|courant|bilingue|native/i.test(s));return entries.some(s=>!/\b(A1|A2|beginner|basic|grunnleggende|nybegynner|anfanger|debutant)\b/i.test(s)&&(!fluent||!/\bB1\b/i.test(s))&&!/\b(no|not|ikke|kein)\b/i.test(s));};
+ const knowsLanguage=(label:string)=>{const aliases=languageGroups.find(g=>g[0]===label)!.slice(1);const entries=phrases(p.languages).filter(s=>any(s,aliases));const fluent=languageSentences.some(s=>any(s,aliases)&&/fluent|fluency|flytende|flytande|flydende|vloeiend|flie[sß]end|courant|bilingue|native/i.test(s));return entries.some(s=>!/\b(A1|A2|beginner|basic|grunnleggende|nybegynner|anfanger|debutant)\b/i.test(s)&&(!fluent||!/\bB1\b/i.test(s))&&!/\b(no|not|ikke|kein)\b/i.test(s));};
  const languageHits=requiredLanguages.filter(knowsLanguage);
  const languageGaps=requiredLanguages.filter(l=>!languageHits.includes(l));
  for(const alternative of alternatives){if(!alternative.length)continue;const hit=alternative.find(g=>knowsLanguage(g[0]));if(hit)languageHits.push(hit[0]);else languageGaps.push(alternative.map(g=>g[0]).join(' / '));}
- const languages=part('languages',10,languageHits,languageGaps,!p.languages.trim()||!requiredLanguages.length&&!alternatives.length);
+ // An advert written in a language other than English expects the work to be done in it.
+ const advert=advertLanguage(job),scandinavian=['Norsk','Svensk','Dansk'];
+ const advertLabel=advert&&advert!=='en'?{nb:'Norsk',sv:'Svensk',da:'Dansk',de:'Tysk',fr:'Fransk',es:'Spansk',nl:'Nederlandsk',it:'Italiensk',fi:'Finsk'}[advert]:null;
+ if(advertLabel&&p.languages.trim()&&![...languageHits,...languageGaps].includes(advertLabel)&&!(scandinavian.includes(advertLabel)?scandinavian.some(knowsLanguage):knowsLanguage(advertLabel)))languageGaps.push(advertLabel);
+ const languages=part('languages',10,languageHits,languageGaps,!p.languages.trim()||!requiredLanguages.length&&!alternatives.length&&!languageGaps.length);
  const preferences=part('preferences',5,eligible?reasons.slice(1,2):[],[],false,eligible?1:0);
  const parts=[role,skills,exp,education,languages,preferences];
  const known=parts.filter(x=>!x.unknown).reduce((n,x)=>n+x.max,0);
@@ -82,6 +87,8 @@ export function scoreJob(p:Profile,job:Listing):MatchScore{
  if(known<55)score=Math.min(score,59);
  if(languageGaps.length||degreeMandatory&&!hasDegree||years&&actualYears<years)score=Math.min(score,59);
  if(!p.skills.trim()&&!p.experience.some(e=>e.title||e.description)&&!p.education.some(e=>e.title||e.description))score=Math.min(score,59);
+ // A word in the title alone (such as "Consultant") is not a match: a skill, experience or education must back it.
+ if(!skillHits.length&&!experienceHits.length&&!eduHits.length)score=Math.min(score,39);
  if(!eligible)score=0;
  score=Math.max(0,Math.min(100,Math.round(score)));
  const threshold=matchThreshold(p);

@@ -62,7 +62,7 @@ export function tailoredLetter(profile:Profile,job:Job){
   .filter(skill=>skill.length<=45&&tokens(skill).length&&!excludedTopic.test(skill)&&adPhrase.includes(' '+norm(skill)+' '))
   .slice(0,3);
  const strongest=examples[0];
- if(!strongest&&summaryWeight<2&&skills.length<2)return {language,letter:'',cvSummary:selected.summary,questions:[],fit:[]};
+ const relevantEvidence=!!strongest||summaryWeight>=2||skills.length>=2;
  const greeting=nb?'Til rekrutteringsteamet,':'Dear Hiring Team,';
  const opening=nb?`Jeg søker stillingen som ${role} hos ${company}.`:`I am applying for the ${role} position at ${company}.`;
  const details=strongest?[
@@ -70,11 +70,12 @@ export function tailoredLetter(profile:Profile,job:Job){
   experienceSentence(strongest.text,nb),
   ...examples.slice(1).filter(example=>example.entry.id===strongest.entry.id&&norm(example.text)!==norm(strongest.text)).slice(0,1).map(example=>experienceSentence(example.text,nb))
  ].join(' '):summary&&summaryWeight>=2?experienceSentence(summary,nb):'';
- const additionalSkills=skills.filter(skill=>!norm(details).includes(norm(skill)));
+ const additionalSkills=relevantEvidence?skills.filter(skill=>!norm(details).includes(norm(skill))):[];
  const skillList=new Intl.ListFormat(language).format(additionalSkills);
  const skillSentence=additionalSkills.length?(nb?`Jeg kan bidra med kompetanse i ${skillList}.`:`I can bring experience with ${skillList} to the role.`):'';
  const closing=nb?'Jeg utdyper gjerne erfaringen min i en samtale.':'I would welcome the opportunity to discuss my experience with you.';
  const signoff=(nb?'Med vennlig hilsen':'Kind regards,')+'\n'+selected.name.trim();
- const letter=[greeting,[opening,details].filter(Boolean).join(' '),[skillSentence,closing].filter(Boolean).join(' '),signoff].join('\n\n');
+ const closingParagraph=relevantEvidence?[skillSentence,closing].filter(Boolean).join(' '):nb?'CV-en min følger vedlagt. Jeg tar gjerne en samtale om stillingen og bakgrunnen min.':'My CV is attached. I would welcome the opportunity to discuss the role and my background with you.';
+ const letter=[greeting,[opening,details].filter(Boolean).join(' '),closingParagraph,signoff].join('\n\n');
  return {language,letter,cvSummary:selected.summary,questions:[],fit:[]};
 }

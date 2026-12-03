@@ -8,7 +8,7 @@ import {norm} from './job-match';
 import {database,HttpError} from './server';
 import {approvalHash,sameProfileFacts} from './approval';
 import {sponsorshipBlock} from './onboarding';
-import {currentTailoredLetter,ensureApplicationDraft} from './application-draft';
+import {currentTailoredLetter,ensureApplicationDraft,isLegacyTemplate} from './application-draft';
 import {letterNeedsReview} from './tailored-letter';
 import {readApplicationForm,validateAnswers,applicationTarget,applicationQuestionReason} from './recruitee';
 import {prepareSubmission,submitApplication,submissionForJob} from './submissions';
@@ -50,7 +50,7 @@ export async function quickApply(ownerId:string,jobId:string,expectedHash:string
   ?'Åpne søknaden og lagre utkastet med den oppdaterte CV-profilen.'
   :'CV-profilen er endret etter utkastet. Kontroller søknaden før innsending.'};
  if(!app&&automatic?.template)return {needsReview:true,message:'Søknadsutkastet må klargjøres fra den godkjente profilen først.'};
- if(!app)app=(await ensureApplicationDraft(ownerId,profile,job)).application;
+ if(!app||(!automatic&&isLegacyTemplate(app,job)))app=(await ensureApplicationDraft(ownerId,profile,job,true)).application;
  if(!app.letter.trim()||!await currentTailoredLetter(app,job))return {needsReview:true,message:letterNeedsReview};
  if(app.questions?.length)return {needsReview:true,message:'Utkastet er lagret, men inneholder spørsmål som må avklares før det sendes.'};
  const latest=await db.prepare('SELECT data FROM jobs WHERE id=? AND owner_id=?').bind(jobId,ownerId).first<{data:string}>();const latestProfile=await db.prepare('SELECT data FROM profiles WHERE owner_id=?').bind(ownerId).first<{data:string}>();if(!latest||!latestProfile||await approvalHash(JSON.parse(latest.data),profileSchema.parse(JSON.parse(latestProfile.data)))!==expectedHash)throw new HttpError(409,'Stillingen eller CV-profilen er endret under klargjøring. Godkjenn på nytt.');

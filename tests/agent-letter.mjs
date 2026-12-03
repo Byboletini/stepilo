@@ -1,0 +1,64 @@
+import {build} from 'esbuild';import {DatabaseSync} from 'node:sqlite';import {readFileSync,readdirSync} from 'node:fs';import assert from 'node:assert/strict';
+import {mock} from 'node:test';
+mock.timers.enable({apis:['Date'],now:new Date('2026-11-23T09:00:00Z')});
+const db=new DatabaseSync(':memory:');for(const f of readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())db.exec(readFileSync('drizzle/'+f,'utf8'));
+const database={prepare(sql){let args=[];const q={bind(...v){args=v;return q},async first(){return db.prepare(sql).get(...args)||null},async all(){return {results:db.prepare(sql).all(...args)}},async run(){const r=db.prepare(sql).run(...args);return {meta:{changes:Number(r.changes)}}}};return q},async batch(items){return Promise.all(items.map(x=>x.run()))}};const blobs=new Map();globalThis.__testEnv={APPLICATION_SCHEDULE_ENABLED:'true',APPLICATION_SENDING_ENABLED:'true',DB:database,APP_OPERATOR_USER_ID:'owner',CREDENTIAL_ENCRYPTION_KEY:Buffer.alloc(32,1).toString('base64'),BUCKET:{async put(k,v){blobs.set(k,new Uint8Array(v))},async get(k){const b=blobs.get(k);return b?{body:b,async arrayBuffer(){return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)}}:null},async delete(k){blobs.delete(k)}}};globalThis.__testUser={userId:'owner'};
+const built=await build({stdin:{contents:"export * as agent from './lib/application-agent';export * as letters from './lib/agent-letter';export {letterLanguageFor,advertLanguage} from './lib/letter-language';export {templateApplication} from './lib/application-draft';export * as queue from './lib/agent-queue';export * as route from './app/api/agent/route';export * as setup from './lib/onboarding';export {savedApplicationAnswer,applicationReadiness} from './lib/application-profile';export {emptyProfile,profileSchema} from './lib/model';export {approvalHash} from './lib/approval';export {quickApply} from './lib/quick-apply';export {applicationProgress} from './lib/application-progress';export {applicationFollowUp} from './lib/application-follow-up';",resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'esm',write:false,logLevel:'silent',plugins:[{name:'boundaries',setup(b){b.onResolve({filter:/^\.\/search$/},()=>({path:'search',namespace:'test'}));b.onResolve({filter:/^cloudflare:workers$/},()=>({path:'env',namespace:'test'}));b.onResolve({filter:/^@\/app\/chatgpt-auth$/},()=>({path:'auth',namespace:'test'}));b.onLoad({filter:/.*/,namespace:'test'},a=>({contents:a.path==='search'?'export async function syncOne(owner){return globalThis.__agentSearch?globalThis.__agentSearch(owner):{partial:false}}':a.path==='env'?'export const env=globalThis.__testEnv;':'export async function getChatGPTUser(){return globalThis.__testUser}',loader:'js'}));}}]});const app=await import('data:text/javascript;base64,'+Buffer.from(built.outputFiles[0].text).toString('base64'));
+const now='2026-11-23T09:00:00.000Z',profile=app.profileSchema.parse({...app.emptyProfile,name:'Test Candidate',email:'candidate@example.test',phone:'12345678',location:'Oslo, NO',summary:'Financial analysis and process documentation.',skills:'Excel, analysis',languages:'English C1',experience:[{id:'e',title:'Analyst',organization:'Example',period:'2020–2026',description:'Financial analysis and documentation.'},{id:'union',title:'Trade union representative',organization:'Union',period:'',description:'Protected optional content'}],applicationProfile:{residenceCountry:'NO',workRights:[{country:'NO',authorized:'yes',sponsorship:'no'}],relocation:'discuss',availability:'discuss',salaryMode:'discuss',futureRecruitment:'no',genderDisclosure:'decline',reviewedAt:now},preferences:{...app.emptyProfile.preferences,roles:'Controller',minMatchScore:0},onboarding:{...app.setup.defaultOnboarding(),completedAt:now,time:'09:00',timeZone:'Europe/Oslo',mode:'automatic',dailyLimit:1,portalStepReviewed:true,excludedExperienceIds:['union']}});
+function save(p=profile,id='owner'){db.prepare('INSERT OR REPLACE INTO profiles VALUES (?,?,?)').run(id,JSON.stringify(p),now);}save();
+const req=(body,origin='https://app.test')=>new Request('https://app.test/api/agent',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(body)});
+const env=globalThis.__testEnv;env.OPENAI_API_KEY='synthetic-hirlo-key';env.AGENT_AI_LETTERS_ENABLED='true';
+// --- language choice ---
+const no={title:'Controller',content:'Vi søker en controller som skal jobbe med analyse og rapportering. Du har erfaring med Excel og er en del av teamet vårt hos oss. Stillingen er fast og vi tilbyr gode betingelser og en spennende arbeidshverdag for deg som søker.'};
+const de={title:'Controller',content:'Wir suchen einen Controller für die Analyse und das Reporting. Sie haben Erfahrung mit Excel und Kenntnisse in der Prozessdokumentation. Die Stelle bietet Ihnen spannende Aufgaben bei uns und für Ihre Entwicklung mit dem Team.'};
+const en={title:'Controller',content:'We are looking for a controller to join our team. You will work with analysis and reporting, and your experience with Excel will be important for the role and the work we do.'};
+assert.equal(app.advertLanguage(no),'nb');assert.equal(app.advertLanguage(de),'de');assert.equal(app.advertLanguage(en),'en');
+assert.equal(app.letterLanguageFor({...profile,languages:'Norsk morsmål, English C1'},no),'nb');
+assert.equal(app.letterLanguageFor({...profile,languages:'English C1'},de),'en','a German advert gets English when the candidate does not write German');
+assert.equal(app.letterLanguageFor({...profile,languages:'English C1, Deutsch C1'},de),'de');
+assert.equal(app.letterLanguageFor({...profile,languages:'English C1, tysk grunnleggende'},de),'en','basic German is not enough for a German letter');
+assert.equal(app.letterLanguageFor({...profile,languages:'English'},en),'en');
+// --- fact check ---
+const good=(company='Example',extra='')=>`Dear Hiring Team,\n\nI am applying for the Controller position at ${company}. As an analyst at Example from 2020 to 2026 I have worked with financial analysis and process documentation, which matches the analysis and reporting duties described in the advert. I use Excel daily to build analyses that others can rely on, and I document processes so that colleagues can follow them without asking. ${extra}I would value the opportunity to bring this experience to your finance team and to discuss how I can contribute to the reporting work.\n\nKind regards,\n\nTest Candidate`;
+const fixture={id:'x',title:'Controller',company:'Example AS',location:'Oslo',content:en.content,url:'https://employer.recruitee.com/o/x',source:'manual',createdAt:now};
+assert.equal(app.letters.letterProblem(good(),profile,fixture),null,'legal suffixes of the employer may be dropped');
+assert.equal(app.letters.letterProblem(good('Example','I hold a Master of Finance. '),profile,fixture),'qualification');
+assert.equal(app.letters.letterProblem(good('Example','I have led 14 audits. '),profile,fixture),'number');
+assert.equal(app.letters.letterProblem(good('Example','Reach me at other@example.test. '),profile,fixture),'email');
+assert.equal(app.letters.letterProblem(good('[Company]'),profile,fixture),'placeholder');
+assert.equal(app.letters.letterProblem(good().replace('Test Candidate','Someone Else'),profile,fixture),'signature');
+assert.equal(app.letters.letterProblem('Short letter for Example. Test Candidate',profile,fixture),'length');
+// --- the agent sends a tailored letter, paid with Hirlo's key ---
+let reply=good(),ai=0,posts=0,lastBody=null,cover='';
+globalThis.fetch=async(url,options={})=>{
+ if(String(url)==='https://api.openai.com/v1/responses'){ai++;lastBody=JSON.parse(options.body);assert.equal(options.headers.Authorization,'Bearer synthetic-hirlo-key');return Response.json({output:[{content:[{type:'output_text',text:JSON.stringify({letter:reply,cvSummary:'Invented summary that must not replace the candidate text.',questions:[],fit:[{requirement:'Excel',evidence:'Excel, analysis'}]})}]}]});}
+ if(String(url).endsWith('/candidates')){posts++;cover=options.body.get('candidate[cover_letter]');return Response.json({candidate:{id:posts}},{status:201});}
+ return Response.json({offer:{slug:'good',title:'Controller',company_name:'Example',status:'published',open_questions:[]}});
+};
+const make=(id,extra={})=>{const j={id,title:'Controller',company:'Example',location:'Oslo, NO',workLocations:[{country:'NO'}],content:en.content,url:'https://employer.recruitee.com/o/'+id,source:'manual',createdAt:now,...extra};db.prepare('INSERT OR REPLACE INTO jobs VALUES (?,?,?,?)').run(id,'owner',JSON.stringify(j),now);return j;};
+await app.agent.activateAgent('owner',true,true);
+make('good');
+const run=await app.agent.runAgentForOwner('owner',new Date(now));
+assert.equal(run.submitted,1,JSON.stringify(run));assert.equal(ai,1);assert.equal(posts,1);
+assert.equal(cover,reply,'the employer receives the tailored letter');
+assert.match(lastBody.input,/sendes uten at kandidaten leser/,'unattended letters use the stricter prompt');
+assert.ok(!JSON.stringify(lastBody).includes('Trade union'),'excluded experience never reaches the AI');
+const saved=JSON.parse(db.prepare("SELECT data FROM applications WHERE owner_id='owner' AND job_id='good'").get().data);
+assert.equal(saved.generated,true);assert.equal(saved.language,'en');assert.equal(saved.cvSummary,profile.summary,'the CV summary stays the candidate\'s own words');
+// --- direct writer behaviour ---
+const draft=(id,p=profile,refresh=true)=>app.letters.ensureAgentDraft('owner',p,make(id),refresh);
+reply=good('Example','I hold a Master of Finance. ');ai=0;
+let d=await draft('invented');assert.equal(ai,1);assert.match(d.application.letter,/Controller position/);assert.doesNotMatch(d.application.letter,/master|My relevant background is outlined below/i,'an invented qualification falls back to the local cover letter');
+reply=good();ai=0;d=await draft('invented');assert.equal(ai,1);assert.equal(d.application.letter,reply,'a template draft is upgraded on the next automatic run');
+ai=0;d=await draft('invented');assert.equal(ai,0,'an unchanged tailored letter is kept without a new paid call');
+db.prepare("UPDATE applications SET data=json_set(data,'$.letter','My own words.') WHERE job_id='invented'").run();
+const changed={...profile,summary:'Financial analysis, process documentation and reporting.'};
+ai=0;d=await draft('invented',changed);assert.equal(ai,0,'a letter the candidate edited is never rewritten');assert.equal(d.application.letter,'My own words.');
+ai=0;reply=good();d=await draft('fresh');const before=d.application.updatedAt;d=await draft('fresh',changed);assert.equal(ai,2,'an unedited tailored letter is rewritten after the profile changed');assert.equal(d.application.profile.summary,changed.summary);assert.ok(d.application.updatedAt>before);
+const german={...profile,languages:'English C1, Deutsch C1'};ai=0;d=await app.letters.ensureAgentDraft('owner',german,make('german',{title:de.title,content:de.content}),true);
+assert.equal(d.application.language,'de');assert.match(lastBody.instructions,/German|Deutsch/i);
+env.AGENT_AI_LETTER_DAILY_LIMIT='0';ai=0;d=await draft('capped');assert.equal(ai,0,'the daily cap stops paid calls');assert.equal(d.application.generated,undefined);
+env.AGENT_AI_LETTER_DAILY_LIMIT='2';db.prepare("DELETE FROM ai_usage WHERE id LIKE 'agent-letter:%'").run();ai=0;await draft('c1');await draft('c2');d=await draft('c3');assert.equal(ai,2,'at most the configured number of tailored letters per candidate and day');assert.equal(d.application.generated,undefined);
+env.AGENT_AI_LETTER_DAILY_LIMIT='40';env.AGENT_AI_LETTERS_ENABLED='false';ai=0;d=await draft('off');assert.equal(ai,0,'without the switch Hirlo never pays for letters');
+env.AGENT_AI_LETTERS_ENABLED='true';delete env.OPENAI_API_KEY;ai=0;d=await draft('nokey');assert.equal(ai,0,'without Hirlo\'s key the template is used');
+console.log('agent letter tests passed');

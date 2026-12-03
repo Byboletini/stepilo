@@ -35,16 +35,19 @@ const letterSource=(job:Job)=>digest(JSON.stringify([job.title,job.company,job.c
 
 async function refreshTemplateDraft(ownerId:string,profile:Profile,job:Job,existing:{data:string},application:Application){
  if(application.status!=='draft'||application.approvedAt||application.externalDelivery||
-  application.answers!==undefined||application.fit?.length)return null;
+  application.answers!==undefined||application.questions?.length||application.fit?.length)return null;
  const oldTemplate=isLegacyTemplate(application,job);
  const source=await letterSource(job);
  if(!oldTemplate&&(!application.tailoredLetterSource||
   (source===application.tailoredLetterSource&&sameProfileFacts(application.profile,profile))))return null;
+ return replaceDraft(ownerId,job,existing,application,{...tailoredLetter(profile,job),profile,tailoredLetterSource:source});
+}
+
+// Rewrite only if the original draft is still present and delivery is clear.
+export async function replaceDraft(ownerId:string,job:Job,existing:{data:string},application:Application,changes:Partial<Application>){
  const now=new Date().toISOString();
  const updatedAt=new Date(Math.max(Date.now(),(Date.parse(application.updatedAt)||0)+1)).toISOString();
- const updated:Application={
-  ...application,...tailoredLetter(profile,job),profile,updatedAt,tailoredLetterSource:source
- };
+ const updated:Application={...application,...changes,updatedAt};
  const result=await database().prepare(`
   UPDATE applications SET data=?,updated_at=?
   WHERE id=? AND owner_id=? AND data=?

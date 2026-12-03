@@ -391,14 +391,21 @@ save(weakProfile,weakOwner);
 await app.agent.activateAgent(weakOwner,true,true);
 const weakJob=job('no-relevant-letter-facts');
 db.prepare('UPDATE jobs SET owner_id=? WHERE id=?').run(weakOwner,weakJob.id);
-let weakRequests=0;
-globalThis.fetch=async()=>{weakRequests++;throw Error('A letter without relevant facts should stop before opening the portal.');};
+let weakSent=0;
+globalThis.fetch=async(url,options={})=>{
+ if(String(url).endsWith('/candidates')){
+  weakSent++;
+  const letter=String(options.body.get('candidate[cover_letter]'));
+  assert.match(letter,/Controller position at Example/);
+  assert.match(letter,/My CV is attached/);
+  assert.doesNotMatch(letter,/Gardening|volunteers|neighbourhood garden|My relevant background is outlined below/i);
+  return Response.json({candidate:{id:'synthetic-weak-match-receipt'}},{status:201});
+ }
+ return Response.json({offer:{slug:'good',title:'Controller',company_name:'Example',status:'published',open_questions:[]}});
+};
 assert.equal((await app.agent.runAgentForOwner(weakOwner,new Date('2026-12-13T16:59:00Z'),8000,true)).reason,'not_due');
 const weakRun=await app.agent.runAgentForOwner(weakOwner,new Date('2026-12-13T17:00:00Z'),8000,true);
-assert.equal(weakRun.needsInfo,1);
-assert.equal(weakRequests,0);
-const weakDraft=JSON.parse(db.prepare('SELECT data FROM applications WHERE owner_id=? AND job_id=?').get(weakOwner,weakJob.id).data);
-assert.equal(weakDraft.letter,'');
-assert.match((await app.agent.agentStatus(weakOwner)).lastRun.items[0].message,/konkret eksempel/);
+assert.equal(weakRun.submitted,1);
+assert.equal(weakSent,1);
 await app.agent.pauseAgent(weakOwner);
-console.log('PASS: no generic cover letter or provider request when the approved facts do not match the role.');
+console.log('PASS: weak evidence uses a short factual cover letter and an otherwise valid application can still be sent.');

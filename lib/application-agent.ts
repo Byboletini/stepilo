@@ -1,7 +1,8 @@
 import {env} from 'cloudflare:workers';
 import {enqueueAgent,removeQueuedAgent,nextAgentTime,nextApplicationCheck} from './agent-queue';
 import {requireFeatureAccess,assertPlanPreferences} from './billing';
-import {currentTailoredLetter,ensureApplicationDraft} from './application-draft';
+import {currentTailoredLetter} from './application-draft';
+import {ensureAgentDraft} from './agent-letter';
 import {letterNeedsReview} from './tailored-letter';
 export {templateApplication} from './application-draft';
 import {syncOne} from './search';
@@ -154,7 +155,7 @@ export async function runAgentForOwner(ownerId:string,now=new Date(),budgetMs=20
   const jobHash=await digest(JSON.stringify(['confirmed-delivery-v4-candidate-help',...(browserCandidate&&browserAllowed?[routeScope]:[]),job.title,job.company,job.content,job.url,job.applicationUrl,job.expires,job.workLocations]));
   // Run items are per day, decisions are not. A stale-profile stop from an earlier
   // day only exists as a decision, so detect it from the saved draft itself and
-  // allow exactly one recheck; ensureApplicationDraft still protects candidate text.
+  // allow exactly one recheck; ensureAgentDraft still protects candidate text.
   const carriedStale=!staleDraft&&previousIndex<0&&o.mode==='automatic'&&!priorDecision?.draftRecheck&&draftState.stale;
   const recheckDraft=staleDraft||carriedStale||savedAfterStop;
   if(!recheckDraft&&priorDecision?.fingerprint===fingerprint&&priorDecision.jobHash===jobHash&&(!priorDecision.retryAfter||Date.parse(priorDecision.retryAfter)>now.getTime()))continue;
@@ -168,7 +169,7 @@ export async function runAgentForOwner(ownerId:string,now=new Date(),budgetMs=20
    let draft;
    try{
     await verifyCurrentAgent(ownerId,profile);
-    draft=(await ensureApplicationDraft(ownerId,profile,job,true)).application;
+    draft=(await ensureAgentDraft(ownerId,profile,job,true)).application;
    }catch(error){
     item.status='needs_info';
     item.message=error instanceof HttpError?error.message:'Utkastet kunne ikke klargjøres.';
@@ -222,7 +223,7 @@ export async function runAgentForOwner(ownerId:string,now=new Date(),budgetMs=20
     item.retryAfter=new Date(Date.parse(nextAgentTime(o,now,false))).toISOString();
    }else try{
     await verifyCurrentAgent(ownerId,profile);
-    const {application}=await ensureApplicationDraft(ownerId,profile,job,true);
+    const {application}=await ensureAgentDraft(ownerId,profile,job,true);
     if(!sameProfileFacts(application.profile,profile)){
      item.message='Åpne søknaden og lagre utkastet med den oppdaterte CV-profilen.';
     }else if(!application.letter.trim()||application.questions?.length||!(await currentTailoredLetter(application,job))){

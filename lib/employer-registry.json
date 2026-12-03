@@ -1416,5 +1416,23 @@
     "observedCountries": [
       "AU"
     ]
+  },
+  {
+    "provider": "recruitee",
+    "board": "qps",
+    "name": "QPS",
+    "scope": "regional",
+    "countries": ["NL"],
+    "careerUrl": "https://qps.recruitee.com/",
+    "sampleTotal": 4
+  },
+  {
+    "provider": "recruitee",
+    "board": "customssupport",
+    "name": "Customs Support Group",
+    "scope": "regional",
+    "countries": ["AT", "BE", "CH", "DE", "ES", "FR", "GB", "IE", "MU", "NL", "PL"],
+    "careerUrl": "https://customssupport.recruitee.com/",
+    "sampleTotal": 72
   }
 ]

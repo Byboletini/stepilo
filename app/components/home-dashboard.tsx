@@ -49,7 +49,7 @@ export default function HomeDashboard({profile,agent,search,progress,jobs,loadin
   <summary>{i18n.t(agentLabel)}</summary>
   <div>
    {agent?.needsReview&&<p>{i18n.t('Gjennomgå den oppdaterte søknadsprofilen for å gjenoppta innsending.')}</p>}
-   {active&&agent.mode==='automatic'&&<p>{i18n.t('Automatisk innsending er tilgjengelig for støttede Recruitee-skjemaer.')}</p>}
+   {active&&agent.mode==='automatic'&&<p>{i18n.t(agent.browserAvailable&&agent.browserAuthorized?'Hirlo sender automatisk på støttede Recruitee-skjemaer og gjesteskjemaer.':'Automatisk innsending er tilgjengelig for støttede Recruitee-skjemaer.')}</p>}
    {active&&agent.nextRunAt&&<p>{i18n.t('Neste planlagte søknadskjøring: {0}',dateTime(agent.nextRunAt))}</p>}
    {lastRun&&<p>{i18n.t('Siste søknadskjøring: {0}',dateTime(lastRun.updatedAt))} · {i18n.t('{0} bekreftet sendt',sent)} · {i18n.t('{0} trenger avklaring',needsReview)}</p>}
    {active&&!lastRun&&<p>{i18n.t('Venter på første søknadskjøring.')}</p>}

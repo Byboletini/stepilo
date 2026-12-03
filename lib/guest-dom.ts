@@ -1,6 +1,6 @@
 import {pendingChallenge} from './portal-challenge';
 // Only explicit, same-origin navigation. Never clicks submit, login or registration.
-export function guestDOM(p:{origin:string;title:string;company:string;checkOnly?:boolean;userCompleted?:boolean}){
+export function guestDOM(p:{origin:string;title:string;company:string;checkOnly?:boolean;userCompleted?:boolean;allowCvOnly?:boolean}){
  const fail=(blocked:string)=>({blocked});
  if(location.origin!==p.origin)return fail('Portalen byttet adresse. Kontroller mottakeren i Hirlo.');
  const visible=(e:Element)=>!!e.getClientRects().length;
@@ -8,7 +8,8 @@ export function guestDOM(p:{origin:string;title:string;company:string;checkOnly?
  const forms=Array.from(document.forms).filter(f=>visible(f)&&Array.from(f.querySelectorAll('input[type=file]')).some(visible));
  if(forms.length===1){const f=forms[0];const action=new URL(f.action||location.href);if(action.origin!==p.origin||action.protocol!=='https:')return fail('Søknadsskjemaet sender til en annen adresse. Kontroller mottakeren selv.');
  const text=(document.body.textContent||'').toLowerCase().replace(/\s+/g,' ');if(!text.includes(p.title.toLowerCase().replace(/\s+/g,' '))||!text.includes(p.company.toLowerCase().replace(/\s+/g,' ')))return fail('Stillingen og arbeidsgiveren kunne ikke bekreftes i gjesteskjemaet.');
- if(!Array.from(f.querySelectorAll('textarea')).some(e=>visible(e)&&/cover|letter|søknad|motivasjon|motivation/.test([e.name,e.id,...Array.from(e.labels||[]).map(l=>l.textContent)].join(' ').toLowerCase())))return fail('Skjemaet mangler et gjenkjent felt for søknadsbrevet. Fullfør selv i portalen.');
+ const hasCvAndEmail=Array.from(f.querySelectorAll('input[type=file]')).some(e=>visible(e)&&/\bcv\b|resume|curriculum/.test([e.getAttribute('name'),e.id,e.getAttribute('aria-label'),...Array.from((e as HTMLInputElement).labels||[]).map(l=>l.textContent)].join(' ').toLowerCase()))&&Array.from(f.querySelectorAll('input[type=email]')).some(visible);
+ if(!(p.allowCvOnly&&hasCvAndEmail)&&!Array.from(f.querySelectorAll('textarea')).some(e=>visible(e)&&/cover|letter|søknad|motivasjon|motivation/.test([e.name,e.id,...Array.from(e.labels||[]).map(l=>l.textContent)].join(' ').toLowerCase())))return fail('Skjemaet mangler et gjenkjent felt for søknadsbrevet. Fullfør selv i portalen.');
  const fields=Array.from(f.querySelectorAll('input,textarea,select')).filter(e=>visible(e)&&!(e as HTMLInputElement).disabled) as (HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement)[];
  for(const e of fields){const type=(e as HTMLInputElement).type;const label=[e.name,e.id,e.getAttribute('aria-label'),...Array.from(e.labels||[]).map(l=>l.textContent)].join(' ').toLowerCase();if(['submit','button','hidden'].includes(type))continue;
  if(p.userCompleted&&type!=='password')continue;

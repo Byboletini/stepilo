@@ -26,6 +26,7 @@ declare namespace Cloudflare {
     HIRLO_APP_STORE_URL?: string;
     BILLING_ENABLED?: string;
     APPLICATION_SENDING_ENABLED?: string;
+    APPLICATION_BROWSER_SENDING_ENABLED?: string;
     APPLICATION_SCHEDULE_ENABLED?: string;
     APPROVED_APPLICATION_RUNS_ENABLED?: string;
     BILLING_PUBLIC_WEBHOOK?: string;

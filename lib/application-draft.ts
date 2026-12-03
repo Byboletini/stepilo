@@ -1,7 +1,7 @@
 import {withApplicationAllowance} from './billing';
 import {sameProfileFacts} from './approval';
 import {sendingProfile} from './onboarding';
-import {tailoredLetter} from './tailored-letter';
+import {legacyLetterIntro,tailoredLetter} from './tailored-letter';
 import {digest} from './recruitee';
 import {database,HttpError} from './server';
 import type {Application,Job,Profile} from './model';
@@ -16,7 +16,7 @@ export function templateApplication(profile:Profile,job:Job){
  ].filter(Boolean);
  const letter=[
   nb?'Til rekrutteringsteamet,':'Dear Hiring Team,',
-  nb?`Jeg søker stillingen ${job.title} hos ${job.company}. Nedenfor er bakgrunnen jeg ønsker å bidra med.`:`I am applying for the ${job.title} position at ${job.company}. My relevant background is outlined below.`,
+  nb?`Jeg søker stillingen ${job.title} hos ${job.company}. ${legacyLetterIntro.nb}`:`I am applying for the ${job.title} position at ${job.company}. ${legacyLetterIntro.en}`,
   ...facts,
   nb?'Jeg ser frem til muligheten til å diskutere hvordan bakgrunnen min kan bidra i stillingen.':'I would welcome the opportunity to discuss how my background could contribute to this role.',
   nb?'Med vennlig hilsen':'Kind regards,',
@@ -43,15 +43,36 @@ async function refreshTemplateDraft(ownerId:string,profile:Profile,job:Job,exist
  return replaceDraft(ownerId,job,existing,application,{...tailoredLetter(profile,job),profile,tailoredLetterSource:source});
 }
 
+export function unreviewedLegacyLetter(application:Application,job:Job){
+ return application.status==='draft'&&!application.approvedAt&&!application.externalDelivery&&
+  !application.questions?.length&&!application.fit?.length&&isLegacyTemplate(application,job);
+}
+
+// Opening a draft for review may replace an unapproved legacy letter. An older
+// ready packet retains its snapshot and will require fresh per-packet approval.
+export async function applicationForReview(ownerId:string,job:Job,stored?:{data:string}){
+ const read=()=>database().prepare('SELECT data FROM applications WHERE owner_id=? AND job_id=?').bind(ownerId,job.id).first<{data:string}>();
+ const row=stored||await read();
+ if(!row)return null;
+ const application=JSON.parse(row.data) as Application;
+ if(!unreviewedLegacyLetter(application,job))return application;
+ const update=await replaceDraft(ownerId,job,row,application,{
+  ...tailoredLetter(application.profile,job),tailoredLetterSource:await letterSource(job)
+ },true);
+ if(update)return update;
+ const current=await read();
+ return current?JSON.parse(current.data) as Application:null;
+}
+
 // Rewrite only if the original draft is still present and delivery is clear.
-export async function replaceDraft(ownerId:string,job:Job,existing:{data:string},application:Application,changes:Partial<Application>){
+export async function replaceDraft(ownerId:string,job:Job,existing:{data:string},application:Application,changes:Partial<Application>,allowNewReview=false){
  const now=new Date().toISOString();
  const updatedAt=new Date(Math.max(Date.now(),(Date.parse(application.updatedAt)||0)+1)).toISOString();
  const updated:Application={...application,...changes,updatedAt};
  const result=await database().prepare(`
   UPDATE applications SET data=?,updated_at=?
   WHERE id=? AND owner_id=? AND data=?
-  AND NOT EXISTS (SELECT 1 FROM submissions WHERE owner_id=? AND job_id=? AND status IN ('ready','sending','submitted','unknown'))
+  AND NOT EXISTS (SELECT 1 FROM submissions WHERE owner_id=? AND job_id=? AND (status IN ('sending','submitted','unknown') OR (status='ready' AND ?=0)))
   AND NOT EXISTS (
    SELECT 1 FROM portal_sessions WHERE owner_id=? AND job_id=? AND (
     (json_extract(data,'$.status')='active' AND json_extract(data,'$.expiresAt')>?)
@@ -61,7 +82,7 @@ export async function replaceDraft(ownerId:string,job:Job,existing:{data:string}
   )
   AND NOT EXISTS (SELECT 1 FROM sync_state WHERE id=?)
  `).bind(JSON.stringify(updated),updatedAt,application.id,ownerId,existing.data,
-  ownerId,job.id,ownerId,job.id,now,'submit:'+ownerId+':'+job.id).run();
+  ownerId,job.id,allowNewReview?1:0,ownerId,job.id,now,'submit:'+ownerId+':'+job.id).run();
  return result.meta?.changes?updated:null;
 }
 

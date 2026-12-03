@@ -1,4 +1,5 @@
 'use client';
+import {hasLegacyLetterIntroduction} from '@/lib/tailored-letter';
 import AuthenticationSettings from './components/authentication-settings';
 import ApprovedRunsPanel from './components/approved-runs';
 import HomeDashboard,{ApplicationProgressBar} from './components/home-dashboard';
@@ -178,7 +179,22 @@ export default function Workspace({user,admin=false,signInUrl}:{user:{name:strin
  function editEntry(kind:'experience'|'education',id:string,patch:Partial<Entry>){update({[kind]:profile[kind].map(e=>e.id===id?{...e,...patch}:e)});}
  function addEntry(kind:'experience'|'education'){update({[kind]:[...profile[kind],{id:crypto.randomUUID(),title:'',organization:'',period:'',description:''}]});}
  async function addJob(event:React.FormEvent){event.preventDefault();setBusy('job');try{const {job,duplicate}=await api<{job:Job;duplicate?:boolean}>('/api/jobs','POST',jobForm);setJobs(j=>[job,...j.filter(existing=>existing.id!==job.id)]);setModal(null);setJobForm(blankJob);notify(duplicate?i18n.t("Denne stillingen er allerede lagret. Den eksisterende annonsen er beholdt."):i18n.t("Stillingen er lagt til."));}catch(e){notify((e as Error).message,true);}finally{setBusy('');}}
- async function openJob(job:Job,savedApplication=false,draftOverride?:Application){generationRef.current++;setFormCheck(null);if(!savedApplication&&(job.source==='nav'||job.source==='employer')){setBusy('verify');try{const verified=await api<{job:Job}>('/api/jobs/verify','POST',{id:job.id});job=verified.job;setJobs(list=>list.map(j=>j.id===job.id?job:j));}catch(e){notify((e as Error).message,true);await load(true);return;}finally{setBusy('');}}const draft=draftOverride||applications.find(a=>a.jobId===job.id);setSelected(job);setLanguage(draft?.language||'nb');setLetter(draft?.letter||'');setCvSummary(draft?.cvSummary||profile.summary);setReviewed(false);setQuestions(draft?.questions||[]);setFit(draft?.fit||[]);setAnswers(draft?.answers||[]);setView('applications');window.scrollTo({top:0,behavior:'instant'});}
+ async function openJob(job:Job,savedApplication=false,draftOverride?:Application){const opening=++generationRef.current;setFormCheck(null);if(!savedApplication&&(job.source==='nav'||job.source==='employer')){setBusy('verify');try{const verified=await api<{job:Job}>('/api/jobs/verify','POST',{id:job.id});job=verified.job;setJobs(list=>list.map(j=>j.id===job.id?job:j));}catch(e){notify((e as Error).message,true);await load(true);return;}finally{setBusy('');}}if(opening!==generationRef.current)return;
+ let draft=draftOverride||applications.find(a=>a.jobId===job.id);
+ if(draft?.letter&&draft.status==='draft'&&!draft.tailoredLetterSource&&!draft.generated&&hasLegacyLetterIntroduction(draft.letter)){
+  try{
+   const {application}=await api<{application:Application|null}>('/api/applications','PATCH',{jobId:job.id});
+   if(opening!==generationRef.current)return;
+   if(application){
+    draft=application;
+    setApplications(prev=>[application,...prev.filter(a=>a.jobId!==job.id)]);
+   }
+  }catch(error){
+   if(opening!==generationRef.current)return;
+   notify((error as Error).message,true);
+  }
+ }
+ setSelected(job);setLanguage(draft?.language||'nb');setLetter(draft?.letter||'');setCvSummary(draft?.cvSummary||profile.summary);setReviewed(false);setQuestions(draft?.questions||[]);setFit(draft?.fit||[]);setAnswers(draft?.answers||[]);setView('applications');window.scrollTo({top:0,behavior:'instant'});}
  async function ai(action:'profile'|'letter'){if(action==='letter'&&letter.trim()&&!window.confirm(i18n.t("Lage et nytt forslag som erstatter teksten i editoren? Lagre utkastet først hvis du vil beholde teksten.")))return;const generationId=++generationRef.current;setBusy('ai');try{const {result}=await api<{result:{summary?:string;skills?:string;letter?:string;cvSummary?:string;questions:string[];fit?:{requirement:string;evidence:string}[]}}>('/api/ai','POST',{action,profile,notes,job:selected||undefined,tone,language:action==='profile'?(profileWritingLanguage||documentLanguage):language});if(generationId!==generationRef.current)return;if(action==='profile'){setSuggestion(result);setModal('ai');}else{setLetter(result.letter||'');setCvSummary(result.cvSummary||'');setQuestions(result.questions);setFit(result.fit||[]);setReviewed(false);}notify('Forslaget er klart. Kontroller fakta før du bruker det.');}catch(e){notify((e as Error).message,true);}finally{setBusy('');}}
  async function saveApplication(approve=false){if(!selected)return;if(answers.some(a=>!a.question.trim()&&a.answer.trim())){notify('Skriv spørsmålet som hører til svaret før du lagrer.',true);return;}setBusy('application');try{await persistProfile();const {application}=await api<{application:Application}>('/api/applications','POST',{jobId:selected.id,language,letter,cvSummary,approve,questions,fit,answers:answers.filter(a=>a.question.trim()||a.answer.trim())});setApplications(prev=>[application,...prev.filter(a=>a.id!==application.id)]);notify(approve?i18n.t("Søknaden er godkjent og lagret. Den er ikke sendt."):i18n.t("Søknadsutkastet er lagret."));}catch(e){notify((e as Error).message,true);}finally{setBusy('');}}
  async function runSearch(){setBusy('search');try{await persistProfile();const result=await api<{search:SearchInfo['lastSearch']}>('/api/search/sync','POST',{});await load(true);const feedback=searchFeedback(result.search);notify(feedback.message,feedback.failed);}catch(e){notify((e as Error).message,true);await load(true);}finally{setBusy('');}}

@@ -74,9 +74,18 @@ const firstBatch=await app.agent.runApplicationAgents(new Date('2026-11-30T12:00
 // preparation quota before an older compatible posting can be reached.
 const triageProfile={...profile,onboarding:{...profile.onboarding,time:'00:00',timeZone:'UTC'}};save(triageProfile);await app.agent.activateAgent('owner',true,true);db.prepare('DELETE FROM jobs').run();
 job('triage-supported');db.prepare("UPDATE jobs SET created_at='2026-11-01T00:00:00Z' WHERE id='triage-supported'").run();for(let i=0;i<250;i++){job('triage-blocked-'+String(i).padStart(3,'0'),'good',{url:'https://employer.webcruiter.com/jobs/'+i});db.prepare("UPDATE jobs SET created_at='2026-12-01T00:00:00Z' WHERE id=?").run('triage-blocked-'+String(i).padStart(3,'0'));}
-for(let hour=0;hour<24;hour++)await app.agent.runAgentForOwner('owner',new Date('2026-12-02T'+String(hour).padStart(2,'0')+':00:00Z'));
-const dayOne=JSON.parse(db.prepare('SELECT data FROM sync_state WHERE id=?').get('agent:run:owner:2026-12-02').data).items;assert.equal(dayOne.length,192);let reachedOlder=false;for(let hour=0;hour<24;hour++){const v=await app.agent.runAgentForOwner('owner',new Date('2026-12-03T'+String(hour).padStart(2,'0')+':00:00Z'));if(v.submitted){reachedOlder=true;break;}}
-assert.equal(reachedOlder,true);const dayTwo=JSON.parse(db.prepare('SELECT data FROM sync_state WHERE id=?').get('agent:run:owner:2026-12-03').data).items;assert.ok(!dayTwo.some(i=>dayOne.some(old=>old.jobId===i.jobId)),'blocked decisions survive midnight');assert.equal(db.prepare("SELECT count(*) AS n FROM applications WHERE job_id LIKE 'triage-blocked-%'").get().n,0,'unsupported portals do not exhaust the monthly preparation allowance');await app.agent.pauseAgent('owner');db.prepare('DELETE FROM jobs').run();
+const triageStart=new Date('2026-12-02T12:00:00Z');
+const firstTriage=await app.agent.runAgentForOwner('owner',triageStart);
+assert.equal(firstTriage.submitted,1,'a compatible posting is reached on the first tick behind an entire page of newer unsupported postings');
+assert.equal((await app.agent.agentStatus('owner')).lastRun.items[0].jobId,'triage-supported');
+const afterMidnight=new Date('2026-12-03T12:00:00Z');
+await app.agent.runAgentForOwner('owner',afterMidnight);
+const dayTwo=(await app.agent.agentStatus('owner')).lastRun.items;
+assert.ok(dayTwo.every(i=>i.jobId.startsWith('triage-blocked-')),'an earlier receipt keeps the job out of later runs');
+await app.agent.runAgentForOwner('owner',new Date('2026-12-04T12:00:00Z'));
+assert.ok(!(await app.agent.agentStatus('owner')).lastRun.items.some(i=>dayTwo.some(old=>old.jobId===i.jobId)),'blocked decisions survive midnight');
+assert.equal(db.prepare("SELECT count(*) AS n FROM applications WHERE job_id LIKE 'triage-blocked-%'").get().n,0,'unsupported portals do not exhaust the monthly preparation allowance');
+await app.agent.pauseAgent('owner');db.prepare('DELETE FROM jobs').run();
 // A worker using an old profile cannot overwrite a newer activation's schedule.
 const raceOwner='race-owner',raceOld={...profile,onboarding:{...profile.onboarding,time:'00:00',timeZone:'UTC'}},raceNew={...profile,onboarding:{...profile.onboarding,time:'23:59',timeZone:'UTC'}};save(raceOld,raceOwner);await app.agent.activateAgent(raceOwner,true,true);
 let startedSearch,releaseSearch;const reached=new Promise(r=>startedSearch=r),gate=new Promise(r=>releaseSearch=r);globalThis.__agentSearch=async owner=>{if(owner===raceOwner){startedSearch();await gate;}return {partial:false}};
@@ -106,4 +115,55 @@ await app.agent.runAgentForOwner(retryOwner,new Date());
 assert.equal(sourceCalls,2,'the next eligible batch retries the search');
 assert.equal((await app.agent.agentStatus(retryOwner)).lastRun.searchPending,false);
 delete globalThis.__agentSearch;
+await app.agent.pauseAgent(retryOwner);
+await app.agent.pauseAgent(safeOwner);
+
+// Exercise the production scheduler branch with an already-running search and
+// a later search batch publishing another job. The transport remains synthetic.
+const schedulerOwner='scheduled-synthetic';
+const monitoredProfile={...triageProfile,preferences:{...triageProfile.preferences,monitoring:true},onboarding:{...triageProfile.onboarding,dailyLimit:2}};
+save(monitoredProfile,schedulerOwner);
+await app.agent.activateAgent(schedulerOwner,true,true);
+db.prepare("DELETE FROM agent_queue WHERE owner_id<>?").run(schedulerOwner);
+db.prepare("DELETE FROM sync_state WHERE id LIKE 'agent:mandate:due-%'").run();
+const scheduledAt=new Date('2026-12-06T12:00:00Z');
+const savedMatch=id=>{
+ const value=job(id);
+ db.prepare('UPDATE jobs SET owner_id=? WHERE id=?').run(schedulerOwner,value.id);
+};
+savedMatch('scheduled-existing-match');
+globalThis.__agentSearch=()=>{throw Error('The separately scheduled send must not run a live search.');};
+const postsBeforeScheduled=rejectedPosts;
+assert.equal((await app.agent.runApplicationAgents(scheduledAt,8000,true)).processed,1);
+assert.equal(rejectedPosts,postsBeforeScheduled+1,'saved match reaches the provider while source search is pending');
+assert.equal((await app.agent.agentStatus(schedulerOwner)).lastRun.searchPending,true);
+savedMatch('scheduled-new-match');
+db.prepare('INSERT INTO sync_state VALUES (?,?)').run('search:'+schedulerOwner,JSON.stringify({lastRunAt:'2026-12-06T12:05:00Z'}));
+assert.equal((await app.agent.runApplicationAgents(new Date('2026-12-06T12:30:00Z'),8000,true)).processed,1);
+assert.equal(rejectedPosts,postsBeforeScheduled+2,'the next application tick sees new matches from a completed source batch');
+assert.equal((await app.agent.agentStatus(schedulerOwner)).lastRun.items.filter(i=>i.status==='submitted').length,2);
+await app.agent.runApplicationAgents(new Date('2026-12-06T13:00:00Z'),8000,true);
+assert.equal(rejectedPosts,postsBeforeScheduled+2,'later ticks cannot send either receipt twice');
+await app.agent.pauseAgent(schedulerOwner);
+const retryBeforeSendOwner='scheduled-pre-dispatch-retry';
+save(monitoredProfile,retryBeforeSendOwner);
+await app.agent.activateAgent(retryBeforeSendOwner,true,true);
+const recoverable=job('scheduled-pre-dispatch-job');
+db.prepare('UPDATE jobs SET owner_id=? WHERE id=?').run(retryBeforeSendOwner,recoverable.id);
+db.prepare('INSERT INTO sync_state VALUES (?,?)').run('search:'+retryBeforeSendOwner,JSON.stringify({lastRunAt:'2026-12-07T11:55:00Z'}));
+const healthyProvider=globalThis.fetch;
+let reads=0;
+globalThis.fetch=async(url,options)=>{
+ if(!String(url).endsWith('/candidates')&&++reads===1)return Response.json({error:'Temporary provider error'},{status:503});
+ return healthyProvider(url,options);
+};
+const postCountBeforeRecovery=rejectedPosts;
+await app.agent.runApplicationAgents(new Date('2026-12-07T12:00:00Z'),8000,true);
+assert.equal(rejectedPosts,postCountBeforeRecovery,'a failed form read made no submission attempt');
+assert.equal(db.prepare('SELECT due_at FROM agent_queue WHERE owner_id=?').get(retryBeforeSendOwner).due_at,'2026-12-07T13:00:00.000Z','a confirmed failure before sending has a same-day retry');
+assert.equal((await app.agent.runApplicationAgents(new Date('2026-12-07T12:30:00Z'),8000,true)).processed,0);
+await app.agent.runApplicationAgents(new Date('2026-12-07T13:00:00Z'),8000,true);
+assert.equal(rejectedPosts,postCountBeforeRecovery+1,'the later tick retries and receives a synthetic receipt');
+delete globalThis.__agentSearch;
+
 globalThis.fetch=original;console.log('PASS: persisted owner-scoped mandates, complete onboarding, time zones/DST, profile-change invalidation, free factual templates, scoped CV content, required-term queues, daily limits, no duplicate or unknown retries, manual-send protection, late revocation, explicit sponsorship checks, and retry after a busy search.');

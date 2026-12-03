@@ -60,6 +60,12 @@ page('<p>Please enable JS and disable any ad blocker</p><script src="https://ct.
 assert.match((await call('inspect')).blocked,/sikkerhetskontroll før skjemaet/);
 page('<iframe src="https://geo.captcha-delivery.com/captcha/"></iframe>');
 assert.match((await call('fill')).blocked,/sikkerhetskontroll før skjemaet/);
+page('<p>We detected unusual activity from your device or network.</p><button>Submit</button>');
+dom.window.document.querySelector('button').onclick=()=>{posts++;};
+const postsBeforeBlock=posts;
+assert.match((await call('inspect')).blocked,/blokkert Hirlos nettleserøkt/);
+assert.match((await call('send')).blocked,/direkte hos arbeidsgiveren/);
+assert.equal(posts,postsBeforeBlock,'a hard block never clicks a send control');
 page('<iframe src="https://captcha-delivery.com.example.test/"></iframe>');
 assert.equal((await call('inspect')).blocked,undefined,'domain suffix is matched on a dot boundary');
 dom.window.close();console.log('PASS: synthetic multi-step shadow-DOM form, exact PDF and telephone, required custom fields, first-page and question navigation, final observed receipt, wrong tenant, hidden success template, unknown questions, terms and security controls. No external calls or real candidate data.');

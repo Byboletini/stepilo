@@ -1,3 +1,4 @@
+import {needsEmployerBrowser} from './portal-challenge';
 import {portalRecipient,recipientGuard,type PortalRecipient} from './portal-recipient';
 import {requireFeatureAccess,reserveDeliveryAllowance,settleDeliveryAllowance,reconcileDeliveryAllowance} from './billing';
 import {reserveBrowserSession} from './browser-budget';
@@ -177,7 +178,7 @@ export async function applyAsGuest(ownerId:string,job:Job,verifyApproval:()=>Pro
  if(initial.recipient){
   const result=await runSmartRecruiters(ownerId,job,initial.application,initial.documents,initial.recipient,verifyApproval,beforeDispatch,async()=>session);
   const current=await read(ownerId,session.id);
-  const view=scheduledGuest&&result.state!=='unknown'?await finishPortal(ownerId,session.id,false).catch(()=>safe(current)):safe(current);
+  const view=result.state!=='unknown'&&(scheduledGuest||needsEmployerBrowser(result.message))?await finishPortal(ownerId,session.id,false).catch(()=>safe(current)):safe(current);
   return {portalSession:view,needsReview:result.state!=='submitted',message:result.message};
  }
 
@@ -241,7 +242,7 @@ export async function applyAsGuest(ownerId:string,job:Job,verifyApproval:()=>Pro
  const sent=await sendPortalApplication(ownerId,session.id,plan.hash,{authorize,beforeDispatch,browser});
  const completed=(cloud||sent.session.delivery?.status==='submitted')?await finishPortal(ownerId,session.id,false).catch(()=>sent.session):sent.session;
  return {portalSession:completed,needsReview:sent.session.delivery?.status!=='submitted',message:sent.session.delivery?.status==='submitted'?'Søknad og CV er mottatt i portalen.':'Sending er forsøkt, men mottak er ikke bekreftet. Kontroller portalen; Hirlo sender ikke på nytt.'};
- }catch(e){const current=await read(ownerId,session.id);const outcome=scheduledGuest&&(cloud||!current.delivery)?await finishPortal(ownerId,session.id,false).catch(()=>safe(current)):safe(current);return {portalSession:outcome,needsReview:true,message:e instanceof HttpError?e.message:'Gjesteinnsendingen kunne ikke fullføres. Kontroller portalvinduet og leveringsstatus før du gjør noe mer.'};}
+ }catch(e){const current=await read(ownerId,session.id);const outcome=(e instanceof HttpError&&needsEmployerBrowser(e.message)||scheduledGuest&&(cloud||!current.delivery))?await finishPortal(ownerId,session.id,false).catch(()=>safe(current)):safe(current);return {portalSession:outcome,needsReview:true,message:e instanceof HttpError?e.message:'Gjesteinnsendingen kunne ikke fullføres. Kontroller portalvinduet og leveringsstatus før du gjør noe mer.'};}
 }
 
 // Reopens the exact paused tab. It never creates an account or a second session.
@@ -249,7 +250,11 @@ export async function inspectPortalForm(ownerId:string,id:string){
  const data=await activeSession(ownerId,id);
  if(!data.recipient)return {fields:[],message:'Åpne skjemaet for å se arbeidsgiverens spørsmål og valg.'};
  const result=await evaluatePortal(ownerId,data,smartRecruitersScript({recipient:data.recipient,mode:'inspect'}));
- if(result.blocked)return {fields:[],message:String(result.blocked)};
+ if(result.blocked){
+  const message=String(result.blocked);
+  if(needsEmployerBrowser(message)&&!data.delivery)await recordApplicationNotice(ownerId,data.jobId,message,'needs_review',safe(data)).catch(()=>{});
+  return {fields:[],message};
+ }
  const fields=(Array.isArray(result.fields)?result.fields:[]) as {required?:boolean;label?:string;kind?:string;value?:string;checked?:boolean}[];
  const missing=[...new Set(fields.filter(f=>f.required&&(f.kind==='checkbox'?!f.checked:!f.value?.trim())).map(f=>f.label?.slice(0,260)).filter((label):label is string=>!!label))].slice(0,24);
  return {fields:missing,message:!result.hasNext&&!result.hasSubmit?'Åpne skjemaet og gå til søknadstrinnet for å se spørsmålene.':undefined};

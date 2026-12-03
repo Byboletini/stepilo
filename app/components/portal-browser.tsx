@@ -4,6 +4,7 @@ import {useEffect,useRef,useState} from 'react';
 import {ArrowUpRight,Monitor,LoaderCircle,FileText,CheckCircle2,X,KeyRound,Send,RefreshCw} from 'lucide-react';
 import {PortalLiveView,type PortalLiveLink} from './portal-live-view';
 import {readApiJson} from '@/lib/client-response';
+import {needsEmployerBrowser} from '@/lib/portal-challenge';
 import {supportedPortal} from '@/lib/portal-host';
 import {applicationReadiness} from '@/lib/application-profile';
 import type {Profile,Job,PortalSession,SavedDocument} from '@/lib/model';
@@ -11,6 +12,7 @@ type Plan={hash:string;target:string;kind?:string;email?:string;label:string;ter
 export default function PortalBrowser({job,profile,onSetup,ready,sessions,onSave,onSession,onDocuments,checkRequest=0,savedDraft=false}:{checkRequest?:number;savedDraft?:boolean;job:Job;profile:Profile;onSetup:()=>void;ready:boolean;sessions:PortalSession[];onSave:()=>Promise<void>;onSession:(s:PortalSession)=>void;onDocuments:(d:SavedDocument[])=>void}){ const i18n=useI18n();
  const [session,setSession]=useState<(PortalSession&PortalLiveLink)|null>(null);const [busy,setBusy]=useState('');const [error,setError]=useState('');const [message,setMessage]=useState('');const [confirmed,setConfirmed]=useState(false);const [fillConsent,setFillConsent]=useState(false);const [account,setAccount]=useState<Plan|null>(null);const [send,setSend]=useState<Plan|null>(null);const [actionConsent,setActionConsent]=useState(false);
  const [pending,setPending]=useState<{fields:string[];message?:string}|null>(null);
+ const [employerBrowserBlock,setEmployerBrowserBlock]=useState('');
  const lastCheck=useRef(0);
  const readiness=applicationReadiness(profile,job);
  const applicationUrl=job.applicationUrl||job.url;
@@ -18,7 +20,7 @@ export default function PortalBrowser({job,profile,onSetup,ready,sessions,onSave
  const prior=sessions.find(s=>s.jobId===job.id&&(s.status==='reported'||s.delivery));
  async function api<T>(body:unknown){const r=await fetch('/api/portal',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return readApiJson<T>(r,i18n.t('Portalhandlingen kunne ikke gjennomføres. Prøv igjen eller åpne arbeidsgiverens skjema.'));}
  function update(next:PortalSession){setSession(old=>old?{...old,...next}:old);onSession(next);}
- async function run(action:string,work:()=>Promise<void>){setBusy(action);setError('');try{await work();}catch(e){setError((e as Error).message);}finally{setBusy('');}}
+ async function run(action:string,work:()=>Promise<void>){setBusy(action);setError('');try{await work();}catch(e){const failure=(e as Error).message;setError(failure);if(needsEmployerBrowser(failure))setEmployerBrowserBlock(failure);}finally{setBusy('');}}
  async function start(inspectSaved=false){
   if(!inspectSaved&&!readiness.ready){onSetup();return;}
   await run('start',async()=>{
@@ -39,6 +41,7 @@ export default function PortalBrowser({job,profile,onSetup,ready,sessions,onSave
  async function checkFields(id:string){
   const d=await api<{fields:string[];message?:string}>({action:'inspect',id});
   setPending(d);
+  if(d.message&&needsEmployerBrowser(d.message))setEmployerBrowserBlock(d.message);
  }
  useEffect(()=>{
   if(!checkRequest||lastCheck.current===checkRequest||!usable||prior)return;
@@ -53,6 +56,14 @@ export default function PortalBrowser({job,profile,onSetup,ready,sessions,onSave
  async function check(){if(!session)return;await run('delivery',async()=>{const d=await api<{session:PortalSession}>({action:'delivery',id:session.id});update(d.session);if(d.session.delivery?.status!=='submitted')setMessage('Ingen entydig bekreftelse er funnet ennå. Kontroller portalvinduet og e-posten din. Søknaden sendes ikke på nytt.');});}
  async function end(report=false){if(!session)return;await run('end',async()=>{const d=await api<{session:PortalSession}>({action:report?'reported':'close',id:session.id,...(report?{confirm:true}:{})});onSession(d.session);setSession(null);setPending(null);setAccount(null);setSend(null);});}
  const delivery=session?.delivery||prior?.delivery;
+ if(employerBrowserBlock&&!delivery&&prior?.status!=='reported')return <section id="application-portal" tabIndex={-1} className="panel portal-browser-panel application-section-target">
+  <h2>{i18n.t('Fortsett hos arbeidsgiveren')}</h2>
+  <p role="status">{i18n.t(employerBrowserBlock)}</p>
+  <div className="button-row wrap">
+   <a className="button secondary" href={applicationUrl} target="_blank" rel="noopener noreferrer">{i18n.t('Åpne hos arbeidsgiveren')}<ArrowUpRight size={16}/></a>
+   {session&&<button className="text-button" onClick={()=>end()} disabled={!!busy}>{i18n.t('Avslutt økten')}</button>}
+  </div>
+ </section>;
  return <section id="application-portal" tabIndex={-1} className="panel portal-browser-panel application-section-target"><div className="section-heading"><h2><Monitor size={20}/>{i18n.t("Fullfør i Hirlo")}</h2><span className={'pill '+(usable?'green':'neutral')}>{usable?i18n.t("Portalnettleser"):i18n.t("Arbeidsgiverens skjema")}</span></div><p>{i18n.t("Hirlo kan logge inn eller opprette konto i gjenkjente kontoskjemaer, fylle inn søknadspakken og sende etter din godkjenning. E-postbekreftelse, engangskoder, vilkår og ukjente felt fullfører du i portalvinduet.")}</p>
  {!readiness.ready&&!delivery&&!checkRequest&&<div className="inline-note"><strong>{i18n.t('Dette mangler i søknadsprofilen')}</strong><ul>{readiness.missing.map(field=><li key={field}>{i18n.t(field)}</li>)}</ul></div>}
  {prior?.status==='reported'&&<div className="inline-note"><CheckCircle2 size={17}/>{i18n.t("Du har registrert søknaden som sendt. Dette er din egen bekreftelse.")}</div>}
@@ -67,7 +78,7 @@ export default function PortalBrowser({job,profile,onSetup,ready,sessions,onSave
    :<p>{i18n.t(pending?.message?.includes('sikkerhetskontroll')?'Fullfør sikkerhetskontrollen i portalvinduet og oppdater feltene her etterpå.':pending?.message|| (pending?'Ingen obligatoriske felt står tomme på dette trinnet. Arbeidsgiveren kan vise flere spørsmål på neste trinn.':'Feltene kunne ikke leses ennå. Åpne skjemaet eller prøv å sjekke på nytt.'))}</p>}
   <button className="text-button" disabled={!!busy} onClick={()=>run('inspect',()=>checkFields(session.id))}>{i18n.t('Oppdater feltene fra skjemaet')}</button>
  </div>}
- <PortalLiveView {...session}/>
+ {busy!=='start'&&<PortalLiveView {...session}/>}
  <div className="portal-action-block"><h3>{i18n.t("1. Konto ved behov")}</h3><p className="small muted">{i18n.t("Åpne portalens innlogging eller konto-opprettelse. Kontohjelpen bruker opplysninger lagret under Innstillinger → Kontoer hos jobbportalene.")}</p><button className="button secondary compact" onClick={()=>preview('account')} disabled={!!busy}><KeyRound size={15}/>{i18n.t("Kontroller kontoskjema")}</button></div>
  {account&&<div className="portal-approval" role="region" aria-label={i18n.t("Godkjenn kontohandling")}><h3>{account.kind==='register'?i18n.t("Opprett konto"):account.kind==='login'?i18n.t("Logg inn"):i18n.t("Åpne kontoskjema")}</h3><p><strong>{account.target}</strong>{account.email&&<> · {account.email}</>}</p>{account.terms&&<p className="portal-terms">{account.terms}</p>}{account.links?.map(link=><p key={link.url}><a href={link.url} target="_blank" rel="noopener noreferrer">{link.label}</a></p>)}<label className="check-field"><input type="checkbox" checked={actionConsent} onChange={e=>setActionConsent(e.target.checked)}/><span>{account.kind==='open'?i18n.t("Åpne dette kontoskjemaet."):i18n.t("Jeg godkjenner {0} hos {1} med oppgitt e-post, navn og lagret passord. Jeg har lest og godtar vilkårene som vises for denne handlingen.",account.kind==='register'?'opprettelse av konto':'innlogging',new URL(account.target).hostname)}</span></label><button className="button primary compact" disabled={!actionConsent||!!busy} onClick={()=>execute('account')}>{i18n.t("Godkjenn ")}{account.kind==='register'?'konto-opprettelse':account.kind==='login'?'innlogging':i18n.t("åpning")}</button></div>}
  <div className="portal-action-block"><h3>{i18n.t("2. Fyll inn søknadspakken")}</h3><label className="check-field"><input type="checkbox" checked={fillConsent} onChange={e=>setFillConsent(e.target.checked)}/><span>{i18n.t("Fyll inn navn, e-post, telefon, søknadstekst, CV og gjenkjente svar fra søknadsprofilen hos ")}{new URL(session.target).hostname}.</span></label><button className="button secondary compact" disabled={!fillConsent||!!busy||!!delivery} onClick={fill}>{busy==='fill'?<LoaderCircle size={15} className="spin"/>:<FileText size={15}/>}{i18n.t("Fyll inn fra søknadspakken")}</button></div>

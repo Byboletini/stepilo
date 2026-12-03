@@ -5,6 +5,7 @@ import HomeDashboard,{ApplicationProgressBar} from './components/home-dashboard'
 import {applicationProgress,applicationPhaseLabels,applicationPhaseTone,approvedStatesFromRuns,matchesApplicationFilter,type ApplicationFilter} from '@/lib/application-progress';
 import type {ApprovedRun} from '@/lib/approved-run-model';
 import ApplicationReport from './components/application-report';
+import {needsEmployerBrowser} from '@/lib/portal-challenge';
 import {applicationFollowUp} from '@/lib/application-follow-up';
 import {approvalHash} from '@/lib/approval';
 import type {ApprovedItemState} from '@/lib/approved-run-model';
@@ -224,7 +225,8 @@ export default function Workspace({user,admin=false,signInUrl}:{user:{name:strin
    </div>
   </section>;
  })();
- const portalPanel=selected?<PortalBrowser key={selected.id+'-portal'} job={selected} profile={profile} checkRequest={selectedFollowUp?.action==='portal'?checkCount:0} savedDraft={!!selectedDraft} onSetup={openApplicationProfile} ready={browserConnected} sessions={portalSessions} onSave={saveForSubmission} onSession={session=>setPortalSessions(prev=>[session,...prev.filter(s=>s.id!==session.id)])} onDocuments={mergeDocuments}/>:null;
+ const blockedBrowser=selected&&notifications.some(n=>n.jobId===selected.id&&n.applicationStatus==='needs_review'&&needsEmployerBrowser(n.applicationMessage));
+ const portalPanel=selected&&!blockedBrowser?<PortalBrowser key={selected.id+'-portal'} job={selected} profile={profile} checkRequest={selectedFollowUp?.action==='portal'?checkCount:0} savedDraft={!!selectedDraft} onSetup={openApplicationProfile} ready={browserConnected} sessions={portalSessions} onSave={saveForSubmission} onSession={session=>setPortalSessions(prev=>[session,...prev.filter(s=>s.id!==session.id)])} onDocuments={mergeDocuments}/>:null;
  const directPanel=selected?<ApplicationSubmit key={selected.id} job={selected} profile={profile} checkRequest={selectedFollowUp?.action==='form'?checkCount:0} onSetup={openApplicationProfile} submissions={submissions} documents={documents} draftSignature={JSON.stringify({profile,letter,cvSummary,answers})} onSave={saveForSubmission} onChange={submission=>setSubmissions(prev=>[submission,...prev.filter(s=>s.id!==submission.id)])} onDocuments={mergeDocuments}/>:null;
  return <div className="app-shell">
   {menu&&<button className="sidebar-scrim" aria-label={i18n.t("Lukk meny")} onClick={()=>setMenu(false)}/>}

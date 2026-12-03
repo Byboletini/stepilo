@@ -3,6 +3,7 @@ import {applicationReadiness} from './application-profile';
 import type {ApplicationPhase} from './application-progress';
 import type {Job,Profile} from './model';
 import {sponsorshipBlock} from './onboarding';
+import {needsEmployerBrowser} from './portal-challenge';
 import {supportedPortal} from './portal-host';
 
 export const disconnectedGuestMessage='Gjesteinnsending kunne ikke forsøkes fordi portalnettleseren mangler tilkobling.';
@@ -33,6 +34,11 @@ export function applicationFollowUp({job,profile,phase,message='',failedSubmissi
   title:'Arbeidsgiveren tilbyr ikke sponsing',
   description:'Med svarene i søknadsprofilen oppfyller du ikke kravet om å kunne jobbe uten sponsing for denne stillingen.',
   action:'jobs',
+ };
+ if(needsEmployerBrowser(message))return {
+  title:'Arbeidsgiverens sikkerhetskontroll stopper Hirlo',
+  description:'Åpne stillingen direkte hos arbeidsgiveren i nettleseren din for å fullføre manuelt.',
+  action:'employer',
  };
  if(/sikkerhetskontroll/i.test(message))return {
   title:'Arbeidsgiveren ber om en sikkerhetskontroll',

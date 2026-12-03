@@ -30,18 +30,28 @@ assert.equal(app.letters.letterProblem(good().replace('Test Candidate','Someone 
 assert.equal(app.letters.letterProblem('Short letter for Example. Test Candidate',profile,fixture),'length');
 // --- the agent sends a tailored letter, paid with Hirlo's key ---
 let reply=good(),ai=0,posts=0,lastBody=null,cover='';
+let lastCountRequest=null,inputTokens=4000,failGeneration=false;
 globalThis.fetch=async(url,options={})=>{
- if(String(url)==='https://api.openai.com/v1/responses'){ai++;lastBody=JSON.parse(options.body);assert.equal(options.headers.Authorization,'Bearer synthetic-hirlo-key');return Response.json({output:[{content:[{type:'output_text',text:JSON.stringify({letter:reply,cvSummary:'Invented summary that must not replace the candidate text.',questions:[],fit:[{requirement:'Excel',evidence:'Excel, analysis'}]})}]}]});}
+ if(String(url)==='https://api.openai.com/v1/responses/input_tokens'){
+  lastCountRequest=JSON.parse(options.body);
+  assert.equal(options.headers.Authorization,'Bearer synthetic-hirlo-key');
+  return Response.json({input_tokens:inputTokens,object:'response.input_tokens'});
+ }
+ if(String(url)==='https://api.openai.com/v1/responses'){ai++;lastBody=JSON.parse(options.body);assert.equal(options.headers.Authorization,'Bearer synthetic-hirlo-key');if(failGeneration)throw Error('Simulated timeout after dispatch');return Response.json({output:[{content:[{type:'output_text',text:JSON.stringify({letter:reply,cvSummary:'Invented summary that must not replace the candidate text.',questions:[],fit:[{requirement:'Excel',evidence:'Excel, analysis'}]})}]}]});}
  if(String(url).endsWith('/candidates')){posts++;cover=options.body.get('candidate[cover_letter]');return Response.json({candidate:{id:posts}},{status:201});}
  return Response.json({offer:{slug:'good',title:'Controller',company_name:'Example',status:'published',open_questions:[]}});
 };
-const make=(id,extra={})=>{const j={id,title:'Controller',company:'Example',location:'Oslo, NO',workLocations:[{country:'NO'}],content:en.content,url:'https://employer.recruitee.com/o/'+id,source:'manual',createdAt:now,...extra};db.prepare('INSERT OR REPLACE INTO jobs VALUES (?,?,?,?)').run(id,'owner',JSON.stringify(j),now);return j;};
+const make=(id,extra={},owner='owner')=>{const j={id,title:'Controller',company:'Example',location:'Oslo, NO',workLocations:[{country:'NO'}],content:en.content,url:'https://employer.recruitee.com/o/'+id,source:'manual',createdAt:now,...extra};db.prepare('INSERT OR REPLACE INTO jobs VALUES (?,?,?,?)').run(id,owner,JSON.stringify(j),now);return j;};
 await app.agent.activateAgent('owner',true,true);
 make('good');
 const run=await app.agent.runAgentForOwner('owner',new Date(now));
 assert.equal(run.submitted,1,JSON.stringify(run));assert.equal(ai,1);assert.equal(posts,1);
 assert.equal(cover,reply,'the employer receives the tailored letter');
 assert.equal(lastBody.model,'gpt-6-luna','the agent uses Luna independently of the writing assistant model');
+assert.equal(lastBody.service_tier,'default');
+assert.equal(lastBody.prompt_cache_options.ttl,'30m');
+const {model,instructions,input,text}=lastBody;
+assert.deepEqual(lastCountRequest,{model,instructions,input,text},'the token check includes the exact prompt and response schema');
 assert.match(lastBody.input,/sendes uten at kandidaten leser/,'unattended letters use the stricter prompt');
 assert.ok(!JSON.stringify(lastBody).includes('Trade union'),'excluded experience never reaches the AI');
 const saved=JSON.parse(db.prepare("SELECT data FROM applications WHERE owner_id='owner' AND job_id='good'").get().data);
@@ -95,4 +105,49 @@ const caseWork={title:'Saksbehandler',company:'Kommune',location:'Oslo',url:'',w
 score=app.scoreJob(seeker,caseWork);assert.equal(score.selected,true,JSON.stringify(score));
 score=app.scoreJob({...seeker,languages:'English — advanced'},caseWork);assert.equal(score.selected,false,'a Norwegian advert needs a Scandinavian language');
 score=app.scoreJob({...seeker,languages:'English — advanced\nSwedish — advanced'},caseWork);assert.equal(score.selected,true,'Swedish is accepted for a Norwegian advert');
+// The dollar cap is shared by all users, including concurrent agent runs.
+env.OPENAI_API_KEY='synthetic-hirlo-key';
+const budgetKey='agent-letter:reserved-cost:2026-11-23';
+const remaining=22_500; // 4000 cache-write input tokens at 1.25 units + 3500 output at 5 units.
+const setReserved=db.prepare('INSERT OR REPLACE INTO ai_usage (id,count) VALUES (?,?)');
+const reserved=db.prepare('SELECT count FROM ai_usage WHERE id=?');
+setReserved.run(budgetKey,1_000_000-remaining);
+save(profile,'another-owner');
+const parallelPostCount=posts;
+ai=0;
+const pair=await Promise.all([
+ draft('budget-owner-one'),
+ app.letters.ensureAgentDraft('another-owner',profile,make('budget-owner-two',{},'another-owner'),true)
+]);
+assert.equal(ai,1,'only one request can reserve the remaining shared budget');
+assert.equal(pair.filter(result=>result.application.generated).length,1);
+assert.equal(reserved.get(budgetKey).count,1_000_000);
+assert.equal(posts,parallelPostCount,'fallback generation never submits a real application');
+
+mock.timers.setTime(Date.parse('2026-11-23T23:00:00Z')); // Midnight in Oslo.
+const nextBudgetKey='agent-letter:reserved-cost:2026-11-24';
+inputTokens=null;
+ai=0;
+d=await draft('missing-token-count');
+assert.equal(ai,0,'a failed token count cannot start paid generation');
+assert.equal(d.application.generated,undefined);
+assert.equal(reserved.get(nextBudgetKey),undefined);
+inputTokens=400_000;
+d=await draft('long-context-over-budget');
+assert.equal(ai,0,'a single high-cost request cannot exceed an unused daily budget');
+assert.equal(reserved.get(nextBudgetKey),undefined);
+
+
+inputTokens=4000;
+setReserved.run(nextBudgetKey,1_000_000-remaining);
+failGeneration=true;
+d=await draft('budget-timeout');
+assert.equal(ai,1,'the new Oslo day has an independent budget');
+assert.equal(d.application.generated,undefined);
+assert.equal(reserved.get(nextBudgetKey).count,1_000_000,'a timeout retains its reservation');
+failGeneration=false;
+inputTokens=1;
+d=await draft('after-timeout');
+assert.equal(ai,1,'a full budget cannot start another generation');
+assert.equal(d.application.generated,undefined);
 console.log('agent letter tests passed');

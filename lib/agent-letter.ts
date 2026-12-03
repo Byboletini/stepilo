@@ -3,7 +3,7 @@ import {withApplicationAllowance} from './billing';
 import {approvalHash,sameProfileFacts} from './approval';
 import {sharedAiReady} from './credentials';
 import {ensureTemplateDraft,isOutdatedTemplate,isTemplateLetter,replaceDraft,templateApplication} from './application-draft';
-import {writeUnattendedLetter} from './generator';
+import {AgentLetterBudgetExceeded,writeUnattendedLetter} from './generator';
 import {letterLanguageFor} from './letter-language';
 import {sendingProfile} from './onboarding';
 import {database} from './server';
@@ -71,6 +71,10 @@ async function write(ownerId:string,profile:Profile,job:Job){
   // The CV summary stays the candidate's own words; only the letter is written for the job.
   return {letter,cvSummary:templateApplication(profile,job).cvSummary,questions:result.questions,fit:result.fit,language,generated:true,generatedLetter:letter} satisfies Partial<Application>;
  }catch(error){
+  if(error instanceof AgentLetterBudgetExceeded){
+   console.warn('agent_letter_budget',JSON.stringify({job:job.id,reason:'daily_spend'}));
+   return null;
+  }
   const status=(error as {status?:number}).status;
   console.warn('agent_letter_failed',JSON.stringify({job:job.id,status}));
   // Temporary provider trouble (rate limit, timeout, outage) may be retried later.

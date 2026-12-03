@@ -10,16 +10,23 @@ const https=(v:unknown)=>{try{const u=new URL(String(v));return u.protocol==='ht
 const timestamp=(v:unknown)=>{const n=Date.parse(String(v));return Number.isFinite(n)?new Date(n).toISOString():undefined;};
 export function employerBoardFromUrl(value:string):EmployerBoard|null{
  try{const u=new URL(value);if(!https(u.href))return null;const curated=employerBoards.find(b=>new URL(b.careerUrl).origin===u.origin&&['personio','teamtailor','recruitee'].includes(b.provider));if(curated)return {...curated};let provider:EmployerBoard['provider'],board='';const parts=u.pathname.split('/').filter(Boolean);
- if(u.hostname==='jobs.smartrecruiters.com'){provider='smartrecruiters';board=parts[0]||'';}
+ // Employer sites usually embed the system (script/iframe/widget) instead of linking
+ // to the hosted board, so embed and API addresses identify the board as well.
+ let host=u.hostname;
+ if(['jobs.smartrecruiters.com','careers.smartrecruiters.com'].includes(u.hostname)){provider='smartrecruiters';board=parts[0]||'';host='jobs.smartrecruiters.com';}
+ else if(u.hostname==='api.smartrecruiters.com'&&parts[0]==='v1'&&parts[1]==='companies'){provider='smartrecruiters';board=parts[2]||'';host='jobs.smartrecruiters.com';}
  else if(['jobs.lever.co','jobs.eu.lever.co'].includes(u.hostname)){provider='lever';board=parts[0]||'';}
+ else if(['api.lever.co','api.eu.lever.co'].includes(u.hostname)&&parts[0]==='v0'&&parts[1]==='postings'){provider='lever';board=parts[2]||'';host=u.hostname==='api.eu.lever.co'?'jobs.eu.lever.co':'jobs.lever.co';}
  else if(u.hostname==='jobs.ashbyhq.com'){provider='ashby';board=parts[0]||'';}
- else if(['boards.greenhouse.io','job-boards.greenhouse.io'].includes(u.hostname)){provider='greenhouse';board=parts[0]||'';}
+ else if(u.hostname==='api.ashbyhq.com'&&parts[0]==='posting-api'&&parts[1]==='job-board'){provider='ashby';board=parts[2]||'';host='jobs.ashbyhq.com';}
+ else if(['boards.greenhouse.io','job-boards.greenhouse.io','job-boards.eu.greenhouse.io','boards.eu.greenhouse.io'].includes(u.hostname)){provider='greenhouse';board=parts[0]==='embed'?u.searchParams.get('for')||'':parts[0]||'';host='job-boards.greenhouse.io';}
+ else if(u.hostname==='boards-api.greenhouse.io'&&parts[0]==='v1'&&parts[1]==='boards'){provider='greenhouse';board=parts[2]||'';host='job-boards.greenhouse.io';}
  else if(/^[-a-z0-9]+\.recruitee\.com$/i.test(u.hostname)){provider='recruitee';board=u.hostname.split('.')[0];}
  else if(/^[-a-z0-9]+\.jobs\.personio\.(com|de)$/i.test(u.hostname)){return {provider:'personio',board:u.hostname,name:u.hostname.split('.')[0],countries:[],scope:'international',careerUrl:u.origin,feedFormat:'xml'};}
  else if(/^[-a-z0-9]+\.teamtailor\.com$/i.test(u.hostname)&&!['www','app','support','docs','api','accounts','assets'].includes(u.hostname.split('.')[0])){return {provider:'teamtailor',board:u.hostname,name:u.hostname.split('.')[0],countries:[],scope:'international',careerUrl:u.origin,feedFormat:'xml'};}
  else return null;
  if(!/^[a-zA-Z0-9_-]{1,100}$/.test(board))return null;
- return {provider,board,...(u.hostname==='jobs.eu.lever.co'?{region:'eu' as const}:{}),name:board,countries:[],scope:'international',careerUrl:u.origin+'/'+(provider==='recruitee'?'':board)};
+ return {provider,board,...(host==='jobs.eu.lever.co'?{region:'eu' as const}:{}),name:board,countries:[],scope:'international',careerUrl:'https://'+host+'/'+(provider==='recruitee'?'':board)};
  }catch{return null;}
 }
 export const employerBoardKey=(board:EmployerBoard)=>board.provider+':'+(board.region==='eu'?'eu:':'')+board.board.toLowerCase();

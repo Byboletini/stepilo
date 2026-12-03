@@ -1,7 +1,9 @@
-const { app, BrowserWindow, Menu, shell, protocol, net, session } = require('electron');
+const { app, BrowserWindow, Menu, shell, protocol, net, session, ipcMain } = require('electron');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { home, httpsUrl, inApp } = require('./navigation.cjs');
+const { validPacket } = require('./portal-rules.cjs');
+const { openPortal } = require('./portal.cjs');
 
 const offlinePage = 'hirlo-local://offline/';
 protocol.registerSchemesAsPrivileged([{scheme: 'hirlo-local', privileges: {standard: true, secure: true}}]);
@@ -22,7 +24,7 @@ function createWindow() {
     minHeight: 560,
     backgroundColor: '#eff0ff',
     icon: path.join(__dirname, 'icon.png'),
-    webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false }
+    webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, preload: path.join(__dirname, 'preload.cjs') }
   });
   const contents = window.webContents;
   contents.on('will-navigate', (event, url) => {
@@ -73,6 +75,14 @@ if (!app.requestSingleInstanceLock()) {
         {role: 'togglefullscreen'}
       ]}
     ]));
+    // Only Hirlo's own top-level page may ask for an employer form to be opened.
+    ipcMain.handle('hirlo:portal-open', (event, value) => {
+      const frame = event.senderFrame;
+      if (!frame || frame.parent || new URL(frame.url).origin !== new URL(home).origin) return {outcome: 'refused'};
+      const packet = validPacket(value);
+      if (!packet) return {outcome: 'refused'};
+      return openPortal(packet);
+    });
     createWindow();
     app.on('activate', () => { if (!window) createWindow(); });
   }).catch(() => app.exit(1));

@@ -7,13 +7,13 @@ import {syncOne} from './search';
 import {database,HttpError} from './server';
 import {profileSchema,type Profile,type Job} from './model';
 import {onboardingMissing,scheduleClock,automaticJobBlock} from './onboarding';
-import {applicationFacts,approvalHash} from './approval';
+import {applicationFacts,approvalHash,sameProfileFacts} from './approval';
 import {digest,applicationTarget} from './recruitee';
 import {quickApply} from './quick-apply';
 import {needsEmployerBrowser} from './portal-challenge';
 import {browserReady} from './portal-browser';
 import {CloudflareBrowserCapacityError} from './cloudflare-browser';
-import {applicationPortalLabel,portalInfo,supportsGuestPortal} from './portal-host';
+import {applicationPortalLabel,portalInfo,supportsGuestPortal,supportedPortal} from './portal-host';
 import {scoredJob,compareMatches} from './match-score';
 import {geographyReason} from './geography';
 import {deliveryHistory} from './delivery-history';
@@ -25,7 +25,7 @@ const browserSendingEnabled=()=>env.HIRLO_BROWSER?env.APPLICATION_BROWSER_SENDIN
 const browserSendingAvailable=async()=>applicationSendingEnabled()&&browserSendingEnabled()&&(!!env.HIRLO_BROWSER||await browserReady());
 type Mandate={enabled:boolean;fingerprint:string;approvedAt:string;mode:'drafts'|'automatic';automaticConsentVersion?:number;browserAuthorized?:boolean;portalAccountEmail?:string};
 const hasCurrentConsent=(mandate:Mandate)=>mandate.mode==='drafts'||mandate.automaticConsentVersion===automaticConsentVersion;
-export type AgentItem={jobId:string;title:string;company:string;portal?:string;attemptedAt?:string;retryAfter?:string;status:'processing'|'draft'|'submitted'|'unknown'|'needs_info'|'waiting'|'skipped';message:string};
+export type AgentItem={jobId:string;title:string;company:string;portal?:string;attemptedAt?:string;retryAfter?:string;status:'processing'|'draft'|'submitted'|'unknown'|'needs_info'|'waiting'|'skipped'|'ready';message:string;reason?:string};
 const pendingRetry=(item:AgentItem)=>(item.status==='needs_info'||item.status==='waiting')&&!item.attemptedAt?item.retryAfter:undefined;
 const oldProfileMismatch='CV-profilen er endret etter utkastet. Kontroller søknaden før innsending.';
 const staleTemplateStop=(item:AgentItem)=>item.status==='needs_info'&&!item.attemptedAt&&item.message===oldProfileMismatch;
@@ -45,6 +45,31 @@ export async function pauseAgent(ownerId:string){const old=await read<Mandate>('
 export async function requireAgentApproval(ownerId:string,profile:Profile){if(!applicationScheduleEnabled())throw new HttpError(503,'Planleggingstjenesten er ikke aktivert.');if(profile.onboarding?.mode==='automatic'&&!applicationSendingEnabled())throw new HttpError(503,'Automatisk innsending er ikke aktivert i denne utgaven.');const mandate=await read<Mandate>('agent:mandate:'+ownerId);if(!mandate?.enabled||!hasCurrentConsent(mandate)||mandate.fingerprint!==await agentFingerprint(profile)||!profile.onboarding?.completedAt||onboardingMissing(profile).length)throw new HttpError(409,'Automatikken er pauset eller profilen er endret. Gjennomgå oppsettet på nytt.');return mandate;}
 export async function verifyCurrentAgent(ownerId:string,expected:Profile){const current=await savedProfile(ownerId);if(await agentFingerprint(current)!==await agentFingerprint(expected))throw new HttpError(409,'Profilen ble endret under kjøringen. Ingen ny søknad sendes.');return requireAgentApproval(ownerId,current);}
 
+type Decision={fingerprint:string;jobHash:string;retryAfter?:string;status?:string;draftRecheck?:boolean;handoverVersion?:number;updatedAt?:string};
+// What the saved draft says about an earlier stop: still built from an older CV
+// profile, or saved again (by the candidate) after the stop was recorded.
+// "Klar – trykk send": the application is prepared and the remaining portal step
+// (security check, consent, an extra question) is done by the candidate in person.
+// Stops about the candidate's own data, the profile, the plan or an unverified
+// recipient are never handed over this way.
+const candidateDataStop=/^(Hoppet over|Arbeidslandet|Sponsing|Klargjør søknadsprofilen|Automatikken er pauset|Profilen ble endret|Stillingen eller CV|CV-profilen er endret|Åpne søknaden og lagre|Søknadsutkastet må|Utkastet er lagret, men inneholder|Utkastet ble endret|Dagsgrensen|Grensen for nye portaløkter|Velg en plan|Automatisk gjesteinnsending er pauset|Fullmakten|Arbeidsgiverens skjema viser endrede|Portalen byttet adresse|Søknadsskjemaet sender til en annen adresse|Portalen viser en annen annonse|Stillingen og arbeidsgiveren kunne ikke bekreftes|Portalen krever kandidatkonto|Innsending er allerede forsøkt|Sending er forsøkt|En innsending er allerede forsøkt)/;
+export const readyWithFormMessage='Søknaden er klar. Trykk «Fullfør og send»: Hirlo fyller ut skjemaet, og du tar sikkerhetskontrollen og sender.';
+export const readyManualMessage='Søknad og CV er klare. Åpne stillingen hos arbeidsgiveren og send selv.';
+const securityStepMessage='Portalen bruker en sikkerhetskontroll som du må ta selv.';
+const securityStep=(message:string)=>needsEmployerBrowser(message)||/sikkerhetskontroll|engangskoden/i.test(message);
+const portalHostOf=(value:string)=>{try{return new URL(value).hostname.toLowerCase();}catch{return '';}};
+const candidateStepKey=(ownerId:string,jobId:string)=>'portal-candidate-step:v2:'+encodeURIComponent(ownerId)+':'+encodeURIComponent(jobId);
+async function portalNeedsCandidate(ownerId:string,jobId:string,now:Date){const v=await read<{until:number;message?:string}>(candidateStepKey(ownerId,jobId));return v&&v.until>now.getTime()?v.message||securityStepMessage:null;}
+async function savedDraftState(ownerId:string,profile:Profile,jobId:string,decision:Decision|null){
+ const none={stale:false,savedAfterStop:false};
+ if(decision?.status!=='needs_info')return none;
+ const row=await database().prepare('SELECT data,updated_at FROM applications WHERE owner_id=? AND job_id=?').bind(ownerId,jobId).first<{data:string;updated_at:string}>();
+ if(!row)return none;
+ let stale=false;
+ try{const saved=JSON.parse(row.data) as {profile?:Profile};stale=!!saved.profile&&!sameProfileFacts(saved.profile,profile);}catch{}
+ const savedAfterStop=!!decision.updatedAt&&Date.parse(row.updated_at)>Date.parse(decision.updatedAt);
+ return {stale,savedAfterStop};
+}
 async function refreshAgentSearch(ownerId:string,key:string,run:Run){
  run.searchCheckedAt=new Date().toISOString();
  run.searchPending=true;
@@ -110,18 +135,28 @@ export async function runAgentForOwner(ownerId:string,now=new Date(),budgetMs=20
  for(const job of jobs){if(Date.now()-workStartedAt>budgetMs||processed>=8||used()>=o.dailyLimit)break scan;const previousIndex=run.items.findIndex(item=>item.jobId===job.id);
   const previous=run.items[previousIndex];
   const staleDraft=!!previous&&staleTemplateStop(previous);
+  const decisionKey='agent:job:'+ownerId+':'+job.id,priorDecision=await read<Decision>(decisionKey);
+  const draftState=await savedDraftState(ownerId,profile,job.id,priorDecision);
+  const handoverUpgrade=priorDecision?.handoverVersion!==1&&previous?.status==='needs_info'&&!previous.attemptedAt&&(!!applicationTarget(job.applicationUrl||job.url)||supportedPortal(job.applicationUrl||job.url));
+  // The candidate saved the draft after Hirlo asked them to: try again once.
+  const savedAfterStop=o.mode==='automatic'&&!(previous?.attemptedAt)&&draftState.savedAfterStop&&!draftState.stale;
   if(previousIndex>=0){
    const wasUnavailable=previous.status==='needs_info'&&!previous.attemptedAt&&/^(Automatisk innsending støttes ikke|Automatisk gjesteinnsending er ikke aktivert|Portalnettleseren er utilgjengelig|Gjesteinnsending kunne ikke forsøkes fordi portalnettleseren mangler tilkobling|Denne portalen krever at du fullfører)/.test(previous.message);
    const corrected=previous.status==='needs_info'&&!previous.attemptedAt&&/^(Arbeidslandet må bekreftes|Sponsing må avklares med arbeidsgiveren)/.test(previous.message)&&!automaticJobBlock(profile,job);
    const accountAuthorized=!!mandate.portalAccountEmail&&browserAvailable&&previous.status==='needs_info'&&!previous.attemptedAt&&/^(Ingen entydig gjestevei|Portalen krever kandidatkonto)/.test(previous.message);
    const smartRecruitersUpgrade=browserAvailable&&(job.applicationUrl||job.url).startsWith('https://jobs.smartrecruiters.com/')&&previous.status==='needs_info'&&!previous.attemptedAt&&previous.message.startsWith('Ingen entydig støttet vei til gjestesøknaden');
    const retryDue=Date.parse(pendingRetry(previous)||'')<=now.getTime();
-   if(o.mode!=='automatic'||!priority(job)||!(retryDue||staleDraft||wasUnavailable||corrected||accountAuthorized||smartRecruitersUpgrade))continue;
+   if(o.mode!=='automatic'||(!priority(job)&&!handoverUpgrade)||!(retryDue||staleDraft||savedAfterStop||wasUnavailable||corrected||accountAuthorized||smartRecruitersUpgrade||handoverUpgrade))continue;
   }
   const browserCandidate=o.mode==='automatic'&&!applicationTarget(job.applicationUrl||job.url)&&supportsGuestPortal(job.applicationUrl||job.url);
   const browserPath=browserCandidate&&browserAvailable;
-  const decisionKey='agent:job:'+ownerId+':'+job.id,jobHash=await digest(JSON.stringify(['confirmed-delivery-v3',...(browserCandidate&&browserAllowed?[routeScope]:[]),job.title,job.company,job.content,job.url,job.applicationUrl,job.expires,job.workLocations]));
-  const priorDecision=await read<{fingerprint:string;jobHash:string;retryAfter?:string}>(decisionKey);if(!staleDraft&&priorDecision?.fingerprint===fingerprint&&priorDecision.jobHash===jobHash&&(!priorDecision.retryAfter||Date.parse(priorDecision.retryAfter)>now.getTime()))continue;
+  const jobHash=await digest(JSON.stringify(['confirmed-delivery-v4-candidate-help',...(browserCandidate&&browserAllowed?[routeScope]:[]),job.title,job.company,job.content,job.url,job.applicationUrl,job.expires,job.workLocations]));
+  // Run items are per day, decisions are not. A stale-profile stop from an earlier
+  // day only exists as a decision, so detect it from the saved draft itself and
+  // allow exactly one recheck; ensureTemplateDraft still protects candidate text.
+  const carriedStale=!staleDraft&&previousIndex<0&&o.mode==='automatic'&&!priorDecision?.draftRecheck&&draftState.stale;
+  const recheckDraft=staleDraft||carriedStale||savedAfterStop;
+  if(!recheckDraft&&priorDecision?.fingerprint===fingerprint&&priorDecision.jobHash===jobHash&&(!priorDecision.retryAfter||Date.parse(priorDecision.retryAfter)>now.getTime()))continue;
   if(await deliveryHistory(ownerId,job.id))continue;
   if(previousIndex>=0)run.items.splice(previousIndex,1);
   const item:AgentItem={jobId:job.id,title:job.title,company:job.company,portal:applicationPortalLabel(job.applicationUrl||job.url),status:'processing',message:''};run.items.push(item);processed++;
@@ -130,6 +165,11 @@ export async function runAgentForOwner(ownerId:string,now=new Date(),budgetMs=20
    item.message=browserCandidate?(browserAllowed?'Portalnettleseren er utilgjengelig for automatisk innsending.':'Automatisk gjesteinnsending er ikke aktivert for denne profilen.'):portalInfo(job.applicationUrl||job.url)?.mode==='assisted'?'Denne portalen krever at du fullfører innsendingen. Hirlo kan klargjøre CV og søknad.':'Automatisk innsending støttes ikke for denne portalen ennå. Du kan klargjøre søknaden fra stillingen.';
   }else{
    try{await verifyCurrentAgent(ownerId,profile);await ensureTemplateDraft(ownerId,profile,job,o.mode==='automatic');}catch(error){item.status='needs_info';item.message=error instanceof HttpError?error.message:'Utkastet kunne ikke klargjøres.';await write(key,run);await write('agent:last:'+ownerId,run);await recordApplicationNotice(ownerId,job.id,item.message,'needs_review');return {processed,reason:'setup_or_plan_changed'};}if(o.mode==='drafts'){item.status='draft';item.message='Søknadsutkast er lagret fra den gjennomgåtte profilen.';}else{
+    // Only this candidate and this job remember a verified security stop:
+    // no background browser session is spent on a form that will stop again.
+    const portalHost=portalHostOf(job.applicationUrl||job.url);
+    const knownStep=browserPath&&portalHost?await portalNeedsCandidate(ownerId,job.id,now):null;
+    if(knownStep){item.status='needs_info';item.message=knownStep;}else{
     run.updatedAt=new Date().toISOString();await write(key,run);await write('agent:last:'+ownerId,run);
     try{const result=await quickApply(ownerId,job.id,await approvalHash(job,profile),{authorize:async()=>{
      const current=await verifyCurrentAgent(ownerId,profile);
@@ -147,11 +187,31 @@ export async function runAgentForOwner(ownerId:string,now=new Date(),budgetMs=20
       item.retryAfter=error.retryAfter;
      }else if(!item.attemptedAt&&error instanceof HttpError&&[429,500,502,503,504].includes(error.status))item.retryAfter=new Date(now.getTime()+3600000).toISOString();
     }
+    }
    }
   }
+  if(browserPath&&item.status==='needs_info'&&!item.attemptedAt&&securityStep(item.message)){const host=portalHostOf(job.applicationUrl||job.url);if(host)await write(candidateStepKey(ownerId,job.id),{until:now.getTime()+14*86400000,seenAt:now.toISOString(),message:item.message});}
+  // Only portals Hirlo can fill (direct or catalogued) are handed over. Unknown
+  // portals keep their stop so they never use the plan's preparation allowance.
+  const handoverPortal=!!applicationTarget(job.applicationUrl||job.url)||supportedPortal(job.applicationUrl||job.url);
+  if(o.mode==='automatic'&&handoverPortal&&item.status==='needs_info'&&!item.attemptedAt&&!item.retryAfter&&!candidateDataStop.test(item.message)){
+   // Ready handovers have their own daily volume, so the plan's preparation
+   // allowance is never flooded and automatic sending is never displaced.
+   if(run.items.filter(i=>i.status==='ready').length>=o.dailyLimit){
+    item.status='waiting';item.reason=item.message;
+    item.message='Hirlo klargjør denne søknaden ved neste kjøring.';
+    item.retryAfter=new Date(Date.parse(nextAgentTime(o,now,false))).toISOString();
+   }else try{
+    await ensureTemplateDraft(ownerId,profile,job,true);
+    item.reason=item.message;
+    item.status='ready';
+    // A portal that blocked Hirlo's own browser can only be finished at the employer.
+    item.message=needsEmployerBrowser(item.reason)?readyManualMessage:readyWithFormMessage;
+   }catch{}
+  }
   if(browserPath&&item.status==='needs_info'&&!item.attemptedAt&&!item.retryAfter&&!needsEmployerBrowser(item.message))item.retryAfter=new Date(now.getTime()+86400000).toISOString();
-  if(['needs_info','waiting','draft','skipped'].includes(item.status))await write(decisionKey,{fingerprint,jobHash,status:item.status,retryAfter:item.retryAfter,updatedAt:new Date().toISOString()});
-  run.updatedAt=new Date().toISOString();await write(key,run);await write('agent:last:'+ownerId,run);await notifyMatch(ownerId,job);if(!['draft','skipped'].includes(item.status))await recordApplicationNotice(ownerId,job.id,item.message,item.status==='submitted'?'submitted':item.status==='unknown'?'unknown':item.status==='waiting'?'queued':'needs_review');
+  if(['needs_info','waiting','draft','skipped','ready'].includes(item.status))await write(decisionKey,{fingerprint,jobHash,handoverVersion:1,status:item.status,retryAfter:item.retryAfter,...(recheckDraft?{draftRecheck:true}:{}),updatedAt:new Date().toISOString()});
+  run.updatedAt=new Date().toISOString();await write(key,run);await write('agent:last:'+ownerId,run);await notifyMatch(ownerId,job);if(!['draft','skipped'].includes(item.status))await recordApplicationNotice(ownerId,job.id,item.message,item.status==='submitted'?'submitted':item.status==='unknown'?'unknown':item.status==='waiting'?'queued':item.status==='ready'?'ready':'needs_review',undefined,item.reason);
  }
  const last=rows.results.at(-1);
  if(last){run.scan={createdAt:last.created_at,id:last.id,direct:last.direct};await write(key,run);}
@@ -160,7 +220,7 @@ export async function runAgentForOwner(ownerId:string,now=new Date(),budgetMs=20
  if(!useSavedJobs&&!processed&&run.searchPending&&run.searchCheckedAt&&Date.now()-Date.parse(run.searchCheckedAt)>300000){delete run.scan;await refreshAgentSearch(ownerId,key,run);scanMore=true;}
  if(useSavedJobs){run.updatedAt=new Date().toISOString();await write(key,run);await write('agent:last:'+ownerId,run);}
  const nextRetryAt=used()<o.dailyLimit?run.items.map(pendingRetry).filter((date):date is string=>!!date&&Date.parse(date)>now.getTime()).sort()[0]:undefined;
- return {processed,submitted:run.items.filter(i=>i.status==='submitted').length,drafts:run.items.filter(i=>i.status==='draft').length,needsInfo:run.items.filter(i=>i.status==='needs_info').length,continue:used()<o.dailyLimit&&(run.searchPending||scanMore),nextRetryAt};
+ return {processed,submitted:run.items.filter(i=>i.status==='submitted').length,drafts:run.items.filter(i=>i.status==='draft').length,needsInfo:run.items.filter(i=>i.status==='needs_info').length,ready:run.items.filter(i=>i.status==='ready').length,continue:used()<o.dailyLimit&&(run.searchPending||scanMore),nextRetryAt};
  }finally{await db.prepare("DELETE FROM sync_state WHERE id=? AND json_extract(data,'$.token')=?").bind(lock,token).run();}
 }
 // The queue contains explicit mandates only. Paused and not-yet-due profiles

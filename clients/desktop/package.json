@@ -21,7 +21,7 @@
     "appId": "work.hirlo.desktop",
     "productName": "Hirlo",
     "forceCodeSigning": true,
-    "files": ["main.cjs", "navigation.cjs", "offline.html", "icon.png"],
+    "files": ["main.cjs", "navigation.cjs", "preload.cjs", "portal.cjs", "portal-rules.cjs", "offline.html", "icon.png"],
     "directories": {"output": "dist"},
     "mac": {
       "category": "public.app-category.productivity",

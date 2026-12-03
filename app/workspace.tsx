@@ -5,6 +5,8 @@ import HomeDashboard,{ApplicationProgressBar} from './components/home-dashboard'
 import {applicationProgress,applicationPhaseLabels,applicationPhaseTone,approvedStatesFromRuns,matchesApplicationFilter,type ApplicationFilter} from '@/lib/application-progress';
 import type {ApprovedRun} from '@/lib/approved-run-model';
 import ApplicationReport from './components/application-report';
+import ApplicationHelpPopup from './components/application-help-popup';
+import ApplicationContinuation from './components/application-continuation';
 import {needsEmployerBrowser} from '@/lib/portal-challenge';
 import {applicationFollowUp} from '@/lib/application-follow-up';
 import {approvalHash} from '@/lib/approval';
@@ -27,6 +29,7 @@ import React, {useEffect,useRef,useState,useMemo,useCallback} from 'react';
 import {ArrowUpRight,ArrowRight,Check,ChevronRight,ChevronDown,Plus,X,House,UserRound,FileText,Compass,Send,Settings2,Sparkles,BriefcaseBusiness,MapPin,GraduationCap,Mail,Download,Save,Trash2,ShieldCheck,Clock,Link2,ExternalLink,CheckCircle2,LoaderCircle,PanelLeftClose,Menu,HelpCircle,Search,Copy,LogOut,Info,Bell,FolderOpen,CreditCard} from 'lucide-react';
 import {readApiJson} from '@/lib/client-response';
 import PortalBrowser from './components/portal-browser';
+import DesktopPortalButton from './components/desktop-portal';
 import BrowserSettings from './components/browser-settings';
 import AccountSettings from './components/account-settings';
 import DocumentsVault from './components/documents-vault';
@@ -73,6 +76,7 @@ function CVPaper({profile:p}:{profile:Profile}){
 }
 
 export default function Workspace({user,admin=false,signInUrl}:{user:{name:string;email:string}|null;admin?:boolean;signInUrl:string}){ const i18n=useI18n();
+ const [helpContinuation,setHelpContinuation]=useState<{job:Job;sessionId:string;message:string}|null>(null);
  const [approvedStatuses,setApprovedStatuses]=useState<Record<string,ApprovedItemState>>({});
  const [applicationQueueAvailable,setApplicationQueueAvailable]=useState<boolean|null>(null);
  const [applicationFilter,setApplicationFilter]=useState<ApplicationFilter>('all');
@@ -103,7 +107,7 @@ export default function Workspace({user,admin=false,signInUrl}:{user:{name:strin
   const phase=progress.phases[job.id];
   if(!phase)return;
   const latest=submissions.find(s=>s.jobId===job.id);
-  const latestNotice=notifications.find(n=>n.jobId===job.id&&n.applicationStatus==='needs_review');
+  const latestNotice=notifications.find(n=>n.jobId===job.id&&(n.applicationStatus==='needs_review'||n.applicationStatus==='ready'));
   return applicationFollowUp({job,profile,phase,message:latest?.status==='failed'&&latest.error||latestNotice?.applicationMessage,
    failedSubmission:latest?.status==='failed',browserConnected,draftQuestions:draft?.questions});
  }
@@ -147,7 +151,17 @@ export default function Workspace({user,admin=false,signInUrl}:{user:{name:strin
   window.addEventListener('focus',refreshAgent);
   return()=>{controller.abort();clearInterval(timer);window.removeEventListener('focus',refreshAgent);};
  },[user?.email,view]);
- useEffect(()=>{if(!user)return;const timer=setInterval(()=>{if(document.visibilityState==='visible')api<{notifications:JobNotification[]}>('/api/notifications').then(d=>setNotifications(d.notifications)).catch(()=>{});},60000);return()=>clearInterval(timer);},[user]);
+ useEffect(()=>{
+  if(!user)return;
+  const controller=new AbortController();let checking=false;
+  async function refreshNotifications(){
+   if(document.visibilityState!=='visible'||checking)return;checking=true;
+   try{const response=await fetch('/api/notifications',{credentials:'same-origin',cache:'no-store',signal:controller.signal});if(!response.ok)return;const data=await response.json() as {notifications:JobNotification[]};if(!controller.signal.aborted&&Array.isArray(data.notifications))setNotifications(data.notifications);}catch{}finally{checking=false;}
+  }
+  const timer=setInterval(refreshNotifications,30000);
+  window.addEventListener('focus',refreshNotifications);document.addEventListener('visibilitychange',refreshNotifications);
+  return()=>{controller.abort();clearInterval(timer);window.removeEventListener('focus',refreshNotifications);document.removeEventListener('visibilitychange',refreshNotifications);};
+ },[user?.email]);
  useEffect(()=>{if(!notice)return;const id=setTimeout(()=>setNotice(null),5500);return()=>clearTimeout(id);},[notice]);
  useEffect(()=>{const warn=(e:BeforeUnloadEvent)=>{if(dirty){e.preventDefault();e.returnValue='';}};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[dirty]);
  function openSetupStep(step:number){if(view!=='application-profile')setSetupReturnView(view);setSetupStep(step);setView('application-profile');setMenu(false);window.scrollTo({top:0,behavior:'instant'});}
@@ -164,7 +178,7 @@ export default function Workspace({user,admin=false,signInUrl}:{user:{name:strin
  function editEntry(kind:'experience'|'education',id:string,patch:Partial<Entry>){update({[kind]:profile[kind].map(e=>e.id===id?{...e,...patch}:e)});}
  function addEntry(kind:'experience'|'education'){update({[kind]:[...profile[kind],{id:crypto.randomUUID(),title:'',organization:'',period:'',description:''}]});}
  async function addJob(event:React.FormEvent){event.preventDefault();setBusy('job');try{const {job,duplicate}=await api<{job:Job;duplicate?:boolean}>('/api/jobs','POST',jobForm);setJobs(j=>[job,...j.filter(existing=>existing.id!==job.id)]);setModal(null);setJobForm(blankJob);notify(duplicate?i18n.t("Denne stillingen er allerede lagret. Den eksisterende annonsen er beholdt."):i18n.t("Stillingen er lagt til."));}catch(e){notify((e as Error).message,true);}finally{setBusy('');}}
- async function openJob(job:Job,savedApplication=false){generationRef.current++;setFormCheck(null);if(!savedApplication&&(job.source==='nav'||job.source==='employer')){setBusy('verify');try{const verified=await api<{job:Job}>('/api/jobs/verify','POST',{id:job.id});job=verified.job;setJobs(list=>list.map(j=>j.id===job.id?job:j));}catch(e){notify((e as Error).message,true);await load(true);return;}finally{setBusy('');}}const draft=applications.find(a=>a.jobId===job.id);setSelected(job);setLanguage(draft?.language||'nb');setLetter(draft?.letter||'');setCvSummary(draft?.cvSummary||profile.summary);setReviewed(false);setQuestions(draft?.questions||[]);setFit(draft?.fit||[]);setAnswers(draft?.answers||[]);setView('applications');window.scrollTo({top:0,behavior:'instant'});}
+ async function openJob(job:Job,savedApplication=false,draftOverride?:Application){generationRef.current++;setFormCheck(null);if(!savedApplication&&(job.source==='nav'||job.source==='employer')){setBusy('verify');try{const verified=await api<{job:Job}>('/api/jobs/verify','POST',{id:job.id});job=verified.job;setJobs(list=>list.map(j=>j.id===job.id?job:j));}catch(e){notify((e as Error).message,true);await load(true);return;}finally{setBusy('');}}const draft=draftOverride||applications.find(a=>a.jobId===job.id);setSelected(job);setLanguage(draft?.language||'nb');setLetter(draft?.letter||'');setCvSummary(draft?.cvSummary||profile.summary);setReviewed(false);setQuestions(draft?.questions||[]);setFit(draft?.fit||[]);setAnswers(draft?.answers||[]);setView('applications');window.scrollTo({top:0,behavior:'instant'});}
  async function ai(action:'profile'|'letter'){if(action==='letter'&&letter.trim()&&!window.confirm(i18n.t("Lage et nytt forslag som erstatter teksten i editoren? Lagre utkastet først hvis du vil beholde teksten.")))return;const generationId=++generationRef.current;setBusy('ai');try{const {result}=await api<{result:{summary?:string;skills?:string;letter?:string;cvSummary?:string;questions:string[];fit?:{requirement:string;evidence:string}[]}}>('/api/ai','POST',{action,profile,notes,job:selected||undefined,tone,language:action==='profile'?(profileWritingLanguage||documentLanguage):language});if(generationId!==generationRef.current)return;if(action==='profile'){setSuggestion(result);setModal('ai');}else{setLetter(result.letter||'');setCvSummary(result.cvSummary||'');setQuestions(result.questions);setFit(result.fit||[]);setReviewed(false);}notify('Forslaget er klart. Kontroller fakta før du bruker det.');}catch(e){notify((e as Error).message,true);}finally{setBusy('');}}
  async function saveApplication(approve=false){if(!selected)return;if(answers.some(a=>!a.question.trim()&&a.answer.trim())){notify('Skriv spørsmålet som hører til svaret før du lagrer.',true);return;}setBusy('application');try{await persistProfile();const {application}=await api<{application:Application}>('/api/applications','POST',{jobId:selected.id,language,letter,cvSummary,approve,questions,fit,answers:answers.filter(a=>a.question.trim()||a.answer.trim())});setApplications(prev=>[application,...prev.filter(a=>a.id!==application.id)]);notify(approve?i18n.t("Søknaden er godkjent og lagret. Den er ikke sendt."):i18n.t("Søknadsutkastet er lagret."));}catch(e){notify((e as Error).message,true);}finally{setBusy('');}}
  async function runSearch(){setBusy('search');try{await persistProfile();const result=await api<{search:SearchInfo['lastSearch']}>('/api/search/sync','POST',{});await load(true);const feedback=searchFeedback(result.search);notify(feedback.message,feedback.failed);}catch(e){notify((e as Error).message,true);await load(true);}finally{setBusy('');}}
@@ -172,6 +186,22 @@ export default function Workspace({user,admin=false,signInUrl}:{user:{name:strin
  async function saveForSubmission(){if(!selected)throw Error('Velg en stilling.');if(answers.some(a=>!a.question.trim()&&a.answer.trim()))throw Error('Fyll inn spørsmålet som hører til hvert svar.');await persistProfile();const {application}=await api<{application:Application}>('/api/applications','POST',{jobId:selected.id,language,letter,cvSummary,questions,fit,answers:answers.filter(a=>a.question.trim()||a.answer.trim())});setApplications(prev=>[application,...prev.filter(a=>a.id!==application.id)]);}
  async function readNotifications(ids:string[]){try{await api('/api/notifications','PATCH',{ids});setNotifications(prev=>prev.map(n=>ids.includes(n.id)?{...n,readAt:new Date().toISOString()}:n));}catch(e){notify((e as Error).message,true);}}
  async function openNotification(jobId:string){let job=jobs.find(j=>j.id===jobId);if(!job){try{const data=await api<{jobs:Job[];jobCountryCounts:Record<string,number>;applications:Application[]}>('/api/workspace');setJobs(data.jobs);setJobCountryCounts(data.jobCountryCounts||{});setApplications(data.applications);job=data.jobs.find(j=>j.id===jobId);}catch(e){notify((e as Error).message,true);return;}}if(job)await openJob(job);else notify('Stillingen er ikke lenger aktiv. Se flere treff under Stillinger.',true);}
+ async function openApplicationHelp(notice:JobNotification){
+  try{
+   // Refresh delivery and the saved draft without replacing anything being edited.
+   const data=await api<{jobs:Job[];applications:Application[];notifications:JobNotification[];submissions:ApplicationSubmission[];portalSessions:PortalSession[]}>('/api/workspace');
+   setJobs(data.jobs);setApplications(data.applications);setNotifications(data.notifications||[]);setSubmissions(data.submissions||[]);setPortalSessions(data.portalSessions||[]);
+   const job=data.jobs.find(j=>j.id===notice.jobId);
+   if(!job){notify('Stillingen er ikke lenger aktiv. Se flere treff under Stillinger.',true);return false;}
+   const phase=applicationProgress(data.applications,data.submissions||[],data.portalSessions||[],{},data.notifications||[]).phases[job.id];
+   if(['confirmed','reported','processing'].includes(phase))return true;
+   const current=data.notifications?.find(n=>n.id===notice.id)||notice;
+   if(phase!=='uncertain'&&current.applicationSessionId&&Date.parse(current.applicationSessionExpiresAt||'')>Date.now()&&!needsEmployerBrowser(current.applicationMessage)){
+    setHelpContinuation({job,sessionId:current.applicationSessionId,message:current.applicationReason||current.applicationMessage||''});
+   }else await openJob(job,true,data.applications.find(a=>a.jobId===job.id));
+   return true;
+  }catch(e){notify((e as Error).message,true);return false;}
+ }
  async function exportAll(){try{const response=await fetch('/api/employers',{credentials:'same-origin'});const data=await response.json() as {proposals?:unknown[]};if(!response.ok)throw new Error();download(JSON.stringify({profile,jobs,applications,documents,submissions,notifications,portalSessions,billing,agent,employerSources:data.proposals||[],exportedAt:new Date().toISOString()},null,2),'hirlo-mine-data.json');}catch{notify('Arbeidsgiverforslagene kunne ikke lastes.',true);}}
  async function deleteAll(){if(deleteText!=='SLETT')return;setBusy('delete');try{await api('/api/profile','DELETE');setProfile({...emptyProfile});setJobs([]);setJobCountryCounts({});setApplications([]);setDocuments([]);setSubmissions([]);setNotifications([]);setPortalSessions([]);setDirty(false);setModal(null);setDeleteText('');notify('Profil, stillinger og søknader er slettet.');}catch(e){notify((e as Error).message,true);}finally{setBusy('');}}
  // Keep the saved inventory for applications and export. Current search results
@@ -214,6 +244,7 @@ export default function Workspace({user,admin=false,signInUrl}:{user:{name:strin
    <h2 id="application-follow-up-title">{i18n.t(title)}</h2>
    <p>{i18n.t(description)}</p>
    {!!fields?.length&&<ul>{fields.map((field,index)=><li key={index}>{i18n.t(field)}</li>)}</ul>}
+   {['portal','employer'].includes(action)&&<DesktopPortalButton job={job} onRecorded={()=>void refreshApplicationStatus()}/>}
    <div className="button-row wrap">
     {action==='retry'&&<button className="button primary" disabled={!!busy} onClick={()=>retryApplication(job)}><BtnSpinner id="retry-application"/>{i18n.t('Godkjenn og prøv igjen')}</button>}
     {action==='portal'&&<button className="button primary" onClick={()=>openForm(job,'application-portal')}>{i18n.t('Sjekk skjemaet')}</button>}
@@ -281,5 +312,7 @@ export default function Workspace({user,admin=false,signInUrl}:{user:{name:strin
   {modal==='ai-connection'&&<Modal title={i18n.t("AI-skrivehjelp")} onClose={()=>setModal(null)}><AISettings embedded shared={aiShared} ready={aiReady} signedIn={!!user} onChange={ready=>{setAiReady(ready);if(ready)setModal(null);}} onNotice={notify}/></Modal>}
   {modal==='delete'&&<Modal title={i18n.t("Slette arbeidsområdet?")} onClose={()=>setModal(null)}><p className="muted">{i18n.t("Profilen, de lagrede stillingene og søknadsutkastene slettes. Dette kan ikke angres.")}</p><Field label={i18n.t("Skriv SLETT for å bekrefte")} value={deleteText} onChange={setDeleteText} maxLength={5}/><div className="modal-actions"><button className="button secondary" onClick={()=>setModal(null)}>{i18n.t("Avbryt")}</button><button className="button destructive" disabled={deleteText!=='SLETT'||!!busy} onClick={deleteAll}><BtnSpinner id="delete"/>{i18n.t("Slett mine opplysninger")}</button></div></Modal>}
   {modal==='ai'&&suggestion&&<Modal title={i18n.t("Et forslag, med dine ord i bunn")} onClose={()=>setModal(null)}><p className="muted">{i18n.t("Kontroller at teksten beskriver deg riktig før du bruker den.")}</p><h3>{i18n.t("Profiltekst")}</h3><p className="suggestion-text">{suggestion.summary}</p><h3>{i18n.t("Kompetanse")}</h3><p className="suggestion-text">{suggestion.skills}</p>{suggestion.questions.length>0&&<div className="questions"><strong>{i18n.t("Dette bør du avklare")}</strong><ul>{suggestion.questions.map((q,i)=><li key={i}>{q}</li>)}</ul></div>}<div className="modal-actions"><button className="button secondary" onClick={()=>setModal(null)}>{i18n.t("Avbryt")}</button><button className="button primary" onClick={()=>{update({summary:suggestion.summary||profile.summary,skills:suggestion.skills||profile.skills});setModal(null);notify('Forslaget er satt inn. Lagre når du er fornøyd.');}}>{i18n.t("Bruk forslaget ")}<Check size={16}/></button></div></Modal>}
+ {user&&<ApplicationHelpPopup key={user.email} ownerKey={user.email} notifications={notifications} phases={progress.phases} onOpen={openApplicationHelp}/>}
+ {helpContinuation&&<ApplicationContinuation {...helpContinuation} profile={profile} onClose={()=>setHelpContinuation(null)} onRefresh={()=>load(true)} onReview={()=>{const job=helpContinuation.job;setHelpContinuation(null);void openJob(job,true);}} onRestart={()=>{const job=helpContinuation.job;setHelpContinuation(null);void openJob(job,true);}}/>}
  <SetupHelp profile={profile} onStep={openSetupStep}/></div>;
 }

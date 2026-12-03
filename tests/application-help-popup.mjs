@@ -1,0 +1,97 @@
+import {build} from 'esbuild';
+import {JSDOM} from 'jsdom';
+import assert from 'node:assert/strict';
+
+const dom=new JSDOM('<div id="root"></div>',{url:'https://hirlo.example/',pretendToBeVisual:true});
+globalThis.window=dom.window;globalThis.document=dom.window.document;
+globalThis.HTMLElement=window.HTMLElement;
+Object.defineProperty(globalThis,'navigator',{value:window.navigator,configurable:true});
+globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+window.scrollTo=()=>{};
+window.matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){}});
+const requests=[];const intervals=new Map();let intervalId=0;
+const realSetInterval=globalThis.setInterval,realClearInterval=globalThis.clearInterval;
+globalThis.setInterval=(fn)=>{intervals.set(++intervalId,fn);return intervalId;};
+globalThis.clearInterval=id=>intervals.delete(id);
+globalThis.fetch=async(url,options={})=>{requests.push({url,method:options.method||'GET'});throw Error('A popup cannot submit anything');};
+const built=await build({stdin:{contents:`
+export {default as Popup} from './app/components/application-help-popup';
+export {default as Workspace} from './app/workspace';
+export {I18nProvider} from './app/components/i18n';
+export {AppInstallProvider} from './app/components/app-install';
+export {emptyProfile} from './lib/model';
+export {createRoot} from 'react-dom/client';
+export {createElement,act} from 'react';`,resolveDir:process.cwd(),loader:'tsx'},bundle:true,jsx:'automatic',platform:'node',format:'esm',write:false,logLevel:'silent'});
+const app=await import('data:text/javascript;base64,'+Buffer.from(built.outputFiles[0].text).toString('base64'));
+const root=app.createRoot(document.getElementById('root'));
+const opened=[];let allowed=true;
+const first={id:'notice-a',jobId:'job-a',title:'Controller',body:'Example Bank · Oslo',createdAt:'2026-12-03T12:00:00Z',readAt:null,applicationStatus:'ready',applicationMessage:'Søknaden er klar.',applicationReason:'Fullfør sikkerhetskontrollen i vinduet nedenfor, og trykk «Ferdig – fortsett og send».',applicationUpdatedAt:'2026-12-03T12:01:00Z'};
+const second={...first,id:'notice-b',jobId:'job-b',title:'Analyst',body:'Example Insurance',applicationStatus:'needs_review',applicationReason:'Arbeidslandet må bekreftes før automatisk innsending.'};
+let props={ownerKey:'candidate-a',notifications:[first,second],phases:{},onOpen:async n=>{opened.push(n.jobId);return allowed;}};
+const render=async(locale='nb')=>app.act(async()=>root.render(app.createElement(app.I18nProvider,{key:locale,initialLocale:locale,hasSavedLocale:true},app.createElement('div',null,app.createElement('input',{'aria-label':'Existing editor',defaultValue:'Unsaved candidate text'}),app.createElement(app.Popup,{key:props.ownerKey,...props})))));
+const popup=()=>document.querySelector('.application-help-popup');
+const button=text=>[...popup().querySelectorAll('button')].find(b=>b.textContent===text);
+await render();
+assert.match(popup().textContent,/Example Bank/);assert.match(popup().textContent,/sikkerhetskontrollen/);
+assert.match(popup().textContent,/1 andre søknader/);
+assert.equal(opened.length,0);assert.equal(requests.length,0,'showing a notification never opens a portal or sends an application');
+const editor=document.querySelector('input');editor.focus();
+await render();assert.equal(document.activeElement,editor,'popup never takes focus from the candidate editor');
+assert.equal(editor.value,'Unsaved candidate text');
+assert.ok(popup(),'popup has no dismissal timer');
+await app.act(async()=>button('Senere').click());
+assert.match(popup().textContent,/Example Insurance/);assert.ok(!popup().textContent.includes('sikkerhetskontrollen'),'each popup states the actual reason');
+await render();assert.match(popup().textContent,/Example Insurance/,'polling does not redisplay an acknowledged obstacle');
+allowed=false;
+await app.act(async()=>button('Åpne og fullfør').click());assert.ok(popup(),'failed navigation keeps the notification available');
+allowed=true;
+await app.act(async()=>button('Åpne og fullfør').click());assert.equal(popup(),null);
+assert.deepEqual(opened,['job-b','job-b'],'the button targets the actual application');
+// A remount keeps the per-account session acknowledgement, while a new obstacle resurfaces.
+await app.act(async()=>root.render(null));await render();assert.equal(popup(),null);
+props.notifications=[{...second,applicationUpdatedAt:'2026-12-03T12:02:00Z',applicationReason:'Nytt spørsmål fra arbeidsgiveren.'}];
+await render();assert.match(popup().textContent,/Nytt spørsmål/);
+props.phases={'job-b':'confirmed'};await render();assert.equal(popup(),null,'a receipt suppresses a stale obstacle');
+props.phases={'job-b':'reported'};await render();assert.equal(popup(),null,'an owner report suppresses a stale obstacle');
+props.phases={'job-b':'processing'};await render();assert.equal(popup(),null,'an in-flight application has no retry popup');
+props.phases={};props.notifications=[{...second,readAt:'2026-12-03T12:03:00Z'}];await render();assert.equal(popup(),null);
+props.notifications=[{...second,applicationStatus:'queued'}];await render();assert.equal(popup(),null,'temporary capacity waits do not ask the user to solve a CAPTCHA');
+props.ownerKey='candidate-b';props.notifications=[first];await render();assert.ok(popup(),'another account never inherits dismissals');
+for(const locale of ['en','de','fr','es','sq']){await render(locale);assert.ok(!popup().textContent.includes('Søknaden trenger din hjelp'));assert.ok(!popup().textContent.includes('Åpne og fullfør'));}
+props.notifications=[{...first,applicationStatus:'unknown',applicationUpdatedAt:'2026-12-03T12:04:00Z',applicationReason:undefined,applicationMessage:'Sending er forsøkt, men mottak er ikke bekreftet.'}];
+await render();assert.match(popup().textContent,/Kontroller bekreftelsen før/);
+assert.equal(requests.length,0);
+
+// Integration: a new background stop opens the popup on any workspace page,
+// without browser notifications or an employer request; clicking opens the saved draft.
+await app.act(async()=>root.render(null));
+window.sessionStorage.clear();
+const now=new Date().toISOString();
+const profile={...structuredClone(app.emptyProfile),name:'Synthetic Candidate',email:'synthetic@example.test'};
+const job={id:'live-job',title:'Synthetic Controller',company:'Synthetic Employer',location:'Oslo, NO',content:'Synthetic job.',source:'manual',url:'https://employer.example/jobs/controller',createdAt:now};
+const application={id:'draft',jobId:job.id,profile,letter:'Saved application text',cvSummary:'',status:'draft',updatedAt:now};
+let notices=[];
+const workspace=()=>({profile,jobs:[job],applications:[application],notifications:notices,submissions:[],portalSessions:[],browserConnected:false,search:{},pushReady:false,publicPushKey:null});
+globalThis.fetch=async(url,options={})=>{
+ requests.push({url,method:options.method||'GET'});
+ assert.equal(options.method||'GET','GET','popup and navigation must not transmit a candidate package');
+ if(url==='/api/workspace')return Response.json(workspace());
+ if(url==='/api/approved-runs')return Response.json({available:false,runs:[]});
+ if(url==='/api/notifications')return Response.json({notifications:notices});
+ if(url==='/api/agent')return Response.json({enabled:false});
+ throw Error('Unexpected request '+url);
+};
+await app.act(async()=>root.render(app.createElement(app.I18nProvider,{initialLocale:'nb',hasSavedLocale:true},app.createElement(app.AppInstallProvider,null,app.createElement(app.Workspace,{user:profile,signInUrl:'/login'})))));
+const cvButton=[...document.querySelectorAll('nav button')].find(b=>b.textContent==='CV-bygger');
+await app.act(async()=>cvButton.click());
+notices=[{...first,id:'live-notice',jobId:job.id,title:job.title,body:job.company}];
+await app.act(async()=>{window.dispatchEvent(new window.Event('focus'));});
+assert.ok(popup(),'new stops pop up outside the dashboard with push disabled');
+assert.match(popup().textContent,/Synthetic Employer/);
+await app.act(async()=>button('Åpne og fullfør').click());
+assert.equal(document.querySelector('#application-draft textarea').value,'Saved application text','the exact saved draft is opened');
+assert.equal(requests.filter(r=>r.method!=='GET').length,0,'neither popup nor opening sends an application, solves a challenge or changes a mandate');
+await app.act(async()=>root.unmount());
+globalThis.setInterval=realSetInterval;globalThis.clearInterval=realClearInterval;dom.window.close();
+console.log('PASS: persistent popup, actual obstacle, exact application, new background stops, no focus theft, per-account deduplication, receipts/queue filtering, six languages and no sending.');
+process.exit(0);

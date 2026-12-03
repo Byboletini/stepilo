@@ -81,6 +81,8 @@ export function parseCareerHtml(html:string,pageUrl:string,employerName:string){
    const url=raw?careerUrl(raw,pageUrl):null;if(!url)continue;const label=text(node).trim().slice(0,180)+' '+(attrs.title||'');if(/(^|\.)teamtailor\.com$/.test(new URL(url).hostname))teamtailor=true;if(['www.teamtailor.com','teamtailor.com'].includes(new URL(url).hostname))continue;const board=employerBoardFromUrl(url);if(board)boards.push({...board,name:employerName});
    if(node.tagName==='a'&&!unsafeLink.test(url)&&!/(^|\.)(linkedin\.com|facebook\.com|instagram\.com|twitter\.com|x\.com|youtube\.com|tiktok\.com|whatsapp\.com)$/.test(new URL(url).hostname))anchors.push({url,text:label,rel:attrs.rel||''});
   }
+  // Embedded job boards (Greenhouse, Lever, Ashby, SmartRecruiters widgets) load from a script.
+  if(node.tagName==='script'&&attrs.src){try{const board=employerBoardFromUrl(new URL(attrs.src,pageUrl).href);if(board)boards.push({...board,name:employerName});}catch{}}
   if(node.tagName==='meta'&&attrs.name==='generator'&&/teamtailor/i.test(attrs.content||''))teamtailor=true;
  }
  const priority=(a:{url:string;text:string})=>(employerBoardFromUrl(a.url)?100:0)+(/^(jobs|careers|karriar|karriere)\./i.test(new URL(a.url).hostname)?70:0)+(/recruitment portal|all job|open positions|ledig[a-e] (jobb|tjänst)|offene stellen|stellenangebote|vacancies/i.test(a.text)?60:0)+(/\/(jobs|stellenangebote|vacancies)\/?$/.test(new URL(a.url).pathname)?40:0)-(/student|graduate|benefit|contact|kontak|culture|kultur|stories|berattelser|förmåner|formaner|engagement/i.test(a.url+' '+a.text)?50:0);

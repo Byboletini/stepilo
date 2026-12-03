@@ -20,6 +20,19 @@ export function applicationFollowUp({job,profile,phase,message='',failedSubmissi
   description:'Hirlo forsøkte å sende, men fikk ingen sikker bekreftelse. Se etter en kvittering i e-posten din eller hos arbeidsgiveren før du eventuelt sender på nytt.',
   action:'receipt',
  };
+ const portalUrl=job.applicationUrl||job.url;
+ if(phase==='ready'){
+  // Everything is prepared; the candidate finishes the portal step in person.
+  const direct=applicationCapability(job).mode==='direct';
+  const portal=browserConnected&&supportedPortal(portalUrl)&&!needsEmployerBrowser(message)&&!/^Søknad og CV er klare\. Åpne stillingen hos arbeidsgiveren/.test(message);
+  return {
+   title:'Klar – trykk send',
+   description:direct||portal
+    ?'Søknaden og CV-en er klare. Hirlo fyller ut skjemaet. Ta sikkerhetskontrollen eller samtykket som vises, og trykk send.'
+    :'Søknaden og CV-en er klare. Åpne stillingen hos arbeidsgiveren og send derfra.',
+   action:direct?'form':portal?'portal':'employer',
+  };
+ }
  if(phase!=='attention')return;
  if((job.expires&&Date.parse(job.expires)<Date.now())||/stillingen er utløpt/i.test(message))return {
   title:'Stillingen er utløpt',

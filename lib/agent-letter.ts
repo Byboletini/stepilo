@@ -1,8 +1,8 @@
 import {env} from 'cloudflare:workers';
 import {withApplicationAllowance} from './billing';
-import {sameProfileFacts} from './approval';
+import {approvalHash,sameProfileFacts} from './approval';
 import {sharedAiReady} from './credentials';
-import {ensureApplicationDraft,isOutdatedTemplate,replaceDraft} from './application-draft';
+import {ensureTemplateDraft,isOutdatedTemplate,isTemplateLetter,replaceDraft,templateApplication} from './application-draft';
 import {writeUnattendedLetter} from './generator';
 import {letterLanguageFor} from './letter-language';
 import {sendingProfile} from './onboarding';
@@ -49,19 +49,32 @@ export function letterProblem(letter:string,profile:Profile,job:Job){
 }
 
 type Draft={application:Application;created:boolean};
-const fallback=(ownerId:string,profile:Profile,job:Job,refresh:boolean)=>ensureApplicationDraft(ownerId,profile,job,refresh);
+const fallback=(ownerId:string,profile:Profile,job:Job,refresh:boolean)=>ensureTemplateDraft(ownerId,profile,job,refresh);
+
+// A letter that failed for this exact job and profile is not paid for again until one of them changes.
+const triedKey=(ownerId:string,job:Job)=>'agent-letter:tried:'+ownerId+':'+job.id;
+async function triedBefore(ownerId:string,job:Job,hash:string){
+ const row=await database().prepare('SELECT data FROM sync_state WHERE id=?').bind(triedKey(ownerId,job)).first<{data:string}>();
+ return !!row&&row.data===JSON.stringify(hash);
+}
+const markTried=(ownerId:string,job:Job,hash:string)=>database().prepare('INSERT INTO sync_state (id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').bind(triedKey(ownerId,job),JSON.stringify(hash)).run();
 
 async function write(ownerId:string,profile:Profile,job:Job){
+ const hash=await approvalHash(job,profile);
+ if(await triedBefore(ownerId,job,hash))return null;
  if(!await takeBudget(ownerId)){console.warn('agent_letter_budget',JSON.stringify({job:job.id}));return null;}
  const language=letterLanguageFor(profile,job);
  try{
   const result=await writeUnattendedLetter(ownerId,sendingProfile(profile),job,language);
   const letter=result.letter.trim(),problem=letterProblem(letter,profile,job);
-  if(problem){console.warn('agent_letter_rejected',JSON.stringify({job:job.id,problem}));return null;}
+  if(problem){console.warn('agent_letter_rejected',JSON.stringify({job:job.id,problem}));await markTried(ownerId,job,hash);return null;}
   // The CV summary stays the candidate's own words; only the letter is written for the job.
-  return {letter,cvSummary:profile.summary,questions:result.questions,fit:result.fit,language,generated:true,generatedLetter:letter} satisfies Partial<Application>;
+  return {letter,cvSummary:templateApplication(profile,job).cvSummary,questions:result.questions,fit:result.fit,language,generated:true,generatedLetter:letter} satisfies Partial<Application>;
  }catch(error){
-  console.warn('agent_letter_failed',JSON.stringify({job:job.id,status:(error as {status?:number}).status}));
+  const status=(error as {status?:number}).status;
+  console.warn('agent_letter_failed',JSON.stringify({job:job.id,status}));
+  // Temporary provider trouble (rate limit, timeout, outage) may be retried later.
+  if(status&&![429,500,502,503,504].includes(status))await markTried(ownerId,job,hash);
   return null;
  }
 }
@@ -70,7 +83,8 @@ async function write(ownerId:string,profile:Profile,job:Job){
 function rewritable(application:Application,job:Job){
  if(application.status!=='draft'||application.approvedAt||application.externalDelivery||application.answers!==undefined)return false;
  if(application.generated&&application.generatedLetter===application.letter)return true;
- return !application.questions?.length&&!application.fit?.length&&(!!application.tailoredLetterSource||isOutdatedTemplate(application,job));
+ return !application.questions?.length&&!application.fit?.length&&
+  (!!application.tailoredLetterSource||isTemplateLetter(application,job)||isOutdatedTemplate(application,job));
 }
 
 export async function ensureAgentDraft(ownerId:string,profile:Profile,job:Job,refresh:boolean):Promise<Draft>{
@@ -98,4 +112,25 @@ export async function ensureAgentDraft(ownerId:string,profile:Profile,job:Job,re
  ).bind(application.id,ownerId,job.id,JSON.stringify(application),now).run());
  if(result.meta?.changes)return {application,created:true};
  return fallback(ownerId,profile,job,refresh);
+}
+
+// Drafts that still hold the old template (raw skills field, imported union sections)
+// are Hirlo's own text. Replace them with the current template; nothing is sent here.
+export async function refreshLegacyDrafts(ownerId:string,profile:Profile,limit=20){
+ const rows=await database().prepare(`
+  SELECT a.data AS application,j.data AS job FROM applications a JOIN jobs j ON j.id=a.job_id AND j.owner_id=a.owner_id
+  WHERE a.owner_id=? AND json_extract(a.data,'$.status')='draft' AND json_extract(a.data,'$.generated') IS NULL
+  ORDER BY a.updated_at DESC LIMIT 200
+ `).bind(ownerId).all<{application:string;job:string}>();
+ let refreshed=0;
+ for(const row of rows.results){
+  if(refreshed>=limit)break;
+  const application=JSON.parse(row.application) as Application,job=JSON.parse(row.job) as Job;
+  if(!isOutdatedTemplate(application,job))continue;
+  try{
+   const draft=await ensureTemplateDraft(ownerId,profile,job,true);
+   if(!isOutdatedTemplate(draft.application,job))refreshed++;
+  }catch{}
+ }
+ return refreshed;
 }

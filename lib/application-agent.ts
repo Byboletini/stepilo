@@ -2,7 +2,7 @@ import {env} from 'cloudflare:workers';
 import {enqueueAgent,removeQueuedAgent,nextAgentTime,nextApplicationCheck} from './agent-queue';
 import {requireFeatureAccess,assertPlanPreferences} from './billing';
 import {currentTailoredLetter} from './application-draft';
-import {ensureAgentDraft} from './agent-letter';
+import {ensureAgentDraft,refreshLegacyDrafts} from './agent-letter';
 import {letterNeedsReview} from './tailored-letter';
 export {templateApplication} from './application-draft';
 import {syncOne} from './search';
@@ -90,7 +90,7 @@ async function refreshAgentSearch(ownerId:string,key:string,run:Run){
 }
 export async function runAgentForOwner(ownerId:string,now=new Date(),budgetMs=20000,searchRunsSeparately=false){const profile=await savedProfile(ownerId),o=profile.onboarding;if(!o)return {processed:0,reason:'not_configured'};const status=await agentStatus(ownerId,profile);if(!status.enabled)return {processed:0,reason:status.schedulePaused?'schedule_paused':status.automaticPaused?'automatic_paused':status.needsReview?'profile_changed':'paused'};const clock=scheduleClock(o.timeZone,now);if(clock.time<o.time)return {processed:0,reason:'not_due'};
  const fingerprint=await agentFingerprint(profile);const db=database(),lock='agent:lock:'+ownerId,token=crypto.randomUUID(),at=Date.now();const acquired=await db.prepare("INSERT INTO sync_state (id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data WHERE CAST(json_extract(sync_state.data,'$.until') AS INTEGER)<? RETURNING id").bind(lock,JSON.stringify({token,until:at+180000}),at).first();if(!acquired)return {processed:0,reason:'running'};
- try{const mandate=await verifyCurrentAgent(ownerId,profile);const browserAllowed=o.mode==='automatic'&&mandate.browserAuthorized===true;const browserAvailable=browserAllowed&&await browserSendingAvailable();const key='agent:run:'+ownerId+':'+clock.day;const run=await read<Run>(key)||{day:clock.day,startedAt:now.toISOString(),updatedAt:now.toISOString(),items:[]};
+ try{const mandate=await verifyCurrentAgent(ownerId,profile);await refreshLegacyDrafts(ownerId,profile);const browserAllowed=o.mode==='automatic'&&mandate.browserAuthorized===true;const browserAvailable=browserAllowed&&await browserSendingAvailable();const key='agent:run:'+ownerId+':'+clock.day;const run=await read<Run>(key)||{day:clock.day,startedAt:now.toISOString(),updatedAt:now.toISOString(),items:[]};
  const routeScope=browserAvailable?(mandate.portalAccountEmail?'portal-v5:account':'portal-v5:guest'):'portal-v5:direct';
  if(run.routeScope!==routeScope){run.routeScope=routeScope;delete run.scan;}
  // The production scheduler refreshes search on a separate trigger. A slow

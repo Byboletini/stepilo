@@ -2,7 +2,8 @@ import {requireFeatureAccess} from './billing';
 import {applicationReadiness,prefillApplicationAnswers} from './application-profile';
 import type {FormAnswers} from './recruitee';
 import {deliveryHistory} from './delivery-history';
-import {applyAsGuest,supportedPortal} from './portal-browser';
+import {applyAsGuest} from './portal-browser';
+import {supportsGuestPortal} from './portal-host';
 import {norm} from './job-match';
 import {database,HttpError} from './server';
 import {approvalHash,sameProfileFacts} from './approval';
@@ -22,7 +23,7 @@ export async function quickApply(ownerId:string,jobId:string,expectedHash:string
  if(await approvalHash(job,profile)!==expectedHash)throw new HttpError(409,'Stillingen eller CV-profilen er endret. Last varselet på nytt og godkjenn igjen.');
  const readiness=applicationReadiness(profile,job);if(!readiness.ready)return {needsReview:true,needsSetup:true,message:'Klargjør søknadsprofilen før du starter. Gjenstår: '+readiness.missing.join(' · ')};
  const direct=!!applicationTarget(job.applicationUrl||job.url);
- if(!direct&&!supportedPortal(job.applicationUrl||job.url))return {needsReview:true,message:'Automatisk innsending støttes ikke for denne portaladressen. Fullfør søknaden selv.'};
+ if(!direct&&!supportsGuestPortal(job.applicationUrl||job.url))return {needsReview:true,message:'Automatisk innsending støttes ikke for denne portaladressen. Fullfør søknaden selv.'};
  let savedFields:FormAnswers={};
  if(direct){
  const form=await readApplicationForm(job);

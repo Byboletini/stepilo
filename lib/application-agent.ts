@@ -11,7 +11,7 @@ import {applicationFacts,approvalHash} from './approval';
 import {digest,applicationTarget} from './recruitee';
 import {quickApply} from './quick-apply';
 import {browserReady} from './portal-browser';
-import {supportedPortal} from './portal-host';
+import {portalInfo,supportsGuestPortal} from './portal-host';
 import {scoredJob,compareMatches} from './match-score';
 import {geographyReason} from './geography';
 import {deliveryHistory} from './delivery-history';
@@ -67,18 +67,18 @@ export async function runAgentForOwner(ownerId:string,now=new Date(),budgetMs=20
  const jobs=rows.results.map(r=>scoredJob(profile,JSON.parse(r.data) as Job)).filter(j=>j.match?.selected&&geographyReason(profile,j)&&(!j.expires||Date.parse(j.expires)>now.getTime()));
  const priority=(job:Job)=>{
   const url=job.applicationUrl||job.url;
-  return applicationTarget(url)?2:browserAvailable&&supportedPortal(url)?1:0;
+  return applicationTarget(url)?2:browserAvailable&&supportsGuestPortal(url)?1:0;
  };
  jobs.sort(o.mode==='automatic'?(a,b)=>priority(b)-priority(a)||compareMatches(a,b):compareMatches);
  for(const job of jobs){if(Date.now()-workStartedAt>budgetMs||processed>=8||used()>=o.dailyLimit)break scan;if(run.items.some(i=>i.jobId===job.id))continue;if(await deliveryHistory(ownerId,job.id))continue;
-  const browserCandidate=o.mode==='automatic'&&!applicationTarget(job.applicationUrl||job.url)&&supportedPortal(job.applicationUrl||job.url);
+  const browserCandidate=o.mode==='automatic'&&!applicationTarget(job.applicationUrl||job.url)&&supportsGuestPortal(job.applicationUrl||job.url);
   const browserPath=browserCandidate&&browserAvailable;
   const decisionKey='agent:job:'+ownerId+':'+job.id,jobHash=await digest(JSON.stringify(['confirmed-delivery-v2',...(browserCandidate&&browserAllowed?[browserAvailable?'browser':'browser-unavailable']:[]),job.title,job.company,job.content,job.url,job.applicationUrl,job.expires,job.workLocations]));
   const priorDecision=await read<{fingerprint:string;jobHash:string;retryAfter?:string}>(decisionKey);if(priorDecision?.fingerprint===fingerprint&&priorDecision.jobHash===jobHash&&(!priorDecision.retryAfter||Date.parse(priorDecision.retryAfter)>Date.now()))continue;
   const item:AgentItem={jobId:job.id,title:job.title,company:job.company,status:'processing',message:''};run.items.push(item);processed++;
   const blocked=automaticJobBlock(profile,job);if(blocked){item.status=blocked.startsWith('Hoppet over:')?'skipped':'needs_info';item.message=blocked;}else if(o.mode==='automatic'&&!priority(job)){
    item.status='needs_info';
-   item.message=browserCandidate?(browserAllowed?'Portalnettleseren er utilgjengelig for automatisk innsending.':'Automatisk gjesteinnsending er ikke aktivert for denne profilen.'):'Automatisk innsending støttes ikke for denne portalen ennå. Du kan klargjøre søknaden fra stillingen.';
+   item.message=browserCandidate?(browserAllowed?'Portalnettleseren er utilgjengelig for automatisk innsending.':'Automatisk gjesteinnsending er ikke aktivert for denne profilen.'):portalInfo(job.applicationUrl||job.url)?.mode==='assisted'?'Denne portalen krever at du fullfører innsendingen. Hirlo kan klargjøre CV og søknad.':'Automatisk innsending støttes ikke for denne portalen ennå. Du kan klargjøre søknaden fra stillingen.';
   }else{
    try{await verifyCurrentAgent(ownerId,profile);await ensureTemplateDraft(ownerId,profile,job);}catch(error){item.status='needs_info';item.message=error instanceof HttpError?error.message:'Utkastet kunne ikke klargjøres.';await write(key,run);await write('agent:last:'+ownerId,run);await recordApplicationNotice(ownerId,job.id,item.message,'needs_review');return {processed,reason:'setup_or_plan_changed'};}if(o.mode==='drafts'){item.status='draft';item.message='Søknadsutkast er lagret fra den gjennomgåtte profilen.';}else{
     run.updatedAt=new Date().toISOString();await write(key,run);await write('agent:last:'+ownerId,run);

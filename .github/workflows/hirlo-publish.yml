@@ -53,6 +53,18 @@ jobs:
             npm run build:hirlo -- --local
           fi
 
+      - name: Kontroller popup og søknadsautomatikk
+        run: |
+          node node_modules/typescript/bin/tsc --noEmit
+          node tests/application-help-popup.mjs
+          node tests/application-agent.mjs
+          node tests/desktop-portal.mjs
+          node tests/employer-discovery-plan.mjs
+          node tests/employer-board-embeds.mjs
+          node tests/quick-apply.mjs
+          node tests/portal-automation.mjs
+          node tests/application-progress.mjs
+
       - name: Kontroller bygg og innlogging
         run: |
           node tests/email-auth.mjs

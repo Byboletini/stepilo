@@ -427,3 +427,16 @@
 .application-status-refresh{display:flex;justify-content:flex-end;margin:0 0 8px}
 
 .app-shell .hirlo-brand-mark,.admin-shell .admin-header .hirlo-brand-mark{width:38px;height:38px;object-fit:contain}
+
+/* Persistent candidate-help popup: no focus theft and no automatic dismissal. */
+.application-help-popup{position:fixed;z-index:80;right:1.5rem;bottom:1.5rem;width:min(28rem,calc(100vw - 2rem));max-height:calc(100dvh - 3rem);overflow:auto;padding:1.4rem;background:#fff;border:1px solid #b9bbd8;border-top:4px solid #626592;border-radius:1rem;box-shadow:0 12px 48px #25264030;color:#292b43;font-size:1rem;line-height:1.5;}
+.application-help-heading{display:flex;gap:.75rem;align-items:flex-start;}
+.application-help-heading>svg{flex-shrink:0;margin-top:.2rem;color:#626592;}
+.application-help-heading h2{margin:0 0 .5rem;font-size:1.2rem;line-height:1.35;}
+.application-help-heading p{margin:.2rem 0;overflow-wrap:anywhere;}
+.application-help-employer{color:#555772;font-size:.9rem;}
+.application-help-reason{margin:1rem 0;white-space:pre-line;overflow-wrap:anywhere;}
+.application-help-popup .button-row{margin-top:1rem;gap:.7rem;}
+.application-help-popup .button{min-height:2.75rem;font-size:1rem;}
+.application-help-footer,.application-help-count{font-size:.875rem;color:#555772;margin:.8rem 0 0;}
+@media(max-width:680px){.application-help-popup{right:1rem;bottom:max(1rem,env(safe-area-inset-bottom));padding:1.1rem;}}

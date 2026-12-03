@@ -18,6 +18,7 @@ export default function HomeDashboard({profile,agent,search,progress,jobs,loadin
  else if(progress.drafts){title='Dine neste søknader ligger klare';description='Se gjennom utkastene og følg neste steg for hver stilling.';action='Se søknadsutkast';go=()=>onApplications('drafts');}
  else if(agent?.enabled){title='Hirlo følger jobbønskene dine';description='Du finner nye muligheter og fremdriften på søknadene her.';action='Se stillinger';}
  if(statusReady&&progress.attention){title='Noen søknader trenger en avklaring';description='Se hva som mangler eller om mottaket må bekreftes før du går videre.';action='Se hva som må avklares';go=()=>onApplications('attention');}
+ if(statusReady&&progress.ready){title='Søknader er klare – trykk send';description='Hirlo har laget søknad og CV og fyller ut skjemaet. Du tar sikkerhetskontrollen og trykker send.';action='Fullfør og send';go=()=>onApplications('ready');}
  const active=agent?.enabled===true;
  const agentLabel=active?(agent.mode==='automatic'?'Automatisk innsending er aktiv':'Daglig søk og utkast er aktivt'):agent?.needsReview?'Kontroller endringene før du fortsetter':agent?.schedulePaused||agent?.automaticPaused?'Planlegging venter på aktivering':'Søknadsagenten er ikke aktiv';
  const dateTime=(value:string)=>i18n.date(value,{dateStyle:'short',timeStyle:'short'});
@@ -25,6 +26,7 @@ export default function HomeDashboard({profile,agent,search,progress,jobs,loadin
  const sent=lastRun?.items.filter(item=>item.status==='submitted').length??0;
  const needsReview=lastRun?.items.filter(item=>item.status==='needs_info').length??0;
  const waiting=lastRun?.items.filter(item=>item.status==='waiting').length??0;
+ const readyCount=lastRun?.items.filter(item=>item.status==='ready').length??0;
  const unresolved=lastRun?.items.filter(item=>['needs_info','unknown','waiting','skipped'].includes(item.status))??[];
  return <>
  <div className="page-heading dashboard-heading"><div><span className="eyebrow">{i18n.t('DIN JOBBSØKING')}</span><h1>{first?i18n.t('Hei, {0}.',first):i18n.t('Din jobbsøking, samlet.')}</h1><p>{i18n.t('Neste steg og faktisk fremdrift, på ett sted.')}</p></div><span className="date-label">{i18n.date(new Date(),{day:'numeric',month:'long',timeZone:'Europe/Oslo'})}</span></div>
@@ -52,7 +54,7 @@ export default function HomeDashboard({profile,agent,search,progress,jobs,loadin
    {agent?.needsReview&&<p>{i18n.t('Gjennomgå den oppdaterte søknadsprofilen for å gjenoppta innsending.')}</p>}
    {active&&agent.mode==='automatic'&&<p>{i18n.t(agent.browserAvailable&&agent.browserAuthorized?'Hirlo sender automatisk på støttede Recruitee-skjemaer og gjesteskjemaer.':'Automatisk innsending er tilgjengelig for støttede Recruitee-skjemaer.')}</p>}
    {active&&agent.nextRunAt&&<p>{i18n.t('Neste planlagte søknadskjøring: {0}',dateTime(agent.nextRunAt))}</p>}
-   {lastRun&&<p>{i18n.t('Siste søknadskjøring: {0}',dateTime(lastRun.updatedAt))} · {i18n.t('{0} bekreftet sendt',sent)} · {i18n.t('{0} trenger avklaring',needsReview)}{waiting>0&&<> · {i18n.t('{0} i kø',waiting)}</>}</p>}
+   {lastRun&&<p>{i18n.t('Siste søknadskjøring: {0}',dateTime(lastRun.updatedAt))} · {i18n.t('{0} bekreftet sendt',sent)} · {i18n.t('{0} trenger avklaring',needsReview)}{readyCount>0&&<> · {i18n.t('{0} klare – trykk send',readyCount)}</>}{waiting>0&&<> · {i18n.t('{0} i kø',waiting)}</>}</p>}
    {active&&!lastRun&&<p>{i18n.t('Venter på første søknadskjøring.')}</p>}
    {lastRun?.searchMessage&&<p>{i18n.t(lastRun.searchMessage)}</p>}
    {unresolved.length>0&&<details className="small"><summary>{i18n.t('Se hvorfor søknader stoppet')}</summary><ul>{unresolved.map(item=><li key={item.jobId}><strong>{item.title} · {item.company}</strong>{item.portal&&<span> · {item.portal}</span>}<br/>{i18n.t(item.message)}</li>)}</ul></details>}
@@ -63,6 +65,6 @@ export default function HomeDashboard({profile,agent,search,progress,jobs,loadin
 }
 
 export function ApplicationProgressBar({progress,selected,onSelect,statusReady}:{progress:ApplicationProgress;selected:ApplicationFilter;onSelect:(filter:ApplicationFilter)=>void;statusReady:boolean}){
- const i18n=useI18n();const filters:[ApplicationFilter,string,number][]=[['all','Alle',progress.total],['drafts','Utkast',progress.drafts],['sent','Sendt',progress.sent],['attention','Trenger deg',progress.attention],['queued','I kø',progress.queued]];
+ const i18n=useI18n();const filters:[ApplicationFilter,string,number][]=[['all','Alle',progress.total],['drafts','Utkast',progress.drafts],['sent','Sendt',progress.sent],['ready','Klar – trykk send',progress.ready],['attention','Trenger deg',progress.attention],['queued','I kø',progress.queued]];
  return <section className="application-progress-panel"><p>{i18n.t('Et utkast eller en godkjenning er ikke en innsending. Bekreftet mottak og egen registrering vises hver for seg.')}</p><div className="application-filters" role="group" aria-label={i18n.t('Filtrer søknader')}>{filters.map(([id,label,count])=><button key={id} disabled={!statusReady&&id!=='all'} aria-pressed={selected===id} onClick={()=>onSelect(id)}>{i18n.t(label)} <span>{statusReady?count:'—'}</span></button>)}</div></section>;
 }

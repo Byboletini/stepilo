@@ -8,8 +8,10 @@ import vm from 'node:vm';
 // fixture, with no minifier-renamed imports accidentally present in that page.
 export function productionPortalActor(marker='Den endelige sendeknappen kunne ikke gjenkjennes entydig.'){
  const folder='dist/server/_next/static';
- for(const file of readdirSync(folder).filter(name=>/^portal-browser.*\.js$/.test(name))){
-  const source=readFileSync(join(folder,file),'utf8'),tree=parse(source,{ecmaVersion:'latest',sourceType:'module'});
+ // Shared helpers can land in any chunk (the autofill actor is also used by the
+ // desktop endpoint), so every chunk that contains the marker is considered.
+ for(const file of readdirSync(folder).filter(name=>name.endsWith('.js'))){
+  const source=readFileSync(join(folder,file),'utf8');if(!source.includes(marker))continue;const tree=parse(source,{ecmaVersion:'latest',sourceType:'module'});
   const functions=tree.body.filter(n=>n.type==='FunctionDeclaration'),actor=functions.find(n=>source.slice(n.start,n.end).includes(marker));
   if(!actor)continue;
   const variables=tree.body.filter(n=>n.type==='VariableDeclaration').flatMap(n=>n.declarations);

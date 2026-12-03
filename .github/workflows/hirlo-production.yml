@@ -55,6 +55,10 @@ jobs:
           node tests/generation-request.mjs
           node tests/cv-local-import.mjs
           node tests/application-agent.mjs
+          node tests/application-help-popup.mjs
+          node tests/desktop-portal.mjs
+          node tests/employer-discovery-plan.mjs
+          node tests/employer-board-embeds.mjs
           node tests/country-selection-ui.mjs
           node tests/production-portal-test.mjs
           npm run test:owned-application

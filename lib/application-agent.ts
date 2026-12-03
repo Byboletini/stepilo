@@ -28,8 +28,9 @@ const hasCurrentConsent=(mandate:Mandate)=>mandate.mode==='drafts'||mandate.auto
 export type AgentItem={jobId:string;title:string;company:string;portal?:string;attemptedAt?:string;retryAfter?:string;status:'processing'|'draft'|'submitted'|'unknown'|'needs_info'|'waiting'|'skipped';message:string};
 const pendingRetry=(item:AgentItem)=>(item.status==='needs_info'||item.status==='waiting')&&!item.attemptedAt?item.retryAfter:undefined;
 const oldProfileMismatch='CV-profilen er endret etter utkastet. Kontroller søknaden før innsending.';
+const staleTemplateStop=(item:AgentItem)=>item.status==='needs_info'&&!item.attemptedAt&&item.message===oldProfileMismatch;
 type CandidateCursor={createdAt:string;id:string;direct:number};
-type Run={routeScope?:string;retryStaleDrafts?:boolean;scan?:CandidateCursor;searchCheckedAt?:string;searchPending?:boolean;searchMessage?:string;day:string;startedAt:string;updatedAt:string;items:AgentItem[]};
+type Run={routeScope?:string;scan?:CandidateCursor;searchCheckedAt?:string;searchPending?:boolean;searchMessage?:string;day:string;startedAt:string;updatedAt:string;items:AgentItem[]};
 async function read<T>(id:string):Promise<T|null>{const row=await database().prepare('SELECT data FROM sync_state WHERE id=?').bind(id).first<{data:string}>();return row?JSON.parse(row.data):null;}
 async function write(id:string,value:unknown){await database().prepare('INSERT INTO sync_state (id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data').bind(id,JSON.stringify(value)).run();}
 const stable=(v:unknown):unknown=>Array.isArray(v)?v.map(stable):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a.localeCompare(b)).map(([k,x])=>[k,stable(x)])):v;
@@ -77,8 +78,11 @@ export async function runAgentForOwner(ownerId:string,now=new Date(),budgetMs=20
  }else if(!run.searchCheckedAt)await refreshAgentSearch(ownerId,key,run);
  const workStartedAt=Date.now();const used=()=>run.items.filter(i=>!!i.attemptedAt||['processing','submitted','unknown',...(o.mode==='drafts'?['draft']:[])].includes(i.status)).length;if(used()>=o.dailyLimit)return {processed:0,reason:'daily_limit'};
  let processed=0,scanMore=true;
- if(!run.retryStaleDrafts){run.retryStaleDrafts=true;if(run.items.some(i=>i.status==='needs_info'&&!i.attemptedAt&&i.message===oldProfileMismatch))delete run.scan;}
- if(run.scan&&(typeof run.scan.direct!=='number'||run.items.some(i=>Date.parse(pendingRetry(i)||'')<=now.getTime())))delete run.scan;
+ const dueRetries=new Set(o.mode==='automatic'?run.items.filter(item=>staleTemplateStop(item)||Date.parse(pendingRetry(item)||'')<=now.getTime()).map(item=>item.jobId):[]);
+ if(run.scan&&typeof run.scan.direct!=='number')delete run.scan;
+ const retryJobs=dueRetries.size?await db.prepare(`
+  SELECT id,created_at,data FROM jobs WHERE owner_id=? AND id IN (SELECT value FROM json_each(?))
+ `).bind(ownerId,JSON.stringify([...dueRetries])).all<{id:string;created_at:string;data:string}>():null;
  scan: while(Date.now()-workStartedAt<=budgetMs&&processed<8&&used()<o.dailyLimit){
  const cursor=run.scan;
  // The SQL rank is an ordering hint only. applicationTarget validates the
@@ -95,16 +99,17 @@ export async function runAgentForOwner(ownerId:string,now=new Date(),budgetMs=20
   WHERE ? IS NULL OR direct<? OR (direct=? AND (created_at<? OR (created_at=? AND id<?)))
   ORDER BY direct DESC,created_at DESC,id DESC LIMIT 250
  `).bind(o.mode==='automatic'?1:0,ownerId,now.toISOString(),cursor?.direct??null,cursor?.direct??null,cursor?.direct??null,cursor?.createdAt??null,cursor?.createdAt??null,cursor?.id??null).all<{id:string;created_at:string;data:string;direct:number}>();
- if(!rows.results.length){scanMore=false;break;}
- const jobs=rows.results.map(r=>scoredJob(profile,JSON.parse(r.data) as Job)).filter(j=>j.match?.selected&&geographyReason(profile,j)&&(!j.expires||Date.parse(j.expires)>now.getTime()));
+ if(!rows.results.length&&!retryJobs?.results.length){scanMore=false;break;}
+ const candidates=new Map([...rows.results,...(retryJobs?.results||[])].map(row=>[row.id,row]));
+ const jobs=[...candidates.values()].map(r=>scoredJob(profile,JSON.parse(r.data) as Job)).filter(j=>j.match?.selected&&geographyReason(profile,j)&&(!j.expires||Date.parse(j.expires)>now.getTime()));
  const priority=(job:Job)=>{
   const url=job.applicationUrl||job.url;
   return applicationTarget(url)?2:browserAvailable&&supportsGuestPortal(url)?1:0;
  };
- jobs.sort(o.mode==='automatic'?(a,b)=>priority(b)-priority(a)||compareMatches(a,b):compareMatches);
+ jobs.sort(o.mode==='automatic'?(a,b)=>priority(b)-priority(a)||Number(dueRetries.has(b.id))-Number(dueRetries.has(a.id))||compareMatches(a,b):compareMatches);
  for(const job of jobs){if(Date.now()-workStartedAt>budgetMs||processed>=8||used()>=o.dailyLimit)break scan;const previousIndex=run.items.findIndex(item=>item.jobId===job.id);
   const previous=run.items[previousIndex];
-  const staleDraft=previous?.status==='needs_info'&&!previous.attemptedAt&&previous.message===oldProfileMismatch;
+  const staleDraft=!!previous&&staleTemplateStop(previous);
   if(previousIndex>=0){
    const wasUnavailable=previous.status==='needs_info'&&!previous.attemptedAt&&/^(Automatisk innsending støttes ikke|Automatisk gjesteinnsending er ikke aktivert|Portalnettleseren er utilgjengelig|Gjesteinnsending kunne ikke forsøkes fordi portalnettleseren mangler tilkobling|Denne portalen krever at du fullfører)/.test(previous.message);
    const corrected=previous.status==='needs_info'&&!previous.attemptedAt&&/^(Arbeidslandet må bekreftes|Sponsing må avklares med arbeidsgiveren)/.test(previous.message)&&!automaticJobBlock(profile,job);
@@ -113,11 +118,11 @@ export async function runAgentForOwner(ownerId:string,now=new Date(),budgetMs=20
    const retryDue=Date.parse(pendingRetry(previous)||'')<=now.getTime();
    if(o.mode!=='automatic'||!priority(job)||!(retryDue||staleDraft||wasUnavailable||corrected||accountAuthorized||smartRecruitersUpgrade))continue;
   }
-  if(await deliveryHistory(ownerId,job.id))continue;
   const browserCandidate=o.mode==='automatic'&&!applicationTarget(job.applicationUrl||job.url)&&supportsGuestPortal(job.applicationUrl||job.url);
   const browserPath=browserCandidate&&browserAvailable;
   const decisionKey='agent:job:'+ownerId+':'+job.id,jobHash=await digest(JSON.stringify(['confirmed-delivery-v3',...(browserCandidate&&browserAllowed?[routeScope]:[]),job.title,job.company,job.content,job.url,job.applicationUrl,job.expires,job.workLocations]));
   const priorDecision=await read<{fingerprint:string;jobHash:string;retryAfter?:string}>(decisionKey);if(!staleDraft&&priorDecision?.fingerprint===fingerprint&&priorDecision.jobHash===jobHash&&(!priorDecision.retryAfter||Date.parse(priorDecision.retryAfter)>now.getTime()))continue;
+  if(await deliveryHistory(ownerId,job.id))continue;
   if(previousIndex>=0)run.items.splice(previousIndex,1);
   const item:AgentItem={jobId:job.id,title:job.title,company:job.company,portal:applicationPortalLabel(job.applicationUrl||job.url),status:'processing',message:''};run.items.push(item);processed++;
   const blocked=automaticJobBlock(profile,job);if(blocked){item.status=blocked.startsWith('Hoppet over:')?'skipped':'needs_info';item.message=blocked;}else if(o.mode==='automatic'&&!priority(job)){
@@ -148,7 +153,8 @@ export async function runAgentForOwner(ownerId:string,now=new Date(),budgetMs=20
   if(['needs_info','waiting','draft','skipped'].includes(item.status))await write(decisionKey,{fingerprint,jobHash,status:item.status,retryAfter:item.retryAfter,updatedAt:new Date().toISOString()});
   run.updatedAt=new Date().toISOString();await write(key,run);await write('agent:last:'+ownerId,run);await notifyMatch(ownerId,job);if(!['draft','skipped'].includes(item.status))await recordApplicationNotice(ownerId,job.id,item.message,item.status==='submitted'?'submitted':item.status==='unknown'?'unknown':item.status==='waiting'?'queued':'needs_review');
  }
- const last=rows.results.at(-1)!;run.scan={createdAt:last.created_at,id:last.id,direct:last.direct};await write(key,run);
+ const last=rows.results.at(-1);
+ if(last){run.scan={createdAt:last.created_at,id:last.id,direct:last.direct};await write(key,run);}
  if(rows.results.length<250){scanMore=false;break;}
  }
  if(!useSavedJobs&&!processed&&run.searchPending&&run.searchCheckedAt&&Date.now()-Date.parse(run.searchCheckedAt)>300000){delete run.scan;await refreshAgentSearch(ownerId,key,run);scanMore=true;}

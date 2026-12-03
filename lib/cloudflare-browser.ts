@@ -5,29 +5,37 @@ import {database,HttpError} from './server';
 const endpoint='https://browser-binding.invalid/v1/devtools/browser';
 const capacityKey='browser:cloudflare:retry';
 export const browserWaitingMessage='Nettleseren venter på kapasitet. Hirlo prøver igjen automatisk.';
+const dailyBrowserLimitMessage='Nettlesertjenestens dagsgrense er nådd. Hirlo prøver igjen etter at kvoten fornyes.';
 
 export class CloudflareBrowserCapacityError extends HttpError {
- constructor(public retryAfter:string){super(429,browserWaitingMessage);}
+ constructor(public retryAfter:string,dailyLimit=false){super(429,dailyLimit?dailyBrowserLimitMessage:browserWaitingMessage);}
 }
 
 export async function checkCloudflareBrowserCapacity(){
- const row=await database().prepare("SELECT json_extract(data,'$.until') AS until FROM sync_state WHERE id=?")
-  .bind(capacityKey).first<{until:number}>();
- if(row&&row.until>Date.now())throw new CloudflareBrowserCapacityError(new Date(row.until).toISOString());
+ const row=await database().prepare('SELECT data FROM sync_state WHERE id=?').bind(capacityKey).first<{data:string}>();
+ const state=row?JSON.parse(row.data) as {until:number;dailyLimit?:boolean}:null;
+ if(state&&state.until>Date.now())throw new CloudflareBrowserCapacityError(new Date(state.until).toISOString(),state.dailyLimit===true);
 }
 
 async function deferCloudflareBrowser(response:Response){
  const retry=response.headers.get('Retry-After')||'';
  const now=Date.now();
+ const body=await response.text().catch(()=>'');
+ const dailyLimit=/\bbrowser time limit exceeded for today\b/i.test(body);
  const requested=/^\d+$/.test(retry)?now+Number(retry)*1000:Date.parse(retry);
- const until=Number.isFinite(requested)&&requested<=8.64e15
-  ?Math.max(requested,now+60000):now+15*60000;
+ const reset=new Date(now);
+ reset.setUTCHours(24,0,0,0);
+ const until=Math.max(dailyLimit?reset.getTime():0,
+  Number.isFinite(requested)&&requested<=8.64e15?Math.max(requested,now+60000):now+15*60000);
  const row=await database().prepare(`
-  INSERT INTO sync_state (id,data) VALUES (?,json_object('until',?))
-  ON CONFLICT(id) DO UPDATE SET data=json_object('until',max(json_extract(sync_state.data,'$.until'),?))
-  RETURNING json_extract(data,'$.until') AS until
- `).bind(capacityKey,until,until).first<{until:number}>();
- return new CloudflareBrowserCapacityError(new Date(row?.until??until).toISOString());
+  INSERT INTO sync_state (id,data) VALUES (?,?)
+  ON CONFLICT(id) DO UPDATE SET data=CASE
+   WHEN json_extract(sync_state.data,'$.until')>json_extract(excluded.data,'$.until') THEN sync_state.data
+   ELSE excluded.data END
+  RETURNING data
+ `).bind(capacityKey,JSON.stringify({until,dailyLimit})).first<{data:string}>();
+ const state=row?JSON.parse(row.data) as {until:number;dailyLimit:boolean}:{until,dailyLimit};
+ return new CloudflareBrowserCapacityError(new Date(state.until).toISOString(),state.dailyLimit);
 }
 
 function binding(){

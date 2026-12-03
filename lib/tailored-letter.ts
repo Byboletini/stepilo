@@ -8,8 +8,13 @@ export const legacyLetterIntro={
  nb:'Nedenfor er bakgrunnen jeg ønsker å bidra med.',
  en:'My relevant background is outlined below.'
 };
-export function hasLegacyLetterIntroduction(letter:string){
- return letter.includes(legacyLetterIntro.nb)||letter.includes(legacyLetterIntro.en);
+const earlierShortClosing={
+ nb:'CV-en min følger vedlagt. Jeg tar gjerne en samtale om stillingen og bakgrunnen min.',
+ en:'My CV is attached. I would welcome the opportunity to discuss the role and my background with you.'
+};
+export function hasOutdatedLetterText(letter:string){
+ return Object.values(legacyLetterIntro).some(intro=>letter.includes(intro))||
+  Object.values(earlierShortClosing).some(closing=>letter.includes(closing));
 }
 
 const excludedTopic=/\b(?:trade unions?|labou?r unions?|union (?:rep(?:resentative)?|membership)|fagforen\w*|tillitsvalgt\w*|avyo)\b/i;
@@ -51,6 +56,48 @@ function experienceSentence(text:string,nb:boolean){
  return point('My work included '+lowerStart(text));
 }
 
+const transferableTopics=[
+ {terms:/\b(documentation|records|case files|dokumentasjon|dokumentkontroll|saksdokument\w*)\b/,en:'documentation',nb:'dokumentasjon'},
+ {terms:/\b(regulatory requirements|regulations|procedures|regulatory compliance|regelverk|forskrifter|prosedyrer)\b/,en:'working with rules and procedures',nb:'arbeid med regler og prosedyrer'},
+ {terms:/\b(analysis|analyse|data analysis|financial analysis|finansiell analyse|dataanalyse)\b/,en:'analysis',nb:'analyse'},
+ {terms:/\b(reporting|reports|rapportering|rapporter)\b/,en:'reporting',nb:'rapportering'},
+ {terms:/\b(workflow improvements?|process improvements?|arbeidsflyt|prosessforbedring|forbedret arbeidsflyten)\b/,en:'process improvement',nb:'prosessforbedring'}
+];
+const topics=(value:string)=>transferableTopics.filter(topic=>topic.terms.test(norm(value)));
+type ExperienceFact={entry:Profile['experience'][number];text:string;weight:number};
+
+function transferableParagraphs(experience:ExperienceFact[],summary:string|undefined,language:'nb'|'en',company:string){
+ const candidates=experience.map(fact=>({...fact,topics:topics(fact.text)}))
+  .filter(fact=>fact.topics.length>0)
+  .sort((a,b)=>b.weight-a.weight||b.topics.length-a.topics.length);
+ const best=candidates[0];
+ const second=best&&candidates.slice(1).find(fact=>fact.entry.id===best.entry.id&&norm(fact.text)!==norm(best.text)&&fact.topics.some(topic=>!best.topics.includes(topic)));
+ const evidence=best?[best.text,...(second?[second.text]:[])]:summary&&topics(summary).length?[summary]:[];
+ if(!evidence.length)return [];
+ const nb=language==='nb';
+ const organization=best&&clean(best.entry.organization);
+ const sentences=evidence.map(value=>experienceSentence(value,nb));
+ if(organization)sentences[0]=nb?`Jeg har erfaring fra ${organization}. ${sentences[0]}`:`At ${organization}, ${sentences[0].startsWith('I ')?sentences[0]:lowerStart(sentences[0])}`;
+ const namedTopics=[...new Set(evidence.flatMap(topics))].slice(0,2).map(topic=>topic[language]);
+ const strengths=new Intl.ListFormat(language).format(namedTopics);
+ const closing=nb?`Jeg tar gjerne en samtale om hvordan erfaringen min med ${strengths} kan komme til nytte hos ${company}. CV-en følger vedlagt.`:`I would welcome the opportunity to discuss how my experience with ${strengths} could support the team at ${company}. My CV is attached for your review.`;
+ return [sentences.join(' '),closing];
+}
+
+const letterFrame=(profile:Profile,job:Job,language:'nb'|'en')=>{
+ const nb=language==='nb',role=clean(job.title),company=clean(job.company);
+ return {
+  greeting:nb?'Til rekrutteringsteamet,':'Dear Hiring Team,',
+  opening:nb?`Jeg søker stillingen som ${role} hos ${company}.`:`I am applying for the ${role} position at ${company}.`,
+  signoff:(nb?'Med vennlig hilsen':'Kind regards,')+'\n'+profile.name.trim()
+ };
+};
+
+export function earlierShortLetter(profile:Profile,job:Job,language:'nb'|'en'){
+ const {greeting,opening,signoff}=letterFrame(profile,job,language);
+ return [greeting,opening,earlierShortClosing[language],signoff].join('\n\n');
+}
+
 export function tailoredLetter(profile:Profile,job:Job){
  const selected=sendingProfile(profile);
  const language=profile.onboarding?.letterLanguage||(/\b(og|med)\b.*\b(og|med)\b/i.test(selected.summary+' '+clean(job.content))?'nb':'en');
@@ -62,8 +109,8 @@ export function tailoredLetter(profile:Profile,job:Job){
  const experience=selected.experience.filter(entry=>!excludedTopic.test(entry.title+' '+entry.organization));
  const summary=facts(selected.summary).sort((a,b)=>weight(b)-weight(a))[0];
  const summaryWeight=summary?weight(summary):0;
- const examples=experience.flatMap(entry=>facts(entry.description).map(text=>({entry,text,weight:weight(text)})))
-  .filter(example=>example.weight>=2||(example.weight===1&&(summaryWeight>0||weight(example.entry.title)>0)))
+ const experienceFacts=experience.flatMap(entry=>facts(entry.description).map(text=>({entry,text,weight:weight(text)})));
+ const examples=experienceFacts.filter(example=>example.weight>=2||(example.weight===1&&(summaryWeight>0||weight(example.entry.title)>0)))
   .sort((a,b)=>b.weight-a.weight);
  const adPhrase=' '+norm(adText)+' ';
  const skills=[...new Set(phrases(selected.skills.split(/\n(?=[^\n]*(?:trade union|fagforen|tillitsvalgt|avyo))/i)[0]))]
@@ -71,8 +118,7 @@ export function tailoredLetter(profile:Profile,job:Job){
   .slice(0,3);
  const strongest=examples[0];
  const relevantEvidence=!!strongest||summaryWeight>=2||skills.length>=2;
- const greeting=nb?'Til rekrutteringsteamet,':'Dear Hiring Team,';
- const opening=nb?`Jeg søker stillingen som ${role} hos ${company}.`:`I am applying for the ${role} position at ${company}.`;
+ const {greeting,opening,signoff}=letterFrame(selected,job,language);
  const details=strongest?[
   nb?`Som ${clean(strongest.entry.title)} hos ${clean(strongest.entry.organization)} har jeg jobbet med oppgaver jeg kan bygge videre på i denne stillingen.`:`This role would let me draw on my experience at ${clean(strongest.entry.organization)}.`,
   experienceSentence(strongest.text,nb),
@@ -81,9 +127,10 @@ export function tailoredLetter(profile:Profile,job:Job){
  const additionalSkills=relevantEvidence?skills.filter(skill=>!norm(details).includes(norm(skill))):[];
  const skillList=new Intl.ListFormat(language).format(additionalSkills);
  const skillSentence=additionalSkills.length?(nb?`Jeg kan bidra med kompetanse i ${skillList}.`:`I can bring experience with ${skillList} to the role.`):'';
+ const transferable=relevantEvidence?[]:transferableParagraphs(experienceFacts,summary,language,company);
  const closing=nb?'Jeg utdyper gjerne erfaringen min i en samtale.':'I would welcome the opportunity to discuss my experience with you.';
- const signoff=(nb?'Med vennlig hilsen':'Kind regards,')+'\n'+selected.name.trim();
- const closingParagraph=relevantEvidence?[skillSentence,closing].filter(Boolean).join(' '):nb?'CV-en min følger vedlagt. Jeg tar gjerne en samtale om stillingen og bakgrunnen min.':'My CV is attached. I would welcome the opportunity to discuss the role and my background with you.';
- const letter=[greeting,[opening,details].filter(Boolean).join(' '),closingParagraph,signoff].join('\n\n');
+ const paragraphs=relevantEvidence?[[opening,details].filter(Boolean).join(' '),[skillSentence,closing].filter(Boolean).join(' ')]:
+  [opening,...(transferable.length?transferable:[nb?'Jeg legger ved CV-en min og utdyper gjerne bakgrunnen min i en samtale.':'I have included my CV for your review and would be happy to discuss my background with you.'])];
+ const letter=[greeting,...paragraphs,signoff].join('\n\n');
  return {language,letter,cvSummary:selected.summary,questions:[],fit:[]};
 }

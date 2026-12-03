@@ -73,7 +73,28 @@ const readyProfile={...profile,skills:'Financial analysis',languages:'English C1
 db.prepare('UPDATE profiles SET data=? WHERE owner_id=?').run(JSON.stringify(readyProfile),'operator');
 const activate=(authorizeBrowser)=>app.agent.POST(req('/api/agent',{action:'activate',confirm:true,authorizeAutomatic:true,authorizeBrowser}));
 assert.equal((await activate(true)).status,503,'disabled browser capacity cannot be authorized');
-globalThis.__testEnv.APPLICATION_BROWSER_SENDING_ENABLED='true';
+let cloudAcquisitions=0,cloudConnections=0,cloudReleases=0;
+const cloudId='cloudflare-test-session';
+globalThis.__testEnv.HIRLO_BROWSER={async fetch(url,init={}){
+ if(init.method==='POST'){cloudAcquisitions++;return Response.json({sessionId:cloudId});}
+ if(init.method==='DELETE'){assert.ok(url.endsWith(cloudId));cloudReleases++;return new Response(null,{status:204});}
+ assert.ok(url.endsWith(cloudId));
+ assert.equal(init.headers.Upgrade,'websocket');
+ cloudConnections++;
+ const browser=await globalThis.__testCDP();
+ class MockSocket extends EventTarget {
+  accept(){}
+  send(message){
+   const {id,method,params}=JSON.parse(message);
+   browser.command(method,params).then(
+    result=>this.dispatchEvent(new MessageEvent('message',{data:JSON.stringify({id,result})})),
+    ()=>this.dispatchEvent(new MessageEvent('message',{data:JSON.stringify({id,error:true})}))
+   );
+  }
+  close(){browser.close();this.dispatchEvent(new Event('close'));}
+ }
+ return {webSocket:new MockSocket()};
+}};
 assert.equal((await activate(false)).status,200);
 assert.equal((await (await app.agent.GET()).json()).browserAuthorized,false,'existing consent remains Recruitee-only');
 const browserJob=seed('scheduled-guest').job;
@@ -88,8 +109,10 @@ const queuedState=()=>db.prepare("UPDATE agent_queue SET due_at=? WHERE owner_id
 queuedState();
 await app.runApplicationAgents(new Date());
 assert.equal(applicationPosts,priorPosts,'scheduled guest delivery requires a separate mandate');
+assert.equal(cloudAcquisitions,0);
 assert.equal((await activate(true)).status,200);
 assert.equal((await (await app.agent.GET()).json()).browserAuthorized,true);
+assert.equal((await (await app.agent.GET()).json()).browserAvailable,true);
 assert.equal(applicationPosts,priorPosts,'activation must not send');
 const nextDay=new Date(Date.now()+86400000);
 queuedState();
@@ -97,9 +120,12 @@ await app.runApplicationAgents(nextDay);
 const status=await (await app.agent.GET()).json();
 assert.equal(status.lastRun?.items.find(i=>i.jobId===browserJob.id)?.status,'submitted',JSON.stringify(status.lastRun));
 assert.equal(applicationPosts,priorPosts+1);
+assert.equal(cloudAcquisitions,1);
+assert.ok(cloudConnections>1,'the Cloudflare browser can be reattached across application steps');
+assert.equal(cloudReleases,1,'the scheduled session is closed after confirmation');
 queuedState();
 await app.runApplicationAgents(nextDay);
 assert.equal(applicationPosts,priorPosts+1,'the scheduled queue never submits the same job twice');
-console.log('PASS: scheduled guest application, separate mandate, real receipt handling in a simulated portal, duplicate protection.');
+console.log('PASS: scheduled guest application, separate mandate, Cloudflare session reuse, synthetic receipt handling, duplicate protection.');
 dom.window.close();globalThis.fetch=originalFetch;
 console.log('PASS: encrypted per-owner per-host account vault, explicit terms, CSRF and owner checks, no password leaks, cross-origin credential blocking, unique passwords, account and submission double-click locks, reviewed field fingerprints, exact CV content verification, observed receipt, and no retries on unknown delivery.');

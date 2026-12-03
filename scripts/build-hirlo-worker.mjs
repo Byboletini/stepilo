@@ -62,6 +62,7 @@ const config = {
     triggers: { crons: ["*/15 * * * *", "2-57/5 * * * *", "9 * * * *"] },
     keep_vars: true,
   }),
+  ...(hostedProduction&&{browser:{binding:"HIRLO_BROWSER"}}),
   vars: {
     ...(values.production ? { APP_URL: productionOrigin } : {
       WORKOS_AUTH_ENABLED: "false",

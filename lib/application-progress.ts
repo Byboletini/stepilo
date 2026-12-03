@@ -1,4 +1,4 @@
-import type {Application,ApplicationSubmission,PortalSession} from './model';
+import type {Application,ApplicationSubmission,PortalSession,JobNotification} from './model';
 import type {ApprovedRun,ApprovedItemState} from './approved-run-model';
 
 export type ApplicationPhase='draft'|'approved'|'queued'|'processing'|'attention'|'reported'|'uncertain'|'confirmed';
@@ -17,12 +17,13 @@ export function approvedStatesFromRuns(runs:ApprovedRun[]){
 
 // Summarize the saved application list, once per job. A reviewed draft or an
 // owner's manual report never becomes a provider-confirmed delivery.
-export function applicationProgress(applications:Application[],submissions:ApplicationSubmission[],sessions:PortalSession[],approved:Record<string,ApprovedItemState>={}){
+export function applicationProgress(applications:Application[],submissions:ApplicationSubmission[],sessions:PortalSession[],approved:Record<string,ApprovedItemState>={},notices:Pick<JobNotification,'jobId'|'applicationStatus'>[]=[]){
  const phases:Record<string,ApplicationPhase>=Object.create(null);
  const set=(id:string,phase:ApplicationPhase)=>{if(phases[id]!==undefined&&priority[phase]>priority[phases[id]])phases[id]=phase;};
  for(const a of applications){phases[a.jobId]??='draft';set(a.jobId,a.status==='approved'?'approved':'draft');if(a.externalDelivery)set(a.jobId,'reported');}
  for(const s of submissions)set(s.jobId,s.status==='submitted'?'confirmed':s.status==='unknown'?'uncertain':s.status==='sending'?'processing':s.status==='failed'?'attention':'draft');
  for(const s of sessions){if(s.status==='reported')set(s.jobId,'reported');if(s.delivery)set(s.jobId,s.delivery.status==='submitted'?'confirmed':s.delivery.status==='unknown'?'uncertain':'processing');}
+ for(const notice of notices){if(notice.applicationStatus==='needs_review')set(notice.jobId,'attention');else if(notice.applicationStatus==='unknown')set(notice.jobId,'uncertain');else if(notice.applicationStatus==='submitted')set(notice.jobId,'confirmed');}
  for(const [id,state] of Object.entries(approved))set(id,state==='submitted'?'confirmed':state==='unknown'?'uncertain':state==='processing'?'processing':state==='queued'?'queued':'attention');
  const counts:Record<ApplicationPhase,number>={draft:0,approved:0,queued:0,processing:0,attention:0,reported:0,uncertain:0,confirmed:0};
  for(const phase of Object.values(phases))counts[phase]++;

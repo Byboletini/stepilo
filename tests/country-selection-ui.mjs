@@ -9,7 +9,8 @@ let profile=structuredClone(app.emptyProfile);profile.name='Test User';profile.e
 const job=(id,country,location=country)=>({id,title:'Controller '+id,company:'Fixture',location,source:'manual',content:'Financial controller with reporting and accounting duties. Full-time.',createdAt:new Date().toISOString(),url:'https://employer.example/jobs/'+id,workLocations:[{country}]});
 const jobs=[job('norway','NO','Oslo'),job('sweden','SE','Stockholm'),job('germany','DE','Berlin'),job('switzerland','CH','Zürich'),{...job('remote-sweden','SE','Remote'),remote:true},{...job('multiple','NO','Oslo / Stockholm'),workLocations:[{country:'NO'},{country:'SE'}]},job('misleading','SE','Norge'),{...job('manual-oslo','NO','Oslo'),workLocations:undefined}];
 const application={id:'draft-se',jobId:'sweden',letter:'My saved application draft.',cvSummary:'',questions:[],fit:[],profile:structuredClone(profile),updatedAt:new Date().toISOString(),status:'draft',approvedAt:null};
-const requests=[];globalThis.fetch=async(url,options={})=>{requests.push({url,...options});if(url==='/api/approved-runs')return Response.json({available:false,runs:[]});if(url==='/api/workspace')return Response.json({profile,jobs,applications:[application],documents:[],notifications:[],submissions:[],portalSessions:[],jobCountryCounts:{NO:3,SE:4,DE:1,CH:1},search:{lastSearch:null,source:null}});if(url==='/api/profile'&&options.method==='PUT'){profile=JSON.parse(options.body);return Response.json({saved:true});}if(url==='/api/employers')return Response.json({proposals:[]});return Response.json({preferences:{enabled:false,email:''},accounts:[],notifications:[]});};
+let workspaceFailures=0;
+const requests=[];globalThis.fetch=async(url,options={})=>{requests.push({url,...options});if(url==='/api/approved-runs')return Response.json({available:false,runs:[]});if(url==='/api/workspace'&&workspaceFailures>0){workspaceFailures--;return new Response('<!DOCTYPE html><title>Service unavailable</title>',{status:503,headers:{'Content-Type':'text/html'}});}if(url==='/api/workspace')return Response.json({profile,jobs,applications:[application],documents:[],notifications:[],submissions:[],portalSessions:[],jobCountryCounts:{NO:3,SE:4,DE:1,CH:1},search:{lastSearch:null,source:null}});if(url==='/api/profile'&&options.method==='PUT'){profile=JSON.parse(options.body);return Response.json({saved:true});}if(url==='/api/employers')return Response.json({proposals:[]});return Response.json({preferences:{enabled:false,email:''},accounts:[],notifications:[]});};
 const root=app.createRoot(document.getElementById('root'));
 let generation=0;const render=()=>app.createElement(app.I18nProvider,{initialLocale:'nb',hasSavedLocale:true,key:generation},app.createElement(app.AppInstallProvider,null,app.createElement(app.Workspace,{user:{name:profile.name,email:profile.email},signInUrl:'/login'})));
 const nav=label=>[...document.querySelectorAll('nav button')].find(b=>b.querySelector('span')?.textContent.trim()===label);
@@ -22,6 +23,15 @@ await app.act(async()=>nav('Oversikt').click());
 const savedJobs=[...document.querySelectorAll('.dashboard-metric')].find(button=>button.textContent.includes('Lagrede stillinger'));
 assert.equal(savedJobs?.querySelector('strong')?.textContent,'3','overview count follows the same scope');
 await app.act(async()=>nav('Søknader').click());assert.deepEqual(titles(),['Controller sweden'],'an existing draft for a removed country remains accessible under Applications');
+workspaceFailures=2;
+await app.act(async()=>[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Oppdater status').click());
+assert.deepEqual(titles(),['Controller sweden'],'a service error preserves the visible draft');
+assert.match(document.querySelector('.notice-banner.error').textContent,/Arbeidsområdet kunne ikke lastes akkurat nå/);
+assert.doesNotMatch(document.body.textContent,/DOCTYPE|Unexpected token/);
+workspaceFailures=1;
+await app.act(async()=>document.querySelector('.notice-banner.error button').click());
+assert.equal(document.querySelector('.notice-banner.error'),null,'workspace recovers after a short service error');
+
 await app.act(async()=>nav('Min profil').click());await app.act(async()=>[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Lagre profil').click());assert.deepEqual(profile.preferences.geography.countries,['NO']);
 generation++;await app.act(async()=>root.render(render()));await app.act(async()=>nav('Stillinger').click());assert.equal(titles().length,3,'reload cannot reintroduce jobs from deselected countries');
 await app.act(async()=>nav('Min profil').click());await app.act(async()=>country('Sverige').click());await app.act(async()=>nav('Stillinger').click());assert.ok(titles().includes('Controller sweden'),'reselecting a country restores retained hits without another source fetch');assert.ok(!titles().includes('Controller germany'));

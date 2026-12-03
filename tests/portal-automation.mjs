@@ -12,7 +12,9 @@ profile.location='Oslo, Norway';profile.applicationProfile={residenceCountry:'NO
 function seed(id){const job={id,title:'Controller',company:'Bedrift',location:'Oslo',url:'https://employer.webcruiter.com/jobs/'+id,content:'Arbeid med økonomi, rapportering og analyse.',source:'manual',createdAt:date};const application={id:'app-'+id,jobId:id,profile,letter:'Jeg søker stillingen med min dokumenterte erfaring.',cvSummary:'Analyseerfaring',status:'draft',updatedAt:date};db.prepare('INSERT INTO jobs VALUES (?,?,?,?)').run(id,'operator',JSON.stringify(job),date);db.prepare('INSERT INTO applications VALUES (?,?,?,?,?)').run(application.id,'operator',id,JSON.stringify(application),date);return {job,application};}
 let dom;let registerPosts=0,loginPosts=0,applicationPosts=0;
 function page(html,url='https://employer.webcruiter.com/jobs/job1'){dom?.window.close();dom=new JSDOM(html,{url,runScripts:'outside-only'});Object.defineProperty(dom.window.HTMLElement.prototype,'getClientRects',{value(){return [{}]}});Object.defineProperty(dom.window.crypto,'subtle',{value:crypto.subtle});return dom;}
-globalThis.__testCDP=async()=>({async command(method,params){if(method==='Target.getTargets')return {targetInfos:[{type:'page',targetId:'p',url:dom.window.location.href}]};if(method==='Target.attachToTarget')return {sessionId:'s'};if(method==='Page.navigate')return {};if(method==='Runtime.evaluate'){try{return {result:{value:await dom.window.eval(params.expression)}};}catch{return {exceptionDetails:{}};}}throw Error(method);},close(){}});
+globalThis.__testCDP=async()=>({async command(method,params){if(method==='Target.getTargets')return {targetInfos:[{type:'page',targetId:'p',url:dom.window.location.href}]};if(method==='Target.attachToTarget')return {sessionId:'s'};if(method==='Page.navigate')return {};
+ if(method==='Cloudflare.getLiveView'){assert.equal(params.mode,'tab');return {devtoolsFrontendUrl:'https://live.browser.run/ui/view?mode=tab&wss=live.browser.run%2Fmock'};}
+ if(method==='Runtime.evaluate'){try{return {result:{value:await dom.window.eval(params.expression)}};}catch{return {exceptionDetails:{}};}}throw Error(method);},close(){}});
 const call=async(action,extra={})=>app.portal.POST(req('/api/portal',{action,id:session.id,...extra}));
 const {application}=seed('job1');page('<h1>Career site</h1>');const started=await app.portal.POST(req('/api/portal',{action:'start',jobId:'job1'}));assert.equal(started.status,200);const {session}=await started.json();
 assert.equal((await app.accounts.PUT(req('/api/settings/accounts',{email:profile.email,enabled:true,consent:false},'PUT'))).status,400);assert.equal((await app.accounts.PUT(req('/api/settings/accounts',{email:profile.email,enabled:true,consent:true},'PUT'))).status,200);
@@ -180,6 +182,36 @@ page(signupMarkup.replace('<button','<button formaction="https://other.example.t
 assert.match(dom.window.eval(app.dom.accountScript({origin:accountOrigin,mode:'inspect',scheduled:'register'})).blocked,/annen adresse/);
 page('<h1>Confirm your email address</h1>',signupJob.url);
 assert.match(dom.window.eval(app.guest.guestScript({origin:accountOrigin,title:signupJob.title,company:signupJob.company})).blocked,/bekrefter e-postadressen/);
+
+db.prepare('DELETE FROM service_credentials WHERE id=?').run('browserbase');
+assert.equal(await app.browser.browserReady(),false);
+assert.equal(await app.browser.portalBrowserAvailable(),true);
+const manualCloud=seed('manual-cloud-approval').job;
+manualCloud.workLocations=[{country:'NO'}];
+db.prepare('UPDATE jobs SET data=? WHERE id=?').run(JSON.stringify(manualCloud),manualCloud.id);
+db.prepare('DELETE FROM applications WHERE job_id=?').run(manualCloud.id);
+resumeForm();
+const manualResp=await app.quick.POST(req('/api/applications/quick-apply',{jobId:manualCloud.id,hash:await app.approvalHash(manualCloud,candidateNeedsSponsor),confirm:true}));
+const manualResult=await manualResp.json();
+assert.equal(manualResult.portalSession?.delivery?.status,'submitted',JSON.stringify(manualResult));
+assert.equal(applicationPosts,priorPosts+3);
+assert.equal('liveUrl' in manualResult.portalSession,false,'the link is omitted from background status and notices');
+
+const needsReviewJob=seed('manual-cloud-review').job;
+resumeForm();
+const reviewResponse=await app.portal.POST(req('/api/portal',{action:'start',jobId:needsReviewJob.id}));
+const cloudReview=(await reviewResponse.json()).session;
+assert.equal(reviewResponse.status,200);
+assert.equal(cloudReview.liveMode,'tab');
+assert.match(cloudReview.liveUrl,/^https:\/\/live.browser.run\/ui\/view/);
+assert.equal(JSON.stringify(await app.browser.portalSessionsFor('operator')).includes('live.browser.run'),false);
+globalThis.__testUser={userId:'other'};
+assert.equal((await app.portal.POST(req('/api/portal',{action:'resume',id:cloudReview.id}))).status,404);
+globalThis.__testUser={userId:'operator',email:loginEmail};
+const resumedView=await(await app.portal.POST(req('/api/portal',{action:'resume',id:cloudReview.id}))).json();
+assert.equal(resumedView.session?.liveMode,'tab');
+await app.portal.POST(req('/api/portal',{action:'close',id:cloudReview.id}));
+console.log('PASS: manual approval through Cloudflare without Browserbase, owner-only Live View and no session link in saved data.');
 
 console.log('PASS: scheduled guest application, separate mandate, Cloudflare session reuse, synthetic receipt handling, duplicate protection.');
 dom.window.close();globalThis.fetch=originalFetch;

@@ -58,7 +58,7 @@ async function refreshAgentSearch(ownerId:string,key:string,run:Run){
 export async function runAgentForOwner(ownerId:string,now=new Date(),budgetMs=20000){const profile=await savedProfile(ownerId),o=profile.onboarding;if(!o)return {processed:0,reason:'not_configured'};const status=await agentStatus(ownerId,profile);if(!status.enabled)return {processed:0,reason:status.schedulePaused?'schedule_paused':status.automaticPaused?'automatic_paused':status.needsReview?'profile_changed':'paused'};const clock=scheduleClock(o.timeZone,now);if(clock.time<o.time)return {processed:0,reason:'not_due'};
  const fingerprint=await agentFingerprint(profile);const db=database(),lock='agent:lock:'+ownerId,token=crypto.randomUUID(),at=Date.now();const acquired=await db.prepare("INSERT INTO sync_state (id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data WHERE CAST(json_extract(sync_state.data,'$.until') AS INTEGER)<? RETURNING id").bind(lock,JSON.stringify({token,until:at+180000}),at).first();if(!acquired)return {processed:0,reason:'running'};
  try{const mandate=await verifyCurrentAgent(ownerId,profile);const browserAllowed=o.mode==='automatic'&&mandate.browserAuthorized===true;const browserAvailable=browserAllowed&&await browserSendingAvailable();const key='agent:run:'+ownerId+':'+clock.day;const run=await read<Run>(key)||{day:clock.day,startedAt:now.toISOString(),updatedAt:now.toISOString(),items:[]};
- const routeScope=browserAvailable?(mandate.portalAccountEmail?'portal-v4:account':'portal-v4:guest'):'portal-v4:direct';
+ const routeScope=browserAvailable?(mandate.portalAccountEmail?'portal-v5:account':'portal-v5:guest'):'portal-v5:direct';
  if(run.routeScope!==routeScope){run.routeScope=routeScope;delete run.scan;}
  if(!run.searchCheckedAt)await refreshAgentSearch(ownerId,key,run);
  const workStartedAt=Date.now();const used=()=>run.items.filter(i=>!!i.attemptedAt||['processing','submitted','unknown',...(o.mode==='drafts'?['draft']:[])].includes(i.status)).length;if(used()>=o.dailyLimit)return {processed:0,reason:'daily_limit'};
@@ -76,10 +76,11 @@ export async function runAgentForOwner(ownerId:string,now=new Date(),budgetMs=20
  for(const job of jobs){if(Date.now()-workStartedAt>budgetMs||processed>=8||used()>=o.dailyLimit)break scan;const previousIndex=run.items.findIndex(item=>item.jobId===job.id);
   if(previousIndex>=0){
    const previous=run.items[previousIndex];
-   const wasUnavailable=previous.status==='needs_info'&&!previous.attemptedAt&&/^(Automatisk innsending støttes ikke|Automatisk gjesteinnsending er ikke aktivert|Portalnettleseren er utilgjengelig|Denne portalen krever at du fullfører)/.test(previous.message);
+   const wasUnavailable=previous.status==='needs_info'&&!previous.attemptedAt&&/^(Automatisk innsending støttes ikke|Automatisk gjesteinnsending er ikke aktivert|Portalnettleseren er utilgjengelig|Gjesteinnsending kunne ikke forsøkes fordi portalnettleseren mangler tilkobling|Denne portalen krever at du fullfører)/.test(previous.message);
    const corrected=previous.status==='needs_info'&&!previous.attemptedAt&&/^(Arbeidslandet må bekreftes|Sponsing må avklares med arbeidsgiveren)/.test(previous.message)&&!automaticJobBlock(profile,job);
    const accountAuthorized=!!mandate.portalAccountEmail&&browserAvailable&&previous.status==='needs_info'&&!previous.attemptedAt&&/^(Ingen entydig gjestevei|Portalen krever kandidatkonto)/.test(previous.message);
-   if(o.mode!=='automatic'||!priority(job)||!(wasUnavailable||corrected||accountAuthorized))continue;
+   const smartRecruitersUpgrade=browserAvailable&&(job.applicationUrl||job.url).startsWith('https://jobs.smartrecruiters.com/')&&previous.status==='needs_info'&&!previous.attemptedAt&&previous.message.startsWith('Ingen entydig støttet vei til gjestesøknaden');
+   if(o.mode!=='automatic'||!priority(job)||!(wasUnavailable||corrected||accountAuthorized||smartRecruitersUpgrade))continue;
   }
   if(await deliveryHistory(ownerId,job.id))continue;
   const browserCandidate=o.mode==='automatic'&&!applicationTarget(job.applicationUrl||job.url)&&supportsGuestPortal(job.applicationUrl||job.url);

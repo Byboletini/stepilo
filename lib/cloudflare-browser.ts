@@ -15,8 +15,8 @@ function sessionUrl(id:string){
  return endpoint+'/'+id;
 }
 
-export async function acquireCloudflareBrowser(){
- const response=await binding().fetch(endpoint+'?keep_alive=45000',{method:'POST'});
+export async function acquireCloudflareBrowser(keepAlive=45000){
+ const response=await binding().fetch(endpoint+'?keep_alive='+keepAlive,{method:'POST'});
  if(response.status===429)throw new HttpError(429,'Cloudflare har nådd nettleserkvoten. Hirlo fortsetter med andre stillinger.');
  if(!response.ok)throw new HttpError(502,'Cloudflare kunne ikke starte en nettleserøkt.');
  const result=await response.json<{sessionId:string}>();
@@ -26,6 +26,7 @@ export async function acquireCloudflareBrowser(){
 
 export async function connectCloudflareBrowser(id:string){
  const response=await binding().fetch(sessionUrl(id),{headers:{Upgrade:'websocket'}});
+ if(response.status===404||response.status===410)throw new HttpError(410,'Portaløkten er utløpt. Start en ny.');
  return socketCDP(response);
 }
 

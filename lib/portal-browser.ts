@@ -18,6 +18,7 @@ class PortalCapacityError extends HttpError{constructor(){super(429,'Avslutt en 
 export const browserConfigSchema=z.object({key:z.string().trim().min(12).max(512).regex(/^[\x21-\x7e]+$/,'API-nøkkelen må kopieres uten mellomrom eller linjeskift.'),projectId:z.string().trim().uuid('Bruk prosjektets UUID fra Browserbase.'),consent:z.literal(true)});
 export function isOperator(id:string){return !!env.APP_OPERATOR_USER_ID&&id===env.APP_OPERATOR_USER_ID;}
 async function config(){const row=await database().prepare('SELECT encrypted FROM service_credentials WHERE id=?').bind(SERVICE).first<{encrypted:string}>();if(!row)throw new HttpError(503,'Portalnettleseren mangler tilkobling. Eieren må koble til Browserbase i innstillinger først.');try{return JSON.parse(await decryptCredential(KEY_CONTEXT,row.encrypted)) as {key:string;projectId:string};}catch{throw new HttpError(503,'Portaltilkoblingen må legges inn på nytt.');}}
+export async function portalBrowserAvailable(){return !!env.HIRLO_BROWSER||await browserReady();}
 export async function browserReady(){return !!await database().prepare('SELECT id FROM service_credentials WHERE id=?').bind(SERVICE).first();}
 async function provider(path:string,c:{key:string;projectId:string},body?:unknown){let response:Response;try{response=await fetch(API+path,{method:body?'POST':'GET',headers:{'X-BB-API-Key':c.key,Accept:'application/json',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,redirect:'manual',signal:AbortSignal.timeout(20000)});}catch{throw new HttpError(502,'Fikk ikke kontakt med Browserbase. Prøv igjen om litt.');}
  if(response.status===401||response.status===403)throw new HttpError(422,'Browserbase avviste API-nøkkelen eller tilgangen til prosjektet. Kopier API-nøkkelen fra samme prosjekt som prosjekt-ID-en.');
@@ -27,7 +28,7 @@ async function provider(path:string,c:{key:string;projectId:string},body?:unknow
  try{const data:unknown=await response.json();if(!data||typeof data!=='object'||Array.isArray(data))throw Error();return data as Record<string,unknown>;}catch{throw new HttpError(502,'Browserbase svarte i et ukjent format. Prøv igjen om litt.');}}
 export async function connectBrowser(ownerId:string,data:z.infer<typeof browserConfigSchema>){if(!isOperator(ownerId))throw new HttpError(403,'Bare eieren kan endre portaltilkoblingen.');await provider('/projects/'+data.projectId,data);const encrypted=await encryptCredential(KEY_CONTEXT,JSON.stringify({key:data.key,projectId:data.projectId}));await database().prepare('INSERT INTO service_credentials (id,encrypted,updated_at) VALUES (?,?,?) ON CONFLICT(id) DO UPDATE SET encrypted=excluded.encrypted,updated_at=excluded.updated_at').bind(SERVICE,encrypted,new Date().toISOString()).run();}
 type PendingAction={kind:'account'|'send';hash:string;signature:string;expires:number;accountUpdatedAt?:string;accountKind?:string;scheduledAccount?:boolean;profileHash?:string};
-type StoredSession=PortalSession&{recipient?:PortalRecipient;providerId:string;browserProvider?:'cloudflare';encryptedConnection?:string;application:Application;approvedCvUpload?:{documentId:string;sha256:string;name:string};pendingAction?:PendingAction;accountAttempt?:{kind:string;at:string};};
+type StoredSession=PortalSession&{recipient?:PortalRecipient;providerId:string;targetId?:string;browserProvider?:'cloudflare';encryptedConnection?:string;application:Application;approvedCvUpload?:{documentId:string;sha256:string;name:string};pendingAction?:PendingAction;accountAttempt?:{kind:string;at:string};};
 function safe(data:StoredSession):PortalSession{const {id,jobId,status,target,documents,createdAt,expiresAt,reportedAt,delivery}=data;return {id,jobId,status,target,documents,createdAt,expiresAt,reportedAt,delivery};}
 export async function portalSessionsFor(ownerId:string){const rows=await database().prepare('SELECT data FROM portal_sessions WHERE owner_id=? ORDER BY created_at DESC LIMIT 100').bind(ownerId).all<{data:string}>();return rows.results.map(r=>safe(JSON.parse(r.data)));}
 async function read(ownerId:string,id:string){const row=await database().prepare('SELECT data FROM portal_sessions WHERE owner_id=? AND id=?').bind(ownerId,id).first<{data:string}>();if(!row)throw new HttpError(404,'Portaløkten finnes ikke.');return JSON.parse(row.data) as StoredSession;}
@@ -40,25 +41,45 @@ async function releaseSession(data:StoredSession){
  if(data.browserProvider==='cloudflare')return closeCloudflareBrowser(data.providerId);
  await provider('/sessions/'+data.providerId,await config(),{status:'REQUEST_RELEASE'});
 }
-async function view(data:StoredSession,c:{key:string;projectId:string}){const result=await provider(`/sessions/${data.providerId}/debug`,c);const value=String(result.debuggerFullscreenUrl||'');const u=new URL(value);if(u.protocol!=='https:'||!u.hostname.endsWith('.browserbase.com')&&u.hostname!=='browserbase.com'||value.includes(c.key))throw new HttpError(502,'Nettlesertjenesten ga en ukjent visningsadresse.');return {...safe(data),liveUrl:value};}
-async function startPortalUnlocked(ownerId:string,jobId:string,approvedDocuments?:SavedDocument[],scheduledGuest=false){const cloud=scheduledGuest&&!!env.HIRLO_BROWSER;const c=cloud?null:await config();const [j,a]=await Promise.all([database().prepare('SELECT data FROM jobs WHERE id=? AND owner_id=?').bind(jobId,ownerId).first<{data:string}>(),database().prepare('SELECT data FROM applications WHERE job_id=? AND owner_id=?').bind(jobId,ownerId).first<{data:string}>()]);if(!j||!a)throw new HttpError(400,'Lagre søknadsutkastet først.');const job=JSON.parse(j.data) as Job;job.url=job.applicationUrl||job.url;if(job.expires&&Date.parse(job.expires)<Date.now())throw new HttpError(410,'Stillingen er utløpt.');const application=JSON.parse(a.data) as Application;if(!supportedPortal(job.url))throw new HttpError(422,'Denne portaladressen er ikke støttet i portalnettleseren ennå.');if(!application.letter.trim()||!application.profile.name.trim())throw new HttpError(400,'Fyll inn navn og søknadstekst først.');
- const existing=await database().prepare("SELECT data FROM portal_sessions WHERE owner_id=? AND job_id=? AND json_extract(data,'$.status')='active' AND json_extract(data,'$.expiresAt')>? ORDER BY created_at DESC LIMIT 1").bind(ownerId,jobId,new Date().toISOString()).first<{data:string}>();if(existing){if(scheduledGuest)throw new HttpError(409,'Du har allerede en åpen økt for denne stillingen. Hirlo lar deg fullføre den selv.');const data=JSON.parse(existing.data) as StoredSession;if(approvedDocuments&&JSON.stringify(data.documents.map(d=>d.id).sort())!==JSON.stringify(approvedDocuments.map(d=>d.id).sort()))throw new HttpError(409,'En annen portalpakke er allerede åpen. Avslutt den før denne kjøringen.');if(data.application.updatedAt!==application.updatedAt)throw new HttpError(409,'En økt med et eldre utkast er allerede åpen. Avslutt den før du starter en ny.');return view(data,c!);}
+async function view(ownerId:string,data:StoredSession){
+ if(data.browserProvider==='cloudflare'){
+  const browser=await sessionConnection(ownerId,data);
+  try{
+   if(!data.targetId)throw new HttpError(410,'Portaløkten kan ikke åpnes igjen. Start en ny.');
+   const attached=await browser.command('Target.attachToTarget',{targetId:data.targetId,flatten:true});
+   const result=await browser.command('Cloudflare.getLiveView',{mode:'tab',expiresInMs:180000},String(attached.sessionId));
+   let url:URL;
+   try{url=new URL(String(result.devtoolsFrontendUrl||''));}catch{throw new HttpError(502,'Cloudflare kunne ikke åpne portalvisningen.');}
+   if(url.origin!=='https://live.browser.run'||url.username||url.password||!url.pathname.startsWith('/ui/')||!url.searchParams.has('wss'))throw new HttpError(502,'Cloudflare returnerte en ukjent portalvisning.');
+   return {...safe(data),liveUrl:url.href,liveMode:'tab' as const};
+  }finally{browser.close();}
+ }
+ const c=await config();
+ const result=await provider(`/sessions/${data.providerId}/debug`,c);
+ const value=String(result.debuggerFullscreenUrl||''),u=new URL(value);
+ if(u.protocol!=='https:'||!u.hostname.endsWith('.browserbase.com')&&u.hostname!=='browserbase.com'||value.includes(c.key))throw new HttpError(502,'Nettlesertjenesten ga en ukjent visningsadresse.');
+ return {...safe(data),liveUrl:value,liveMode:'embedded' as const};
+}
+async function startPortalUnlocked(ownerId:string,jobId:string,approvedDocuments?:SavedDocument[],access:'interactive'|'prepare'|'background'='interactive'){const cloud=!!env.HIRLO_BROWSER;const [j,a]=await Promise.all([database().prepare('SELECT data FROM jobs WHERE id=? AND owner_id=?').bind(jobId,ownerId).first<{data:string}>(),database().prepare('SELECT data FROM applications WHERE job_id=? AND owner_id=?').bind(jobId,ownerId).first<{data:string}>()]);if(!j||!a)throw new HttpError(400,'Lagre søknadsutkastet først.');const job=JSON.parse(j.data) as Job;job.url=job.applicationUrl||job.url;if(job.expires&&Date.parse(job.expires)<Date.now())throw new HttpError(410,'Stillingen er utløpt.');const application=JSON.parse(a.data) as Application;if(!supportedPortal(job.url))throw new HttpError(422,'Denne portaladressen er ikke støttet i portalnettleseren ennå.');if(!application.letter.trim()||!application.profile.name.trim())throw new HttpError(400,'Fyll inn navn og søknadstekst først.');
+ const existing=await database().prepare("SELECT data FROM portal_sessions WHERE owner_id=? AND job_id=? AND json_extract(data,'$.status')='active' AND json_extract(data,'$.expiresAt')>? ORDER BY created_at DESC LIMIT 1").bind(ownerId,jobId,new Date().toISOString()).first<{data:string}>();if(existing){if(access!=='interactive'&&!approvedDocuments)throw new HttpError(409,'Du har allerede en åpen økt for denne stillingen. Hirlo lar deg fullføre den selv.');const data=JSON.parse(existing.data) as StoredSession;if(approvedDocuments&&JSON.stringify(data.documents.map(d=>d.id).sort())!==JSON.stringify(approvedDocuments.map(d=>d.id).sort()))throw new HttpError(409,'En annen portalpakke er allerede åpen. Avslutt den før denne kjøringen.');if(data.application.updatedAt!==application.updatedAt)throw new HttpError(409,'En økt med et eldre utkast er allerede åpen. Avslutt den før du starter en ny.');return access==='interactive'?view(ownerId,data):safe(data);}
  const active=await database().prepare("SELECT count(*) AS n FROM portal_sessions WHERE owner_id=? AND json_extract(data,'$.status')='active' AND json_extract(data,'$.expiresAt')>?").bind(ownerId,new Date().toISOString()).first<{n:number}>();if((active?.n||0)>=2)throw new PortalCapacityError();const recipient=await portalRecipient(job);await reserveBrowserSession(ownerId);const documents=approvedDocuments||await buildApplicationDocuments(ownerId,application,job);
  let providerId:string,encryptedConnection:string|undefined;
+ const keepAlive=access==='background'?45000:180000;
  if(cloud){
-  providerId=await acquireCloudflareBrowser();
+  providerId=await acquireCloudflareBrowser(keepAlive);
  }else{
-  const created=await provider('/sessions',c!,{projectId:c!.projectId,region:'eu-central-1',keepAlive:true,timeout:300,browserSettings:{recordSession:false,logSession:false,solveCaptchas:false,viewport:{width:1280,height:900}}});
+  const c=await config();
+  const created=await provider('/sessions',c,{projectId:c.projectId,region:'eu-central-1',keepAlive:true,timeout:300,browserSettings:{recordSession:false,logSession:false,solveCaptchas:false,viewport:{width:1280,height:900}}});
   providerId=String(created.id||'');const connectUrl=String(created.connectUrl||'');
   if(!/^[a-zA-Z0-9-]{10,100}$/.test(providerId)||!connectUrl)throw new HttpError(502,'Nettlesertjenesten opprettet ingen gyldig økt.');
   encryptedConnection=await encryptCredential(ownerId,connectUrl);
  }
  const createdAt=new Date().toISOString();
- const data:StoredSession={id:crypto.randomUUID(),jobId,status:'active',target:job.url,documents,createdAt,expiresAt:new Date(Date.now()+(cloud?60000:300000)).toISOString(),providerId,...(cloud?{browserProvider:'cloudflare'}:{encryptedConnection}),application,recipient};
+ const data:StoredSession={id:crypto.randomUUID(),jobId,status:'active',target:job.url,documents,createdAt,expiresAt:new Date(Date.now()+(cloud?keepAlive:300000)).toISOString(),providerId,...(cloud?{browserProvider:'cloudflare'}:{encryptedConnection}),application,recipient};
  try{
   await database().prepare('INSERT INTO portal_sessions (id,owner_id,job_id,data,created_at) VALUES (?,?,?,?,?)').bind(data.id,ownerId,jobId,JSON.stringify(data),createdAt).run();
  }catch(error){await releaseSession(data).catch(()=>{});throw error;}
- try{const browser=await sessionConnection(ownerId,data);try{const targets=await browser.command('Target.getTargets');const page=(targets.targetInfos as {targetId:string;type:string}[]).find(t=>t.type==='page');const targetId=page?.targetId??(cloud?String((await browser.command('Target.createTarget',{url:'about:blank'})).targetId||''):'');if(!targetId)throw Error('No page');const attached=await browser.command('Target.attachToTarget',{targetId,flatten:true});await browser.command('Page.navigate',{url:approvedDocuments&&recipient?`https://jobs.smartrecruiters.com/oneclick-ui/company/${encodeURIComponent(recipient.board)}/publication/${recipient.publicationId}?dcr_ci=${encodeURIComponent(recipient.board)}`:job.url},String(attached.sessionId));}finally{browser.close();}}catch{await releaseSession(data).catch(()=>{});data.status='closed';await database().prepare('UPDATE portal_sessions SET data=? WHERE id=?').bind(JSON.stringify(data),data.id).run();throw new HttpError(502,'Portalnettleseren kunne ikke åpnes. Økten er avsluttet.');}try{return scheduledGuest?{...safe(data),liveUrl:undefined}:await view(data,c!);}catch(e){await releaseSession(data).catch(()=>{});data.status='closed';await database().prepare('UPDATE portal_sessions SET data=? WHERE id=?').bind(JSON.stringify(data),data.id).run();throw e;}
+ try{const browser=await sessionConnection(ownerId,data);try{const targets=await browser.command('Target.getTargets');const page=(targets.targetInfos as {targetId:string;type:string}[]).find(t=>t.type==='page');const targetId=page?.targetId??(cloud?String((await browser.command('Target.createTarget',{url:'about:blank'})).targetId||''):'');if(!targetId)throw Error('No page');if(cloud){data.targetId=targetId;await storeSession(ownerId,data);}const attached=await browser.command('Target.attachToTarget',{targetId,flatten:true});await browser.command('Page.navigate',{url:recipient?`https://jobs.smartrecruiters.com/oneclick-ui/company/${encodeURIComponent(recipient.board)}/publication/${recipient.publicationId}?dcr_ci=${encodeURIComponent(recipient.board)}`:job.url},String(attached.sessionId));}finally{browser.close();}}catch{await releaseSession(data).catch(()=>{});data.status='closed';await database().prepare('UPDATE portal_sessions SET data=? WHERE id=?').bind(JSON.stringify(data),data.id).run();throw new HttpError(502,'Portalnettleseren kunne ikke åpnes. Økten er avsluttet.');}try{return access==='interactive'?await view(ownerId,data):safe(data);}catch(e){await releaseSession(data).catch(()=>{});data.status='closed';await database().prepare('UPDATE portal_sessions SET data=? WHERE id=?').bind(JSON.stringify(data),data.id).run();throw e;}
 }
 export const autofillScript=applicationAutofillScript;
 export async function fillPortal(ownerId:string,id:string,guest?:{title:string;company:string;accountEmail?:string}){await requireFeatureAccess(ownerId);const data=await read(ownerId,id);await requireSessionProvider(data);if(new URL(data.target).hostname==='jobs.smartrecruiters.com'&&!data.recipient)throw new HttpError(409,'Start en ny portaløkt for å kontrollere mottakeren.');if(data.status!=='active'||Date.parse(data.expiresAt)<Date.now())throw new HttpError(410,'Portaløkten er utløpt. Start en ny.');const row=await database().prepare('SELECT data FROM applications WHERE id=? AND owner_id=?').bind(data.application.id,ownerId).first<{data:string}>();if(!row||JSON.parse(row.data).updatedAt!==data.application.updatedAt)throw new HttpError(409,'Utkastet er endret. Avslutt økten og åpne en ny søknadspakke.');const doc=await getDocument(ownerId,data.documents.find(d=>d.kind==='cv')!.id);const object=await bucket().get(doc.key);if(!object)throw new HttpError(404,'CV-dokumentet mangler.');const bytes=new Uint8Array(await object.arrayBuffer());let encoded='';for(let i=0;i<bytes.length;i+=8192)encoded+=String.fromCharCode(...bytes.slice(i,i+8192));const browser=await sessionConnection(ownerId,data);try{const targets=await browser.command('Target.getTargets');const page=(targets.targetInfos as {targetId:string;type:string;url:string}[]).find(t=>t.type==='page'&&t.url.startsWith(new URL(data.target).origin+'/'));if(!page)throw new HttpError(409,'Åpne arbeidsgiverens søknadsskjema i portalvinduet først.');const attached=await browser.command('Target.attachToTarget',{targetId:page.targetId,flatten:true});const payload={origin:new URL(data.target).origin,name:data.application.profile.name,email:guest?.accountEmail||data.application.profile.email,phone:data.application.profile.phone,letter:data.application.letter,cv:btoa(encoded),cvName:doc.name,recipient:data.recipient,guest};
@@ -68,7 +89,7 @@ export async function fillPortal(ownerId:string,id:string,guest?:{title:string;c
  const result=await browser.command('Runtime.evaluate',{expression:autofillScript({...payload,answers}),returnByValue:true,awaitPromise:true},String(attached.sessionId));if(result.exceptionDetails)throw new HttpError(502,'Skjemaet kunne ikke fylles automatisk. Du kan fortsette i portalvinduet.');return ((result.result as {value?:unknown})?.value)||{filled:0,files:0};}finally{browser.close();}}
 export async function finishPortal(ownerId:string,id:string,reported:boolean){const data=await read(ownerId,id);if(data.status!=='active')return safe(data);if(reported)await database().prepare('INSERT OR IGNORE INTO sync_state (id,data) VALUES (?,?)').bind('submit:'+ownerId+':'+data.jobId,JSON.stringify({sessionId:id,reportedAt:new Date().toISOString(),manual:true})).run();await releaseSession(data);data.status=reported?'reported':'closed';if(reported)data.reportedAt=new Date().toISOString();await database().prepare('UPDATE portal_sessions SET data=? WHERE id=? AND owner_id=?').bind(JSON.stringify(data),id,ownerId).run();return safe(data);}
 
-export async function startPortal(ownerId:string,jobId:string,scheduledGuest=false){await requireFeatureAccess(ownerId);if(await deliveryHistory(ownerId,jobId))throw new HttpError(409,'Søknaden er allerede sendt eller venter på avklaring.');const id='portal-start:'+ownerId;const token=crypto.randomUUID();const now=Date.now();const acquired=await database().prepare("INSERT INTO sync_state (id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data WHERE CAST(json_extract(sync_state.data,'$.until') AS INTEGER)<? RETURNING id").bind(id,JSON.stringify({token,until:now+90000}),now).first();if(!acquired)throw new HttpError(409,'En portaløkt opprettes allerede. Vent litt før du prøver igjen.');try{return await startPortalUnlocked(ownerId,jobId,undefined,scheduledGuest);}finally{await database().prepare("DELETE FROM sync_state WHERE id=? AND json_extract(data,'$.token')=?").bind(id,token).run();}}
+export async function startPortal(ownerId:string,jobId:string,access:'interactive'|'prepare'|'background'='interactive'){await requireFeatureAccess(ownerId);if(await deliveryHistory(ownerId,jobId))throw new HttpError(409,'Søknaden er allerede sendt eller venter på avklaring.');const id='portal-start:'+ownerId;const token=crypto.randomUUID();const now=Date.now();const acquired=await database().prepare("INSERT INTO sync_state (id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data WHERE CAST(json_extract(sync_state.data,'$.until') AS INTEGER)<? RETURNING id").bind(id,JSON.stringify({token,until:now+90000}),now).first();if(!acquired)throw new HttpError(409,'En portaløkt opprettes allerede. Vent litt før du prøver igjen.');try{return await startPortalUnlocked(ownerId,jobId,undefined,access);}finally{await database().prepare("DELETE FROM sync_state WHERE id=? AND json_extract(data,'$.token')=?").bind(id,token).run();}}
 
 export async function disconnectBrowser(ownerId:string){if(!isOperator(ownerId))throw new HttpError(403,'Bare eieren kan koble fra portaltilkoblingen.');const c=await config();const rows=await database().prepare("SELECT id,owner_id,data FROM portal_sessions WHERE json_extract(data,'$.status')='active' AND json_extract(data,'$.browserProvider') IS NULL LIMIT 200").all<{id:string;owner_id:string;data:string}>();for(const row of rows.results){const data=JSON.parse(row.data) as StoredSession;await provider('/sessions/'+data.providerId,c,{status:'REQUEST_RELEASE'}).catch(()=>{});data.status='closed';await database().prepare('UPDATE portal_sessions SET data=? WHERE id=? AND owner_id=?').bind(JSON.stringify(data),row.id,row.owner_id).run();}await database().prepare('DELETE FROM service_credentials WHERE id=?').bind(SERVICE).run();}
 
@@ -141,16 +162,25 @@ export async function sendPortalApplication(ownerId:string,id:string,hash:string
  catch(e){if(!data.delivery)throw e;data.delivery={status:'unknown',updatedAt:new Date().toISOString()};}await storeSession(ownerId,data);await settleDeliveryAllowance(ownerId,allowance!,data.delivery?.status==='submitted'?'confirmed':'unknown');return {session:safe(data)};
  });}
 async function pollPortalReceipt(ownerId:string,data:StoredSession){let proof:Record<string,unknown>={};for(let n=0;n<5;n++){proof=await evaluatePortal(ownerId,data,submissionScript({origin:new URL(data.target).origin,mode:'receipt'}));if(proof.confirmed)return proof;if(n<4)await new Promise(resolve=>setTimeout(resolve,350));}return proof;}
-export async function checkPortalDelivery(ownerId:string,id:string){const data=await activeSession(ownerId,id,true);if(!data.delivery)throw new HttpError(400,'Ingen innsending er forsøkt i denne økten.');if(data.delivery.status==='submitted')return {session:safe(data)};const proof=await evaluatePortal(ownerId,data,submissionScript({origin:new URL(data.target).origin,mode:'receipt'}));if(proof.confirmed){data.delivery={status:'submitted',updatedAt:new Date().toISOString(),evidence:String(proof.evidence||'')};await storeSession(ownerId,data);await reconcileDeliveryAllowance(ownerId);}return {session:safe(data)};}
+export async function checkPortalDelivery(ownerId:string,id:string){const data=await activeSession(ownerId,id,true);if(!data.delivery)throw new HttpError(400,'Ingen innsending er forsøkt i denne økten.');if(data.delivery.status==='submitted')return {session:safe(data)};const receipt=data.recipient?smartRecruitersScript({recipient:data.recipient,mode:'receipt'}):submissionScript({origin:new URL(data.target).origin,mode:'receipt'});const proof=await evaluatePortal(ownerId,data,receipt);if(proof.confirmed){data.delivery={status:'submitted',updatedAt:new Date().toISOString(),evidence:String(proof.evidence||'')};await storeSession(ownerId,data);await reconcileDeliveryAllowance(ownerId);}return {session:safe(data)};}
 
 // Called only after the signed-in per-job quick-apply approval, never maintenance.
 export async function applyAsGuest(ownerId:string,job:Job,verifyApproval:()=>Promise<void>,beforeDispatch?:()=>Promise<void>,scheduledGuest=false,scheduledAccount?:ScheduledPortalAccount){
  const prior=await database().prepare("SELECT data FROM portal_sessions WHERE owner_id=? AND job_id=? AND json_extract(data,'$.delivery.status') IN ('submitted','sending','unknown') ORDER BY created_at DESC LIMIT 1").bind(ownerId,job.id).first<{data:string}>();const previous=prior?safe(JSON.parse(prior.data)):null;if(previous)return {portalSession:previous,needsReview:previous.delivery?.status!=='submitted',message:previous.delivery?.status==='submitted'?'Søknad og CV er mottatt i portalen.':'Innsending er allerede forsøkt. Mottak må avklares; Hirlo sender ikke på nytt.'};
- const cloud=scheduledGuest&&!!env.HIRLO_BROWSER;
- if(!cloud&&!await browserReady())return {needsReview:true,message:'Gjesteinnsending kunne ikke forsøkes fordi portalnettleseren mangler tilkobling. Åpne stillingen for å fullføre selv.'};
+ const cloud=!!env.HIRLO_BROWSER;
+ if(!await portalBrowserAvailable())return {needsReview:true,message:'Gjesteinnsending kunne ikke forsøkes fordi portalnettleseren mangler tilkobling. Åpne stillingen for å fullføre selv.'};
  await verifyApproval();
- const session=await startPortal(ownerId,job.id,scheduledGuest);const origin=new URL(session.target).origin;
+ const session=await startPortal(ownerId,job.id,scheduledGuest?'background':'prepare');
+ const origin=new URL(session.target).origin;
  try{
+ const initial=await activeSession(ownerId,session.id);
+ if(initial.recipient){
+  const result=await runSmartRecruiters(ownerId,job,initial.application,initial.documents,initial.recipient,verifyApproval,beforeDispatch,async()=>session);
+  const current=await read(ownerId,session.id);
+  const view=scheduledGuest&&result.state!=='unknown'?await finishPortal(ownerId,session.id,false).catch(()=>safe(current)):safe(current);
+  return {portalSession:view,needsReview:result.state!=='submitted',message:result.message};
+ }
+
  const guest={origin,title:job.title,company:job.company,allowCvOnly:scheduledGuest};
  let submittedAccount=false;
  let accountNavigation=0;
@@ -215,8 +245,21 @@ export async function applyAsGuest(ownerId:string,job:Job,verifyApproval:()=>Pro
 }
 
 // Reopens the exact paused tab. It never creates an account or a second session.
+export async function inspectPortalForm(ownerId:string,id:string){
+ const data=await activeSession(ownerId,id);
+ if(!data.recipient)return {fields:[],message:'Åpne skjemaet for å se arbeidsgiverens spørsmål og valg.'};
+ const result=await evaluatePortal(ownerId,data,smartRecruitersScript({recipient:data.recipient,mode:'inspect'}));
+ if(result.blocked)return {fields:[],message:String(result.blocked)};
+ const fields=(Array.isArray(result.fields)?result.fields:[]) as {required?:boolean;label?:string;kind?:string;value?:string;checked?:boolean}[];
+ const missing=[...new Set(fields.filter(f=>f.required&&(f.kind==='checkbox'?!f.checked:!f.value?.trim())).map(f=>f.label?.slice(0,260)).filter((label):label is string=>!!label))].slice(0,24);
+ return {fields:missing,message:!result.hasNext&&!result.hasSubmit?'Åpne skjemaet og gå til søknadstrinnet for å se spørsmålene.':undefined};
+}
 export async function openPortalContinuation(ownerId:string,id:string){
- const data=await activeSession(ownerId,id);return {session:await view(data,await config())};
+ const data=await activeSession(ownerId,id);
+ try{return {session:await view(ownerId,data)};}catch(error){
+  if(!data.delivery&&error instanceof HttpError&&error.status===410){data.status='closed';await storeSession(ownerId,data);}
+  throw error;
+ }
 }
 export async function continuePortalApplication(ownerId:string,id:string,expectedHash:string){
  const data=await activeSession(ownerId,id);
@@ -258,6 +301,9 @@ export async function sendApprovedSmartRecruiters(ownerId:string,job:Job,applica
  if(JSON.stringify(await portalRecipient(job))!==JSON.stringify(recipient))throw new HttpError(409,'Mottakeren er endret siden pakken ble godkjent.');
  if(documents.length!==2||documents.filter(d=>d.kind==='cv').length!==1||documents.filter(d=>d.kind==='letter').length!==1)throw new HttpError(400,'Den kontrollerte dokumentpakken mangler.');
  for(const document of documents){const stored=await getDocument(ownerId,document.id);if(stored.applicationId!==application.id||stored.kind!==document.kind)throw new HttpError(403,'Dokumentet tilhører ikke denne søknadspakken.');}
+ return runSmartRecruiters(ownerId,job,application,documents,recipient,authorize,beforeDispatch,()=>startPortalUnlocked(ownerId,job.id,documents,'background'),privacyNotice);
+}
+async function runSmartRecruiters(ownerId:string,job:Job,application:Application,documents:SavedDocument[],recipient:PortalRecipient,authorize:()=>Promise<void>,beforeDispatch:(()=>Promise<void>)|undefined,openSession:()=>Promise<PortalSession>,privacyNotice?:PortalPrivacyNotice){
  const key='submit:'+ownerId+':'+job.id,token=crypto.randomUUID(),db=database();
  // A crash retains the marker, preventing a second unattended submission.
  if(!await db.prepare('INSERT OR IGNORE INTO sync_state (id,data) VALUES (?,?) RETURNING id').bind(key,JSON.stringify({token,kind:'approved-portal',at:new Date().toISOString()})).first())throw new HttpError(409,'Søknaden behandles allerede eller venter på avklaring.');
@@ -265,7 +311,7 @@ export async function sendApprovedSmartRecruiters(ownerId:string,job:Job,applica
  const unlock=()=>db.prepare("DELETE FROM sync_state WHERE id=? AND json_extract(data,'$.token')=?").bind(key,token).run();
  try{
   // Its history check would reject our own reservation in startPortal().
-  session=await startPortalUnlocked(ownerId,job.id,documents);
+  session=await openSession();
   const data=await activeSession(ownerId,session.id);
   const cv=await getDocument(ownerId,documents.find(d=>d.kind==='cv')!.id),object=await bucket().get(cv.key);
   if(!object)throw new HttpError(404,'CV-dokumentet mangler.');
@@ -276,7 +322,12 @@ export async function sendApprovedSmartRecruiters(ownerId:string,job:Job,applica
   const perform=async(extra:Partial<SmartRecruitersPayload>&{mode:SmartRecruitersPayload['mode']})=>{await authorize();return evaluatePortal(ownerId,data,smartRecruitersScript({...payload,...extra}));};
   let previous='',unchanged=0;
   for(let step=0;step<60;step++){
-   await authorize();const page=await inspect();if(page.blocked)throw new HttpError(422,String(page.blocked));
+   await authorize();
+   const page=await inspect().catch(error=>{
+    if(step<4&&error instanceof HttpError&&error.status===409)return {};
+    throw error;
+   }) as Record<string,unknown>;
+   if(page.blocked)throw new HttpError(422,String(page.blocked));
    if(page.confirmed)throw new HttpError(409,'Skjemaet viser et tidligere mottak før denne kjøringen. Kontroller leveringshistorikken.');
    if(typeof page.signature!=='string'||!page.hasNext&&!page.hasSubmit){await new Promise(resolve=>setTimeout(resolve,500));continue;}
    if(page.signature===previous){if(++unchanged>25)throw new HttpError(422,'Skjemaet går ikke videre. Kontroller den konkrete portalen før et nytt forsøk.');}else{previous=page.signature;unchanged=0;}
@@ -291,7 +342,7 @@ export async function sendApprovedSmartRecruiters(ownerId:string,job:Job,applica
    const current=await inspect();if(current.blocked)throw new HttpError(422,String(current.blocked));
    if(current.hasNext){const advanced=await perform({mode:'advance',expected:String(current.signature),answers});if(advanced.blocked)throw new HttpError(422,String(advanced.blocked));await new Promise(resolve=>setTimeout(resolve,500));continue;}
    if(!current.hasSubmit)throw new HttpError(422,'Den endelige sendeknappen er ikke tilgjengelig.');
-   if(privacyNotice)await verifyPortalPrivacy(privacyNotice);allowance=await reserveDeliveryAllowance(ownerId,job.id);await authorize();await beforeDispatch();await authorize();
+   if(privacyNotice)await verifyPortalPrivacy(privacyNotice);allowance=await reserveDeliveryAllowance(ownerId,job.id);await authorize();await beforeDispatch?.();await authorize();
    data.delivery={status:'sending',updatedAt:new Date().toISOString()};await storeSession(ownerId,data);attempted=true;
    const sent=await perform({mode:'send',expected:String(current.signature),answers});
    if(sent.blocked){attempted=false;delete data.delivery;await storeSession(ownerId,data);throw new HttpError(422,String(sent.blocked));}

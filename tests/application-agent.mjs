@@ -41,6 +41,9 @@ db.prepare('DELETE FROM jobs').run();const reported=job('reported');const sessio
 db.prepare('DELETE FROM jobs').run();job('revoked');timeout=false;revokeAt=gets+3;await app.agent.activateAgent('owner',true,true);await app.agent.runAgentForOwner('owner',new Date('2026-11-26T09:00:00Z'));await app.agent.runAgentForOwner('owner',new Date('2026-11-26T09:00:00Z'));assert.equal(posts,count,'revoked mandate cannot send after preparation');
 const needingSponsor={...profile,preferences:{...profile.preferences,geography:{...profile.preferences.geography,countries:['PL']}},applicationProfile:{...profile.applicationProfile,workRights:[{country:'PL',authorized:'no',sponsorship:'yes'}]}};const pl={...reported,location:'Warsaw, PL',workLocations:[{country:'PL'}]};assert.equal(app.setup.automaticJobBlock(needingSponsor,pl),null,'employer silence does not override the candidate’s factual answers');assert.match(app.setup.automaticJobBlock(needingSponsor,{...pl,content:'We do not offer visa sponsorship.'}),/ikke nødvendig sponsing/);assert.equal(app.setup.automaticJobBlock(needingSponsor,{...pl,content:'We provide visa sponsorship for this role.'}),null);
 assert.equal(app.setup.automaticJobBlock(needingSponsor,{...pl,content:'Do not hesitate to ask us about visa sponsorship.'}),null);
+const requiresUsWorkRights='Applicants must be currently authorized to work in the United States without the need for visa sponsorship now or in the future.';
+assert.equal(app.setup.sponsorshipStatus({...pl,content:requiresUsWorkRights}),'unavailable');
+
 const multination={...pl,workLocations:[{country:'PL',city:'Warsaw'},{country:'DE',city:'Berlin'}]};
 const sponsorQuestion='Will you now or in the future require visa sponsorship?';
 assert.equal(app.setup.automaticJobBlock(needingSponsor,multination),null,'the advertised country matching job preferences is selected');

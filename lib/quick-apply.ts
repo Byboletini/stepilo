@@ -7,6 +7,7 @@ import {supportsGuestPortal} from './portal-host';
 import {norm} from './job-match';
 import {database,HttpError} from './server';
 import {approvalHash,sameProfileFacts} from './approval';
+import {sponsorshipBlock} from './onboarding';
 import {ensureTemplateDraft} from './application-draft';
 import {readApplicationForm,validateAnswers,applicationTarget} from './recruitee';
 import {prepareSubmission,submitApplication,submissionForJob} from './submissions';
@@ -21,6 +22,7 @@ export async function quickApply(ownerId:string,jobId:string,expectedHash:string
  try{
  const saved=await db.prepare('SELECT data FROM profiles WHERE owner_id=?').bind(ownerId).first<{data:string}>();if(!saved)throw new HttpError(400,'Lagre CV-profilen din først.');const profile=profileSchema.parse(JSON.parse(saved.data));
  if(await approvalHash(job,profile)!==expectedHash)throw new HttpError(409,'Stillingen eller CV-profilen er endret. Last varselet på nytt og godkjenn igjen.');
+ const sponsorship=sponsorshipBlock(profile,job);if(sponsorship)return {needsReview:true,message:sponsorship};
  const readiness=applicationReadiness(profile,job);if(!readiness.ready)return {needsReview:true,needsSetup:true,message:'Klargjør søknadsprofilen før du starter. Gjenstår: '+readiness.missing.join(' · ')};
  const direct=!!applicationTarget(job.applicationUrl||job.url);
  if(!direct&&!supportsGuestPortal(job.applicationUrl||job.url))return {needsReview:true,message:'Automatisk innsending støttes ikke for denne portaladressen. Fullfør søknaden selv.'};

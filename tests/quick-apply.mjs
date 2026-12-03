@@ -28,4 +28,12 @@ await app.notices.notifyMatch('owner-a',job);await app.notices.notifyMatch('owne
 globalThis.__testEnv.CREDENTIAL_ENCRYPTION_KEY=Buffer.alloc(32,3).toString('base64');const encrypted=await app.credentials.encryptCredential('owner-a','sk-test-key');sqlite.prepare('INSERT INTO credentials (owner_id,encrypted,updated_at) VALUES (?,?,?)').run('owner-a',encrypted,date);const j6=seed('quick6').job;sqlite.prepare('DELETE FROM applications WHERE job_id=?').run(j6.id);const generated=await(await call(j6,await app.approvalHash(j6,profile))).json();assert.equal(generated.submission.status,'submitted','one approval generates the missing letter, builds CV PDF, and submits');assert.equal(posts,count+1);
 mode='saved-questions';const j7=seed('saved-screening').job;j7.workLocations=[{country:'NO'}];sqlite.prepare('UPDATE jobs SET data=? WHERE id=?').run(JSON.stringify(j7),j7.id);const beforeSaved=posts;const screened=await(await call(j7,await app.approvalHash(j7,profile))).json();assert.equal(screened.submission?.status,'submitted',JSON.stringify(screened));assert.equal(posts,beforeSaved+1,'explicit saved answers can complete required standard questions');
 globalThis.fetch=originalFetch;
+const sponsorshipJob={...seed('no-sponsorship').job,location:'Nashville, US',workLocations:[{country:'US'}],content:'Applicants must be currently authorized to work in the United States without the need for visa sponsorship now or in the future.'};
+sqlite.prepare('UPDATE jobs SET data=? WHERE id=?').run(JSON.stringify(sponsorshipJob),sponsorshipJob.id);
+const sponsorshipProfile={...profile,preferences:{...profile.preferences,geography:{...profile.preferences.geography,countries:['US']}},applicationProfile:{...profile.applicationProfile,workRights:[{country:'US',authorized:'no',sponsorship:'yes'}]}};
+sqlite.prepare('UPDATE profiles SET data=? WHERE owner_id=?').run(JSON.stringify(sponsorshipProfile),'owner-a');
+const beforeIneligible=posts;
+const requiresSponsorship=await(await call(sponsorshipJob,await app.approvalHash(sponsorshipJob,sponsorshipProfile))).json();
+assert.match(requiresSponsorship.message,/tilbyr ikke nødvendig sponsing/);
+assert.equal(posts,beforeIneligible);
 console.log('PASS: one-click explicit approval, owner isolation, consent bound to job and CV, PDF and cover letter delivery, no duplicate/uncertain re-send, mandatory/legal questions and unknown portals blocked, summary and alert deduplication.');

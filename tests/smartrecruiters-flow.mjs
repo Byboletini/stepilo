@@ -56,6 +56,12 @@ page('<input autocomplete="one-time-code"><button>Next</button>');assert.ok((awa
 page();const custom=dom.window.document.createElement('qa-challenge');custom.attachShadow({mode:'open'}).innerHTML='<iframe src="https://www.google.com/recaptcha/"></iframe>';dom.window.document.body.append(custom);assert.ok((await call('inspect')).blocked,'shadow-root security checks remain manual');
 page('<input id="unknown" required><button>Submit application</button>');inspected=await call('inspect');assert.ok((await call('fill',{answers:[{key:'old',label:'old',value:'invented'}]})).blocked);assert.ok((await call('send',{expected:inspected.signature})).blocked);
 finalPage(false);inspected=await call('inspect');await call('send',{expected:inspected.signature});assert.equal((await call('receipt')).confirmed,false,'a click without confirmation is not a receipt');
+page('<p>Please enable JS and disable any ad blocker</p><script src="https://ct.captcha-delivery.com/c.js"></script>');
+assert.match((await call('inspect')).blocked,/sikkerhetskontroll før skjemaet/);
+page('<iframe src="https://geo.captcha-delivery.com/captcha/"></iframe>');
+assert.match((await call('fill')).blocked,/sikkerhetskontroll før skjemaet/);
+page('<iframe src="https://captcha-delivery.com.example.test/"></iframe>');
+assert.equal((await call('inspect')).blocked,undefined,'domain suffix is matched on a dot boundary');
 dom.window.close();console.log('PASS: synthetic multi-step shadow-DOM form, exact PDF and telephone, required custom fields, first-page and question navigation, final observed receipt, wrong tenant, hidden success template, unknown questions, terms and security controls. No external calls or real candidate data.');
 
 // Observed SmartRecruiters controls: custom radio groups, lazy portaled

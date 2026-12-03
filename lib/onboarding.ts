@@ -15,9 +15,16 @@ export function newProfile(p:Profile){return !p.onboarding?.completedAt&&!p.expe
 export function scheduleClock(timeZone:string,date=new Date()){const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(date).map(p=>[p.type,p.value]));return {day:`${parts.year}-${parts.month}-${parts.day}`,time:`${parts.hour}:${parts.minute}`};}
 export function sponsorshipStatus(job:Job){
  const text=job.content.toLowerCase();
- if(/\bno (visa |work permit |immigration )?sponsorship\b|\b(not|cannot|can’t|can't|unable to)\s+(currently\s+)?(be able to\s+)?(provide|offer|support|sponsor)\b[^.!?\n]{0,35}(visa|immigration|sponsor)|\b(visa |work permit |immigration )?sponsorship (is |will |can )?(not|unavailable)\b|\bmust\b[^.!?\n]{0,65}(without (visa )?sponsorship|already (have|hold) (a )?(valid )?(work permit|right to work))/.test(text))return 'unavailable';
+ if(/\bno (visa |work permit |immigration )?sponsorship\b|\b(not|cannot|can’t|can't|unable to)\s+(currently\s+)?(be able to\s+)?(provide|offer|support|sponsor)\b[^.!?\n]{0,35}(visa|immigration|sponsor)|\b(visa |work permit |immigration )?sponsorship (is |will |can )?(not|unavailable)\b|\bmust\b[^.!?\n]{0,65}(without (?:the )?(?:(?:current or future )?need for )?(?:visa |work permit |immigration )?sponsorship|already (have|hold) (a )?(valid )?(work permit|right to work))/.test(text))return 'unavailable';
  if(/(visa|work permit|immigration).{0,25}(sponsorship (is )?(available|provided|offered)|support (is )?(available|provided|offered))|(provide|offer|support).{0,20}(visa sponsorship|work permit assistance)|\bcan sponsor\b/.test(text))return 'offered';
  return 'unknown';
+}
+export function sponsorshipBlock(profile:Profile,job:Job){
+ if(sponsorshipStatus(job)!=='unavailable')return null;
+ const countries=matchingWorkCountries(profile,job);
+ const rights=applicationWorkRights(profile,countries);
+ return rights.length>0&&rights.length===countries.length&&rights.every(r=>r.authorized==='no'||r.sponsorship==='yes')
+  ?'Hoppet over: arbeidsgiveren tilbyr ikke nødvendig sponsing.':null;
 }
 export function automaticJobBlock(profile:Profile,job:Job){
  const languageGaps=missingJobLanguages(profile,job.content);
@@ -27,7 +34,7 @@ export function automaticJobBlock(profile:Profile,job:Job){
  const rights=applicationWorkRights(profile,countries);
  if(rights.length!==countries.length||rights.some(r=>!r.authorized||!r.sponsorship))return 'Det mangler et svar om arbeidsrett eller sponsing for stillingens arbeidsland.';
  if(rights.every(r=>r.authorized==='no'&&r.sponsorship==='no'))return 'Hoppet over: profilen oppgir verken arbeidsrett eller behov for sponsing i arbeidslandet.';
- if(sponsorshipStatus(job)==='unavailable'&&rights.every(r=>r.authorized==='no'||r.sponsorship==='yes'))return 'Hoppet over: arbeidsgiveren tilbyr ikke nødvendig sponsing.';
+ const sponsorship=sponsorshipBlock(profile,job);if(sponsorship)return sponsorship;
  if(rights.some(r=>r.authorized!==rights[0].authorized||r.sponsorship!==rights[0].sponsorship))return 'Annonsen oppgir flere aktuelle arbeidsland, og de lagrede svarene om arbeidsrett eller sponsing er ulike.';
  return null;
 }

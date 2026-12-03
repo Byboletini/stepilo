@@ -1,5 +1,13 @@
 [
   {
+    "provider": "lever",
+    "board": "sonatype",
+    "name": "Sonatype",
+    "scope": "regional",
+    "countries": ["CA", "GB", "SG", "US"],
+    "careerUrl": "https://jobs.lever.co/sonatype"
+  },
+  {
     "provider": "smartrecruiters",
     "board": "Swissquote",
     "name": "Swissquote",

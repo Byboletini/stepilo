@@ -100,16 +100,28 @@ globalThis.__testEnv.HIRLO_BROWSER={async fetch(url,init={}){
 assert.equal((await activate(false)).status,200);
 assert.equal((await (await app.agent.GET()).json()).browserAuthorized,false,'existing consent remains Recruitee-only');
 const browserJob=seed('scheduled-guest').job;
-browserJob.workLocations=[{country:'NO'}];
+const hostedId='00000000-0000-4000-8000-000000000001';
+Object.assign(browserJob,{source:'employer',sourceId:'lever:example:'+hostedId,url:'https://jobs.lever.co/example/'+hostedId,
+ applicationUrl:'https://jobs.lever.co/example/'+hostedId+'/apply',workLocations:[{country:'NO'}]});
 db.prepare('DELETE FROM jobs WHERE id<>?').run(browserJob.id);
 db.prepare('UPDATE jobs SET data=? WHERE id=?').run(JSON.stringify(browserJob),browserJob.id);
 db.prepare('DELETE FROM applications WHERE job_id=?').run(browserJob.id);
 const priorPosts=applicationPosts;
-const scheduledPage=resumeForm('<label>Will you now or in the future require visa sponsorship?<select name="sponsorship" required><option value="">Choose</option><option value="y">Yes</option><option value="n">No</option></select></label>');
+const scheduledPage=resumeForm('<label>Will you now or in the future require visa sponsorship?<select name="sponsorship" required><option value="">Choose</option><option value="y">Yes</option><option value="n">No</option></select></label><label>Referral full name<input name="referral_name"></label><label>Portfolio URL<input name="portfolio" type="url"></label><label>Pronouns<input type="radio" name="pronouns" value="they"></label>',true,browserJob.applicationUrl);
+scheduledPage.document.querySelector('h1').textContent='Controller';
+const vendorProbe={origin:'https://jobs.lever.co',title:'Controller',company:'Bedrift',postingPath:'/example/'+hostedId,allowCvOnly:true,screening:'inspect'};
+const formTarget=scheduledPage.document.querySelector('form');
+formTarget.action='https://jobs.lever.co/other/'+hostedId+'/apply';
+assert.match(scheduledPage.eval(app.guest.guestScript(vendorProbe)).blocked,/annen adresse/,'a matching title cannot authorize a different employer on the same host');
+formTarget.action=browserJob.applicationUrl;
+formTarget.method='post';
 const candidateNeedsSponsor={...readyProfile,applicationProfile:{...readyProfile.applicationProfile,workRights:[{country:'NO',authorized:'no',sponsorship:'yes'}]}};
 db.prepare('UPDATE profiles SET data=? WHERE owner_id=?').run(JSON.stringify(candidateNeedsSponsor),'operator');
 scheduledPage.document.querySelector('form').addEventListener('submit',event=>{
  assert.equal(event.target.querySelector('select').value,'y','the saved sponsorship answer reaches the guest form');
+ assert.equal(event.target.querySelector('[name=referral_name]').value,'','the candidate name is never copied to an optional referral field');
+ assert.equal(event.target.querySelector('[name=portfolio]').value,'');
+ assert.equal(event.target.querySelector('[name=pronouns]').checked,false);
 });
 scheduledPage.document.querySelector('textarea').remove();
 const queuedState=()=>db.prepare("UPDATE agent_queue SET due_at=? WHERE owner_id='operator'").run('2000-01-01');

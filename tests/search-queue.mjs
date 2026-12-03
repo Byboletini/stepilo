@@ -14,4 +14,10 @@ assert.equal(c.queue.length,7);c.queue.forEach(t=>c.completed.add(t));assert.equ
 assert.equal(sourceQueue(tasks,id,{criteria:'criteria',offset:0,completed:[...c.completed]},'criteria').queue.length,12,'next full cycle starts only after every task completes');
 assert.equal(sourceQueue(tasks,id,{criteria:'criteria',offset:0,completed:['0']},'changed').completed.size,0,'changed search criteria invalidate completion');
 assert.equal(sourceQueue(tasks,id,{criteria:'criteria',offset:0,completed:['0']},'criteria',true).completed.size,0,'manual new search resets the completed set');
-console.log('PASS: finite fair source queue, no repeated completed tasks, retained failed/page tasks, criteria change and explicit new cycle.');
+const preferredBatch=sourceQueue(tasks,id,null,'automatic',false,3,t=>t==='25');
+assert.deepEqual(preferredBatch.queue,['0','1','25'],'automatic search can read an employer source in the first bounded batch');
+assert.equal(preferredBatch.nextOffset,2,'preferring an employer does not skip the next regular source');
+preferredBatch.queue.forEach(t=>preferredBatch.completed.add(t));
+const nextBatch=sourceQueue(tasks,id,{criteria:'automatic',offset:preferredBatch.nextOffset,completed:[...preferredBatch.completed]},'automatic',false,3,t=>t==='25');
+assert.deepEqual(nextBatch.queue,['2','3','4'],'the next batch resumes regular sources without fetching the completed employer again');
+console.log('PASS: fair source rotation, preference for employer sources in automatic mode, pending tasks and complete cycles.');

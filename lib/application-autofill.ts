@@ -1,6 +1,6 @@
 import {portalLanguage} from './portal-language';
 import {recipientDOM,type PortalRecipient} from './portal-recipient';
-type FillPayload={recipient?:PortalRecipient;origin:string;name:string;email:string;phone:string;letter:string;cv:string;cvName:string;mode?:'inspect';guest?:{title:string;company:string};answers?:{label:string;value:string|boolean}[]};
+type FillPayload={recipient?:PortalRecipient;origin:string;name:string;email:string;phone:string;letter:string;cv:string;cvName:string;mode?:'inspect';guest?:{title:string;company:string;postingPath?:string;scheduled?:boolean};answers?:{label:string;value:string|boolean}[]};
 function controls(root:Pick<ParentNode,'querySelectorAll'>):Element[]{return Array.from(root.querySelectorAll('*')).flatMap(e=>[...(/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName)?[e]:[]),...(e.shadowRoot?controls(e.shadowRoot):[])]);}
 export function fieldLabel(e:HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement){
  const root=e.getRootNode(),host=root instanceof ShadowRoot?root.host:null;
@@ -14,9 +14,9 @@ function fillDOM(p:FillPayload,words:ReturnType<typeof portalLanguage>,recipient
  let root:Document|HTMLFormElement=document;
  if(p.guest){
   const visible=(e:Element)=>!!e.getClientRects().length;
-  const text=(document.body.textContent||'').toLowerCase().replace(/\s+/g,' ');
   const forms=Array.from(document.forms).filter(form=>visible(form)&&Array.from(form.querySelectorAll('input[type=file]')).some(input=>words.fieldVisible(input)&&words.cv.test(readLabel(input as HTMLInputElement))));
-  if(forms.length!==1||!text.includes(p.guest.title.toLowerCase().replace(/\s+/g,' '))||!text.includes(p.guest.company.toLowerCase().replace(/\s+/g,' '))||new URL(forms[0].action||location.href).origin!==p.origin)
+  const action=forms.length===1?new URL(forms[0].action||location.href):null;
+  if(!action||!words.matchesJob(p.guest.title,p.guest.company,p.guest.postingPath)||action.origin!==p.origin||p.guest.postingPath&&!words.samePosting(action.pathname,p.guest.postingPath))
    return {filled:0,files:0,blocked:'Arbeidsgiveren eller søknadsskjemaet kunne ikke bekreftes. Ingen CV er delt.'};
   root=forms[0];
  }
@@ -29,9 +29,9 @@ function fillDOM(p:FillPayload,words:ReturnType<typeof portalLanguage>,recipient
   if(element.disabled||!words.fieldVisible(element))continue;
   const type=element instanceof HTMLInputElement?element.type:element instanceof HTMLSelectElement?'select':'textarea';
   if(['password','checkbox','hidden','submit','button'].includes(type))continue;
-  const key=readLabel(element);
+  const key=readLabel(element),guestField=p.guest?.scheduled?words.applicantField(element):undefined;
   if(type==='file'){
-   let resume=false;if(smart){let node=element as unknown as Element|null;for(let n=0;n<10&&node;n++){if(node.tagName==='OC-RESUME-UPLOAD'){resume=true;break;}node=node.parentElement||((node.getRootNode() as ShadowRoot).host||null);}}if((words.cv.test(key)||resume)&&p.cv){const bytes=Uint8Array.from(atob(p.cv),c=>c.charCodeAt(0)),transfer=new DataTransfer();transfer.items.add(new File([bytes],p.cvName,{type:'application/pdf'}));(element as HTMLInputElement).files=transfer.files;change(element);files++;}continue;
+   let resume=false;if(smart){let node=element as unknown as Element|null;for(let n=0;n<10&&node;n++){if(node.tagName==='OC-RESUME-UPLOAD'){resume=true;break;}node=node.parentElement||((node.getRootNode() as ShadowRoot).host||null);}}if((p.guest?.scheduled?guestField==='cv':words.cv.test(key)||resume)&&p.cv){const bytes=Uint8Array.from(atob(p.cv),c=>c.charCodeAt(0)),transfer=new DataTransfer();transfer.items.add(new File([bytes],p.cvName,{type:'application/pdf'}));(element as HTMLInputElement).files=transfer.files;change(element);files++;}continue;
   }
   const saved=p.answers?.find(a=>a.label===key)?.value;
   if(type==='radio'){
@@ -50,6 +50,14 @@ function fillDOM(p:FillPayload,words:ReturnType<typeof portalLanguage>,recipient
   }
   let value='';
   if(saved!==undefined&&['text','textarea','search'].includes(type))value=typeof saved==='boolean'?(saved?'Yes':'No'):saved;
+  else if(p.guest?.scheduled){
+   if(guestField==='email')value=p.email;
+   else if(guestField==='phone')value=p.phone;
+   else if(guestField==='name')value=p.name;
+   else if(guestField==='firstName')value=p.name.split(' ')[0];
+   else if(guestField==='lastName')value=p.name.split(' ').slice(1).join(' ');
+   else if(guestField==='letter')value=p.letter;
+  }
   else if(words.email.test(key)||type==='email')value=p.email;
   else if(words.phone.test(key)||type==='tel'){if(!smart&&!/country.?code|landkode/.test(key))value=p.phone;}
   else if(words.completeName.test(key))value=p.name;

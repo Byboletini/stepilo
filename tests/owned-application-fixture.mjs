@@ -92,7 +92,17 @@ export async function startOwnedApplicationFixture({outputDir,port=0}={}){
   try{
    const runs={};for(const scenario of cases)runs[scenario]=await runScenario(scenario);
    assert.equal(posts('success'),1);assert.equal(receipts('success').length,1);assert.equal(agentRun('success').items[0].status,'submitted');
-   assert.equal(posts('required'),0);assert.equal(agentRun('required').items[0].status,'needs_info');
+   assert.equal(posts('required'),0,'new employer consent must never trigger an automatic POST');
+   assert.equal(receipts('required').length,0);
+   const consentStep=agentRun('required').items[0];
+   assert.equal(consentStep.status,'ready','the candidate can finish the prepared application');
+   assert.equal(consentStep.attemptedAt,undefined);
+   assert.match(consentStep.reason,/samtykke/i);
+   const consentNotice=sqlite.prepare("SELECT data FROM notifications WHERE owner_id=? AND json_extract(data,'$.jobId')=?").get(ownerFor('required'),jobFor('required'));
+   assert.ok(consentNotice,'the candidate receives an application notice');
+   const savedNotice=JSON.parse(consentNotice.data);
+   assert.equal(savedNotice.applicationStatus,'ready');
+   assert.equal(savedNotice.applicationReason,consentStep.reason);
    assert.equal(posts('rejection'),1);assert.ok(agentRun('rejection').items[0].attemptedAt);assert.equal(receipts('rejection').length,0);
    assert.equal(posts('uncertain'),1);assert.equal(receipts('uncertain').length,1);assert.equal(agentRun('uncertain').items[0].status,'unknown');
    assert.equal(posts('expired'),0);assert.equal(externalRequestsBlocked,0);assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM delivery_usage WHERE owner_id=? AND state='confirmed'").get(ownerFor('success')).n,1);assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM delivery_usage WHERE owner_id=?').get(ownerFor('rejection')).n,0,'rejection releases delivery quota');assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM delivery_usage WHERE owner_id=? AND state='unknown'").get(ownerFor('uncertain')).n,1,'ambiguous acknowledgement holds capacity without counting as success');

@@ -17,4 +17,10 @@ export async function readApplicationForm(job:Job):Promise<ApplicationForm>{cons
  const form={provider:'recruitee' as const,target:target.origin,slug:o.slug,title:o.title,company:String(o.company_name||job.company),questions,phoneRequired:o.options_phone==='required',blocked};return {...form,fingerprint:await digest(JSON.stringify(form))};
 }
 export function validateAnswers(form:ApplicationForm,profile:Profile,answers:FormAnswers){if(form.blocked)throw new HttpError(422,form.blocked);if(!profile.name.trim()||!profile.email.trim())throw new HttpError(400,'Fyll inn navn og e-post i profilen.');if(form.phoneRequired&&!profile.phone.trim())throw new HttpError(400,'Arbeidsgiveren krever telefonnummer. Fyll det inn i CV-profilen.');for(const q of form.questions){const value=answers[q.id];if(q.required&&(value===undefined||value===''||Array.isArray(value)&&!value.length||q.kind==='legal'&&value!==true))throw new HttpError(400,`Besvar: ${q.label}`);if(value===undefined||value==='')continue;if(['single_choice','multi_choice'].includes(q.kind)){const selected=Array.isArray(value)?value:[String(value)];if(selected.some(v=>!q.options.includes(v)))throw new HttpError(400,`Velg et gyldig alternativ: ${q.label}`);}if(['boolean','legal'].includes(q.kind)&&typeof value!=='boolean')throw new HttpError(400,`Velg ja eller nei: ${q.label}`);}}
+export function applicationQuestionReason(label:string,consent=false){
+ const text=label.replace(/[\s\p{Cc}\p{Cf}]+/gu,' ').trim();
+ const excerpt=text.length>200?text.slice(0,199)+'…':text;
+ if(!excerpt)return 'Arbeidsgiveren krever nye svar eller et konkret samtykke.';
+ return consent?`Bekreft samtykket i skjemaet. «${excerpt}»`:`Svar på spørsmålet i skjemaet. «${excerpt}»`;
+}
 export function portalHeaders(target:string){return headers(target);}

@@ -2,7 +2,7 @@ import {env} from 'cloudflare:workers';
 import {withApplicationAllowance} from './billing';
 import {sameProfileFacts} from './approval';
 import {sharedAiReady} from './credentials';
-import {ensureTemplateDraft,replaceDraft,templateApplication} from './application-draft';
+import {ensureApplicationDraft,isLegacyTemplate,replaceDraft} from './application-draft';
 import {writeUnattendedLetter} from './generator';
 import {letterLanguageFor} from './letter-language';
 import {sendingProfile} from './onboarding';
@@ -49,7 +49,7 @@ export function letterProblem(letter:string,profile:Profile,job:Job){
 }
 
 type Draft={application:Application;created:boolean};
-const fallback=(ownerId:string,profile:Profile,job:Job,refresh:boolean)=>ensureTemplateDraft(ownerId,profile,job,refresh);
+const fallback=(ownerId:string,profile:Profile,job:Job,refresh:boolean)=>ensureApplicationDraft(ownerId,profile,job,refresh);
 
 async function write(ownerId:string,profile:Profile,job:Job){
  if(!await takeBudget(ownerId)){console.warn('agent_letter_budget',JSON.stringify({job:job.id}));return null;}
@@ -59,7 +59,7 @@ async function write(ownerId:string,profile:Profile,job:Job){
   const letter=result.letter.trim(),problem=letterProblem(letter,profile,job);
   if(problem){console.warn('agent_letter_rejected',JSON.stringify({job:job.id,problem}));return null;}
   // The CV summary stays the candidate's own words; only the letter is written for the job.
-  return {letter,cvSummary:templateApplication(profile,job).cvSummary,questions:result.questions,fit:result.fit,language,generated:true,generatedLetter:letter} satisfies Partial<Application>;
+  return {letter,cvSummary:profile.summary,questions:result.questions,fit:result.fit,language,generated:true,generatedLetter:letter} satisfies Partial<Application>;
  }catch(error){
   console.warn('agent_letter_failed',JSON.stringify({job:job.id,status:(error as {status?:number}).status}));
   return null;
@@ -70,7 +70,7 @@ async function write(ownerId:string,profile:Profile,job:Job){
 function rewritable(application:Application,job:Job){
  if(application.status!=='draft'||application.approvedAt||application.externalDelivery||application.answers!==undefined)return false;
  if(application.generated&&application.generatedLetter===application.letter)return true;
- return !application.questions?.length&&!application.fit?.length&&application.letter===templateApplication(application.profile,job).letter;
+ return !application.questions?.length&&!application.fit?.length&&(!!application.tailoredLetterSource||isLegacyTemplate(application,job));
 }
 
 export async function ensureAgentDraft(ownerId:string,profile:Profile,job:Job,refresh:boolean):Promise<Draft>{
@@ -85,7 +85,7 @@ export async function ensureAgentDraft(ownerId:string,profile:Profile,job:Job,re
   if(application.generated&&sameProfileFacts(application.profile,profile))return {application,created:false};
   const written=await write(ownerId,profile,job);
   if(!written)return fallback(ownerId,profile,job,refresh);
-  const updated=await replaceDraft(ownerId,job,existing,application,{...written,profile});
+  const updated=await replaceDraft(ownerId,job,existing,application,{...written,profile,tailoredLetterSource:undefined});
   return updated?{application:updated,created:false}:fallback(ownerId,profile,job,refresh);
  }
  const written=await write(ownerId,profile,job);

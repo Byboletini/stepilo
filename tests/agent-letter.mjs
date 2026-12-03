@@ -48,7 +48,7 @@ assert.equal(saved.generated,true);assert.equal(saved.language,'en');assert.equa
 // --- direct writer behaviour ---
 const draft=(id,p=profile,refresh=true)=>app.letters.ensureAgentDraft('owner',p,make(id),refresh);
 reply=good('Example','I hold a Master of Finance. ');ai=0;
-let d=await draft('invented');assert.equal(ai,1);assert.equal(d.application.letter,app.templateApplication(profile,make('invented')).letter,'an invented qualification falls back to the template');
+let d=await draft('invented');assert.equal(ai,1);assert.match(d.application.letter,/Controller position/);assert.doesNotMatch(d.application.letter,/master|My relevant background is outlined below/i,'an invented qualification falls back to the local cover letter');
 reply=good();ai=0;d=await draft('invented');assert.equal(ai,1);assert.equal(d.application.letter,reply,'a template draft is upgraded on the next automatic run');
 ai=0;d=await draft('invented');assert.equal(ai,0,'an unchanged tailored letter is kept without a new paid call');
 db.prepare("UPDATE applications SET data=json_set(data,'$.letter','My own words.') WHERE job_id='invented'").run();

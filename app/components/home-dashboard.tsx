@@ -18,7 +18,7 @@ export default function HomeDashboard({profile,agent,search,progress,jobs,loadin
  else if(progress.drafts){title='Dine neste søknader ligger klare';description='Se gjennom utkastene og følg neste steg for hver stilling.';action='Se søknadsutkast';go=()=>onApplications('drafts');}
  else if(agent?.enabled){title='Hirlo følger jobbønskene dine';description='Du finner nye muligheter og fremdriften på søknadene her.';action='Se stillinger';}
  if(statusReady&&progress.attention){title='Noen søknader trenger en avklaring';description='Se hva som mangler eller om mottaket må bekreftes før du går videre.';action='Se hva som må avklares';go=()=>onApplications('attention');}
- if(statusReady&&progress.ready){title='Søknader er klare – trykk send';description='Hirlo har laget søknad og CV og fyller ut skjemaet. Du tar sikkerhetskontrollen og trykker send.';action='Fullfør og send';go=()=>onApplications('ready');}
+ if(statusReady&&progress.ready){title='Søknader er klare – trykk send';description='Hirlo har laget søknad og CV og fyller ut skjemaet. Du fullfører steget som vises og trykker send.';action='Fullfør og send';go=()=>onApplications('ready');}
  const active=agent?.enabled===true;
  const agentLabel=active?(agent.mode==='automatic'?'Automatisk innsending er aktiv':'Daglig søk og utkast er aktivt'):agent?.needsReview?'Kontroller endringene før du fortsetter':agent?.schedulePaused||agent?.automaticPaused?'Planlegging venter på aktivering':'Søknadsagenten er ikke aktiv';
  const dateTime=(value:string)=>i18n.date(value,{dateStyle:'short',timeStyle:'short'});

@@ -1,4 +1,5 @@
 import {needsEmployerBrowser} from './portal-challenge';
+import {applicationQuestionReason} from './recruitee';
 import {portalRecipient,recipientGuard,type PortalRecipient} from './portal-recipient';
 import {requireFeatureAccess,reserveDeliveryAllowance,settleDeliveryAllowance,reconcileDeliveryAllowance} from './billing';
 import {releaseBrowserReservation,reserveBrowserSession} from './browser-budget';
@@ -193,7 +194,7 @@ function hostedPostingPath(job:Job){
  return [postingPath,postingPath+'/apply',postingPath+'/application'].includes(target.pathname.toLowerCase().replace(/\/$/,''))?postingPath:undefined;
 }
 
-export async function applyAsGuest(ownerId:string,job:Job,verifyApproval:()=>Promise<void>,beforeDispatch?:()=>Promise<void>,scheduledGuest=false,scheduledAccount?:ScheduledPortalAccount){
+export async function applyAsGuest(ownerId:string,job:Job,verifyApproval:()=>Promise<void>,beforeDispatch?:()=>Promise<void>,scheduledGuest=false,scheduledAccount?:ScheduledPortalAccount,expected?:Application){
  const prior=await database().prepare("SELECT data FROM portal_sessions WHERE owner_id=? AND job_id=? AND json_extract(data,'$.delivery.status') IN ('submitted','sending','unknown') ORDER BY created_at DESC LIMIT 1").bind(ownerId,job.id).first<{data:string}>();const previous=prior?safe(JSON.parse(prior.data)):null;if(previous)return {portalSession:previous,needsReview:previous.delivery?.status!=='submitted',message:previous.delivery?.status==='submitted'?'Søknad og CV er mottatt i portalen.':'Innsending er allerede forsøkt. Mottak må avklares; Hirlo sender ikke på nytt.'};
  const cloud=!!env.HIRLO_BROWSER;
  if(!await portalBrowserAvailable())return {needsReview:true,message:'Gjesteinnsending kunne ikke forsøkes fordi portalnettleseren mangler tilkobling. Åpne stillingen for å fullføre selv.'};
@@ -202,6 +203,7 @@ export async function applyAsGuest(ownerId:string,job:Job,verifyApproval:()=>Pro
  const origin=new URL(session.target).origin;
  try{
  const initial=await activeSession(ownerId,session.id);
+ if(expected&&JSON.stringify(expected)!==JSON.stringify(initial.application))throw new HttpError(409,'Utkastet ble endret under klargjøring. Åpne og kontroller søknaden.');
  if(initial.recipient){
   const result=await runSmartRecruiters(ownerId,job,initial.application,initial.documents,initial.recipient,verifyApproval,beforeDispatch,async()=>session);
   const current=await read(ownerId,session.id);
@@ -228,7 +230,7 @@ export async function applyAsGuest(ownerId:string,job:Job,verifyApproval:()=>Pro
     screening=labels.map(label=>{
      if(typeof label!=='string'||label.length>2000)throw new HttpError(422,'Arbeidsgiverens skjema krever manuell kontroll.');
      const value=savedApplicationAnswer(data.application.profile,job,label);
-     if(value===undefined)throw new HttpError(422,'Arbeidsgiveren spør om noe Hirlo ikke kan besvare sikkert fra søknadsprofilen.');
+     if(value===undefined)throw new HttpError(422,applicationQuestionReason(label));
      return {label,value};
     });
    }

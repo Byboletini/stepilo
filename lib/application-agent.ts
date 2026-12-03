@@ -1,7 +1,9 @@
 import {env} from 'cloudflare:workers';
 import {enqueueAgent,removeQueuedAgent,nextAgentTime,nextApplicationCheck} from './agent-queue';
 import {requireFeatureAccess,assertPlanPreferences} from './billing';
+import {currentTailoredLetter} from './application-draft';
 import {ensureAgentDraft} from './agent-letter';
+import {letterNeedsReview} from './tailored-letter';
 export {templateApplication} from './application-draft';
 import {syncOne} from './search';
 import {database,HttpError} from './server';
@@ -53,7 +55,7 @@ type Decision={fingerprint:string;jobHash:string;retryAfter?:string;status?:stri
 // Stops about the candidate's own data, the profile, the plan or an unverified
 // recipient are never handed over this way.
 const candidateDataStop=/^(Hoppet over|Arbeidslandet|Sponsing|Klargjør søknadsprofilen|Automatikken er pauset|Profilen ble endret|Stillingen eller CV|CV-profilen er endret|Åpne søknaden og lagre|Søknadsutkastet må|Utkastet er lagret, men inneholder|Utkastet ble endret|Dagsgrensen|Grensen for nye portaløkter|Velg en plan|Automatisk gjesteinnsending er pauset|Fullmakten|Arbeidsgiverens skjema viser endrede|Portalen byttet adresse|Søknadsskjemaet sender til en annen adresse|Portalen viser en annen annonse|Stillingen og arbeidsgiveren kunne ikke bekreftes|Portalen krever kandidatkonto|Innsending er allerede forsøkt|Sending er forsøkt|En innsending er allerede forsøkt)/;
-export const readyWithFormMessage='Søknaden er klar. Trykk «Fullfør og send»: Hirlo fyller ut skjemaet, og du tar sikkerhetskontrollen og sender.';
+export const readyWithFormMessage='Søknaden er klar. Trykk «Fullfør og send»: Hirlo fyller ut skjemaet, og du fullfører steget som vises.';
 export const readyManualMessage='Søknad og CV er klare. Åpne stillingen hos arbeidsgiveren og send selv.';
 const securityStepMessage='Portalen bruker en sikkerhetskontroll som du må ta selv.';
 const securityStep=(message:string)=>needsEmployerBrowser(message)||/sikkerhetskontroll|engangskoden/i.test(message);
@@ -164,7 +166,25 @@ export async function runAgentForOwner(ownerId:string,now=new Date(),budgetMs=20
    item.status='needs_info';
    item.message=browserCandidate?(browserAllowed?'Portalnettleseren er utilgjengelig for automatisk innsending.':'Automatisk gjesteinnsending er ikke aktivert for denne profilen.'):portalInfo(job.applicationUrl||job.url)?.mode==='assisted'?'Denne portalen krever at du fullfører innsendingen. Hirlo kan klargjøre CV og søknad.':'Automatisk innsending støttes ikke for denne portalen ennå. Du kan klargjøre søknaden fra stillingen.';
   }else{
-   try{await verifyCurrentAgent(ownerId,profile);await ensureAgentDraft(ownerId,profile,job,o.mode==='automatic');}catch(error){item.status='needs_info';item.message=error instanceof HttpError?error.message:'Utkastet kunne ikke klargjøres.';await write(key,run);await write('agent:last:'+ownerId,run);await recordApplicationNotice(ownerId,job.id,item.message,'needs_review');return {processed,reason:'setup_or_plan_changed'};}if(o.mode==='drafts'){item.status='draft';item.message='Søknadsutkast er lagret fra den gjennomgåtte profilen.';}else{
+   let draft;
+   try{
+    await verifyCurrentAgent(ownerId,profile);
+    draft=(await ensureAgentDraft(ownerId,profile,job,true)).application;
+   }catch(error){
+    item.status='needs_info';
+    item.message=error instanceof HttpError?error.message:'Utkastet kunne ikke klargjøres.';
+    await write(key,run);
+    await write('agent:last:'+ownerId,run);
+    await recordApplicationNotice(ownerId,job.id,item.message,'needs_review');
+    return {processed,reason:'setup_or_plan_changed'};
+   }
+   if(!draft.letter.trim()||!(await currentTailoredLetter(draft,job))){
+    item.status='needs_info';
+    item.message=letterNeedsReview;
+   }else if(o.mode==='drafts'){
+    item.status='draft';
+    item.message='Søknadsutkast er lagret fra den gjennomgåtte profilen.';
+   }else{
     // Only this candidate and this job remember a verified security stop:
     // no background browser session is spent on a form that will stop again.
     const portalHost=portalHostOf(job.applicationUrl||job.url);
@@ -179,7 +199,7 @@ export async function runAgentForOwner(ownerId:string,now=new Date(),budgetMs=20
       const current=await verifyCurrentAgent(ownerId,profile);
       if(!current.browserAuthorized||current.portalAccountEmail!==mandate.portalAccountEmail||!browserSendingEnabled())throw new HttpError(409,'Fullmakten til portalkontoer er endret.');
      }
-    }:undefined,beforeDispatch:async()=>{await requireFeatureAccess(ownerId);if(used()>o.dailyLimit)throw new HttpError(429,'Dagsgrensen for søknadsforsøk er nådd.');item.attemptedAt=new Date().toISOString();await write(key,run);await write('agent:last:'+ownerId,run);},template:true});const submission='submission' in result?result.submission:undefined;const session='portalSession' in result?result.portalSession:undefined;const delivery=submission?.status||session?.delivery?.status;item.status=delivery==='submitted'?'submitted':['sending','unknown'].includes(delivery||'')?'unknown':'needs_info';item.message=('message' in result?result.message:undefined)||submission?.error||(item.status==='submitted'?'Arbeidsgiveren har bekreftet mottak.':'Arbeidsgiverens skjema trenger nye svar eller samtykke.');}catch(error){
+    }:undefined,beforeDispatch:async()=>{await requireFeatureAccess(ownerId);if(used()>o.dailyLimit)throw new HttpError(429,'Dagsgrensen for søknadsforsøk er nådd.');item.attemptedAt=new Date().toISOString();await write(key,run);await write('agent:last:'+ownerId,run);},template:true});const submission='submission' in result?result.submission:undefined;const session='portalSession' in result?result.portalSession:undefined;const delivery=submission?.status||session?.delivery?.status;item.status=delivery==='submitted'?'submitted':['sending','unknown'].includes(delivery||'')?'unknown':'needs_info';item.message=('message' in result?result.message:undefined)||submission?.error||(item.status==='submitted'?'Arbeidsgiveren har bekreftet mottak.':'Arbeidsgiverens skjema trenger nye svar eller samtykke.');item.reason='reason' in result?result.reason:undefined;}catch(error){
      item.status='needs_info';
      item.message=error instanceof HttpError?error.message:'Denne søknaden kunne ikke fullføres. Ingen bekreftet innsending.';
      if(!item.attemptedAt&&error instanceof CloudflareBrowserCapacityError){
@@ -198,15 +218,25 @@ export async function runAgentForOwner(ownerId:string,now=new Date(),budgetMs=20
    // Ready handovers have their own daily volume, so the plan's preparation
    // allowance is never flooded and automatic sending is never displaced.
    if(run.items.filter(i=>i.status==='ready').length>=o.dailyLimit){
-    item.status='waiting';item.reason=item.message;
+    item.status='waiting';item.reason??=item.message;
     item.message='Hirlo klargjør denne søknaden ved neste kjøring.';
     item.retryAfter=new Date(Date.parse(nextAgentTime(o,now,false))).toISOString();
    }else try{
-    await ensureAgentDraft(ownerId,profile,job,true);
-    item.reason=item.message;
-    item.status='ready';
-    // A portal that blocked Hirlo's own browser can only be finished at the employer.
-    item.message=needsEmployerBrowser(item.reason)?readyManualMessage:readyWithFormMessage;
+    await verifyCurrentAgent(ownerId,profile);
+    const {application}=await ensureAgentDraft(ownerId,profile,job,true);
+    if(!sameProfileFacts(application.profile,profile)){
+     item.message='Åpne søknaden og lagre utkastet med den oppdaterte CV-profilen.';
+    }else if(!application.letter.trim()||application.questions?.length||!(await currentTailoredLetter(application,job))){
+     item.reason=undefined;
+     item.message=application.questions?.length
+      ?'Utkastet er lagret, men inneholder spørsmål som må avklares før det sendes.'
+      :letterNeedsReview;
+    }else{
+     item.reason??=item.message;
+     item.status='ready';
+     // A portal that blocked Hirlo's own browser can only be finished at the employer.
+     item.message=needsEmployerBrowser(item.reason)?readyManualMessage:readyWithFormMessage;
+    }
    }catch{}
   }
   if(browserPath&&item.status==='needs_info'&&!item.attemptedAt&&!item.retryAfter&&!needsEmployerBrowser(item.message))item.retryAfter=new Date(now.getTime()+86400000).toISOString();

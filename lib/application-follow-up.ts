@@ -28,7 +28,7 @@ export function applicationFollowUp({job,profile,phase,message='',failedSubmissi
   return {
    title:'Klar – trykk send',
    description:direct||portal
-    ?'Søknaden og CV-en er klare. Hirlo fyller ut skjemaet. Ta sikkerhetskontrollen eller samtykket som vises, og trykk send.'
+    ?'Søknaden og CV-en er klare. Hirlo fyller ut skjemaet. Fullfør steget som vises, og trykk send.'
     :'Søknaden og CV-en er klare. Åpne stillingen hos arbeidsgiveren og send derfra.',
    action:direct?'form':portal?'portal':'employer',
   };

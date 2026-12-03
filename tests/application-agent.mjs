@@ -28,6 +28,8 @@ function job(id,slug='good',extra={}){const j={id,title:'Controller',company:'Ex
 job('legal','legal');job('good');let posts=0,ai=0,gets=0,revokeAt=0,timeout=false;const original=globalThis.fetch;globalThis.fetch=async(url,options={})=>{if(String(url).includes('openai.com')){ai++;throw Error('Paid AI must never run');}if(String(url).endsWith('/candidates')){posts++;assert.ok(!options.body.get('candidate[cover_letter]').includes('Trade union'));if(timeout)throw Error('unknown outcome');return Response.json({candidate:{id:posts}},{status:201});}gets++;if(revokeAt===gets)await app.agent.pauseAgent('owner');const legal=String(url).includes('/legal');return Response.json({offer:{slug:legal?'legal':'good',title:'Controller',company_name:'Example',status:'published',open_questions:legal?[{id:1,body:'Accept new employer terms?',kind:'legal',required:true}]:[]}});};
 assert.equal((await app.agent.runAgentForOwner('owner',new Date('2026-11-23T07:55:00Z'))).reason,'not_due');assert.equal(posts,0);
 let result=await app.agent.runAgentForOwner('owner',new Date(now));assert.equal(result.submitted,1,JSON.stringify(result));assert.equal(result.needsInfo+result.ready,1,'one unknown legal question does not block the next candidate');assert.equal(result.ready,1,'a legal question is handed to the candidate as ready to finish, not a dead end');assert.equal(posts,1);assert.equal(ai,0);assert.equal((await app.agent.runAgentForOwner('owner',new Date(now))).reason,'daily_limit');assert.equal(posts,1,'same-day repeated ticks never duplicate sending');
+const legalNotice=(await app.agent.agentStatus('owner')).lastRun.items.find(item=>item.jobId==='legal');
+assert.match(legalNotice.reason,/Bekreft samtykket.*Accept new employer terms/);
 const manual=job('direct-without-ai');
 const directResult=await app.quickApply('owner',manual.id,await app.approvalHash(manual,profile));
 assert.equal(directResult.submission?.status,'submitted');
@@ -208,7 +210,7 @@ const recovered=await app.agent.runAgentForOwner(recoveryOwner,recoveryAt,8000,t
 assert.equal(recovered.submitted,1);
 assert.equal(rejectedPosts,recoveryPosts+1);
 assert.equal(currentDraft(pristine.id).profile.summary,recoveryProfile.summary,'a due recovery stays first behind a page of new matches');
-assert.match(currentDraft(pristine.id).letter,/Financial analysis and process documentation/);
+assert.match(currentDraft(pristine.id).letter,/financial analysis and documentation/i);
 assert.deepEqual(currentDraft(edited.id),userDraft);
 assert.deepEqual(currentDraft(prepared.id),preparedDraft);
 await app.agent.pauseAgent(recoveryOwner);
@@ -382,3 +384,28 @@ globalThis.fetch=original;console.log('PASS: persisted owner-scoped mandates, co
  await app.agent.pauseAgent(legacyOwner);
  console.log('PASS: existing same-day stops migrate to the new handover once without sending.');
 }
+
+const weakOwner='weak-letter-owner';
+const weakProfile={...triageProfile,onboarding:{...triageProfile.onboarding,time:'18:00',timeZone:'Europe/Oslo'},summary:'Coordinates induction for volunteers.',skills:'Gardening',experience:[{...profile.experience[0],description:'Organises planting in the neighbourhood garden.'}]};
+save(weakProfile,weakOwner);
+await app.agent.activateAgent(weakOwner,true,true);
+const weakJob=job('no-relevant-letter-facts');
+db.prepare('UPDATE jobs SET owner_id=? WHERE id=?').run(weakOwner,weakJob.id);
+let weakSent=0;
+globalThis.fetch=async(url,options={})=>{
+ if(String(url).endsWith('/candidates')){
+  weakSent++;
+  const letter=String(options.body.get('candidate[cover_letter]'));
+  assert.match(letter,/Controller position at Example/);
+  assert.match(letter,/My CV is attached/);
+  assert.doesNotMatch(letter,/Gardening|volunteers|neighbourhood garden|My relevant background is outlined below/i);
+  return Response.json({candidate:{id:'synthetic-weak-match-receipt'}},{status:201});
+ }
+ return Response.json({offer:{slug:'good',title:'Controller',company_name:'Example',status:'published',open_questions:[]}});
+};
+assert.equal((await app.agent.runAgentForOwner(weakOwner,new Date('2026-12-13T16:59:00Z'),8000,true)).reason,'not_due');
+const weakRun=await app.agent.runAgentForOwner(weakOwner,new Date('2026-12-13T17:00:00Z'),8000,true);
+assert.equal(weakRun.submitted,1);
+assert.equal(weakSent,1);
+await app.agent.pauseAgent(weakOwner);
+console.log('PASS: weak evidence uses a short factual cover letter and an otherwise valid application can still be sent.');

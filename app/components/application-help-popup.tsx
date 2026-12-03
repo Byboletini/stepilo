@@ -36,7 +36,7 @@ export default function ApplicationHelpPopup({ownerKey,notifications,phases,onOp
    <BellRing size={23} aria-hidden="true"/>
    <div><h2>{i18n.t('Søknaden trenger din hjelp')}</h2><p>{notice.title}</p><p className="application-help-employer">{notice.body}</p></div>
   </div>
-  <p className="application-help-reason">{i18n.t(notice.applicationReason||notice.applicationMessage||'Åpne søknaden for å se hva som mangler.')}</p>
+  <p className="application-help-reason">{(notice.applicationReason||notice.applicationMessage||'Åpne søknaden for å se hva som mangler.').split('\n').map(line=>i18n.t(line)).join('\n')}</p>
   {notice.applicationStatus==='unknown'&&<p>{i18n.t('Mottak er uavklart. Kontroller bekreftelsen før en eventuell ny innsending.')}</p>}
   <div className="button-row wrap">
    <button className="button primary" disabled={opening} onClick={()=>void open()}>{i18n.t(opening?'Åpner søknaden …':'Åpne og fullfør')}</button>

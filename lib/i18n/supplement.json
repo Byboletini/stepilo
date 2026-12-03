@@ -1,5 +1,7 @@
 {
   "en": {
+    "Tilbake til varsler": "Back to notifications",
+    "Gjennomgå søknaden": "Review your application",
     "Søknadsutkastet må klargjøres. Legg til et konkret eksempel fra din erfaring som passer oppgavene i annonsen.": "The cover letter needs an edit. Add a specific example from your experience that relates to the duties in the vacancy.",
     "Bekreft samtykket i skjemaet. «{0}»": "Confirm the consent in the form. “{0}”",
     "Svar på spørsmålet i skjemaet. «{0}»": "Answer the question in the form. “{0}”",
@@ -474,6 +476,8 @@
     "{0} andre søknader trenger også hjelp.": "{0} other applications also need help."
   },
   "de": {
+    "Tilbake til varsler": "Zurück zu den Benachrichtigungen",
+    "Gjennomgå søknaden": "Bewerbung prüfen",
     "Søknadsutkastet må klargjøres. Legg til et konkret eksempel fra din erfaring som passer oppgavene i annonsen.": "Das Anschreiben muss ergänzt werden. Füge ein konkretes Beispiel aus deiner Erfahrung hinzu, das zu den Aufgaben der Stelle passt.",
     "Bekreft samtykket i skjemaet. «{0}»": "Bestätige die Einwilligung im Formular. „{0}“",
     "Svar på spørsmålet i skjemaet. «{0}»": "Beantworte die Frage im Formular. „{0}“",
@@ -934,6 +938,8 @@
     "{0} andre søknader trenger også hjelp.": "{0} weitere Bewerbungen benötigen ebenfalls Hilfe."
   },
   "fr": {
+    "Tilbake til varsler": "Retour aux notifications",
+    "Gjennomgå søknaden": "Relire la candidature",
     "Søknadsutkastet må klargjøres. Legg til et konkret eksempel fra din erfaring som passer oppgavene i annonsen.": "La lettre de motivation doit être complétée. Ajoutez un exemple précis de votre expérience qui correspond aux missions de l’annonce.",
     "Bekreft samtykket i skjemaet. «{0}»": "Validez le consentement dans le formulaire. « {0} »",
     "Svar på spørsmålet i skjemaet. «{0}»": "Répondez à la question dans le formulaire. « {0} »",
@@ -1394,6 +1400,8 @@
     "{0} andre søknader trenger også hjelp.": "{0} autres candidatures nécessitent aussi votre aide."
   },
   "es": {
+    "Tilbake til varsler": "Volver a las notificaciones",
+    "Gjennomgå søknaden": "Revisar la candidatura",
     "Søknadsutkastet må klargjøres. Legg til et konkret eksempel fra din erfaring som passer oppgavene i annonsen.": "Hay que completar la carta de presentación. Añade un ejemplo concreto de tu experiencia que encaje con las funciones de la oferta.",
     "Bekreft samtykket i skjemaet. «{0}»": "Confirma el consentimiento en el formulario. «{0}»",
     "Svar på spørsmålet i skjemaet. «{0}»": "Responde a la pregunta en el formulario. «{0}»",
@@ -1854,6 +1862,8 @@
     "{0} andre søknader trenger også hjelp.": "Otras {0} candidaturas también necesitan ayuda."
   },
   "sq": {
+    "Tilbake til varsler": "Kthehu te njoftimet",
+    "Gjennomgå søknaden": "Shqyrto aplikimin",
     "Søknadsutkastet må klargjøres. Legg til et konkret eksempel fra din erfaring som passer oppgavene i annonsen.": "Letra e motivimit duhet plotësuar. Shto një shembull konkret nga përvoja jote që lidhet me detyrat në shpallje.",
     "Bekreft samtykket i skjemaet. «{0}»": "Konfirmo pëlqimin në formular. “{0}”",
     "Svar på spørsmålet i skjemaet. «{0}»": "Përgjigju pyetjes në formular. “{0}”",

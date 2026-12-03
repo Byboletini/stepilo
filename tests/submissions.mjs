@@ -3,7 +3,7 @@ const sqlite=new DatabaseSync(':memory:');for(const f of readdirSync('drizzle').
 const db={prepare(sql){let args=[];const s={bind(...v){args=v;return s},async first(){return sqlite.prepare(sql).get(...args)||null},async all(){return {results:sqlite.prepare(sql).all(...args)}},async run(){const r=sqlite.prepare(sql).run(...args);return {success:true,meta:{changes:Number(r.changes)}}}};return s},async batch(s){return Promise.all(s.map(v=>v.run()))}};
 const files=new Map();const bucket={async put(key,bytes){files.set(key,new Uint8Array(bytes));},async get(key){const bytes=files.get(key);return bytes?{body:bytes,async arrayBuffer(){return bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)}}:null;},async delete(key){files.delete(key);}};
 globalThis.__testEnv={DB:db,BUCKET:bucket};globalThis.__testUser={userId:'owner-a',email:'owner-a@example.test'};
-const code=await build({stdin:{contents:"export * as prepare from './app/api/submissions/prepare/route';export * as send from './app/api/submissions/send/route';export * as forms from './app/api/submissions/form/route';export * as notifications from './app/api/notifications/route';export * as subscriptions from './app/api/notifications/subscription/route';export * as documents from './lib/documents';export * as submissions from './lib/submissions';export * as push from './lib/push';export * as notices from './lib/notifications';export * as profileRoute from './app/api/profile/route';export {emptyProfile} from './lib/model';",resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'esm',write:false,logLevel:'silent',plugins:[{name:'test-boundaries',setup(b){b.onResolve({filter:/^cloudflare:workers$/},()=>({path:'env',namespace:'test'}));b.onResolve({filter:/^@\/app\/chatgpt-auth$/},()=>({path:'auth',namespace:'test'}));b.onLoad({filter:/.*/,namespace:'test'},a=>({contents:a.path==='env'?'export const env=globalThis.__testEnv;':'export async function getChatGPTUser(){return globalThis.__testUser}',loader:'js'}));}}]});
+const code=await build({stdin:{contents:"export * as drafts from './app/api/applications/route';export * as pdf from './app/api/documents/application/route';export {templateApplication} from './lib/application-draft';export * as prepare from './app/api/submissions/prepare/route';export * as send from './app/api/submissions/send/route';export * as forms from './app/api/submissions/form/route';export * as notifications from './app/api/notifications/route';export * as subscriptions from './app/api/notifications/subscription/route';export * as documents from './lib/documents';export * as submissions from './lib/submissions';export * as push from './lib/push';export * as notices from './lib/notifications';export * as profileRoute from './app/api/profile/route';export {emptyProfile} from './lib/model';",resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'esm',write:false,logLevel:'silent',plugins:[{name:'test-boundaries',setup(b){b.onResolve({filter:/^cloudflare:workers$/},()=>({path:'env',namespace:'test'}));b.onResolve({filter:/^@\/app\/chatgpt-auth$/},()=>({path:'auth',namespace:'test'}));b.onLoad({filter:/.*/,namespace:'test'},a=>({contents:a.path==='env'?'export const env=globalThis.__testEnv;':'export async function getChatGPTUser(){return globalThis.__testUser}',loader:'js'}));}}]});
 const app=await import('data:text/javascript;base64,'+Buffer.from(code.outputFiles[0].text).toString('base64'));
 const profile={...app.emptyProfile,name:'Åse Ødegård',email:'candidate@example.test',phone:'+47 12345678',headline:'Analytiker',summary:'Erfaring med analyse, opplæring og kvalitet.',skills:'Excel, Power BI, SQL',languages:'Norsk og engelsk',experience:[{id:'e1',title:'Analytiker',organization:'Eksempel AS',period:'2020 - 2026',description:'Utviklet rapporter og lærte opp medarbeidere.'}],education:[{id:'u1',title:'Bachelor i finans',organization:'Eksempel universitet',period:'2015 - 2018',description:'Finans og økonomi.'}]};
 const date=new Date().toISOString();sqlite.prepare('INSERT INTO profiles VALUES (?,?,?)').run('owner-a',JSON.stringify(profile),date);
@@ -27,6 +27,43 @@ seed('j3');const p3=(await(await app.prepare.POST(req('/api/submissions/prepare'
 seed('j4');sqlite.prepare("UPDATE jobs SET data=json_set(data,'$.url','https://webcruiter.example.test/job') WHERE id='j4'").run();assert.equal((await app.forms.POST(req('/api/submissions/form',{jobId:'j4'}))).status,422,'unsupported portals fail explicitly');assert.equal(posts,sentAtTimeout);
 assert.equal(await app.notices.notifyMatch('owner-a',{id:'notice-job',sourceId:'source1',title:'Analytiker',company:'Eksempel AS',location:'Oslo'}),true);assert.equal(await app.notices.notifyMatch('owner-a',{id:'notice-job',sourceId:'source1',title:'Analytiker',company:'Eksempel AS',location:'Oslo'}),false,'feed refresh cannot duplicate alerts');assert.equal((await app.notices.notificationsFor('owner-b')).length,0,'notification ownership enforced');
 console.log('PASS: immutable PDF packages, owner isolation, explicit approval, required answers, schema changes, receipt recording, duplicate protection, uncertain outcome handling, changed drafts, unsupported portals and deduplicated match alerts.');
+// Existing manual review packets may contain a saved copy of the old template.
+const legacy=seed('old-letter');
+const legacyDraft={...legacy.application,...app.templateApplication(profile,legacy.job),language:'en',answers:[]};
+sqlite.prepare('UPDATE applications SET data=? WHERE job_id=?').run(JSON.stringify(legacyDraft),legacy.job.id);
+const oldPacket=await app.submissions.prepareSubmission('owner-a',legacy.job.id,fields,{application:legacyDraft});
+const postsBeforeRefresh=posts;
+const sendOld=()=>app.send.POST(req('/api/submissions/send',{id:oldPacket.id,hash:oldPacket.hash,confirm:true}));
+assert.equal((await sendOld()).status,409,'a legacy ready packet requires a fresh review');
+const patch=(jobId)=>app.drafts.PATCH(req('/api/applications',{jobId},'PATCH'));
+let draftResponse=await patch(legacy.job.id);
+assert.equal(draftResponse.status,200);
+const {application:modern}=await draftResponse.json();
+assert.ok(modern.tailoredLetterSource);
+assert.doesNotMatch(modern.letter,/My relevant background is outlined below|Languages:/i);
+assert.equal((await(await patch(legacy.job.id)).json()).application.updatedAt,modern.updatedAt,'opening an updated letter is idempotent');
+assert.equal((await sendOld()).status,409,'old approval cannot send the replacement letter');
+const newPacket=await app.submissions.prepareSubmission('owner-a',legacy.job.id,fields);
+assert.notEqual(newPacket.hash,oldPacket.hash);
+assert.notEqual(newPacket.documents.find(d=>d.kind==='letter').id,oldPacket.documents.find(d=>d.kind==='letter').id);
+assert.equal(posts,postsBeforeRefresh,'opening, drafting and preparing never transmit an application');
+const olderPdf=seed('old-pdf-only');
+const savedPdfDraft={...olderPdf.application,...app.templateApplication(profile,olderPdf.job),language:'en',answers:[]};
+sqlite.prepare('UPDATE applications SET data=? WHERE job_id=?').run(JSON.stringify(savedPdfDraft),olderPdf.job.id);
+assert.equal((await app.pdf.POST(req('/api/documents/application',{jobId:olderPdf.job.id}))).status,200);
+const modernPdfDraft=JSON.parse(sqlite.prepare('SELECT data FROM applications WHERE job_id=?').get(olderPdf.job.id).data);
+assert.ok(modernPdfDraft.tailoredLetterSource,'direct PDF creation also refreshes a stale saved template');
+const untouched=seed('candidate-edited');
+assert.equal((await(await patch(untouched.job.id)).json()).application.letter,untouched.application.letter,'candidate-written text is retained');
+const approved=seed('old-approved');
+const approvedLegacy={...approved.application,...app.templateApplication(profile,approved.job),language:'en',status:'approved',approvedAt:date};
+sqlite.prepare('UPDATE applications SET data=? WHERE job_id=?').run(JSON.stringify(approvedLegacy),approved.job.id);
+assert.equal((await(await patch(approved.job.id)).json()).application.letter,approvedLegacy.letter,'approved letters are retained');
+globalThis.__testUser={userId:'owner-b',email:'b@example.test'};
+assert.equal((await patch(legacy.job.id)).status,404,'cannot refresh another owner’s draft');
+globalThis.__testUser={userId:'owner-a',email:'owner-a@example.test'};
+console.log('PASS: reviewed legacy drafts produce new PDFs, old packet approvals cannot send, and approved or edited letters stay unchanged.');
+
 // Decode a real encrypted push record independently and verify its VAPID signature.
 const ua=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']);const publicBytes=new Uint8Array(await crypto.subtle.exportKey('raw',ua.publicKey));const auth=crypto.getRandomValues(new Uint8Array(16));const subscription={endpoint:'https://fcm.googleapis.com/fcm/send/synthetic-test',keys:{p256dh:app.push.b64url(publicBytes),auth:app.push.b64url(auth)}};assert.ok(app.push.subscriptionSchema.safeParse(subscription).success);assert.equal(app.push.subscriptionSchema.safeParse({...subscription,endpoint:'https://127.0.0.1/private'}).success,false,'push cannot SSRF to arbitrary destinations');
 const encrypted=await app.push.encryptedPush(subscription,JSON.stringify({title:'Test'}));const salt=encrypted.slice(0,16),sender=encrypted.slice(21,86),cipher=encrypted.slice(86);const peer=await crypto.subtle.importKey('raw',sender,{name:'ECDH',namedCurve:'P-256'},false,[]);const secret=await crypto.subtle.deriveBits({name:'ECDH',public:peer},ua.privateKey,256);const enc=new TextEncoder();const concat=(...p)=>new Uint8Array(p.flatMap(x=>[...x]));async function derive(ikm,salt,info,n){const k=await crypto.subtle.importKey('raw',ikm,'HKDF',false,['deriveBits']);return crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt,info},k,n*8);}const ikm=await derive(secret,auth,concat(enc.encode('WebPush: info\0'),publicBytes,sender),32);const cek=await derive(ikm,salt,enc.encode('Content-Encoding: aes128gcm\0'),16),nonce=await derive(ikm,salt,enc.encode('Content-Encoding: nonce\0'),12);const aes=await crypto.subtle.importKey('raw',cek,'AES-GCM',false,['decrypt']);const plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:nonce},aes,cipher));assert.equal(plain.at(-1),2);assert.equal(new TextDecoder().decode(plain.slice(0,-1)),JSON.stringify({title:'Test'}));

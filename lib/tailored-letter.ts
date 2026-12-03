@@ -4,6 +4,14 @@ import type {Job,Profile} from './model';
 
 export const letterNeedsReview='Søknadsutkastet må klargjøres. Legg til et konkret eksempel fra din erfaring som passer oppgavene i annonsen.';
 
+export const legacyLetterIntro={
+ nb:'Nedenfor er bakgrunnen jeg ønsker å bidra med.',
+ en:'My relevant background is outlined below.'
+};
+export function hasLegacyLetterIntroduction(letter:string){
+ return letter.includes(legacyLetterIntro.nb)||letter.includes(legacyLetterIntro.en);
+}
+
 const excludedTopic=/\b(?:trade unions?|labou?r unions?|union (?:rep(?:resentative)?|membership)|fagforen\w*|tillitsvalgt\w*|avyo)\b/i;
 const genericWords=new Set(norm('about across also from have into more must only that their them this through with will work working works year years skills experience good excellent strong ability relevant including seeking looking required requirements candidate position role job employer company application employment test ogsaa eller ikke med over skal som til under ved videre arbeid erfaring stilling oppgaver soknad gjerne relevant krav flere').split(' '));
 const relatedWords:Record<string,string>={

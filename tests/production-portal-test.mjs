@@ -1,3 +1,36 @@
 process.env.STEPILO_TEST_PRODUCTION_BUNDLE='1';
 await import('./smartrecruiters-flow.mjs');
 console.log('PASS: the actual minified Vinext production actor executes in an isolated employer page without leaked build-time imports.');
+
+const {productionPortalActor}=await import('./production-portal-actor.mjs');
+const {JSDOM}=await import('jsdom');
+const {default:assert}=await import('node:assert/strict');
+const guest=productionPortalActor('Et svar i søknadsskjemaet kunne ikke bekreftes');
+const autofill=productionPortalActor('Portalen har flyttet deg til en annen adresse');
+
+const account=productionPortalActor('Portalen har ingen entydig vei til innlogging');
+const submit=productionPortalActor('Send-knappen peker til en annen adresse');
+const origin='https://employer.example.test';
+const match={origin,title:'Controller',company:'Example Co',allowCvOnly:true};
+const dom=new JSDOM('<h1>Controller · Example Co</h1><form><label>Email<input type=email name=email></label><label>CV<input type=file name=cv></label><label>Will you require visa sponsorship?<select required name=sponsorship><option value="">Select</option><option value="yes">Yes</option><option value="no">No</option></select></label><button>Submit application</button></form>',{url:origin,runScripts:'outside-only'});
+const {window:w}=dom;
+Object.defineProperty(w.Element.prototype,'getClientRects',{value:()=>[{}]});
+const inspected=w.eval(guest({...match,screening:'inspect'}));
+assert.equal(inspected.ready,true);
+const answers=Array.from(inspected.screening,label=>({label,value:true}));
+assert.equal((await w.eval(submit({origin,mode:'inspect',guest:{...match,checkOnly:true,screening:answers}}))).blocked.includes('søknadsprofilen'),true);
+const payload={origin,guest:match,email:'candidate@example.test',name:'Test Candidate',phone:'',letter:'',cv:'',cvName:'cv.pdf',answers};
+assert.ok(w.eval(autofill({...payload,mode:'inspect'})).labels.includes(answers[0].label));
+assert.equal(w.eval(autofill(payload)).filled,2);
+assert.equal(w.document.querySelector('select').value,'yes');
+assert.equal(w.eval(guest({...match,checkOnly:true,screening:answers})).ready,true);
+assert.equal((await w.eval(submit({origin,mode:'inspect',guest:{...match,checkOnly:true,screening:answers}}))).blocked.includes('CV'),true);
+w.document.body.innerHTML='<h1>Controller · Example Co</h1><form method="post"><label>Email<input type="email" required></label><label>Password<input type="password" required></label><button type="submit">Create account</button></form>';
+const plan=w.eval(account({origin,mode:'inspect',scheduled:'register'}));
+assert.equal(plan.kind,'register');
+let registered='';
+w.document.querySelector('form').onsubmit=event=>{event.preventDefault();registered=event.target.querySelector('input[type=email]').value;};
+assert.equal(w.eval(account({origin,mode:'execute',scheduled:'register',expected:plan.signature,email:'login@example.test',password:'synthetic-unique-password'})).performed,true);
+assert.equal(registered,'login@example.test');
+dom.window.close();
+console.log('PASS: the production guest, autofill, account and submission actors execute in isolated employer pages.');

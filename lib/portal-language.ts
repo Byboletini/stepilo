@@ -1,7 +1,7 @@
 // Used in the browser for applicant fields and explicitly labelled actions.
 export function portalLanguage(){
  return {
-  fieldVisible:(element:Element)=>!!element.getClientRects().length||(element instanceof HTMLInputElement&&element.type==='file'&&Array.from(element.labels||[]).some(label=>!!label.getClientRects().length)),
+  fieldVisible:(element:Pick<Element,'getClientRects'>)=>!!element.getClientRects().length||(element instanceof HTMLInputElement&&element.type==='file'&&Array.from(element.labels||[]).some(label=>!!label.getClientRects().length)),
   email:/e.?mail|correo electrónico|courriel|endereço de e-mail|邮箱|メールアドレス|이메일|البريد الإلكتروني/i,
   phone:/phone|telefon|mobile|mobil|téléphone|teléfono|telefone|手机号|電話番号|전화번호|رقم الهاتف/i,
   firstName:/first.?name|given.?name|fornavn|förnamn|prénom|nombre de pila|nome próprio|voornaam|imię|\bимя\b/i,

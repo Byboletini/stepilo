@@ -1,30 +1,60 @@
 import {portalLanguage} from './portal-language';
 import {pendingChallenge} from './portal-challenge';
-// Only explicit, same-origin navigation. Never clicks submit, login or registration.
-export function guestDOM(p:{origin:string;title:string;company:string;checkOnly?:boolean;userCompleted?:boolean;allowCvOnly?:boolean},words=portalLanguage()){
+import {fieldLabel} from './application-autofill';
+
+export type GuestForm={origin:string;title:string;company:string;checkOnly?:boolean;userCompleted?:boolean;allowCvOnly?:boolean;screening?:'inspect'|{label:string;value:string|boolean}[]};
+
+export function screeningMatches(e:HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement,value:string|boolean){
+ const type=e instanceof HTMLInputElement?e.type:'text';
+ const norm=(s:string)=>s.toLowerCase().trim();
+ const allowed=typeof value==='boolean'?(value?['yes','ja']:['no','nei']):value==='I prefer not to say'?['i prefer not to say','prefer not to say','ønsker ikke å oppgi','ønsker ikke å svare']:[norm(value)];
+ if(type==='radio')return !(e as HTMLInputElement).checked||typeof value==='boolean'&&allowed.includes(Array.from(e.labels||[]).map(l=>norm(l.textContent||'')).join(' '));
+ if(e instanceof HTMLSelectElement)return !!e.value&&allowed.includes(norm(e.selectedOptions[0]?.text||''));
+ return ['text','search'].includes(type)&&allowed.includes(norm(e.value));
+}
+
+// Only explicit, same-origin navigation. Account actions are handled separately.
+export function guestDOM(p:GuestForm,words:ReturnType<typeof portalLanguage>,challengeOnPage:typeof pendingChallenge,readLabel:typeof fieldLabel,hasAnswer:typeof screeningMatches){
  const fail=(blocked:string)=>({blocked});
  if(location.origin!==p.origin)return fail('Portalen byttet adresse. Kontroller mottakeren i Hirlo.');
  const visible=(e:Element)=>!!e.getClientRects().length;
- const challenge=pendingChallenge();if(challenge)return fail(challenge);
+ const challenge=challengeOnPage();if(challenge)return fail(challenge);
+ const status=Array.from(document.querySelectorAll('h1,h2,[role=status]')).filter(visible).map(e=>e.textContent||'').join(' ');
+ if(/\b(verify|confirm) your email( address)?\b|\b(check your inbox|bekreft e-postadressen)\b/i.test(status))return fail('Portalen krever at du bekrefter e-postadressen din før søknaden kan sendes.');
+ const text=(document.body.textContent||'').toLowerCase().replace(/\s+/g,' ');
+ const matchesJob=text.includes(p.title.toLowerCase().replace(/\s+/g,' '))&&text.includes(p.company.toLowerCase().replace(/\s+/g,' '));
  const forms=Array.from(document.forms).filter(f=>visible(f)&&Array.from(f.querySelectorAll('input[type=file]')).some(words.fieldVisible));
  if(forms.length===1){const f=forms[0];const action=new URL(f.action||location.href);if(action.origin!==p.origin||action.protocol!=='https:')return fail('Søknadsskjemaet sender til en annen adresse. Kontroller mottakeren selv.');
- const text=(document.body.textContent||'').toLowerCase().replace(/\s+/g,' ');if(!text.includes(p.title.toLowerCase().replace(/\s+/g,' '))||!text.includes(p.company.toLowerCase().replace(/\s+/g,' ')))return fail('Stillingen og arbeidsgiveren kunne ikke bekreftes i gjesteskjemaet.');
+ if(!matchesJob)return fail('Stillingen og arbeidsgiveren kunne ikke bekreftes i søknadsskjemaet.');
  const hasCvAndEmail=Array.from(f.querySelectorAll('input[type=file]')).some(e=>words.fieldVisible(e)&&words.cv.test([e.getAttribute('name'),e.id,e.getAttribute('aria-label'),...Array.from((e as HTMLInputElement).labels||[]).map(l=>l.textContent)].join(' ').toLowerCase()))&&Array.from(f.querySelectorAll('input[type=email]')).some(visible);
  if(!(p.allowCvOnly&&hasCvAndEmail)&&!Array.from(f.querySelectorAll('textarea')).some(e=>visible(e)&&words.letter.test([e.name,e.id,...Array.from(e.labels||[]).map(l=>l.textContent)].join(' ').toLowerCase())))return fail('Skjemaet mangler et gjenkjent felt for søknadsbrevet. Fullfør selv i portalen.');
  const fields=Array.from(f.querySelectorAll('input,textarea,select')).filter(e=>words.fieldVisible(e)&&!(e as HTMLInputElement).disabled) as (HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement)[];
- for(const e of fields){const type=(e as HTMLInputElement).type;const label=[e.name,e.id,e.getAttribute('aria-label'),...Array.from(e.labels||[]).map(l=>l.textContent)].join(' ').toLowerCase();if(['submit','button','hidden'].includes(type))continue;
+ const screening:string[]=[];
+ for(const e of fields){const type=(e as HTMLInputElement).type;const label=readLabel(e);if(['submit','button','hidden'].includes(type))continue;
  if(p.userCompleted&&type!=='password')continue;
  if(type==='checkbox'&&!e.required&&e.getAttribute('aria-required')!=='true'&&!(e as HTMLInputElement).checked)continue;
- if(['password','checkbox','radio'].includes(type)||e instanceof HTMLSelectElement)return fail('Skjemaet krever valg, samtykke eller innlogging. Fullfør dette selv.');
- if(![words.email,words.phone,words.firstName,words.lastName,words.fullName,words.letter,words.cv].some(pattern=>pattern.test(label))&&type!=='email'&&type!=='tel')return fail('Skjemaet har felt Hirlo ikke kan besvare sikkert. Kontroller dem selv.');}
+ if(['password','checkbox'].includes(type))return fail('Skjemaet krever samtykke eller innlogging. Fullfør dette selv.');
+ const basic=type!=='radio'&&!(e instanceof HTMLSelectElement)&&([words.email,words.phone,words.firstName,words.lastName,words.fullName,words.letter,words.cv].some(pattern=>pattern.test(label))||type==='email'||type==='tel');
+ if(basic)continue;
+ if(!p.screening||!label||(!['text','search','radio','textarea'].includes(type)&&!(e instanceof HTMLSelectElement)))return fail('Skjemaet har felt Hirlo ikke kan besvare sikkert. Kontroller dem selv.');
+ screening.push(label);
+ if(p.screening==='inspect')continue;
+ const expected=p.screening.find(a=>a.label===label)?.value;
+ if(expected===undefined||!hasAnswer(e,expected)||type==='radio'&&(!e.name||!fields.some(other=>other.type==='radio'&&other.name===e.name&&(other as HTMLInputElement).checked)))
+  return fail('Et svar i søknadsskjemaet kunne ikke bekreftes mot søknadsprofilen.');
+ }
 
- return {ready:true};}
+ return {ready:true,screening};}
  if(p.checkOnly)return fail('Søknadsskjemaet kunne ikke gjenkjennes. Fullfør i portalvinduet.');
  const {guest,apply}=words;
  const choices=Array.from(document.querySelectorAll('a,button')).filter(e=>visible(e)&&!(e as HTMLButtonElement).disabled&&!e.closest('form')&&((e instanceof HTMLAnchorElement)||e.getAttribute('type')==='button'));
  const candidates=choices.filter(e=>guest.test((e.textContent||'').trim()));const next=candidates.length?candidates:choices.filter(e=>apply.test((e.textContent||'').trim()));
- if(next.length!==1)return fail(document.querySelector('input[type=password]')?'Ingen entydig gjestevei ble funnet. Portalen krever innlogging eller din hjelp.':'Ingen entydig støttet vei til gjestesøknaden ble funnet. Fullfør selv i portalvinduet.');
+ if(next.length!==1){
+  const account=Array.from(document.querySelectorAll('input[type=password]')).some(visible)||choices.some(e=>/^(create( an)? account|register|sign up|log in|sign in|opprett( en)? konto|logg inn)$/i.test((e.textContent||'').trim()));
+  if(!next.length&&account)return {accountRequired:true,jobVerified:matchesJob,blocked:'Portalen krever en kandidatkonto for denne søknaden.'};
+  return fail('Ingen entydig støttet vei til gjestesøknaden ble funnet. Fullfør selv i portalvinduet.');
+ }
  const e=next[0];if(e instanceof HTMLAnchorElement&&new URL(e.href).origin!==p.origin)return fail('Gjestevalget går til en annen adresse. Kontroller mottakeren selv.');
- (e as HTMLElement).click();return {navigated:true};
+ (e as HTMLElement).click();return {navigated:true,jobVerified:matchesJob};
 }
-export const guestScript=(p:Parameters<typeof guestDOM>[0])=>`(()=>{const pendingChallenge=${pendingChallenge.toString()};return (${guestDOM.toString()})(${JSON.stringify(p)},(${portalLanguage.toString()})());})()`;
+export const guestScript=(p:GuestForm)=>`(${guestDOM.toString()})(${JSON.stringify(p)},(${portalLanguage.toString()})(),(${pendingChallenge.toString()}),(${fieldLabel.toString()}),(${screeningMatches.toString()}))`;

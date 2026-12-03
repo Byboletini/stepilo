@@ -2,7 +2,7 @@ import {requireFeatureAccess} from './billing';
 import {applicationReadiness,prefillApplicationAnswers} from './application-profile';
 import type {FormAnswers} from './recruitee';
 import {deliveryHistory} from './delivery-history';
-import {applyAsGuest} from './portal-browser';
+import {applyAsGuest,type ScheduledPortalAccount} from './portal-browser';
 import {supportsGuestPortal} from './portal-host';
 import {norm} from './job-match';
 import {database,HttpError} from './server';
@@ -11,7 +11,7 @@ import {ensureTemplateDraft} from './application-draft';
 import {readApplicationForm,validateAnswers,applicationTarget} from './recruitee';
 import {prepareSubmission,submitApplication,submissionForJob} from './submissions';
 import {profileSchema,type Job,type Application} from './model';
-export async function quickApply(ownerId:string,jobId:string,expectedHash:string,automatic?:{authorize:()=>Promise<void>;beforeDispatch?:()=>Promise<void>;template:boolean;scheduledBrowser?:boolean}){
+export async function quickApply(ownerId:string,jobId:string,expectedHash:string,automatic?:{authorize:()=>Promise<void>;beforeDispatch?:()=>Promise<void>;template:boolean;scheduledBrowser?:boolean;scheduledAccount?:ScheduledPortalAccount}){
  await requireFeatureAccess(ownerId);const db=database();const row=await db.prepare('SELECT data FROM jobs WHERE id=? AND owner_id=?').bind(jobId,ownerId).first<{data:string}>();if(!row)throw new HttpError(404,'Stillingen finnes ikke.');const job=JSON.parse(row.data) as Job;
  if(job.expires&&Date.parse(job.expires)<Date.now())throw new HttpError(410,'Stillingen er utløpt.');
  if(automatic)await automatic.authorize();
@@ -39,7 +39,7 @@ export async function quickApply(ownerId:string,jobId:string,expectedHash:string
  if(!app.letter.trim()||app.questions?.length)return {needsReview:true,message:'Utkastet er lagret, men inneholder spørsmål som må avklares før det sendes.'};
  const latest=await db.prepare('SELECT data FROM jobs WHERE id=? AND owner_id=?').bind(jobId,ownerId).first<{data:string}>();const latestProfile=await db.prepare('SELECT data FROM profiles WHERE owner_id=?').bind(ownerId).first<{data:string}>();if(!latest||!latestProfile||await approvalHash(JSON.parse(latest.data),profileSchema.parse(JSON.parse(latestProfile.data)))!==expectedHash)throw new HttpError(409,'Stillingen eller CV-profilen er endret under klargjøring. Godkjenn på nytt.');
  if(automatic)await automatic.authorize();
- if(!direct)return await applyAsGuest(ownerId,job,async()=>{if(automatic)await automatic.authorize();const currentJob=await db.prepare('SELECT data FROM jobs WHERE id=? AND owner_id=?').bind(jobId,ownerId).first<{data:string}>();const currentProfile=await db.prepare('SELECT data FROM profiles WHERE owner_id=?').bind(ownerId).first<{data:string}>();if(!currentJob||!currentProfile||await approvalHash(JSON.parse(currentJob.data),profileSchema.parse(JSON.parse(currentProfile.data)))!==expectedHash)throw new HttpError(409,'Stillingen eller CV-profilen er endret. Godkjenn på nytt.');},automatic?.beforeDispatch,automatic?.scheduledBrowser===true);
+ if(!direct)return await applyAsGuest(ownerId,job,async()=>{if(automatic)await automatic.authorize();const currentJob=await db.prepare('SELECT data FROM jobs WHERE id=? AND owner_id=?').bind(jobId,ownerId).first<{data:string}>();const currentProfile=await db.prepare('SELECT data FROM profiles WHERE owner_id=?').bind(ownerId).first<{data:string}>();if(!currentJob||!currentProfile||await approvalHash(JSON.parse(currentJob.data),profileSchema.parse(JSON.parse(currentProfile.data)))!==expectedHash)throw new HttpError(409,'Stillingen eller CV-profilen er endret. Godkjenn på nytt.');},automatic?.beforeDispatch,automatic?.scheduledBrowser===true,automatic?.scheduledAccount);
  const packet=await prepareSubmission(ownerId,jobId,savedFields);
  if(packet.status!=='ready')return {submission:packet};
  return {submission:await submitApplication(ownerId,packet.id,packet.hash,automatic?async()=>{await automatic.authorize();await automatic.beforeDispatch?.();}:undefined)};

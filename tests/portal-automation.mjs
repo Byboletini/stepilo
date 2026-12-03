@@ -11,7 +11,7 @@ const profile={...app.emptyProfile,name:'Kari Eksempel',email:'candidate@example
 profile.location='Oslo, Norway';profile.applicationProfile={residenceCountry:'NO',workRights:[{country:'NO',authorized:'yes',sponsorship:'no'}],relocation:'discuss',availability:'discuss',startDate:'',noticePeriod:'',salaryMode:'discuss',salaryExpectation:'',futureRecruitment:'no',genderDisclosure:'decline',reviewedAt:new Date().toISOString()};const date=new Date().toISOString();
 function seed(id){const job={id,title:'Controller',company:'Bedrift',location:'Oslo',url:'https://employer.webcruiter.com/jobs/'+id,content:'Arbeid med økonomi, rapportering og analyse.',source:'manual',createdAt:date};const application={id:'app-'+id,jobId:id,profile,letter:'Jeg søker stillingen med min dokumenterte erfaring.',cvSummary:'Analyseerfaring',status:'draft',updatedAt:date};db.prepare('INSERT INTO jobs VALUES (?,?,?,?)').run(id,'operator',JSON.stringify(job),date);db.prepare('INSERT INTO applications VALUES (?,?,?,?,?)').run(application.id,'operator',id,JSON.stringify(application),date);return {job,application};}
 let dom;let registerPosts=0,loginPosts=0,applicationPosts=0;
-function page(html){dom?.window.close();dom=new JSDOM(html,{url:'https://employer.webcruiter.com/jobs/job1',runScripts:'outside-only'});Object.defineProperty(dom.window.HTMLElement.prototype,'getClientRects',{value(){return [{}]}});Object.defineProperty(dom.window.crypto,'subtle',{value:crypto.subtle});return dom;}
+function page(html,url='https://employer.webcruiter.com/jobs/job1'){dom?.window.close();dom=new JSDOM(html,{url,runScripts:'outside-only'});Object.defineProperty(dom.window.HTMLElement.prototype,'getClientRects',{value(){return [{}]}});Object.defineProperty(dom.window.crypto,'subtle',{value:crypto.subtle});return dom;}
 globalThis.__testCDP=async()=>({async command(method,params){if(method==='Target.getTargets')return {targetInfos:[{type:'page',targetId:'p',url:dom.window.location.href}]};if(method==='Target.attachToTarget')return {sessionId:'s'};if(method==='Page.navigate')return {};if(method==='Runtime.evaluate'){try{return {result:{value:await dom.window.eval(params.expression)}};}catch{return {exceptionDetails:{}};}}throw Error(method);},close(){}});
 const call=async(action,extra={})=>app.portal.POST(req('/api/portal',{action,id:session.id,...extra}));
 const {application}=seed('job1');page('<h1>Career site</h1>');const started=await app.portal.POST(req('/api/portal',{action:'start',jobId:'job1'}));assert.equal(started.status,200);const {session}=await started.json();
@@ -51,7 +51,7 @@ const guestNotice=(await app.notices.notificationsFor('operator')).find(n=>n.job
 const blockedJob=seed('guest-blocked').job;await app.notices.notifyMatch('operator',blockedJob);page('<h1>Controller Bedrift</h1><form><label>CV<input type=file name=cv></label><textarea name=cover_letter></textarea><input type=checkbox required><button>Submit</button></form>');const blocked=await(await app.quick.POST(req('/api/applications/quick-apply',{jobId:blockedJob.id,hash:await app.approvalHash(blockedJob,profile),confirm:true}))).json();assert.equal(blocked.needsReview,true);assert.match(blocked.message,/samtykke/);assert.equal(applicationPosts,guestCount+1);assert.equal((await app.notices.notificationsFor('operator')).find(n=>n.jobId===blockedJob.id).applicationStatus,'needs_review');
 // Pause on CAPTCHA, notify once, reopen the exact owner-scoped session, then resume.
 const pausedId=blocked.portalSession.id;const continueCall=(extra={})=>app.portal.POST(req('/api/portal',{action:'continue',id:pausedId,hash:appHash,confirm:true,...extra}));const appHash=await app.approvalHash(blockedJob,profile);
-function resumeForm(extra='',receipt=true){page('<h1>Controller · Bedrift</h1><form><label>Name<input name=full_name required></label><label>Email<input type=email name=email required></label><label>Cover letter<textarea name=cover_letter></textarea></label><label>CV<input type=file name=cv></label>'+extra+'<button type=submit>Submit application</button></form>');const w=dom.window;Object.defineProperty(w,'File',{value:File});Object.defineProperty(w,'DataTransfer',{value:class {files=[];items={add:f=>this.files.push(f)}}});let files=[];Object.defineProperty(w.document.querySelector('input[type=file]'),'files',{get:()=>files,set:v=>files=v});w.document.querySelector('form').onsubmit=e=>{e.preventDefault();applicationPosts++;if(receipt)w.document.body.innerHTML='<h1>Your application has been received</h1>';};return w;}
+function resumeForm(extra='',receipt=true,url){page('<h1>Controller · Bedrift</h1><form><label>Name<input name=full_name required></label><label>Email<input type=email name=email required></label><label>Cover letter<textarea name=cover_letter></textarea></label><label>CV<input type=file name=cv></label>'+extra+'<button type=submit>Submit application</button></form>',url);const w=dom.window;Object.defineProperty(w,'File',{value:File});Object.defineProperty(w,'DataTransfer',{value:class {files=[];items={add:f=>this.files.push(f)}}});let files=[];Object.defineProperty(w.document.querySelector('input[type=file]'),'files',{get:()=>files,set:v=>files=v});w.document.querySelector('form').onsubmit=e=>{e.preventDefault();applicationPosts++;if(receipt)w.document.body.innerHTML='<h1>Your application has been received</h1>';};return w;}
 const w=resumeForm('<iframe src="https://www.google.com/recaptcha/api2/anchor"></iframe><textarea hidden name=g-recaptcha-response></textarea>');const captchaToken=w.document.querySelector('[name=g-recaptcha-response]');Object.defineProperty(captchaToken,'getClientRects',{value:()=>[]});
 const beforeContinue=applicationPosts;assert.equal((await continueCall({confirm:false})).status,400);assert.equal((await continueCall({hash:'0'.repeat(64)})).status,409);
 let obstacle=await continueCall();assert.equal(obstacle.status,422);assert.equal(applicationPosts,beforeContinue);let pausedNotice=(await app.notices.notificationsFor('operator')).find(n=>n.jobId===blockedJob.id);assert.equal(pausedNotice.applicationSessionId,pausedId);assert.match(pausedNotice.applicationMessage,/sikkerhetskontrollen/);
@@ -71,7 +71,7 @@ const expired=JSON.parse(db.prepare('SELECT data FROM portal_sessions WHERE id=?
 Object.assign(globalThis.__testEnv,{APPLICATION_SENDING_ENABLED:'true',APPLICATION_SCHEDULE_ENABLED:'true'});
 const readyProfile={...profile,skills:'Financial analysis',languages:'English C1',experience:[{id:'work',title:'Controller',organization:'Bedrift',period:'2020–2026',description:'Financial analysis'}],preferences:{...profile.preferences,roles:'Controller',minMatchScore:0},onboarding:{...app.defaultOnboarding(),mode:'automatic',time:'00:00',timeZone:'UTC',dailyLimit:1,completedAt:date,portalStepReviewed:true}};
 db.prepare('UPDATE profiles SET data=? WHERE owner_id=?').run(JSON.stringify(readyProfile),'operator');
-const activate=(authorizeBrowser)=>app.agent.POST(req('/api/agent',{action:'activate',confirm:true,authorizeAutomatic:true,authorizeBrowser}));
+const activate=(authorizeBrowser,authorizePortalAccounts=false)=>app.agent.POST(req('/api/agent',{action:'activate',confirm:true,authorizeAutomatic:true,authorizeBrowser,authorizePortalAccounts}));
 assert.equal((await activate(true)).status,503,'disabled browser capacity cannot be authorized');
 let cloudAcquisitions=0,cloudConnections=0,cloudReleases=0;
 const cloudId='cloudflare-test-session';
@@ -103,7 +103,12 @@ db.prepare('DELETE FROM jobs WHERE id<>?').run(browserJob.id);
 db.prepare('UPDATE jobs SET data=? WHERE id=?').run(JSON.stringify(browserJob),browserJob.id);
 db.prepare('DELETE FROM applications WHERE job_id=?').run(browserJob.id);
 const priorPosts=applicationPosts;
-const scheduledPage=resumeForm();
+const scheduledPage=resumeForm('<label>Will you now or in the future require visa sponsorship?<select name="sponsorship" required><option value="">Choose</option><option value="y">Yes</option><option value="n">No</option></select></label>');
+const candidateNeedsSponsor={...readyProfile,applicationProfile:{...readyProfile.applicationProfile,workRights:[{country:'NO',authorized:'no',sponsorship:'yes'}]}};
+db.prepare('UPDATE profiles SET data=? WHERE owner_id=?').run(JSON.stringify(candidateNeedsSponsor),'operator');
+scheduledPage.document.querySelector('form').addEventListener('submit',event=>{
+ assert.equal(event.target.querySelector('select').value,'y','the saved sponsorship answer reaches the guest form');
+});
 scheduledPage.document.querySelector('textarea').remove();
 const queuedState=()=>db.prepare("UPDATE agent_queue SET due_at=? WHERE owner_id='operator'").run('2000-01-01');
 queuedState();
@@ -126,6 +131,56 @@ assert.equal(cloudReleases,1,'the scheduled session is closed after confirmation
 queuedState();
 await app.runApplicationAgents(nextTick);
 assert.equal(applicationPosts,priorPosts+1,'the scheduled queue never submits the same job twice');
+
+const signupJob={...seed('scheduled-account').job,url:'https://new-employer.webcruiter.com/jobs/scheduled-account',workLocations:[{country:'NO'}]};
+db.prepare('UPDATE jobs SET data=? WHERE id=?').run(JSON.stringify(signupJob),signupJob.id);
+db.prepare('DELETE FROM jobs WHERE id<>?').run(signupJob.id);
+db.prepare('DELETE FROM applications WHERE job_id=?').run(signupJob.id);
+const signupMarkup='<h1>Controller · Bedrift</h1><form method="post"><label>Email<input type="email" required></label><label>Full name<input name="full_name" required></label><label>Password<input type="password" required></label><button type="submit">Create account</button></form>';
+const signupPage=page(signupMarkup,signupJob.url).window;
+const loginEmail='hirlo-login@example.test';
+globalThis.__testUser={userId:'operator',email:loginEmail};
+let externalSignupEmail,submittedEmail;
+signupPage.document.querySelector('form').onsubmit=event=>{
+ event.preventDefault();
+ registerPosts++;
+ externalSignupEmail=event.target.querySelector('input[type=email]').value;
+ assert.equal(event.target.querySelector('input[type=password]').value.length,36);
+ assert.equal(event.target.querySelector('input[name=full_name]').value,readyProfile.name);
+ const application=resumeForm('',true,signupJob.url);
+ application.document.querySelector('form').addEventListener('submit',event=>{submittedEmail=event.target.querySelector('input[type=email]').value;});
+};
+const accountTick=new Date(nextTick.getTime()+86400000);
+const previousRegistrations=registerPosts;
+queuedState();
+await app.runApplicationAgents(accountTick);
+assert.equal(registerPosts,previousRegistrations,'a guest mandate never creates a portal account');
+assert.match((await(await app.agent.GET()).json()).lastRun.items.find(i=>i.jobId===signupJob.id).message,/Aktiver kontooppretting/);
+assert.equal((await activate(false,true)).status,400,'portal accounts require browser submission authority');
+assert.equal((await activate(true,true)).status,200);
+const accountStatus=await(await app.agent.GET()).json();
+assert.equal(accountStatus.portalAccountsAuthorized,true);
+assert.equal(JSON.stringify(accountStatus).includes(loginEmail),false,'the authority status only exposes a boolean');
+queuedState();
+await app.runApplicationAgents(accountTick);
+const signupStatus=await(await app.agent.GET()).json();
+assert.equal(signupStatus.lastRun.items.find(i=>i.jobId===signupJob.id).status,'submitted',JSON.stringify(signupStatus.lastRun));
+assert.equal(registerPosts,previousRegistrations+1);
+assert.equal(externalSignupEmail,loginEmail,'the verified login email wins over the CV contact email');
+assert.equal(submittedEmail,loginEmail);
+assert.equal(applicationPosts,priorPosts+2);
+queuedState();
+await app.runApplicationAgents(accountTick);
+assert.equal(registerPosts,previousRegistrations+1,'retries never recreate the account');
+assert.equal(applicationPosts,priorPosts+2,'retries never resubmit the application');
+const accountOrigin=new URL(signupJob.url).origin;
+page(signupMarkup.replace('<button','<label>Accept terms<input type=checkbox checked required></label><button'),signupJob.url);
+assert.match(dom.window.eval(app.dom.accountScript({origin:accountOrigin,mode:'inspect',scheduled:'register'})).blocked,/vilkår/);
+page(signupMarkup.replace('<button','<button formaction="https://other.example.test"'),signupJob.url);
+assert.match(dom.window.eval(app.dom.accountScript({origin:accountOrigin,mode:'inspect',scheduled:'register'})).blocked,/annen adresse/);
+page('<h1>Confirm your email address</h1>',signupJob.url);
+assert.match(dom.window.eval(app.guest.guestScript({origin:accountOrigin,title:signupJob.title,company:signupJob.company})).blocked,/bekrefter e-postadressen/);
+
 console.log('PASS: scheduled guest application, separate mandate, Cloudflare session reuse, synthetic receipt handling, duplicate protection.');
 dom.window.close();globalThis.fetch=originalFetch;
 console.log('PASS: encrypted per-owner per-host account vault, explicit terms, CSRF and owner checks, no password leaks, cross-origin credential blocking, unique passwords, account and submission double-click locks, reviewed field fingerprints, exact CV content verification, observed receipt, and no retries on unknown delivery.');

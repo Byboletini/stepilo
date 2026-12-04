@@ -30,9 +30,9 @@ export function documentedYears(p:Profile, now=new Date()){
  const periods=p.experience.flatMap(e=>{const m=e.period.match(/\b((?:19|20)\d{2})\s*[-–—]\s*((?:19|20)\d{2}|present|current|now|dags dato|na\b|nå\b|heute|aujourd'hui|actualidad)/i);if(!m)return [];const start=Number(m[1]),end=/^\d/.test(m[2])?Number(m[2]):now.getUTCFullYear();return end>=start&&end<=now.getUTCFullYear()&&start>=1950?[[start,end]]:[];}).sort((a,b)=>a[0]-b[0]);
  let total=0,end=0;for(const [a,b] of periods){total+=Math.max(0,b-Math.max(a,end));end=Math.max(end,b);}return total;
 }
-export function scoreJob(p:Profile,job:Listing):MatchScore{
+export function scoreJob(p:Profile,job:Listing,reasons=matchReasons(p,job)):MatchScore{
  const text=plainText(job.content).slice(0,20000), title=job.title;
- const reasons=matchReasons(p,job), eligible=reasons.length>0;
+ const eligible=reasons.length>0;
  const roles=[...new Set([...searchRoleQueries(p,'en'),...searchRoleQueries(p,'sv')])];
  const titleRole=roles.find(r=>contains(title,r)), bodyRole=roles.find(r=>contains(text,r));
  const role=part('role',30,[titleRole||bodyRole||''].filter(Boolean),[],false,titleRole?1:bodyRole?0.4:0);
@@ -94,5 +94,5 @@ export function scoreJob(p:Profile,job:Listing):MatchScore{
  const threshold=matchThreshold(p);
  return {version:1,score,eligible,selected:eligible&&score>=threshold,threshold,confidence:known>=85?'high':known>=60?'medium':'low',parts,blockers:eligible?[]:['filters']};
 }
-export function scoredJob(p:Profile,job:Job):Job{return {...job,reasons:matchReasons(p,job),match:scoreJob(p,job)};}
+export function scoredJob(p:Profile,job:Job):Job{const reasons=matchReasons(p,job);return {...job,reasons,match:scoreJob(p,job,reasons)};}
 export function compareMatches(a:Job,b:Job){return (b.match?.score??-1)-(a.match?.score??-1)||b.createdAt.localeCompare(a.createdAt);}

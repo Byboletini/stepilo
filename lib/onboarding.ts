@@ -21,7 +21,20 @@ export function defaultOnboarding(profile?:Profile):Onboarding{return onboarding
 export function sendingProfile(p:Profile):Profile{const o=p.onboarding;return {...p,skills:o?.applicationSkills??shareableSkills(p.skills),experience:p.experience.filter(e=>!o?.excludedExperienceIds.includes(e.id)),education:p.education.filter(e=>!o?.excludedEducationIds.includes(e.id))};}
 export function onboardingMissing(p:Profile){const missing=applicationReadiness(p).missing.filter(m=>m!=='Bekreft søknadsprofilen');if(p.preferences.autoDraft)missing.push('Slå av automatiske AI-utkast for denne kjøringen');if(!hasSearchPreferences(p))missing.push('Fagområde eller yrkestittel');if(!p.languages.trim())missing.push('Språk');else if((!p.onboarding?.completedAt||p.languageSkills?.sourceText===p.languages)&&profileLanguageSkills(p).some(l=>l.level==='specified'))missing.push('Nivå for hvert oppgitt språk');if(!p.skills.trim())missing.push('Kompetanse');if(!sendingProfile(p).experience.some(e=>e.title&&e.organization)&&!sendingProfile(p).education.some(e=>e.title&&e.organization))missing.push('Minst én erfaring eller utdanning i søknads-CV-en');if(!p.onboarding?.portalStepReviewed)missing.push('Gjennomgå portaltilgang');if(!onboardingSchema.safeParse(p.onboarding||{}).success)missing.push('Gyldig klokkeslett og tidssone');return [...new Set(missing)];}
 export function newProfile(p:Profile){return !p.onboarding?.completedAt&&!p.experience.length&&!p.education.length&&!p.skills&&!p.summary&&!hasSearchPreferences(p);}
-export function scheduleClock(timeZone:string,date=new Date()){const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(date).map(p=>[p.type,p.value]));return {day:`${parts.year}-${parts.month}-${parts.day}`,time:`${parts.hour}:${parts.minute}`};}
+const scheduleFormatters=new Map<string,Intl.DateTimeFormat>();
+export function scheduleClock(timeZone:string,date=new Date()){
+ let formatter=scheduleFormatters.get(timeZone);
+ if(!formatter){
+  formatter=new Intl.DateTimeFormat('en-CA',{timeZone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  if(scheduleFormatters.size>=64){
+   const first=scheduleFormatters.keys().next().value;
+   if(first!==undefined)scheduleFormatters.delete(first);
+  }
+  scheduleFormatters.set(timeZone,formatter);
+ }
+ const parts=Object.fromEntries(formatter.formatToParts(date).map(part=>[part.type,part.value]));
+ return {day:`${parts.year}-${parts.month}-${parts.day}`,time:`${parts.hour}:${parts.minute}`};
+}
 export function sponsorshipStatus(job:Job){
  const text=job.content.toLowerCase();
  if(/\bno (visa |work permit |immigration )?sponsorship\b|\b(not|cannot|can’t|can't|unable to)\s+(currently\s+)?(be able to\s+)?(provide|offer|support|sponsor)\b[^.!?\n]{0,35}(visa|immigration|sponsor)|\b(visa |work permit |immigration )?sponsorship (is |will |can )?(not|unavailable)\b|\bmust\b[^.!?\n]{0,65}(without (?:the )?(?:(?:current or future )?need for )?(?:visa |work permit |immigration )?sponsorship|already (have|hold) (a )?(valid )?(work permit|right to work))/.test(text))return 'unavailable';

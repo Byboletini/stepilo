@@ -59,6 +59,16 @@ sqlite.prepare('UPDATE applications SET data=? WHERE job_id=?').run(JSON.stringi
 const {application:expanded}=await(await patch(short.job.id)).json();
 assert.match(expanded.letter,/rapporter/);
 assert.doesNotMatch(expanded.letter,/My CV is attached. I would welcome the opportunity to discuss the role and my background with you/);
+const brief=seed('old-brief-from-pr9');
+const briefProfile={...profile,summary:'',skills:'Gardening',languages:'',experience:[],education:[]};
+const briefDraft={...brief.application,profile:briefProfile,cvSummary:'',language:'en',
+ letter:['Dear Hiring Team,','I am applying for the Controller position at Eksempel AS.',
+  'I have included my CV for your review and would be happy to discuss my background with you.','Kind regards,',briefProfile.name].join('\n\n')};
+sqlite.prepare('UPDATE applications SET data=? WHERE job_id=?').run(JSON.stringify(briefDraft),brief.job.id);
+const {application:enriched}=await(await patch(brief.job.id)).json();
+assert.match(enriched.letter,/Gardening/,'the former brief fallback is enriched when opened');
+assert.notEqual(enriched.letter,briefDraft.letter);
+assert.equal(posts,postsBeforeRefresh,'enriching an existing draft never sends it');
 const untouched=seed('candidate-edited');
 assert.equal((await(await patch(untouched.job.id)).json()).application.letter,untouched.application.letter,'candidate-written text is retained');
 const approved=seed('old-approved');

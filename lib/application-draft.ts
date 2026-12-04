@@ -2,26 +2,30 @@ import {withApplicationAllowance} from './billing';
 import {sameProfileFacts} from './approval';
 import {sendingProfile} from './onboarding';
 import {digest} from './recruitee';
-import {coverLetterEvidence,earlierShortLetter} from './tailored-letter';
+import {coverLetterBackground,coverLetterEvidence,earlierShortLetter} from './tailored-letter';
 import {database,HttpError} from './server';
 import type {Application,Job,Profile} from './model';
 
-// Use only evidence that fits the vacancy or shows a documented transferable skill.
-export function templateApplication(profile:Profile,job:Job){
+function templateLetter(profile:Profile,job:Job,includeBackground:boolean){
  const p=sendingProfile(profile),language=profile.onboarding?.letterLanguage||'en',nb=language==='nb';
  const evidence=coverLetterEvidence(p,job,language);
- const closing=evidence.length
-  ?nb?'Jeg utdyper gjerne hvordan jeg kan bidra i en samtale.':'I would welcome the opportunity to discuss how I could contribute to this role.'
-  :nb?'Jeg legger ved CV-en min og utdyper gjerne bakgrunnen min i en samtale.':'I have included my CV for your review and would be happy to discuss my background with you.';
+ const background=includeBackground?coverLetterBackground(p,job,language,evidence):[];
+ const closing=includeBackground
+  ?nb?'Jeg tar gjerne en samtale om stillingen og hvordan jeg kan bidra hos dere.':'I would be glad to discuss the role and what I could contribute to your team.'
+  :evidence.length
+   ?nb?'Jeg utdyper gjerne hvordan jeg kan bidra i en samtale.':'I would welcome the opportunity to discuss how I could contribute to this role.'
+   :nb?'Jeg legger ved CV-en min og utdyper gjerne bakgrunnen min i en samtale.':'I have included my CV for your review and would be happy to discuss my background with you.';
  const letter=[
   nb?'Til rekrutteringsteamet,':'Dear Hiring Team,',
   nb?`Jeg søker stillingen ${job.title} hos ${job.company}.`:`I am applying for the ${job.title} position at ${job.company}.`,
-  ...evidence,closing,
+  ...evidence,...background,closing,
   nb?'Med vennlig hilsen':'Kind regards,',
   p.name
  ].filter(Boolean).join('\n\n').slice(0,12000);
  return {letter,cvSummary:p.summary,questions:[],fit:[]};
 }
+
+export const templateApplication=(profile:Profile,job:Job)=>templateLetter(profile,job,true);
 
 // The template Hirlo used until December 2026. Drafts that still hold it unedited are
 // Hirlo's own text and are replaced, because it pasted the raw skills field (including
@@ -49,8 +53,13 @@ export const isTemplateLetter=(application:Application,job:Job)=>application.let
 export function isOutdatedTemplate(application:Application,job:Job){
  if(application.cvSummary!==application.profile.summary)return false;
  const language=application.language;
- return legacyTemplate(application,job)&&language===(application.profile.onboarding?.letterLanguage||'en')||
-  (language==='en'||language==='nb')&&application.letter===earlierShortLetter(application.profile,job,language);
+ if(language===(application.profile.onboarding?.letterLanguage||'en')){
+  if(legacyTemplate(application,job))return true;
+  // The previous short fallback has its own closing. Check it before rebuilding the old text.
+  if(/Jeg utdyper gjerne hvordan jeg kan bidra i en samtale|Jeg legger ved CV-en min og utdyper gjerne bakgrunnen min|I would welcome the opportunity to discuss how I could contribute to this role|I have included my CV for your review/.test(application.letter)&&
+   application.letter===templateLetter(application.profile,job,false).letter)return true;
+ }
+ return (language==='en'||language==='nb')&&application.letter===earlierShortLetter(application.profile,job,language);
 }
 
 const letterSource=(job:Job)=>digest(JSON.stringify([job.title,job.company,job.content]));

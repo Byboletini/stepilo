@@ -53,6 +53,9 @@ assert.equal(lastBody.prompt_cache_options.ttl,'30m');
 const {model,instructions,input,text}=lastBody;
 assert.deepEqual(lastCountRequest,{model,instructions,input,text},'the token check includes the exact prompt and response schema');
 assert.match(lastBody.input,/sendes uten at kandidaten leser/,'unattended letters use the stricter prompt');
+assert.match(lastBody.input,/200–350 ord/);
+assert.match(lastBody.input,/bakgrunn fra andre fagområder/);
+assert.match(lastBody.input,/overførbar kompetanse som et fremtidig bidrag/);
 assert.ok(!JSON.stringify(lastBody).includes('Trade union'),'excluded experience never reaches the AI');
 const saved=JSON.parse(db.prepare("SELECT data FROM applications WHERE owner_id='owner' AND job_id='good'").get().data);
 assert.equal(saved.generated,true);assert.equal(saved.language,'en');assert.equal(saved.cvSummary,profile.summary,'the CV summary stays the candidate\'s own words');
@@ -83,7 +86,9 @@ const unionProfile={...profile,skills:imported,languages:'Albanian — native\nE
 const plain=app.templateApplication(unionProfile,make('union-job')).letter;
 assert.ok(!/union|avyo|delta|employee participation/i.test(plain),plain);
 assert.match(plain,/financial analysis and documentation/i);
-assert.doesNotMatch(plain,/POWER BI|Python|documentation control|Albanian/i,'unrelated facts stay in the CV');
+assert.match(plain,/Power BI/,'additional skills give context about the candidate');
+assert.match(plain,/Python/);
+assert.match(plain,/Albanian — native/,'the reserve also describes supporting language skills');
 assert.equal(app.setup.sendingProfile({...unionProfile,onboarding:{...unionProfile.onboarding,applicationSkills:'Union work I want to share'}}).skills,'Union work I want to share','an explicit choice by the candidate is respected');
 // --- drafts holding the old template are replaced without sending ---
 const legacyJob=make('legacy');const legacyLetter=app.legacyTemplateLetter(unionProfile,legacyJob);assert.match(legacyLetter,/TRADE UNION/);
@@ -163,4 +168,34 @@ assert.equal(posts,beforeBudgetSubmit+1);
 assert.equal(ai,1,'a paid request was not made for the application that used the fallback');
 assert.match(cover,/financial analysis and documentation/i);
 assert.doesNotMatch(cover,/union|My relevant background is outlined below/i);
+// Production batches resume from their saved job cursor after a feed refresh.
+const scanOwner='scheduled-draft-only';
+const scanProfile={...profile,preferences:{...profile.preferences,monitoring:true},onboarding:{...profile.onboarding,mode:'drafts'}};
+const scanAt=new Date('2026-11-25T08:00:00Z');
+mock.timers.setTime(scanAt.getTime()-60_000);
+env.APPLICATION_SENDING_ENABLED='false';
+save(scanProfile,scanOwner);
+for(let i=0;i<36;i++){
+ make('scan-nonmatch-'+i,{title:'Welder',content:'This vacancy is for metal welding and machine maintenance in a workshop.'},scanOwner);
+}
+const match=make('scan-older-match',{url:'https://fixture.example.invalid/controller'},scanOwner);
+db.prepare("UPDATE jobs SET created_at='2026-11-20T08:00:00.000Z' WHERE id=?").run(match.id);
+await app.agent.activateAgent(scanOwner,true);
+ai=0;
+inputTokens=4000;
+const beforeScanPosts=posts;
+for(let i=0;i<3;i++){
+ const at=new Date(scanAt.getTime()+i*30*60_000);
+ mock.timers.setTime(at.getTime());
+ db.prepare('INSERT OR REPLACE INTO sync_state (id,data) VALUES (?,?)').run('search:'+scanOwner,JSON.stringify({lastRunAt:at.toISOString()}));
+ const batch=await app.agent.runApplicationAgents(at,8_000,true,true);
+ assert.equal(batch.profiles,1);
+ assert.equal(batch.processed,i===2?1:0,'each scheduled tick advances by one batch despite a fresh feed');
+}
+const scanDraft=JSON.parse(db.prepare('SELECT data FROM applications WHERE owner_id=? AND job_id=?').get(scanOwner,match.id).data);
+assert.equal(scanDraft.status,'draft');
+assert.equal(scanDraft.generated,true);
+assert.equal(lastBody.model,'gpt-6-luna');
+assert.equal(ai,1);
+assert.equal(posts,beforeScanPosts,'the scheduled draft-only profile never submits');
 console.log('agent letter tests passed');

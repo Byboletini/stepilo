@@ -120,12 +120,12 @@ export async function ensureAgentDraft(ownerId:string,profile:Profile,job:Job,re
 
 // Drafts that still hold the old template (raw skills field, imported union sections)
 // are Hirlo's own text. Replace them with the current template; nothing is sent here.
-export async function refreshLegacyDrafts(ownerId:string,profile:Profile,limit=20){
+export async function refreshLegacyDrafts(ownerId:string,profile:Profile,limit=20,scanLimit=200){
  const rows=await database().prepare(`
   SELECT a.data AS application,j.data AS job FROM applications a JOIN jobs j ON j.id=a.job_id AND j.owner_id=a.owner_id
   WHERE a.owner_id=? AND json_extract(a.data,'$.status')='draft' AND json_extract(a.data,'$.generated') IS NULL
-  ORDER BY a.updated_at DESC LIMIT 200
- `).bind(ownerId).all<{application:string;job:string}>();
+  ORDER BY a.updated_at DESC LIMIT ?
+ `).bind(ownerId,scanLimit).all<{application:string;job:string}>();
  let refreshed=0;
  for(const row of rows.results){
   if(refreshed>=limit)break;

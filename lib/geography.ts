@@ -8,9 +8,14 @@ const norm=(s:string)=>s.toLocaleLowerCase('nb').normalize('NFD').replace(/[\u03
 const countryNames:Record<string,string>={no:'norge',nor:'norge',norway:'norge',norge:'norge',se:'sverige',swe:'sverige',sweden:'sverige',sverige:'sverige',dk:'danmark',denmark:'danmark',danmark:'danmark',fi:'finland',finland:'finland',is:'island',iceland:'island',island:'island',de:'tyskland',germany:'tyskland',tyskland:'tyskland',ch:'sveits',switzerland:'sveits',sveits:'sveits',gb:'storbritannia',uk:'storbritannia',unitedkingdom:'storbritannia',storbritannia:'storbritannia'};
 function country(s:string){const code=countryCode(s);return code?code.toLowerCase():countryNames[norm(s).replace(/\s/g,'')]||norm(s);}
 export function distanceKm(a:{lat:number;lon:number},b:{lat:number;lon:number}){const rad=(n:number)=>n*Math.PI/180;const x=Math.sin(rad(b.lat-a.lat)/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(rad(b.lon-a.lon)/2)**2;return 6371*2*Math.asin(Math.sqrt(Math.min(1,x)));}
+const municipalitiesByLocation=municipalities.map(place=>({place,name:norm(place.name),county:norm(place.county)}));
 function locations(job:Pick<Job,'location'|'workLocations'>){
  const fallback=job.location.split(/[,;\n]/).map(norm).filter(Boolean);const explicit=job.workLocations||[];
- const resolve=(names:string[],county?:string)=>{const matches=municipalities.filter(m=>names.includes(norm(m.name))||names.includes(m.id));const constrained=county?matches.filter(m=>norm(m.county)===norm(county)||m.countyId===county):matches;return constrained.filter(m=>constrained.filter(v=>norm(v.name)===norm(m.name)).length===1);};
+ const resolve=(names:string[],county?:string)=>{
+  const countyName=county&&norm(county);
+  const matches=municipalitiesByLocation.filter(m=>(names.includes(m.name)||names.includes(m.place.id))&&(!county||(m.county===countyName||m.place.countyId===county)));
+  return matches.filter(m=>matches.filter(v=>v.name===m.name).length===1).map(m=>m.place);
+ };
  const structured=explicit.flatMap(v=>(v.country&&country(v.country)!=='no')?[]:resolve([norm(v.municipality||''),norm(v.city||'')],v.county));
  const fallbackCounty=counties.find(c=>fallback.includes(norm(c.name))||fallback.includes(c.id));
  const inferred=explicit.length?structured:resolve(fallback,fallbackCounty?.id);

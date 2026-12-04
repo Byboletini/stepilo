@@ -128,3 +128,60 @@ export function coverLetterEvidence(selected:Profile,job:Job,language:'nb'|'en')
  const skillSentence=additionalSkills.length?(nb?`Jeg kan bidra med kompetanse i ${skillList}.`:`I can bring experience with ${skillList} to the role.`):'';
  return relevantEvidence?[details,skillSentence].filter(Boolean):[transferableParagraph(experienceFacts,summary,nb)].filter(Boolean);
 }
+
+
+const transferExamples=[
+ {experience:/\b(documentation|records|dokumentasjon|dokumentkontroll)\b/,advert:/\b(validat\w*|valider\w*)\b/,
+  nb:'Jeg vil bruke den samme nøyaktigheten i dokumentasjon og kontroll i valideringsoppgavene dere beskriver.',
+  en:'I would bring the same care with documentation and verification to the validation work described in the advert.'},
+ {experience:/\b(analysis|analyse|analys\w*|reporting|rapportering|rapporter)\b/,advert:/\b(reporting|reports|rapportering|rapporter)\b/,
+  nb:'I rapporteringsarbeidet hos dere vil jeg bruke erfaringen min til å gjøre tall og vurderinger enklere å følge opp.',
+  en:'I would use that experience to make figures and assessments clear and easy to follow up in the reporting work you describe.'},
+ {experience:/\b(regulatory requirements|regulations|procedures|regelverk|prosedyrer)\b/,advert:/\b(compliance|regulatory|regelverk|etterlevelse)\b/,
+  nb:'Jeg vil bruke erfaringen med å vurdere saker opp mot regler i arbeidet med etterlevelse dere beskriver.',
+  en:'I would bring my experience of assessing cases against defined rules to the compliance work you describe.'},
+];
+
+export function coverLetterBackground(profile:Profile,job:Job,language:'nb'|'en',primary:string[]){
+ const nb=language==='nb',paragraphs:string[]=[];
+ const used=norm(primary.join(' '));
+ const advert=norm(plainText(job.content));
+ const transfer=transferExamples.find(example=>example.experience.test(used)&&example.advert.test(advert));
+ if(transfer)paragraphs.push(transfer[language]);
+
+ const summary=facts(profile.summary).filter(fact=>!used.includes(norm(fact))).slice(0,2);
+ if(summary.length)paragraphs.push(summary.map(fact=>point(fact)).join(' '));
+ for(const entry of profile.experience.filter(e=>!excludedTopic(e.title+' '+e.organization)).slice(0,3)){
+  const title=clean(entry.title),organization=clean(entry.organization),period=clean(entry.period);
+  const work=facts(entry.description).filter(fact=>!used.includes(norm(fact))).slice(0,2);
+  const unseenRole=title&&!used.includes(norm(title))||organization&&!used.includes(norm(organization));
+  if(!work.length&&!unseenRole)continue;
+  const workplace=organization?(nb?'hos ':'at ')+organization:'';
+  const position=title
+   ?[nb?'Jeg har jobbet som':'I have worked in the role of',title,workplace].filter(Boolean).join(' ')
+   :workplace&&(nb?'Jeg har jobbet ':'I have worked ')+workplace;
+  const intro=position?point(position+(period?' ('+period+')':'')):'';
+  if(intro||work.length)paragraphs.push([intro,...work.map(fact=>experienceSentence(fact,nb))].filter(Boolean).join(' '));
+ }
+
+ const list=new Intl.ListFormat(language);
+ const skills=phrases(profile.skills).map(clean).filter(item=>item&&item.length<=100&&!excludedTopic(item)&&!used.includes(norm(item)));
+ const education=profile.education
+  .filter(entry=>!excludedTopic([entry.title,entry.organization,entry.description].join(' ')))
+  .filter(entry=>entry.title.trim()||entry.organization.trim())
+  .slice(0,2)
+  .map(entry=>{
+   const course=[clean(entry.title),clean(entry.organization)].filter(Boolean).join(nb?' ved ':' at ');
+   const example=facts(entry.description).find(fact=>!used.includes(norm(fact)));
+   const intro=point((nb?'Utdanningen min omfatter ':'My education includes ')+course);
+   return example?intro+' '+point(example):intro;
+  });
+ const languages=phrases(profile.languages).map(clean).filter(item=>item&&item.length<=75);
+ const supporting=[
+  skills.length?point((nb?'Jeg har også kompetanse innen ':'I also bring skills in ')+list.format([...new Set(skills)].slice(0,7))):'',
+  ...education,
+  languages.length?point((nb?'Jeg har språkkunnskaper i ':'My language skills include ')+list.format([...new Set(languages)].slice(0,5))):'',
+ ].filter(Boolean).join(' ');
+ if(supporting)paragraphs.push(supporting);
+ return paragraphs;
+}

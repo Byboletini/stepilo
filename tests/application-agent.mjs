@@ -397,8 +397,10 @@ globalThis.fetch=async(url,options={})=>{
   weakSent++;
   const letter=String(options.body.get('candidate[cover_letter]'));
   assert.match(letter,/Controller position at Example/);
-  assert.match(letter,/I have included my CV/);
-  assert.doesNotMatch(letter,/Gardening|volunteers|neighbourhood garden|My relevant background is outlined below/i);
+  assert.match(letter,/Gardening/);
+  assert.match(letter,/volunteers/i);
+  assert.match(letter,/neighbourhood garden/i);
+  assert.doesNotMatch(letter,/I (?:have worked|worked) as (?:a )?Controller|My relevant background is outlined below/i);
   return Response.json({candidate:{id:'synthetic-weak-match-receipt'}},{status:201});
  }
  return Response.json({offer:{slug:'good',title:'Controller',company_name:'Example',status:'published',open_questions:[]}});
@@ -408,11 +410,11 @@ const weakRun=await app.agent.runAgentForOwner(weakOwner,new Date('2026-12-13T17
 assert.equal(weakRun.submitted,1);
 assert.equal(weakSent,1);
 await app.agent.pauseAgent(weakOwner);
-console.log('PASS: weak evidence uses a short factual cover letter and an otherwise valid application can still be sent.');
+console.log('PASS: a broader fallback uses documented background even without a direct skills match.');
 
 const transferableOwner='transferable-letter-owner';
 const transferableTitle='Clinical Chemist';
-const transferableProfile={...weakProfile,summary:'Administrative case handling.',skills:'Trade union representation, Gardening',
+const transferableProfile={...weakProfile,summary:'Administrative case handling.',skills:'Gardening\nTrade union representation',
  preferences:{...weakProfile.preferences,roles:transferableTitle},experience:[
   {...profile.experience[0],title:'Case Officer',organization:'Example Benefits Agency',description:'Reviewed wage claims, employment records and supporting documentation. Supported workflow improvements.'},
   {...profile.experience[0],id:'union',title:'Trade union representative',description:'Prepared reports in support of union membership.'},
@@ -429,7 +431,9 @@ globalThis.fetch=async(url,options={})=>{
   assert.match(letter,/Clinical Chemist position at Example/);
   assert.match(letter,/at Example Benefits Agency, I reviewed wage claims, employment records and supporting documentation/i);
   assert.match(letter,/I supported workflow improvements/);
-  assert.doesNotMatch(letter,/union|gardening|I have experience in laboratory chemistry|assay validation|patient diagnostics/i);
+  assert.match(letter,/bring the same care with documentation and verification to the validation work/i);
+  assert.match(letter,/Gardening/);
+  assert.doesNotMatch(letter,/union|I have experience in laboratory chemistry|I (?:have validated|validated) assays|patient diagnostics/i);
   return Response.json({candidate:{id:'synthetic-transferable-receipt'}},{status:201});
  }
  return Response.json({offer:{slug:'clinical',title:transferableTitle,company_name:'Example',status:'published',open_questions:[]}});

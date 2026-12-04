@@ -445,6 +445,7 @@
 .review-window-header,.review-window-content{width:min(100%,820px);margin-inline:auto;}
 .review-window-header{margin-bottom:26px;}
 .review-window-content{display:grid;gap:16px;}
+.review-window-content>.pill{justify-self:start;margin:0;}
 .review-window-content h1{font-size:clamp(1.8rem,4vw,2.7rem);line-height:1.15;margin:0;}
 .review-window-company{margin:0;color:var(--muted);}
 .review-window-reason{white-space:pre-line;overflow-wrap:anywhere;margin:0;padding:16px 18px;border-inline-start:3px solid var(--forest);background:var(--paper);border-radius:8px;}
@@ -455,3 +456,5 @@
 
 .application-review-window .portal-question-missing{border-inline-start:3px solid var(--forest);padding-inline-start:13px;}
 .application-review-window .portal-question-missing .field{margin:0;}
+
+.continuation-inline .continuation-instruction{white-space:pre-line;overflow-wrap:anywhere;}

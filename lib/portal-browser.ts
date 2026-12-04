@@ -295,7 +295,7 @@ export async function openPortalContinuation(ownerId:string,id:string){
   throw error;
  }
 }
-export async function continuePortalApplication(ownerId:string,id:string,expectedHash:string){
+export async function continuePortalApplication(ownerId:string,id:string,expectedHash:string,previewOnly=false){
  const data=await activeSession(ownerId,id);
  if(data.delivery)return {session:safe(data)};
  const db=database();const row=await db.prepare('SELECT data FROM jobs WHERE id=? AND owner_id=?').bind(data.jobId,ownerId).first<{data:string}>();if(!row)throw new HttpError(404,'Stillingen finnes ikke.');const job=JSON.parse(row.data) as Job;
@@ -307,6 +307,8 @@ export async function continuePortalApplication(ownerId:string,id:string,expecte
  const checked=await evaluatePortal(ownerId,data,guestScript({...inspect,userCompleted:true}));if(!checked.ready)throw new HttpError(422,String(checked.blocked||'Fullfør det som mangler i portalvinduet.'));
  const filled=await fillPortal(ownerId,id) as {blocked?:string};if(filled.blocked)throw new HttpError(422,filled.blocked);
  const plan=await preparePortalSend(ownerId,id);const pending=await read(ownerId,id);if(pending.pendingAction?.hash!==plan.hash)throw new HttpError(409,'Skjemaet ble endret. Kontroller igjen.');pending.pendingAction.profileHash=expectedHash;await storeSession(ownerId,pending);
+ // The review window asks for a separate click on the exact plan before sending.
+ if(previewOnly)return {plan,session:safe(data)};
  const strict=await evaluatePortal(ownerId,data,guestScript(inspect));
  // Extra answers and choices require a single review of the exact form values.
  if(!strict.ready)return {plan,session:safe(data)};

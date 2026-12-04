@@ -69,16 +69,29 @@ globalThis.fetch=async(url,options={})=>{
 };
 
 const root=app.createRoot(document.getElementById('root'));
-await app.act(async()=>root.render(app.createElement(app.I18nProvider,{initialLocale:'nb',hasSavedLocale:true},
- app.createElement(app.AppInstallProvider,null,app.createElement(app.Workspace,{user:profile,signInUrl:'/login'})))));
+const render=async reviewJobId=>app.act(async()=>root.render(app.createElement(app.I18nProvider,{key:reviewJobId||'list',initialLocale:'nb',hasSavedLocale:true},
+ app.createElement(app.AppInstallProvider,null,app.createElement(app.Workspace,{user:profile,signInUrl:'/login',reviewJobId})))));
+await render();
 const panel=()=>document.querySelector('.application-follow-up');
 const card=title=>[...document.querySelectorAll('.job-card')].find(node=>node.querySelector('h3').textContent===title);
 const button=(selector,label)=>[...document.querySelectorAll(selector)].find(node=>node.textContent.trim()===label);
-const open=async title=>app.act(async()=>card(title).querySelector('button').click());
-const back=async()=>app.act(async()=>document.querySelector('.back-button').click());
+let reviewUrl='';
+window.open=()=>({opener:window,location:{replace(url){reviewUrl=url;}}});
+const open=async title=>{
+ await app.act(async()=>card(title).querySelector('button').click());
+ const id=new URL(reviewUrl,window.location.href).searchParams.get('review');
+ assert.equal(id,title,'Applications opens the correct dedicated review');
+ await render(id);
+ assert.ok(document.querySelector('.application-review-window'));
+ assert.equal(document.querySelector('nav'),null);
+};
+const back=async()=>{
+ assert.equal(document.querySelector('.review-window-header a').getAttribute('href'),'/?view=applications');
+ await render();
+};
 
-assert.match(card('browser').textContent,/Hirlo fikk ikke åpnet arbeidsgiverens portal.*Se neste steg/);
-assert.match(card('form').textContent,/Kontroller arbeidsgiverens skjema.*Se neste steg/);
+assert.match(card('browser').textContent,/Hirlo fikk ikke åpnet arbeidsgiverens portal.*Åpne/);
+assert.match(card('form').textContent,/Kontroller arbeidsgiverens skjema.*Åpne/);
 assert.match(card('reported').textContent,/Sendt – registrert av deg/);
 
 await open('unknown');
@@ -112,3 +125,4 @@ assert.equal(requests.filter(r=>r.url==='/api/applications/quick-apply').length,
 await app.act(async()=>root.unmount());
 window.close();
 console.log('PASS: application follow-up explains each case, inspects fields without sending or resaving, and retries only after explicit approval.');
+process.exit(0);

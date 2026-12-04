@@ -106,21 +106,90 @@ await app.act(async()=>root.render(null));
 const directJob={...job,url:'https://example.recruitee.com/o/controller'};
 const directNotices=[{...notices[0],applicationReason:'Bekreft samtykket i skjemaet. «Godtar du vilkårene?»'}];
 const directReads=[];
+const directProfile={...profile,phone:'+12025550111',location:'Oslo',
+ experience:[{id:'synthetic',title:'Controller',organization:'Synthetic Employer',period:'',description:''}],
+ applicationProfile:{residenceCountry:'NO',workRights:[{country:'NO',authorized:'yes',sponsorship:'no'}],relocation:'discuss',
+  availability:'discuss',salaryMode:'discuss',futureRecruitment:'no',genderDisclosure:'decline',reviewedAt:now}};
+const directPacket={id:'synthetic-package',hash:'synthetic-hash',jobId:job.id,jobTitle:job.title,provider:'recruitee',
+ target:'https://example.recruitee.com',status:'ready',documents:[]};
 globalThis.fetch=async(url,options={})=>{
- if(url==='/api/workspace')return Response.json({...workspace(),jobs:[directJob],notifications:directNotices});
+ if(url==='/api/workspace')return Response.json({...workspace(),profile:directProfile,jobs:[directJob],notifications:directNotices});
  if(url==='/api/submissions/form'){
   assert.equal(options.method,'POST');
   assert.equal(JSON.parse(options.body).jobId,directJob.id);
   directReads.push(url);
   return Response.json({form:{provider:'recruitee',target:'https://example.recruitee.com',slug:'controller',title:directJob.title,company:directJob.company,phoneRequired:false,fingerprint:'test',questions:[{id:'consent',label:'Godtar du vilkårene?',kind:'legal',options:[],required:true}]}});
  }
+ const body=options.body?JSON.parse(options.body):null;
+ directReads.push(url);
+ if(url==='/api/profile'||url==='/api/applications')return Response.json({application});
+ if(url==='/api/submissions/prepare'){
+  assert.deepEqual(body,{jobId:job.id,fields:{consent:true}});
+  return Response.json({submission:directPacket});
+ }
+ if(url==='/api/submissions/send'){
+  assert.deepEqual(body,{id:directPacket.id,hash:directPacket.hash,confirm:true});
+  return Response.json({submission:{...directPacket,status:'submitted',receipt:{reference:'synthetic-receipt',receivedAt:now}}});
+ }
  throw Error('Unexpected review request '+url);
 };
 await app.act(async()=>root.render(app.createElement(app.I18nProvider,{initialLocale:'nb',hasSavedLocale:true},app.createElement(app.AppInstallProvider,null,app.createElement(app.Workspace,{user:profile,signInUrl:'/login',reviewJobId:job.id})))));
 assert.equal(directReads.length,1,'the separate window loads the direct screening questions');
 assert.match(document.querySelector('.portal-question-missing').textContent,/Godtar du vilkårene\?/);
-assert.ok(![...document.querySelectorAll('button')].some(button=>button.textContent==='Godkjenn og send'),'opening the window does not authorize any submission');
+const reviewButton=label=>[...document.querySelectorAll('.application-review-window button')].find(button=>button.textContent.trim()===label);
+assert.equal(reviewButton('Marker som gjennomgått'),undefined);
+assert.equal(reviewButton('Send søknad'),undefined,'opening the window does not authorize any submission');
+const prepare=reviewButton('Klargjør søknadspakken');
+assert.equal(prepare.disabled,true,'required questions prevent preparation');
+await app.act(async()=>{
+ const select=document.querySelector('.portal-question-missing select');
+ select.value='true';
+ select.dispatchEvent(new window.Event('change',{bubbles:true}));
+});
+assert.equal(document.querySelector('.portal-question-missing'),null);
+assert.equal(prepare.disabled,false);
+await app.act(async()=>prepare.click());
+assert.equal(directReads.includes('/api/submissions/send'),false,'preparing and saving are distinct from sending');
+assert.equal(reviewButton('Send søknad').disabled,true);
+await app.act(async()=>document.querySelector('.send-review input[type=checkbox]').click());
+await app.act(async()=>reviewButton('Send søknad').click());
+assert.equal(directReads.filter(url=>url==='/api/submissions/send').length,1);
+assert.match(document.querySelector('.review-window-content').textContent,/Innsendt – bekreftet/);
+assert.equal(reviewButton('Send søknad'),undefined,'confirmed delivery cannot be retried from the review');
+
+await app.act(async()=>root.render(null));
+const portalJob={...job,url:'https://jobs.lever.co/synthetic/00000000-0000-4000-8000-000000000000'};
+const session={id:'portal-session',jobId:job.id,target:portalJob.url,status:'active',documents:[],expiresAt:new Date(Date.now()+600000).toISOString()};
+const portalCalls=[];
+let portalSent=false;
+globalThis.fetch=async(url,options={})=>{
+ if(url==='/api/workspace')return Response.json({...workspace(),profile:directProfile,jobs:[portalJob],browserConnected:true,
+  portalSessions:[portalSent?{...session,delivery:{status:'submitted'}}:session],
+  notifications:[{...notices[0],applicationSessionId:session.id,applicationSessionExpiresAt:session.expiresAt}]});
+ assert.equal(url,'/api/portal');
+ const body=JSON.parse(options.body);
+ portalCalls.push(body.action);
+ if(body.action==='resume')return Response.json({session});
+ if(body.action==='continue'){
+  assert.equal(body.previewOnly,true,'checking the portal must request a preview only');
+  return Response.json({session,plan:{hash:'synthetic-plan',target:portalJob.url,fields:[{label:'Navn',value:'Synthetic Candidate'}]}});
+ }
+ assert.deepEqual(body,{action:'send-execute',id:session.id,hash:'synthetic-plan',confirm:true});
+ portalSent=true;
+ return Response.json({session:{...session,delivery:{status:'submitted'}}});
+};
+await app.act(async()=>root.render(app.createElement(app.I18nProvider,{initialLocale:'nb',hasSavedLocale:true},app.createElement(app.AppInstallProvider,null,app.createElement(app.Workspace,{user:directProfile,signInUrl:'/login',reviewJobId:job.id})))));
+assert.equal(document.querySelector('dialog'),null,'a resumed session stays in the same window');
+assert.match(document.querySelector('.continuation-inline').textContent,/sikkerhetskontrollen/);
+assert.deepEqual(portalCalls,['resume']);
+assert.equal(reviewButton('Send søknad'),undefined);
+await app.act(async()=>reviewButton('Kontroller før sending').click());
+assert.deepEqual(portalCalls,['resume','continue']);
+assert.ok(reviewButton('Send søknad'));
+await app.act(async()=>reviewButton('Send søknad').click());
+assert.deepEqual(portalCalls,['resume','continue','send-execute']);
+assert.match(document.querySelector('.review-window-content').textContent,/Innsendt – bekreftet/);
 await app.act(async()=>root.unmount());
 globalThis.setInterval=realSetInterval;globalThis.clearInterval=realClearInterval;dom.window.close();
-console.log('PASS: persistent popup, actual obstacle, exact application, new background stops, no focus theft, per-account deduplication, receipts/queue filtering, six languages and no sending.');
+console.log('PASS: persistent popup, actual obstacle, exact application, new background stops, no focus theft, per-account deduplication, receipts/queue filtering, six languages, and separate explicit send actions with synthetic forms.');
 process.exit(0);

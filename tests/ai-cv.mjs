@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 const db=new DatabaseSync(':memory:');
 for(const file of readdirSync('drizzle').filter(file=>file.endsWith('.sql')).sort())db.exec(readFileSync('drizzle/'+file,'utf8'));
 const objects=new Map();
-globalThis.__cvEnv={APP_OPERATOR_USER_ID:'operator',OPENAI_API_KEY:'synthetic-key',
+globalThis.__cvEnv={APP_OPERATOR_USER_ID:'administrator',AI_CV_PILOT_OWNER_ID:'operator',OPENAI_API_KEY:'synthetic-key',
  DB:{prepare(query){
   let values=[];
   return {bind(...args){values=args;return this;},async first(){return db.prepare(query).get(...values)||null;},async run(){return {meta:{changes:Number(db.prepare(query).run(...values).changes)}};}};
@@ -87,7 +87,12 @@ globalThis.fetch=async(target,options={})=>{
 
 assert.equal((await app.GET()).status,403);
 assert.equal((await generate()).status,403);
+globalThis.__cvUser={userId:'administrator'};
+assert.equal((await app.GET()).status,403,'billing administrators do not inherit access to the CV pilot');
 globalThis.__cvUser={userId:'operator'};
+delete globalThis.__cvEnv.AI_CV_PILOT_OWNER_ID;
+assert.equal((await app.GET()).status,403,'a missing configuration leaves the pilot closed');
+globalThis.__cvEnv.AI_CV_PILOT_OWNER_ID='operator';
 assert.equal((await post({action:'generate',language:'fr',profile},'https://other.example')).status,403);
 assert.equal((await generate('fr',{...profile,name:''})).status,400);
 assert.equal((await generate('invalid')).status,400);
@@ -187,5 +192,5 @@ for(const [tag,[profileTitle,experience,education,skills,languages]] of Object.e
 }
 await app.act(async()=>root.unmount());
 dom.window.close();
-console.log('PASS: operator-only access, source facts and private contact exclusion, selected language, PDF download, monthly quota under concurrency and shared daily budget. All provider responses are simulated.');
+console.log('PASS: explicitly configured pilot-only access, source facts and private contact exclusion, selected language, PDF download, monthly quota under concurrency and shared daily budget. All provider responses are simulated.');
 process.exit(0);

@@ -1,5 +1,5 @@
 import {z} from 'zod';
-import {billingAdmin} from '@/lib/billing';
+import {aiCvPilotAvailable} from '@/lib/ai-cv-pilot';
 import {cvLanguageSchema,cvPresentationSchema,cvProfileSchema} from '@/lib/ai-cv-format';
 import {aiCvQuota,generateAiCv} from '@/lib/ai-cv';
 import {applicationPdf,storeDocument} from '@/lib/documents';
@@ -13,7 +13,7 @@ const input=z.discriminatedUnion('action',[
 
 async function pilotOwner(){
  const id=await owner();
- if(!billingAdmin(id))throw new HttpError(403,'AI-CV er tilgjengelig for testkontoen.');
+ if(!aiCvPilotAvailable(id))throw new HttpError(403,'AI-CV er tilgjengelig for testkontoen.');
  return id;
 }
 

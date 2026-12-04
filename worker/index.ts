@@ -59,7 +59,7 @@ const worker = {
     const minute = new Date(controller.scheduledTime).getUTCMinutes();
     if (minute % 30 === 0 && env.APPLICATION_SCHEDULE_ENABLED === "true") {
       const { runApplicationAgents } = await import("../lib/application-agent");
-      await runApplicationAgents(new Date(controller.scheduledTime), 8000, env.HIRLO_SCHEDULED_SEARCH_ENABLED === "true");
+      await runApplicationAgents(new Date(controller.scheduledTime), 8000, env.HIRLO_SCHEDULED_SEARCH_ENABLED === "true", true);
     } else if (env.HIRLO_SCHEDULED_SEARCH_ENABLED === "true") {
       const { syncScheduled } = await import("../lib/search");
       await syncScheduled({ maxProfiles: 1, scanLimit: 15 });

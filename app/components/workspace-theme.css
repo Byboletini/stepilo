@@ -458,3 +458,17 @@
 .application-review-window .portal-question-missing .field{margin:0;}
 
 .continuation-inline .continuation-instruction{white-space:pre-line;overflow-wrap:anywhere;}
+
+.ai-cv-builder h2{display:flex;align-items:center;gap:8px;}
+.ai-cv-builder>p{margin-block:8px 12px;}
+.ai-cv-controls{align-items:flex-end;}
+.ai-cv-controls .field{min-width:min(215px,100%);max-width:100%;margin:0;}
+.ai-cv-controls select{max-width:100%;}
+.ai-cv-draft{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:start;margin-block:20px;}
+.ai-cv-draft fieldset{min-width:0;border:0;padding:0;margin:0;}
+.ai-cv-draft details summary{cursor:pointer;padding-block:8px;font-weight:600;}
+.ai-cv-draft textarea{resize:vertical;}
+.ai-cv-entry{padding-top:10px;border-top:1px solid var(--line);}
+.ai-cv-draft .cv-paper{min-width:0;overflow-wrap:anywhere;}
+.ai-cv-draft .cv-paper[dir=rtl] .paper-contact{direction:ltr;text-align:right;}
+@media(max-width:760px){.ai-cv-draft{grid-template-columns:1fr;}}

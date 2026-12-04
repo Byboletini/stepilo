@@ -23,6 +23,8 @@ globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 
 const built=await build({stdin:{contents:`
  export {GET,POST} from './app/api/cv/ai/route';
+ export {applicationPdf} from './lib/documents';
+ export {europeanCvLanguages,cvPresentationDirection} from './lib/ai-cv-languages';
  export {emptyProfile} from './lib/model';
  export {scheduleClock} from './lib/onboarding';
  export {default as Builder} from './app/components/ai-cv-builder';
@@ -59,8 +61,8 @@ globalThis.fetch=async(target,options={})=>{
  const body=JSON.parse(options.body);
  assert.equal(body.model,'gpt-6-luna');
  assert.equal(body.text.format.name,'stepilo_cv');
- assert.match(body.instructions,/French|English/);
- const facts=JSON.parse(body.input);
+ const {language,facts}=JSON.parse(body.input);
+ assert.match(language.name,/French|English|Walloon/);
  for(const value of [profile.name,profile.email,profile.phone,profile.experience[0].organization,profile.experience[0].period]){
   assert.ok(!body.input.includes(value),'contact and identity fields stay out of the AI request');
  }
@@ -70,10 +72,12 @@ globalThis.fetch=async(target,options={})=>{
  assert.equal(body.max_output_tokens,4000);
  assert.equal(body.store,false);
  assert.equal(body.prompt_cache_options.ttl,'30m');
- requestLog.push(body.instructions);
+ requestLog.push(language);
  if(fail)return Response.json({error:{code:'rate_limit_exceeded'}},{status:429});
- const french=body.instructions.includes('French');
- const result={headline:french?'Conseillère en comptabilité':'Accounting adviser',
+ const french=language.tag==='fr';
+ const result={presentation:{tag:language.tag||'wa',headings:french?
+  {profile:'Profil',experience:'Expérience professionnelle',education:'Formation',skills:'Compétences',languages:'Langues'}:
+  {profile:'Profile',experience:'Work experience',education:'Education',skills:'Skills',languages:'Languages'}},headline:french?'Conseillère en comptabilité':'Accounting adviser',
   summary:french?'Évaluation de documents et suivi de dossiers.':'Reviewed documentation and followed up cases.',
   skills:'Excel',languages:french?'Norvégien – courant':'Norwegian – fluent',
   experience:malformed?[]:[{title:french?'Conseillère':'Adviser',description:french?'Évaluation des pièces et suivi des dossiers.':'Reviewed documents and followed up cases.'}],
@@ -117,15 +121,17 @@ let stored,documentSaved;
 const savedPdf=new Promise(resolve=>{documentSaved=resolve;});
 await app.act(async()=>root.render(app.createElement(app.I18nProvider,{initialLocale:'nb',hasSavedLocale:true},
  app.createElement(app.Builder,{profile,available:true,onDocument:doc=>{stored=doc;documentSaved();},
-  renderPreview:preview=>app.createElement('article',{lang:preview.cvLanguage},preview.summary)}))));
+  renderPreview:(preview,presentation)=>app.createElement('article',{lang:presentation.tag},presentation.headings.experience+' '+preview.summary)}))));
 const button=label=>[...document.querySelectorAll('button')].find(button=>button.textContent.trim()===label);
 await app.act(async()=>{
  const select=document.querySelector('select');
+ const languages=[...select.options].map(option=>option.value);
+ for(const code of ['bg','hr','cs','da','nl','en','et','fi','fr','de','el','hu','ga','it','lv','lt','mt','pl','pt','ro','sk','sl','es','sv','nn','uk','is','se','sr-Cyrl','ar','yi','other'])assert.ok(languages.includes(code),code);
  select.value='fr';
  select.dispatchEvent(new window.Event('change',{bubbles:true}));
 });
 await app.act(async()=>button('Lag AI-utkast').click());
-assert.match(document.querySelector('article[lang=fr]').textContent,/Évaluation/);
+assert.match(document.querySelector('article[lang=fr]').textContent,/Expérience professionnelle.*Évaluation/);
 assert.match(document.body.textContent,/1 av 2 AI-CV-er igjen/);
 await app.act(async()=>{
  button('Lagre som PDF').click();
@@ -150,15 +156,35 @@ assert.equal(pdf.getPageCount(),1);
 assert.equal(pdf.getAuthor(),profile.name);
 if(process.env.HIRLO_TEST_CV_PDF)writeFileSync(process.env.HIRLO_TEST_CV_PDF,bytes);
 
-const [second,third]=await Promise.all([generate('en'),generate('en')]);
+const [second,third]=await Promise.all([generate({name:'Walloon'}),generate({name:'Walloon'})]);
 assert.deepEqual([second.status,third.status].sort(),[200,429],'concurrent requests cannot exceed the monthly limit');
 const accepted=await (second.ok?second:third).json();
 assert.equal(accepted.draft.experience[0].period,profile.experience[0].period);
 assert.equal(accepted.draft.experience[0].organization,profile.experience[0].organization);
 assert.equal(accepted.draft.experience[0].title,'Adviser');
-assert.match(requestLog.at(-1),/English/);
+assert.deepEqual(requestLog.at(-1),{name:'Walloon'});
+assert.equal(accepted.presentation.tag,'wa');
 assert.equal(paidCalls,4);
 assert.deepEqual(await quota(),{used:2,limit:2});
+const scriptCases={
+ el:['Προφίλ','Επαγγελματική εμπειρία','Εκπαίδευση','Δεξιότητες','Γλώσσες'],
+ uk:['Профіль','Досвід роботи','Освіта','Навички','Мови'],
+ ka:['პროფილი','სამუშაო გამოცდილება','განათლება','უნარები','ენები'],
+ hy:['Անձնական տվյալներ','Աշխատանքային փորձ','Կրթություն','Հմտություններ','Լեզուներ'],
+ ar:['الملف الشخصي','الخبرة العملية','التعليم','المهارات','اللغات'],
+ yi:['פּראָפֿיל','אַרבעטס־דערפֿאַרונג','בילדונג','קענטענישן','שפּראַכן'],
+ 'aii-Syrc':['ܦܪܨܘܦܐ','ܢܣܝܢܐ','ܝܘܠܦܢܐ','ܡܗܝܪܘܬܐ','ܠܫܢ̈ܐ'],
+ 'zgh-Tfng':['ⴰⵎⵎⵓⵖ','ⵜⴰⵎⵓⵙⵙⵏⵉ','ⴰⵙⵙⵍⵎⴷ','ⵜⵉⵣⵎⵎⴰⵔ','ⵜⵓⵜⵍⴰⵢⵉⵏ'],
+};
+for(const [tag,[profileTitle,experience,education,skills,languages]] of Object.entries(scriptCases)){
+ const presentation={tag,headings:{profile:profileTitle,experience,education,skills,languages}};
+ const direction=app.cvPresentationDirection(presentation);
+ assert.equal(direction,['ar','yi','aii-Syrc'].includes(tag)?'rtl':'ltr');
+ const bytes=await app.applicationPdf(profile,'cv','',profileTitle+' (Excel 123)',undefined,presentation);
+ const document=await PDFDocument.load(bytes);
+ assert.equal(document.getPageCount(),1,tag);
+ if(process.env.HIRLO_TEST_CV_PDF)writeFileSync(process.env.HIRLO_TEST_CV_PDF.replace(/\.pdf$/,'-'+tag+'.pdf'),bytes);
+}
 await app.act(async()=>root.unmount());
 dom.window.close();
 console.log('PASS: operator-only access, source facts and private contact exclusion, selected language, PDF download, monthly quota under concurrency and shared daily budget. All provider responses are simulated.');

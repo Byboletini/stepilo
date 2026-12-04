@@ -7,20 +7,41 @@ import fontBase64 from './document-font';
 import {database,HttpError} from './server';
 import type {Job,Application,SavedDocument} from './model';
 import type {CvProfile} from './ai-cv-format';
+import {cvHeadingKeys,cvPresentationDirection,type CvPresentation} from './ai-cv-languages';
 export type StoredDocument=SavedDocument&{key:string};
 export function bucket(){if(!env.BUCKET)throw new HttpError(503,'Dokumentlagringen er ikke klar ennå. Prøv igjen om litt.');return env.BUCKET;}
 export function publicDocument(doc:StoredDocument):SavedDocument{const {key:_,...safe}=doc;return safe;}
 export async function listDocuments(ownerId:string){const rows=await database().prepare('SELECT data FROM documents WHERE owner_id=? ORDER BY created_at DESC LIMIT 100').bind(ownerId).all<{data:string}>();return rows.results.map(r=>publicDocument(JSON.parse(r.data)));}
 export async function getDocument(ownerId:string,id:string){const row=await database().prepare('SELECT data FROM documents WHERE id=? AND owner_id=?').bind(id,ownerId).first<{data:string}>();if(!row)throw new HttpError(404,'Dokumentet finnes ikke.');return JSON.parse(row.data) as StoredDocument;}
 export async function storeDocument(ownerId:string,input:{name:string;mime:string;bytes:Uint8Array;kind:SavedDocument['kind'];applicationId?:string}){const id=crypto.randomUUID();const createdAt=new Date().toISOString();const key=`private/${encodeURIComponent(ownerId)}/${id}`;const data:StoredDocument={id,key,name:input.name.slice(0,180),mime:input.mime,size:input.bytes.length,kind:input.kind,createdAt,applicationId:input.applicationId};await bucket().put(key,input.bytes,{httpMetadata:{contentType:input.mime}});try{await database().prepare('INSERT INTO documents (id,owner_id,data,created_at) VALUES (?,?,?,?)').bind(id,ownerId,JSON.stringify(data),createdAt).run();}catch(e){await bucket().delete(key);throw e;}return publicDocument(data);}
-export async function applicationPdf(profile:CvProfile,kind:'cv'|'letter',letter='',summary=profile.summary,job?:Job,locale:Locale='nb'){
- const t=(text:string)=>translate(locale,text);const pdf=await PDFDocument.create();pdf.registerFontkit(fontkit);const bytes=Uint8Array.from(atob(fontBase64),c=>c.charCodeAt(0));const font=await pdf.embedFont(bytes,{subset:true});pdf.setTitle(kind==='cv'?`CV - ${profile.name}`:`${t('Søknad')} - ${job?.title||profile.name}`);pdf.setAuthor(profile.name);pdf.setProducer('Hirlo');pdf.setLanguage(locale);
+export async function applicationPdf(profile:CvProfile,kind:'cv'|'letter',letter='',summary=profile.summary,job?:Job,language:Locale|CvPresentation='nb'){
+ const presentation=typeof language==='string'?undefined:language;
+ const locale=typeof language==='string'?language:language.tag;
+ const t=(text:string)=>presentation?.headings[cvHeadingKeys[text as keyof typeof cvHeadingKeys]]||translate(typeof language==='string'?language:'nb',text);
+ const direction=presentation?cvPresentationDirection(presentation):'ltr';
+ const localizedText=presentation?await import('./cv-pdf-text'):undefined;
+ const pdf=await PDFDocument.create();pdf.registerFontkit(localizedText?.cvFontkit||fontkit);const bytes=Uint8Array.from(atob(fontBase64),c=>c.charCodeAt(0));const font=await pdf.embedFont(bytes,{subset:true});pdf.setTitle(kind==='cv'?`CV - ${profile.name}`:`${t('Søknad')} - ${job?.title||profile.name}`);pdf.setAuthor(profile.name);pdf.setProducer('Hirlo');pdf.setLanguage(locale);
+ const content=presentation?[profile.name,profile.headline,profile.email,profile.phone,profile.location,summary,profile.skills,profile.languages,
+  ...Object.values(presentation.headings),...[...profile.experience,...profile.education].flatMap(entry=>[entry.title,entry.organization,entry.period,entry.description])].join(' '):'';
+ const runs=localizedText?await localizedText.cvPdfText(pdf,font,content):(text:string)=>[{font,text}];
+ const widthOf=(value:string,size:number,dir=direction)=>runs(value,dir).reduce((total,run)=>total+run.font.widthOfTextAtSize(run.text,size),0);
  const margin=48,width=595.28,height=841.89,lineWidth=width-margin*2;let page=pdf.addPage([width,height]);let y=height-margin;const green=rgb(.16,.29,.22);const ink=rgb(.14,.19,.16);const muted=rgb(.38,.43,.39);
  const ensure=(space:number)=>{if(y-space<56){page=pdf.addPage([width,height]);y=height-margin;}};
- const wrap=(text:string,size:number)=>{const lines:string[]=[];for(const paragraph of text.replace(/\r/g,'').replace(/\t/g,'  ').split('\n')){if(!paragraph){lines.push('');continue;}let line='';for(const word of paragraph.split(/\s+/)){const candidate=line?line+' '+word:word;if(font.widthOfTextAtSize(candidate,size)<=lineWidth)line=candidate;else{if(line)lines.push(line);if(font.widthOfTextAtSize(word,size)>lineWidth){let part='';for(const char of word){if(font.widthOfTextAtSize(part+char,size)>lineWidth){lines.push(part);part='';}part+=char;}line=part;}else line=word;}}if(line)lines.push(line);}return lines;};
- function text(value:string,size=10.5,color=ink){for(const line of wrap(value,size)){ensure(size*1.6);if(line)page.drawText(line,{x:margin,y:y-size,size,font,color});y-=size*1.55;}}
- function heading(value:string,nextEntrySpace=0){value=t(value);ensure(52+nextEntrySpace);y-=17;text(value.toUpperCase(),9,green);page.drawLine({start:{x:margin,y:y-3},end:{x:width-margin,y:y-3},thickness:.5,color:rgb(.82,.86,.82)});y-=12;}
- text(profile.name,25,green);if(profile.headline)text(profile.headline,12,muted);y-=8;text([profile.email,profile.phone,profile.location].filter(Boolean).join('  |  '),9,muted);
+ const wrap=(text:string,size:number,dir=direction)=>{const lines:string[]=[];for(const paragraph of text.replace(/\r/g,'').replace(/\t/g,'  ').split('\n')){if(!paragraph){lines.push('');continue;}let line='';for(const word of paragraph.split(/\s+/)){const candidate=line?line+' '+word:word;if(widthOf(candidate,size,dir)<=lineWidth)line=candidate;else{if(line)lines.push(line);if(widthOf(word,size,dir)>lineWidth){let part='';for(const char of word){if(widthOf(part+char,size,dir)>lineWidth){lines.push(part);part='';}part+=char;}line=part;}else line=word;}}if(line)lines.push(line);}return lines;};
+ function text(value:string,size=10.5,color=ink,dir=direction){
+  for(const line of wrap(value,size,dir)){
+   ensure(size*1.6);
+   let x=direction==='rtl'?width-margin-widthOf(line,size,dir):margin;
+   for(const run of runs(line,dir)){
+    if(!run.text)continue;
+    page.drawText(run.text,{x,y:y-size,size,font:run.font,color});
+    x+=run.font.widthOfTextAtSize(run.text,size);
+   }
+   y-=size*1.55;
+  }
+ }
+ function heading(value:string,nextEntrySpace=0){value=t(value);ensure(52+nextEntrySpace);y-=17;text(presentation?value:value.toUpperCase(),9,green);page.drawLine({start:{x:margin,y:y-3},end:{x:width-margin,y:y-3},thickness:.5,color:rgb(.82,.86,.82)});y-=12;}
+ text(profile.name,25,green);if(profile.headline)text(profile.headline,12,muted);y-=8;text([profile.email,profile.phone,profile.location].filter(Boolean).join('  |  '),9,muted,'ltr');
  if(kind==='cv'){if(summary){heading('Profil');text(summary);}for(const [title,entries] of [['Arbeidserfaring',profile.experience],['Utdanning',profile.education]] as const){if(entries.length){const first=entries[0];const firstSpace=wrap(first.title,12).length*18.6+wrap([first.organization,first.period].filter(Boolean).join('  |  '),9).length*14+Math.min(2,wrap(first.description,10.5).length)*16.3;heading(title,Math.min(100,firstSpace));for(const e of entries){const estimated=wrap(e.title,12).length*18.6+wrap([e.organization,e.period].filter(Boolean).join('  |  '),9).length*14+wrap(e.description,10.5).length*16.3+12;ensure(Math.min(Math.max(65,estimated),height-margin-56));text(e.title,12,green);text([e.organization,e.period].filter(Boolean).join('  |  '),9,muted);if(e.description)text(e.description);y-=10;}}}if(profile.skills){heading('Kompetanse');text(profile.skills);}if(profile.languages){heading('Språk');text(profile.languages);}}
  else{heading(job?`${job.title} - ${job.company}`:'Søknad');text(letter);}
  const pages=pdf.getPages();pages.forEach((p,i)=>p.drawText(`${i+1} / ${pages.length}`,{x:width-margin-35,y:29,font,size:8,color:muted}));return pdf.save();

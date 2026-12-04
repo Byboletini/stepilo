@@ -3,7 +3,7 @@ import {AgentLetterBudgetExceeded,writeCvDraft} from './generator';
 import {cvProfileSchema,hasCvFacts} from './ai-cv-format';
 import {scheduleClock,sendingProfile} from './onboarding';
 import type {Profile} from './model';
-import type {Locale} from './i18n';
+import type {CvLanguageRequest} from './ai-cv-languages';
 
 const monthlyLimit=2;
 const quotaKey=(ownerId:string)=>`ai-cv:${ownerId}:${scheduleClock('Europe/Oslo').day.slice(0,7)}`;
@@ -13,7 +13,7 @@ export async function aiCvQuota(ownerId:string){
  return {used:quota?.count||0,limit:monthlyLimit};
 }
 
-export async function generateAiCv(ownerId:string,profile:Profile,language:Locale){
+export async function generateAiCv(ownerId:string,profile:Profile,language:CvLanguageRequest){
  const source=cvProfileSchema.parse(sendingProfile(profile));
  if(!source.name.trim()||!hasCvFacts(source))throw new HttpError(400,'Fyll inn navn og erfaring, utdanning eller ferdigheter før du lager CV-en.');
  const db=database(),key=quotaKey(ownerId);
@@ -23,12 +23,12 @@ export async function generateAiCv(ownerId:string,profile:Profile,language:Local
   WHERE count<? RETURNING count
  `).bind(key,monthlyLimit).first<{count:number}>();
  if(!slot)throw new HttpError(429,'Du har brukt begge AI-CV-ene for denne måneden.');
- let draft;
- try{draft=await writeCvDraft(source,language);}
+ let result;
+ try{result=await writeCvDraft(source,language);}
  catch(error){
   await db.prepare('UPDATE ai_usage SET count=count-1 WHERE id=? AND count>0').bind(key).run();
   if(error instanceof AgentLetterBudgetExceeded)throw new HttpError(429,'Dagens testbudsjett for AI er brukt opp. Prøv igjen i morgen.');
   throw error;
  }
- return {draft,quota:{used:slot.count,limit:monthlyLimit}};
+ return {...result,quota:{used:slot.count,limit:monthlyLimit}};
 }

@@ -5,18 +5,19 @@ import {Download,LoaderCircle,Sparkles} from 'lucide-react';
 import {useI18n} from './i18n';
 import {hasCvFacts,type CvProfile} from '@/lib/ai-cv-format';
 import {cvLanguage} from '@/lib/profile-text';
-import {isLocale,languageNames,locales,type Locale} from '@/lib/i18n';
+import {customCvLanguagePattern,cvPresentationDirection,europeanCvLanguages,isEuropeanCvLanguage,type CvPresentation,type EuropeanCvLanguage} from '@/lib/ai-cv-languages';
 import {readApiJson} from '@/lib/client-response';
 import type {Profile,SavedDocument} from '@/lib/model';
 
 type Quota={used:number;limit:number};
-type Draft={profile:CvProfile;language:Locale};
+type Draft={profile:CvProfile;presentation:CvPresentation};
 
 export default function AiCvBuilder({profile,available,onDocument,renderPreview}:{
- profile:Profile;available:boolean;onDocument:(document:SavedDocument)=>void;renderPreview:(profile:Profile)=>ReactNode;
+ profile:Profile;available:boolean;onDocument:(document:SavedDocument)=>void;renderPreview:(profile:Profile,presentation:CvPresentation)=>ReactNode;
 }){
  const i18n=useI18n();
- const [language,setLanguage]=useState<Locale>(()=>cvLanguage(profile,i18n.locale));
+ const [language,setLanguage]=useState<EuropeanCvLanguage|'other'>(()=>cvLanguage(profile,i18n.locale));
+ const [languageName,setLanguageName]=useState('');
  const [quota,setQuota]=useState<Quota>();
  const [draft,setDraft]=useState<Draft>();
  const [pdf,setPdf]=useState<SavedDocument>();
@@ -39,13 +40,17 @@ export default function AiCvBuilder({profile,available,onDocument,renderPreview}
 
  const remaining=quota?Math.max(0,quota.limit-quota.used):0;
  const hasFacts=!!profile.name.trim()&&hasCvFacts(profile);
+ const validLanguage=language!=='other'||customCvLanguagePattern.test(languageName.trim());
+ const names=new Intl.DisplayNames([i18n.locale],{type:'language',fallback:'none'});
+ const choices=Object.entries(europeanCvLanguages).map(([code,name])=>({code,name:names.of(code)||name})).sort((a,b)=>a.name.localeCompare(b.name,i18n.locale));
  async function generate(){
-  if(!available||!hasFacts||!remaining||busy)return;
+  if(!available||!hasFacts||!validLanguage||!remaining||busy)return;
   setBusy('generate');setError('');
   try{
-   const result=await api<{draft:CvProfile;quota:Quota}>({action:'generate',language,profile});
+   const requested=language==='other'?{name:languageName.trim()}:language;
+   const result=await api<{draft:CvProfile;presentation:CvPresentation;quota:Quota}>({action:'generate',language:requested,profile});
    setQuota(result.quota);
-   setDraft({profile:result.draft,language});
+   setDraft({profile:result.draft,presentation:result.presentation});
   }catch(error){setError((error as Error).message);await getQuota();}
   finally{setBusy('');}
  }
@@ -62,7 +67,7 @@ export default function AiCvBuilder({profile,available,onDocument,renderPreview}
   if(!draft||busy||pdf)return;
   setBusy('pdf');setError('');
   try{
-   const result=await api<{document:SavedDocument}>({action:'pdf',language:draft.language,draft:draft.profile});
+   const result=await api<{document:SavedDocument}>({action:'pdf',presentation:draft.presentation,draft:draft.profile});
    onDocument(result.document);
    setPdf(result.document);
   }catch(error){setError((error as Error).message);}
@@ -76,10 +81,12 @@ export default function AiCvBuilder({profile,available,onDocument,renderPreview}
   {!draft?<>
    <p>{i18n.t('Lag et CV-utkast fra profilen din, og se over teksten før du lagrer PDF-en.')}</p>
    <div className="button-row wrap ai-cv-controls">
-    <label className="field"><span>{i18n.t('Språk for AI-CV')}</span><select value={language} disabled={!!busy} onChange={e=>{if(isLocale(e.target.value))setLanguage(e.target.value);}}>
-     {locales.map(locale=><option key={locale} value={locale}>{languageNames[locale]}</option>)}
+    <label className="field"><span>{i18n.t('Språk for AI-CV')}</span><select value={language} disabled={!!busy} onChange={e=>{const value=e.target.value;if(value==='other'||isEuropeanCvLanguage(value))setLanguage(value);}}>
+     {choices.map(({code,name})=><option key={code} value={code}>{name}</option>)}
+     <option value="other">{i18n.t('Annet språk')}</option>
     </select></label>
-    <button className="button primary" disabled={!available||!hasFacts||!remaining||!!busy} onClick={()=>void generate()}>
+    {language==='other'&&<label className="field"><span>{i18n.t('Språknavn')}</span><input value={languageName} disabled={!!busy} maxLength={70} onChange={e=>setLanguageName(e.target.value)}/></label>}
+    <button className="button primary" disabled={!available||!hasFacts||!validLanguage||!remaining||!!busy} onClick={()=>void generate()}>
      {busy==='generate'?<LoaderCircle size={16} className="spin"/>:<Sparkles size={16}/>}{i18n.t(busy==='generate'?'Lager CV …':'Lag AI-utkast')}
     </button>
    </div>
@@ -89,22 +96,22 @@ export default function AiCvBuilder({profile,available,onDocument,renderPreview}
    <div className="ai-cv-draft">
     <div>
      <h3>{i18n.t('Se over AI-utkastet')}</h3>
-     <fieldset disabled={!!busy} lang={draft.language}>
-      <label className="field"><span>{i18n.t('Yrke eller fagområde')}</span><input value={draft.profile.headline} maxLength={200} onChange={e=>edit({headline:e.target.value})}/></label>
+     <fieldset disabled={!!busy}>
+      <label className="field"><span>{i18n.t('Yrke eller fagområde')}</span><input dir={cvPresentationDirection(draft.presentation)} value={draft.profile.headline} maxLength={200} onChange={e=>edit({headline:e.target.value})}/></label>
       {([['summary','Profiltekst',5000],['skills','Kompetanse og ferdigheter',4000],['languages','Språk og nivå',1000]] as const).map(([field,label,maxLength])=><label className="field" key={field}>
-       <span>{i18n.t(label)}</span><textarea rows={3} value={draft.profile[field]} maxLength={maxLength} onChange={e=>edit({[field]:e.target.value})}/>
+       <span>{i18n.t(label)}</span><textarea dir="auto" rows={3} value={draft.profile[field]} maxLength={maxLength} onChange={e=>edit({[field]:e.target.value})}/>
       </label>)}
       {(['experience','education'] as const).map(kind=>!!draft.profile[kind].length&&<details key={kind}>
        <summary>{i18n.t(kind==='experience'?'Arbeidserfaring':'Utdanning')}</summary>
        {draft.profile[kind].map((entry,index)=><div className="ai-cv-entry" key={index}>
         <p className="small muted">{[entry.organization,entry.period].filter(Boolean).join(' · ')}</p>
-        <label className="field"><span>{i18n.t(kind==='experience'?'Stilling eller rolle':'Grad eller kurs')}</span><input value={entry.title} maxLength={200} onChange={e=>editEntry(kind,index,{title:e.target.value})}/></label>
-        <label className="field"><span>{i18n.t('Beskrivelse')}</span><textarea rows={3} value={entry.description} maxLength={4000} onChange={e=>editEntry(kind,index,{description:e.target.value})}/></label>
+        <label className="field"><span>{i18n.t(kind==='experience'?'Stilling eller rolle':'Grad eller kurs')}</span><input dir="auto" value={entry.title} maxLength={200} onChange={e=>editEntry(kind,index,{title:e.target.value})}/></label>
+        <label className="field"><span>{i18n.t('Beskrivelse')}</span><textarea dir="auto" rows={3} value={entry.description} maxLength={4000} onChange={e=>editEntry(kind,index,{description:e.target.value})}/></label>
        </div>)}
       </details>)}
      </fieldset>
     </div>
-    {renderPreview({...profile,...draft.profile,cvLanguage:draft.language})}
+    {renderPreview({...profile,...draft.profile},draft.presentation)}
    </div>
    <div className="button-row wrap">
     {pdf?<a className="button primary" href={'/api/documents/'+encodeURIComponent(pdf.id)+'?download'} download={pdf.name}><Download size={16}/>{i18n.t('Last ned PDF')}</a>

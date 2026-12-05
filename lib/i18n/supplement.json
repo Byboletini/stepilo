@@ -1,5 +1,10 @@
 {
   "en": {
+    "Velg arbeidssted": "Choose a work location",
+    "Velg arbeidssted i gjennomgangen før du sender søknaden.": "Choose a work location during review before submitting.",
+    "Foretrukket arbeidssted": "Preferred work location",
+    "Du kan velge flere arbeidssteder.": "You can choose more than one work location.",
+    "Kontroller om arbeidsgiveren ber om en sikkerhetskontroll, og sjekk mottaket.": "Check whether the employer requires a security check, then check for a receipt.",
     "Arbeidssted må velges hos arbeidsgiveren": "The work location must be selected on the employer’s site",
     "Feltet for arbeidssted ligger i arbeidsgiverens skjema. Åpne skjemaet, velg hvilken by eller hvilket kontor du vil jobbe ved, og send søknaden der.": "The work location field is on the employer’s application form. Open the form, choose the city or office where you want to work, and submit there.",
     "Åpne søknadsskjema og velg arbeidssted": "Open the application form and choose a work location",
@@ -522,6 +527,11 @@
     "{0} andre søknader trenger også hjelp.": "{0} other applications also need help."
   },
   "de": {
+    "Velg arbeidssted": "Arbeitsort wählen",
+    "Velg arbeidssted i gjennomgangen før du sender søknaden.": "Wähle bei der Prüfung einen Arbeitsort, bevor du die Bewerbung absendest.",
+    "Foretrukket arbeidssted": "Bevorzugter Arbeitsort",
+    "Du kan velge flere arbeidssteder.": "Du kannst mehrere Arbeitsorte wählen.",
+    "Kontroller om arbeidsgiveren ber om en sikkerhetskontroll, og sjekk mottaket.": "Prüfe, ob der Arbeitgeber eine Sicherheitsprüfung verlangt, und kontrolliere anschließend die Eingangsbestätigung.",
     "Arbeidssted må velges hos arbeidsgiveren": "Der Arbeitsort muss beim Arbeitgeber ausgewählt werden",
     "Feltet for arbeidssted ligger i arbeidsgiverens skjema. Åpne skjemaet, velg hvilken by eller hvilket kontor du vil jobbe ved, og send søknaden der.": "Das Feld für den Arbeitsort befindet sich im Bewerbungsformular des Arbeitgebers. Öffnen Sie das Formular, wählen Sie den gewünschten Ort oder Standort und senden Sie die Bewerbung dort ab.",
     "Åpne søknadsskjema og velg arbeidssted": "Bewerbungsformular öffnen und Arbeitsort wählen",
@@ -1030,6 +1040,11 @@
     "{0} andre søknader trenger også hjelp.": "{0} weitere Bewerbungen benötigen ebenfalls Hilfe."
   },
   "fr": {
+    "Velg arbeidssted": "Choisir un lieu de travail",
+    "Velg arbeidssted i gjennomgangen før du sender søknaden.": "Choisis un lieu de travail lors de la vérification avant d’envoyer la candidature.",
+    "Foretrukket arbeidssted": "Lieu de travail souhaité",
+    "Du kan velge flere arbeidssteder.": "Tu peux choisir plusieurs lieux de travail.",
+    "Kontroller om arbeidsgiveren ber om en sikkerhetskontroll, og sjekk mottaket.": "Vérifie si l’employeur demande un contrôle de sécurité, puis vérifie la réception.",
     "Arbeidssted må velges hos arbeidsgiveren": "Le lieu de travail doit être choisi chez l’employeur",
     "Feltet for arbeidssted ligger i arbeidsgiverens skjema. Åpne skjemaet, velg hvilken by eller hvilket kontor du vil jobbe ved, og send søknaden der.": "Le champ du lieu de travail se trouve dans le formulaire de l’employeur. Ouvrez ce formulaire, choisissez la ville ou le bureau où vous souhaitez travailler, puis envoyez-y votre candidature.",
     "Åpne søknadsskjema og velg arbeidssted": "Ouvrir le formulaire et choisir le lieu de travail",
@@ -1538,6 +1553,11 @@
     "{0} andre søknader trenger også hjelp.": "{0} autres candidatures nécessitent aussi votre aide."
   },
   "es": {
+    "Velg arbeidssted": "Elegir un lugar de trabajo",
+    "Velg arbeidssted i gjennomgangen før du sender søknaden.": "Elige un lugar de trabajo durante la revisión antes de enviar la solicitud.",
+    "Foretrukket arbeidssted": "Lugar de trabajo preferido",
+    "Du kan velge flere arbeidssteder.": "Puedes elegir varios lugares de trabajo.",
+    "Kontroller om arbeidsgiveren ber om en sikkerhetskontroll, og sjekk mottaket.": "Comprueba si el empleador exige una verificación de seguridad y después comprueba la recepción.",
     "Arbeidssted må velges hos arbeidsgiveren": "El lugar de trabajo se elige en el formulario de la empresa",
     "Feltet for arbeidssted ligger i arbeidsgiverens skjema. Åpne skjemaet, velg hvilken by eller hvilket kontor du vil jobbe ved, og send søknaden der.": "El campo del lugar de trabajo está en el formulario de la empresa. Abre el formulario, elige la ciudad u oficina donde quieres trabajar y envía allí tu solicitud.",
     "Åpne søknadsskjema og velg arbeidssted": "Abrir el formulario y elegir el lugar de trabajo",
@@ -2046,6 +2066,11 @@
     "{0} andre søknader trenger også hjelp.": "Otras {0} candidaturas también necesitan ayuda."
   },
   "sq": {
+    "Velg arbeidssted": "Zgjidh vendin e punës",
+    "Velg arbeidssted i gjennomgangen før du sender søknaden.": "Zgjidh vendin e punës gjatë shqyrtimit para se të dërgosh aplikimin.",
+    "Foretrukket arbeidssted": "Vendi i preferuar i punës",
+    "Du kan velge flere arbeidssteder.": "Mund të zgjedhësh disa vende pune.",
+    "Kontroller om arbeidsgiveren ber om en sikkerhetskontroll, og sjekk mottaket.": "Kontrollo nëse punëdhënësi kërkon verifikim sigurie, pastaj kontrollo marrjen e aplikimit.",
     "Arbeidssted må velges hos arbeidsgiveren": "Vendi i punës zgjidhet në formularin e punëdhënësit",
     "Feltet for arbeidssted ligger i arbeidsgiverens skjema. Åpne skjemaet, velg hvilken by eller hvilket kontor du vil jobbe ved, og send søknaden der.": "Fusha për vendin e punës ndodhet në formularin e punëdhënësit. Hape formularin, zgjidh qytetin ose zyrën ku dëshiron të punosh dhe dërgo aplikimin atje.",
     "Åpne søknadsskjema og velg arbeidssted": "Hap formularin dhe zgjidh vendin e punës",

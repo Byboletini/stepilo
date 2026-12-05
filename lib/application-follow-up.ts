@@ -5,7 +5,7 @@ import type {Job,Profile} from './model';
 import {sponsorshipBlock} from './onboarding';
 import {needsEmployerBrowser} from './portal-challenge';
 import {supportedPortal} from './portal-host';
-import {recruiteeLocationHandoff,recruiteeLocationRequired} from './recruitee-location';
+import {recruiteeLocationRequired} from './recruitee-location';
 
 export const disconnectedGuestMessage='Gjesteinnsending kunne ikke forsøkes fordi portalnettleseren mangler tilkobling.';
 
@@ -23,8 +23,8 @@ export function applicationFollowUp({job,profile,phase,message='',failedSubmissi
  };
  const portalUrl=job.applicationUrl||job.url;
  if((phase==='ready'||phase==='attention')&&message.includes(recruiteeLocationRequired))return {
-  title:recruiteeLocationHandoff.title,
-  description:recruiteeLocationHandoff.description,
+  title:'Velg arbeidssted',
+  description:'Velg arbeidssted i gjennomgangen før du sender søknaden.',
   action:'location',
  };
  if(phase==='ready'){

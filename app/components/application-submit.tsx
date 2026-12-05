@@ -5,27 +5,30 @@ import {readApiJson} from '@/lib/client-response';
 import {applicationCapability} from '@/lib/application-capability';
 import {recruiteeApplicationUrl,recruiteeLocationHandoff,recruiteeLocationRequired} from '@/lib/recruitee-location';
 import {applicationReadiness,prefillApplicationAnswers} from '@/lib/application-profile';
-import type {Profile,Job,Application,ApplicationSubmission,SavedDocument} from '@/lib/model';import type {ApplicationForm,FormAnswers,FormQuestion} from '@/lib/recruitee';import {DocumentPreview} from './documents-vault';
+import type {Profile,Job,Application,ApplicationSubmission,PortalSession,SavedDocument} from '@/lib/model';import type {ApplicationForm,FormAnswers,FormQuestion} from '@/lib/recruitee';import {DocumentPreview} from './documents-vault';
 const statusText:Record<ApplicationSubmission['status'],string>={ready:'Klar til gjennomgang',sending:'Innsending pågår',submitted:'Innsendt – bekreftet',failed:'Avvist av portalen',unknown:'Må avklares'};
 function missingAnswer(question:FormQuestion,value:FormAnswers[string]|undefined){
  return question.required&&(value===undefined||typeof value==='string'&&!value.trim()||Array.isArray(value)&&!value.length||question.kind==='legal'&&value!==true);
 }
 function PortalQuestion({q,value,documents,onChange,highlightMissing=false}:{q:FormQuestion;value:FormAnswers[string]|undefined;documents:SavedDocument[];highlightMissing?:boolean;onChange:(v:FormAnswers[string])=>void}){ const i18n=useI18n(); const title=q.label+(q.required?' *':'');const missing=highlightMissing&&missingAnswer(q,value);const fieldClass='portal-question'+(missing?' portal-question-missing':'');if(q.kind==='multi_choice')return <fieldset className={fieldClass+' portal-choice-field'}><legend>{title}</legend><div className="portal-multichoice">{q.options.map(v=><label key={v}><input type="checkbox" checked={Array.isArray(value)&&value.includes(v)} onChange={e=>onChange(e.target.checked?[...(Array.isArray(value)?value:[]),v]:(Array.isArray(value)?value:[]).filter(x=>x!==v))}/>{v}</label>)}</div></fieldset>;return <div className={fieldClass}><label className="field"><span>{title}</span>{q.kind==='boolean'||q.kind==='legal'?<select value={value===undefined?'':String(value)} onChange={e=>onChange(e.target.value===''?'':e.target.value==='true')}><option value="">{i18n.t("Velg …")}</option><option value="true">{i18n.t("Ja")}</option><option value="false">{i18n.t("Nei")}</option></select>:q.kind==='single_choice'?<select value={String(value||'')} onChange={e=>onChange(e.target.value)}><option value="">{i18n.t("Velg …")}</option>{q.options.map(v=><option key={v}>{v}</option>)}</select>:q.kind==='file'?<select value={String(value||'')} onChange={e=>onChange(e.target.value)}><option value="">{i18n.t("Velg fra Dokumenter …")}</option>{documents.filter(d=>d.kind==='attachment').map(d=><option key={d.id} value={d.id}>{d.name}</option>)}</select>:<textarea rows={3} value={String(value||'')} maxLength={4000} onChange={e=>onChange(e.target.value)}/>}</label></div>;}
-export default function ApplicationSubmit({job,profile,onSetup,submissions,documents,draftSignature,onSave,onChange,onDocuments,checkRequest=0,highlightMissing=false,draftReady,documentsOnly=false}:{documentsOnly?:boolean;checkRequest?:number;highlightMissing?:boolean;draftReady?:boolean;job:Job;profile:Profile;onSetup:()=>void;submissions:ApplicationSubmission[];documents:SavedDocument[];draftSignature:string;onSave:()=>Promise<Application>;onChange:(s:ApplicationSubmission)=>void;onDocuments:(d:SavedDocument[])=>void}){ const i18n=useI18n();
+export default function ApplicationSubmit({job,profile,onSetup,submissions,documents,draftSignature,onSave,onChange,onDocuments,checkRequest=0,highlightMissing=false,draftReady,onPortalSession,onPhoneChange}:{onPortalSession:(session:PortalSession)=>void;onPhoneChange:(phone:string)=>void;checkRequest?:number;highlightMissing?:boolean;draftReady?:boolean;job:Job;profile:Profile;onSetup:()=>void;submissions:ApplicationSubmission[];documents:SavedDocument[];draftSignature:string;onSave:()=>Promise<Application>;onChange:(s:ApplicationSubmission)=>void;onDocuments:(d:SavedDocument[])=>void}){ const i18n=useI18n();
  const [form,setForm]=useState<ApplicationForm|null>(null);const [fields,setFields]=useState<FormAnswers>({});const [packet,setPacket]=useState<ApplicationSubmission|null>(null);const [consent,setConsent]=useState(false);const [busy,setBusy]=useState('');const [error,setError]=useState('');const [preview,setPreview]=useState<SavedDocument|null>(null);const [preparedAt,setPreparedAt]=useState('');const [genericDocs,setGenericDocs]=useState<SavedDocument[]>([]);
  const lastCheck=useRef(0);
  const sendingReviewed=useRef(false);
- const supportsDirect=!documentsOnly&&applicationCapability(job).mode==='direct';
+ const supportsDirect=applicationCapability(job).mode==='direct';
  const missingQuestions=form?.questions.filter(q=>missingAnswer(q,fields[q.id]))||[];
- const oneClick=draftReady!==undefined;
+ const [offices,setOffices]=useState<string[]>([]);
+ const [editingPhone,setEditingPhone]=useState(false);
+ const office=form?.office;
+ const oneClick=draftReady!==undefined||!!office;
  const phoneMissing=!!form?.phoneRequired&&!profile.phone.trim();
  const locationBlocked=form?.blocked===recruiteeLocationRequired;
  const employerFormUrl=locationBlocked?recruiteeApplicationUrl(job.applicationUrl||job.url):undefined;
- const readyToPrepare=!phoneMissing&&(draftReady===undefined||draftReady&&applicationReadiness(profile,job).ready&&!missingQuestions.length);
+ const readyToPrepare=!phoneMissing&&(!oneClick||draftReady!==false&&applicationReadiness(profile,job).ready&&!missingQuestions.length&&(!office||offices.length>0));
  const history=submissions.filter(s=>s.jobId===job.id);const delivered=history.find(s=>s.status==='submitted');const uncertain=history.find(s=>['sending','unknown'].includes(s.status));const shown=delivered||uncertain||packet;
  useEffect(()=>{setConsent(false);if(preparedAt&&draftSignature!==preparedAt)setPacket(null);},[draftSignature]);
  async function api<T>(path:string,body:unknown):Promise<T>{const r=await fetch(path,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return readApiJson<T>(r,i18n.t("Handlingen kunne ikke fullføres."));}
- async function inspect(){setBusy('form');setError('');try{const d=await api<{form:ApplicationForm}>('/api/submissions/form',{jobId:job.id});setForm(d.form);setFields(prefillApplicationAnswers(profile,job,d.form.questions));}catch(e){setError((e as Error).message);}finally{setBusy('');}}
+ async function inspect(){setBusy('form');setError('');try{const d=await api<{form:ApplicationForm}>('/api/submissions/form',{jobId:job.id});setForm(d.form);setFields(prefillApplicationAnswers(profile,job,d.form.questions));setOffices([]);setEditingPhone((draftReady!==undefined||!!d.form.office)&&!profile.phone.trim());}catch(e){setError((e as Error).message);}finally{setBusy('');}}
  useEffect(()=>{
   if(!checkRequest||lastCheck.current===checkRequest||!supportsDirect||busy||shown||form)return;
   lastCheck.current=checkRequest;
@@ -39,6 +42,12 @@ export default function ApplicationSubmit({job,profile,onSetup,submissions,docum
   setBusy('send');setError('');
   try{
    const saved=await onSave();
+   if(office){
+    const {session}=await api<{session:PortalSession}>('/api/submissions/office',{
+     jobId:job.id,locations:offices,formFingerprint:form.fingerprint,applicationRevision:saved.updatedAt,confirm:true,
+    });
+    onDocuments(session.documents);onPortalSession(session);return;
+   }
    const {submission}=await api<{submission:ApplicationSubmission}>('/api/submissions/prepare',{
     jobId:job.id,fields,formFingerprint:form.fingerprint,applicationRevision:saved.updatedAt,
    });
@@ -49,19 +58,33 @@ export default function ApplicationSubmit({job,profile,onSetup,submissions,docum
   }catch(e){
    setError((e as Error).message);
    // A fresh inspection is required before another explicit send, including when the form changed.
-   setForm(null);
+   if(/er endret|på nytt/i.test((e as Error).message))setForm(null);
   }finally{setBusy('');sendingReviewed.current=false;}
  }
  async function packageOnly(){setBusy('documents');setError('');try{await onSave();const d=await api<{documents:SavedDocument[]}>('/api/documents/application',{jobId:job.id});setGenericDocs(d.documents);onDocuments(d.documents);}catch(e){setError((e as Error).message);}finally{setBusy('');}}
  const change=(id:string,value:FormAnswers[string])=>{setFields(prev=>({...prev,[id]:value}));setPacket(null);setConsent(false);};
- return <section id={supportsDirect?"application-direct-form":undefined} tabIndex={supportsDirect?-1:undefined} className="panel application-send-panel application-section-target"><div className="section-heading"><h2><Send size={20}/>{i18n.t(locationBlocked?recruiteeLocationHandoff.title:supportsDirect?'Søk via Hirlo':'Søknadsdokumenter')}</h2><span className={'pill '+(delivered?'green':'neutral')}>{shown?i18n.t(statusText[shown.status]):i18n.t(form?.blocked?'Trenger avklaring':'Søknadspakke')}</span></div>{supportsDirect&&!oneClick&&!form?.blocked&&<p>{i18n.t("CV-en og søknaden din følger med automatisk. Du gjennomgår pakken og godkjenner den før sending.")}</p>}{delivered?<div className="delivery-receipt"><CheckCircle2 size={23}/><div><strong>{i18n.t("Søknaden er registrert hos arbeidsgiveren.")}</strong><p>{delivered.provider==='recruitee'?i18n.t("Recruitee"):delivered.provider} {i18n.t(" · referanse ")}{delivered.receipt?.reference}</p><p>{delivered.receipt&&i18n.date(new Date(delivered.receipt.receivedAt),{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Oslo'})}</p></div></div>:uncertain?<div className="questions"><strong>{statusText[uncertain.status]}</strong><p>{uncertain.error||i18n.t("Vi venter på et entydig svar fra portalen. Denne søknaden blir ikke sendt på nytt automatisk.")}</p></div>:supportsDirect&&<>{draftReady===undefined&&<ol className="send-steps"><li>{i18n.t("Lag og kontroller utkastet")}</li><li>{i18n.t("Besvar portalens spørsmål")}</li><li>{i18n.t("Godkjenn og send")}</li></ol>}{!form&&<button className="button primary" disabled={!!busy} onClick={inspect}>{busy==='form'?<LoaderCircle size={16} className="spin"/>:<Send size={16}/>}{i18n.t("Kontroller søknadsskjema")}</button>}{form&&<><div className="target-summary"><strong>{form.title}</strong><span>{form.company} · {new URL(form.target).hostname}</span></div>{phoneMissing&&!form.blocked&&<div className="inline-note" role="status">
+ return <section id={supportsDirect?"application-direct-form":undefined} tabIndex={supportsDirect?-1:undefined} className="panel application-send-panel application-section-target"><div className="section-heading"><h2><Send size={20}/>{i18n.t(locationBlocked?recruiteeLocationHandoff.title:supportsDirect?'Søk via Hirlo':'Søknadsdokumenter')}</h2><span className={'pill '+(delivered?'green':'neutral')}>{shown?i18n.t(statusText[shown.status]):i18n.t(form?.blocked?'Trenger avklaring':'Søknadspakke')}</span></div>{supportsDirect&&!oneClick&&!form?.blocked&&<p>{i18n.t("CV-en og søknaden din følger med automatisk. Du gjennomgår pakken og godkjenner den før sending.")}</p>}{delivered?<div className="delivery-receipt"><CheckCircle2 size={23}/><div><strong>{i18n.t("Søknaden er registrert hos arbeidsgiveren.")}</strong><p>{delivered.provider==='recruitee'?i18n.t("Recruitee"):delivered.provider} {i18n.t(" · referanse ")}{delivered.receipt?.reference}</p><p>{delivered.receipt&&i18n.date(new Date(delivered.receipt.receivedAt),{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Oslo'})}</p></div></div>:uncertain?<div className="questions"><strong>{statusText[uncertain.status]}</strong><p>{uncertain.error||i18n.t("Vi venter på et entydig svar fra portalen. Denne søknaden blir ikke sendt på nytt automatisk.")}</p></div>:supportsDirect&&<>{!oneClick&&<ol className="send-steps"><li>{i18n.t("Lag og kontroller utkastet")}</li><li>{i18n.t("Besvar portalens spørsmål")}</li><li>{i18n.t("Godkjenn og send")}</li></ol>}{!form&&<button className="button primary" disabled={!!busy} onClick={inspect}>{busy==='form'?<LoaderCircle size={16} className="spin"/>:<Send size={16}/>}{i18n.t("Kontroller søknadsskjema")}</button>}{form&&<><div className="target-summary"><strong>{form.title}</strong><span>{form.company} · {new URL(form.target).hostname}</span></div>{oneClick&&editingPhone&&!form.blocked&&<label className="field portal-question">
+     <span>{i18n.t('Telefonnummer')} *</span><input type="tel" value={profile.phone} maxLength={80} disabled={!!busy}
+      onChange={event=>onPhoneChange(event.target.value)}/>
+    </label>}
+    {phoneMissing&&!editingPhone&&!form.blocked&&<div className="inline-note" role="status">
      <p>{i18n.t("Arbeidsgiveren krever telefonnummer i CV-profilen.")}</p>
      <button type="button" className="text-button" onClick={onSetup}>{i18n.t('Oppdater søknadsprofilen')}</button>
     </div>}
     {form.blocked&&<div className="inline-note" role="status">
      <p>{i18n.t(locationBlocked?recruiteeLocationHandoff.description:form.blocked)}</p>
      {employerFormUrl&&<a className="button primary" href={employerFormUrl} target="_blank" rel="noopener noreferrer">{i18n.t(recruiteeLocationHandoff.button)}</a>}
-    </div>}{!form.blocked&&highlightMissing&&missingQuestions.length>0&&<h3>{i18n.t('Besvar de obligatoriske spørsmålene nedenfor')}</h3>}{!form.blocked&&form.questions.map(q=><PortalQuestion key={q.id} q={q} value={fields[q.id]} documents={documents} highlightMissing={highlightMissing} onChange={value=>change(q.id,value)}/>)}{!form.blocked&&(!oneClick
+    </div>}{office&&<fieldset className={'portal-question portal-choice-field'+(!offices.length?' portal-question-missing':'')} disabled={!!busy}>
+     <legend>{i18n.t('Foretrukket arbeidssted')} *</legend>
+     {office.multiple&&<p className="small muted">{i18n.t('Du kan velge flere arbeidssteder.')}</p>}
+     <div className="portal-multichoice">{office.options.map(option=><label key={option.value}>
+      <input name="recruitee-office" type={office.multiple?'checkbox':'radio'} checked={offices.includes(option.value)}
+       onChange={event=>setOffices(previous=>office.multiple
+        ?event.target.checked?[...previous,option.value]:previous.filter(value=>value!==option.value)
+        :[option.value])}/>
+      {option.label}
+     </label>)}</div>
+    </fieldset>}{!form.blocked&&highlightMissing&&missingQuestions.length>0&&<h3>{i18n.t('Besvar de obligatoriske spørsmålene nedenfor')}</h3>}{!form.blocked&&form.questions.map(q=><PortalQuestion key={q.id} q={q} value={fields[q.id]} documents={documents} highlightMissing={highlightMissing} onChange={value=>change(q.id,value)}/>)}{!form.blocked&&(!oneClick
      ?<button className="button secondary" disabled={!!busy||!readyToPrepare} onClick={prepare}>{busy==='prepare'?<LoaderCircle size={16} className="spin"/>:<FileText size={16}/>}{i18n.t("Klargjør søknadspakken")}</button>
      :readyToPrepare&&packet?.status!=='failed'&&<div className="send-review">
       <p>{i18n.t('Når du trykker «Send søknad», godkjenner du at Hirlo sender søknaden, CV-en og svarene til arbeidsgiveren vist over.')}</p>

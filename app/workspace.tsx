@@ -14,7 +14,7 @@ import {applicationCapability} from '@/lib/application-capability';
 import {applicationReadiness} from '@/lib/application-profile';
 import {supportedPortal} from '@/lib/portal-host';
 import {applicationFollowUp} from '@/lib/application-follow-up';
-import {recruiteeApplicationUrl,recruiteeLocationHandoff,recruiteeLocationRequired} from '@/lib/recruitee-location';
+import {recruiteeLocationRequired} from '@/lib/recruitee-location';
 import {approvalHash} from '@/lib/approval';
 import type {ApprovedItemState} from '@/lib/approved-run-model';
 
@@ -98,7 +98,7 @@ function CVPaper({profile:p,presentation}:{profile:Profile;presentation?:CvPrese
 
 export default function Workspace({user,admin=false,signInUrl,reviewJobId}:{user:{name:string;email:string}|null;admin?:boolean;signInUrl:string;reviewJobId?:string}){ const i18n=useI18n();
  const reviewOpened=useRef<string|null>(null);
- const [helpContinuation,setHelpContinuation]=useState<{job:Job;sessionId:string;message:string}|null>(null);
+ const [helpContinuation,setHelpContinuation]=useState<{job:Job;sessionId:string;message:string;uncertain?:boolean}|null>(null);
  const [approvedStatuses,setApprovedStatuses]=useState<Record<string,ApprovedItemState>>({});
  const [applicationQueueAvailable,setApplicationQueueAvailable]=useState<boolean|null>(null);
  const [applicationFilter,setApplicationFilter]=useState<ApplicationFilter>('all');
@@ -234,6 +234,9 @@ export default function Workspace({user,admin=false,signInUrl,reviewJobId}:{user
   }else window.location.assign(url);
  }
  async function openApplicationHelp(notice:JobNotification){openApplicationReview(notice.jobId);return true;}
+ function showOfficeReceipt(job:Job,session:PortalSession){
+  setHelpContinuation({job,sessionId:session.id,message:i18n.t('Kontroller om arbeidsgiveren ber om en sikkerhetskontroll, og sjekk mottaket.'),uncertain:true});
+ }
  const reviewJob=reviewJobId?jobs.find(job=>job.id===reviewJobId):undefined;
  const reviewNotice=reviewJobId?notifications.find(n=>n.jobId===reviewJobId&&['needs_review','ready','unknown'].includes(n.applicationStatus||'')):undefined;
  useEffect(()=>{
@@ -241,11 +244,13 @@ export default function Workspace({user,admin=false,signInUrl,reviewJobId}:{user
   reviewOpened.current=reviewJob.id;
   void openJob(reviewJob,true);
   const phase=progress.phases[reviewJob.id];
-  if(!['confirmed','reported','queued','processing','uncertain'].includes(phase||'')&&reviewNotice?.applicationSessionId&&
+  const office=portalSessions.find(session=>session.jobId===reviewJob.id&&session.recruiteeOffice&&session.delivery?.status==='unknown'&&session.status==='active'&&Date.parse(session.expiresAt)>Date.now());
+  if(phase==='uncertain'&&office)showOfficeReceipt(reviewJob,office);
+  else if(!['confirmed','reported','queued','processing','uncertain'].includes(phase||'')&&reviewNotice?.applicationSessionId&&
    applicationCapability(reviewJob).mode!=='direct'&&Date.parse(reviewNotice.applicationSessionExpiresAt||'')>Date.now()&&!needsEmployerBrowser(reviewNotice.applicationMessage)){
    setHelpContinuation({job:reviewJob,sessionId:reviewNotice.applicationSessionId,message:reviewNotice.applicationReason||reviewNotice.applicationMessage||''});
   }
- },[reviewJob,reviewNotice,loading,loadError,progress.phases]);
+ },[reviewJob,reviewNotice,loading,loadError,progress.phases,portalSessions]);
  async function exportAll(){try{const response=await fetch('/api/employers',{credentials:'same-origin'});const data=await response.json() as {proposals?:unknown[]};if(!response.ok)throw new Error();download(JSON.stringify({profile,jobs,applications,documents,submissions,notifications,portalSessions,billing,agent,employerSources:data.proposals||[],exportedAt:new Date().toISOString()},null,2),'hirlo-mine-data.json');}catch{notify('Arbeidsgiverforslagene kunne ikke lastes.',true);}}
  async function deleteAll(){if(deleteText!=='SLETT')return;setBusy('delete');try{await api('/api/profile','DELETE');setProfile({...emptyProfile});setJobs([]);setJobCountryCounts({});setApplications([]);setDocuments([]);setSubmissions([]);setNotifications([]);setPortalSessions([]);setDirty(false);setModal(null);setDeleteText('');notify('Profil, stillinger og søknader er slettet.');}catch(e){notify((e as Error).message,true);}finally{setBusy('');}}
  // Keep the saved inventory for applications and export. Current search results
@@ -294,8 +299,7 @@ export default function Workspace({user,admin=false,signInUrl,reviewJobId}:{user
  const followUpPanel=selected&&selectedFollowUp&&(()=>{
   const {title,description,action,fields}=selectedFollowUp;
   const job=selected;
-  const portalUrl=job.applicationUrl||job.url;
-  const url=action==='location'?recruiteeApplicationUrl(portalUrl)||portalUrl:portalUrl;
+  const url=job.applicationUrl||job.url;
   return <section className="panel form-panel application-follow-up" aria-labelledby="application-follow-up-title">
    <h2 id="application-follow-up-title">{i18n.t(reviewJobId&&title==='Klar – trykk send'?'Klar til gjennomgang':title)}</h2>
    {action!=='location'&&reviewReason&&reviewReason!==description
@@ -310,14 +314,14 @@ export default function Workspace({user,admin=false,signInUrl,reviewJobId}:{user
     {action==='profile'&&<button className="button primary" onClick={openApplicationProfile}>{i18n.t('Oppdater søknadsprofilen')}</button>}
     {action==='draft'&&<button className="button primary" onClick={()=>focusApplicationSection('application-draft')}>{i18n.t('Gå til søknadsutkastet')}</button>}
     {action==='jobs'&&<button className="button primary" onClick={()=>navigate('jobs')}>{i18n.t('Se stillinger')}</button>}
-    {action==='location'&&/^https?:\/\//i.test(url)&&<a className="button primary" href={url} target="_blank" rel="noopener noreferrer">{i18n.t(recruiteeLocationHandoff.button)}<ExternalLink size={15}/></a>}
+    {action==='location'&&!reviewJobId&&<button className="button primary" onClick={()=>openApplicationReview(job.id)}>{i18n.t('Velg arbeidssted')}</button>}
     {['employer','receipt','retry','portal'].includes(action)&&/^https?:\/\//i.test(url)&&<a className="button secondary" href={url} target="_blank" rel="noopener noreferrer">{i18n.t(action==='receipt'?'Åpne arbeidsgiverens portal':'Åpne hos arbeidsgiveren')}<ExternalLink size={15}/></a>}
    </div>
   </section>;
  })();
  const blockedBrowser=selected&&notifications.some(n=>n.jobId===selected.id&&n.applicationStatus==='needs_review'&&needsEmployerBrowser(n.applicationMessage));
  const portalPanel=selected&&!blockedBrowser?<PortalBrowser key={selected.id+'-portal'} job={selected} profile={profile} checkRequest={formCheck?.jobId===selected.id?formCheck.count:0} savedDraft={!!selectedDraft} onSetup={openApplicationProfile} ready={browserConnected} sessions={portalSessions} onSave={async()=>{await saveForSubmission();}} onSession={session=>setPortalSessions(prev=>[session,...prev.filter(s=>s.id!==session.id)])} onDocuments={mergeDocuments}/>:null;
- const directPanel=selected?<ApplicationSubmit key={selected.id} documentsOnly={selectedFollowUp?.action==='location'} job={selected} profile={profile} checkRequest={reviewJobId||selectedFollowUp?.action==='form'?checkCount:0} draftReady={reviewJobId?draftReady:undefined} onSetup={openApplicationProfile} highlightMissing={!!reviewJobId} submissions={submissions} documents={documents} draftSignature={JSON.stringify({profile,letter,cvSummary,answers})} onSave={saveForSubmission} onChange={submission=>setSubmissions(prev=>[submission,...prev.filter(s=>s.id!==submission.id)])} onDocuments={mergeDocuments}/>:null;
+ const directPanel=selected?<ApplicationSubmit key={selected.id} job={selected} onPhoneChange={phone=>update({phone})} onPortalSession={session=>{setPortalSessions(existing=>[session,...existing.filter(item=>item.id!==session.id)]);if(session.recruiteeOffice&&session.delivery?.status==='unknown')showOfficeReceipt(selected,session);}} profile={profile} checkRequest={reviewJobId||selectedFollowUp?.action==='form'?checkCount:0} draftReady={reviewJobId?draftReady:undefined} onSetup={openApplicationProfile} highlightMissing={!!reviewJobId} submissions={submissions} documents={documents} draftSignature={JSON.stringify({profile,letter,cvSummary,answers})} onSave={saveForSubmission} onChange={submission=>setSubmissions(prev=>[submission,...prev.filter(s=>s.id!==submission.id)])} onDocuments={mergeDocuments}/>:null;
  const writeLetterButton=<button className="button secondary compact" onClick={()=>ai('letter')} disabled={!aiReady||!!busy}><BtnSpinner id="ai"/><Sparkles size={16}/>{i18n.t("Lag AI-forslag")}</button>;
  const draftFields=selected&&<>
   {!aiReady&&<div className="inline-note"><Info size={16}/>{i18n.t("Koble til nøkkelen din i innstillinger for å aktivere generatoren.")}<button className="text-button" onClick={()=>navigate('settings')}>{i18n.t("Koble til →")}</button></div>}<label className="field tone-field"><span>{i18n.t("Skrivestil")}</span><select value={tone} onChange={e=>setTone(e.target.value as typeof tone)}><option value="profesjonell">{i18n.t("Profesjonell og konkret")}</option><option value="personlig">{i18n.t("Personlig og varm")}</option><option value="kort">{i18n.t("Kort og konsis")}</option></select></label><label className="field tone-field"><span>{i18n.t("Språk for søknaden")}</span><select value={language} onChange={e=>setLanguage(e.target.value as Locale)}><option value="nb">{i18n.t("Norsk bokmål")}</option><option value="en">{i18n.t("Engelsk")}</option><option value="de">{i18n.t("Tysk")}</option><option value="fr">{i18n.t("Fransk")}</option><option value="es">{i18n.t("Spansk")}</option><option value="sq">{i18n.t("Albansk")}</option></select></label><Field label={i18n.t("Søknadstekst")} value={letter} onChange={v=>{setLetter(v);setReviewed(false);}} area placeholder={i18n.t("Fortell hvorfor du søker, og hvordan erfaringen din passer til denne stillingen.")} maxLength={12000}/><WritingAssistant profile={profile} ready={aiReady} text={letter} job={selected} tasks={['improve','shorten','proofread','translate']} onApply={v=>{setLetter(v);setReviewed(false);}}/><Field label={i18n.t("CV-profil til denne stillingen")} value={cvSummary} onChange={v=>{setCvSummary(v);setReviewed(false);}} area maxLength={5000}/><WritingAssistant profile={profile} ready={aiReady} text={cvSummary} job={selected} tasks={['improve','shorten','translate']} onApply={v=>{setCvSummary(v.slice(0,5000));setReviewed(false);}}/><section className="application-answers"><div className="section-heading"><h3>{i18n.t("Arbeidsgiverens tilleggsspørsmål")}</h3><span className="small muted">{i18n.t("Valgfritt")}</span></div><p className="small muted">{i18n.t("Legg inn spørsmål fra søknadsskjemaet. Svarene lagres sammen med utkastet.")}</p>{answers.map((a,i)=><div className="answer-item" key={i}><div className="section-heading"><strong>{i18n.t("Spørsmål ")}{i+1}</strong><button type="button" className="icon-button" aria-label={i18n.t("Fjern spørsmål {0}",i+1)} onClick={()=>{setAnswers(prev=>prev.filter((_,n)=>n!==i));setReviewed(false);}}><Trash2 size={15}/></button></div><Field label={i18n.t("Arbeidsgiverens spørsmål")} value={a.question} maxLength={1000} onChange={question=>{setAnswers(prev=>prev.map((v,n)=>n===i?{...v,question}:v));setReviewed(false);}} area/><Field label={i18n.t("Ditt svar")} value={a.answer} maxLength={4000} onChange={answer=>{setAnswers(prev=>prev.map((v,n)=>n===i?{...v,answer}:v));setReviewed(false);}} area/><WritingAssistant profile={profile} ready={aiReady} text={a.answer} job={selected} question={a.question} tasks={['answer','improve','shorten','translate']} onApply={answer=>{setAnswers(prev=>prev.map((v,n)=>n===i?{...v,answer:answer.slice(0,4000)}:v));setReviewed(false);}} compact/></div>)}<button type="button" className="button secondary compact" disabled={answers.length>=12} onClick={()=>{setAnswers(prev=>[...prev,{question:'',answer:''}]);setReviewed(false);}}><Plus size={15}/>{i18n.t("Legg til spørsmål")}</button></section>{fit.length>0&&<div className="fit-evidence"><h3>{i18n.t("Slik er søknaden tilpasset")}</h3>{fit.map((f,i)=><div key={i}><strong>{f.requirement}</strong><p>{f.evidence}</p></div>)}</div>}{questions.length>0&&<div className="questions"><strong>{i18n.t("Kontroller før godkjenning")}</strong><ul>{questions.map((q,i)=><li key={i}>{q}</li>)}</ul></div>}
@@ -328,11 +332,11 @@ export default function Workspace({user,admin=false,signInUrl,reviewJobId}:{user
   const portalUrl=selected&&(selected.applicationUrl||selected.url);
   const action=selectedFollowUp?.action;
   const canUseHirlo=direct||!!(portalUrl&&browserConnected&&supportedPortal(portalUrl));
-  const missingProfile=selected&&canUseHirlo&&(!action||['form','portal','draft'].includes(action))
-   ?applicationReadiness(profile,selected).missing:[];
+  const missingProfile=selected&&canUseHirlo&&(!action||['form','portal','draft','location'].includes(action))
+   ?applicationReadiness(profile,selected).missing.filter(field=>!direct||field!=='Telefon'):[];
   const waiting=phase==='queued'||phase==='processing';
   const delivered=phase==='reported'||phase==='confirmed';
-  const showSendFlow=!waiting&&!delivered&&!helpContinuation&&(!action||['form','portal','draft','profile'].includes(action));
+  const showSendFlow=!waiting&&!delivered&&phase!=='uncertain'&&!helpContinuation&&(!action||['form','portal','draft','profile','location'].includes(action));
   return <main className="app-shell application-review-window" aria-labelledby="review-window-title">
    <header className="review-window-header">
     <a className="button secondary compact" href="/?view=applications">{i18n.t('← Alle søknader')}</a>
@@ -345,7 +349,7 @@ export default function Workspace({user,admin=false,signInUrl,reviewJobId}:{user
     :!selected?<p role="status">{i18n.t('Stillingen er ikke lenger aktiv. Se flere treff under Stillinger.')}</p>
     :<>
      {!(direct&&phase==='ready')&&<p role="status" className="pill neutral">{i18n.t(phase==='ready'?'Klar til gjennomgang':applicationPhaseLabels[phase||'draft'])}</p>}
-     {!waiting&&!delivered&&!helpContinuation&&!(direct&&phase==='ready'&&action==='form')&&followUpPanel}
+     {!waiting&&!delivered&&!helpContinuation&&!(direct&&phase==='ready'&&action==='form')&&action!=='location'&&followUpPanel}
      {!waiting&&!delivered&&phase!=='uncertain'&&!helpContinuation&&<>
       {!!missingProfile.length&&<section className="panel form-panel">
        <h2>{i18n.t('Dette mangler i søknadsprofilen')}</h2>
@@ -354,7 +358,7 @@ export default function Workspace({user,admin=false,signInUrl,reviewJobId}:{user
       </section>}
       {showSendFlow&&!draftReady&&<p className="inline-note" role="status">{i18n.t(!letter.trim()?'Lag eller skriv søknadsteksten først.':'Skriv spørsmålet som hører til svaret før du lagrer.')}</p>}
      </>}
-     {helpContinuation&&!delivered&&!waiting&&phase!=='uncertain'&&<ApplicationContinuation {...helpContinuation} profile={profile} inline onClose={()=>setHelpContinuation(null)} onRefresh={()=>load(true)} onReview={()=>{setHelpContinuation(null);setFormCheck({jobId:selected.id,count:1});}} onRestart={()=>setHelpContinuation(null)}/>}
+     {helpContinuation&&!delivered&&!waiting&&(phase!=='uncertain'||helpContinuation.uncertain)&&<ApplicationContinuation {...helpContinuation} profile={profile} inline onClose={()=>setHelpContinuation(null)} onRefresh={()=>load(true)} onReview={()=>{setHelpContinuation(null);setFormCheck({jobId:selected.id,count:1});}} onRestart={()=>setHelpContinuation(null)}/>}
      {showSendFlow&&(direct?directPanel:draftReady?portalPanel:null)}
      <details id="application-draft" tabIndex={-1} className="panel form-panel review-window-draft" open={action==='draft'||!letter.trim()}>
       <summary>{i18n.t('Din søknad')}</summary>
@@ -370,7 +374,7 @@ export default function Workspace({user,admin=false,signInUrl,reviewJobId}:{user
       {portalUrl&&/^https?:\/\//i.test(portalUrl)&&<a className="button secondary" href={portalUrl} target="_blank" rel="noopener noreferrer">{i18n.t('Åpne hos arbeidsgiveren')} <ExternalLink size={15}/></a>}
      </details>}
      {!waiting&&!helpContinuation&&phase!=='confirmed'&&phase!=='uncertain'&&<ApplicationReport key={selected.id+'-report'} job={selected} application={selectedDraft} onRecorded={application=>setApplications(prev=>[application,...prev.filter(a=>a.id!==application.id)])}/>}
-     {(!direct||action==='location')&&!delivered&&!waiting&&phase!=='uncertain'&&!helpContinuation&&draftReady&&directPanel}
+     {!direct&&!delivered&&!waiting&&phase!=='uncertain'&&!helpContinuation&&draftReady&&directPanel}
     </>}
     {notice&&<p className={'inline-note '+(notice.error?'search-error':'')} role={notice.error?'alert':'status'}>{notice.text}</p>}
    </div>

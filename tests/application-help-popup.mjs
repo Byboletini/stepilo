@@ -154,8 +154,11 @@ assert.match(document.querySelector('.review-window-reason').textContent,/sikker
 assert.equal(requests.filter(r=>r.method!=='GET').length,0,'neither popup nor opening sends an application, solves a challenge or changes a mandate');
 await app.act(async()=>root.render(null));
 const directJob={...job,url:'https://example.recruitee.com/o/controller'};
-const directNotices=[{...notices[0],applicationReason:'Bekreft samtykket i skjemaet. «Godtar du vilkårene?»'}];
+let directNotices=[{...notices[0],applicationReason:'Bekreft samtykket i skjemaet. «Godtar du vilkårene?»'}];
 const directReads=[];
+const formFingerprint='a'.repeat(64);
+const requiredLocation='Dette skjemaet krever et eget stedsvalg som integrasjonen ennå ikke støtter.';
+let directBlocked;
 const directProfile={...profile,phone:'+12025550111',location:'Oslo',
  experience:[{id:'synthetic',title:'Controller',organization:'Synthetic Employer',period:'',description:''}],
  applicationProfile:{residenceCountry:'NO',workRights:[{country:'NO',authorized:'yes',sponsorship:'no'}],relocation:'discuss',
@@ -168,13 +171,13 @@ globalThis.fetch=async(url,options={})=>{
   assert.equal(options.method,'POST');
   assert.equal(JSON.parse(options.body).jobId,directJob.id);
   directReads.push(url);
-  return Response.json({form:{provider:'recruitee',target:'https://example.recruitee.com',slug:'controller',title:directJob.title,company:directJob.company,phoneRequired:false,fingerprint:'test',questions:[{id:'consent',label:'Godtar du vilkårene?',kind:'legal',options:[],required:true}]}});
+  return Response.json({form:{provider:'recruitee',target:'https://example.recruitee.com',slug:'controller',title:directJob.title,company:directJob.company,phoneRequired:true,fingerprint:formFingerprint,blocked:directBlocked,questions:[{id:'consent',label:'Godtar du vilkårene?',kind:'legal',options:[],required:true}]}});
  }
  const body=options.body?JSON.parse(options.body):null;
  directReads.push(url);
  if(url==='/api/profile'||url==='/api/applications')return Response.json({application});
  if(url==='/api/submissions/prepare'){
-  assert.deepEqual(body,{jobId:job.id,fields:{consent:true}});
+  assert.deepEqual(body,{jobId:job.id,fields:{consent:true},formFingerprint,applicationRevision:application.updatedAt});
   return Response.json({submission:directPacket});
  }
  if(url==='/api/submissions/send'){
@@ -188,24 +191,44 @@ assert.equal(directReads.length,1,'the separate window loads the direct screenin
 assert.match(document.querySelector('.portal-question-missing').textContent,/Godtar du vilkårene\?/);
 const reviewButton=label=>[...document.querySelectorAll('.application-review-window button')].find(button=>button.textContent.trim()===label);
 assert.equal(reviewButton('Marker som gjennomgått'),undefined);
-assert.equal(reviewButton('Send søknad'),undefined,'opening the window does not authorize any submission');
-const prepare=reviewButton('Klargjør søknadspakken');
-assert.equal(prepare.disabled,true,'required questions prevent preparation');
+assert.equal(reviewButton('Send søknad'),undefined,'a required consent prevents sending');
+assert.doesNotMatch(document.querySelector('#application-direct-form').textContent,/Arbeidsgiveren krever telefonnummer/,'a saved phone satisfies the requirement');
 await app.act(async()=>{
  const select=document.querySelector('.portal-question-missing select');
  select.value='true';
  select.dispatchEvent(new window.Event('change',{bubbles:true}));
 });
 assert.equal(document.querySelector('.portal-question-missing'),null);
-assert.equal(prepare.disabled,false);
-await app.act(async()=>prepare.click());
-assert.equal(directReads.includes('/api/submissions/send'),false,'preparing and saving are distinct from sending');
-assert.equal(reviewButton('Send søknad').disabled,true);
-await app.act(async()=>document.querySelector('.send-review input[type=checkbox]').click());
-await app.act(async()=>reviewButton('Send søknad').click());
+assert.deepEqual(directReads,['/api/submissions/form'],'opening and choosing an answer are not consent to send');
+const sendButton=reviewButton('Send søknad');
+assert.equal(sendButton.disabled,false);
+assert.equal(reviewButton('Klargjør søknadspakken'),undefined);
+await app.act(async()=>{sendButton.click();sendButton.click();});
+assert.equal(directReads.filter(url=>url==='/api/submissions/prepare').length,1,'one click prepares the package and a rapid second click has no effect');
 assert.equal(directReads.filter(url=>url==='/api/submissions/send').length,1);
 assert.match(document.querySelector('.review-window-content').textContent,/Innsendt – bekreftet/);
 assert.equal(reviewButton('Send søknad'),undefined,'confirmed delivery cannot be retried from the review');
+
+const renderDirectReview=()=>app.act(async()=>root.render(app.createElement(app.I18nProvider,{initialLocale:'nb',hasSavedLocale:true},app.createElement(app.AppInstallProvider,null,app.createElement(app.Workspace,{user:profile,signInUrl:'/login',reviewJobId:job.id})))));
+await app.act(async()=>root.render(null));
+directReads.length=0;
+directNotices=[{...notices[0],applicationStatus:'ready',applicationReason:requiredLocation}];
+await renderDirectReview();
+const expectedEmployerForm='https://example.recruitee.com/o/controller/c/new';
+assert.equal(document.querySelector('.application-follow-up a').href,expectedEmployerForm);
+assert.match(document.querySelector('.application-review-window').textContent,/Velg arbeidssted hos arbeidsgiveren/);
+assert.doesNotMatch(document.querySelector('.application-review-window').textContent,/Klar til gjennomgang/);
+assert.match(document.querySelector('.package-only').textContent,/Lag og lagre PDF-pakke/,'a blocked job still offers its PDF package');
+assert.equal(reviewButton('Send søknad'),undefined);
+assert.equal(directReads.length,0,'a known location blocker never starts submission checks or sends');
+
+await app.act(async()=>root.render(null));
+directNotices=[];
+directBlocked=requiredLocation;
+await renderDirectReview();
+assert.equal(document.querySelector('#application-direct-form a').href,expectedEmployerForm);
+assert.equal(reviewButton('Send søknad'),undefined,'a blocker discovered during inspection cannot be sent');
+assert.deepEqual(directReads,['/api/submissions/form']);
 
 await app.act(async()=>root.render(null));
 const portalJob={...job,url:'https://jobs.lever.co/synthetic/00000000-0000-4000-8000-000000000000'};

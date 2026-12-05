@@ -428,18 +428,29 @@
 
 .app-shell .hirlo-brand-mark,.admin-shell .admin-header .hirlo-brand-mark{width:38px;height:38px;object-fit:contain}
 
-/* Persistent candidate-help popup: no focus theft and no automatic dismissal. */
-.application-help-popup{position:fixed;z-index:80;right:1.5rem;bottom:1.5rem;width:min(28rem,calc(100vw - 2rem));max-height:calc(100dvh - 3rem);overflow:auto;padding:1.4rem;background:#fff;border:1px solid #b9bbd8;border-top:4px solid #626592;border-radius:1rem;box-shadow:0 12px 48px #25264030;color:#292b43;font-size:1rem;line-height:1.5;}
-.application-help-heading{display:flex;gap:.75rem;align-items:flex-start;}
-.application-help-heading>svg{flex-shrink:0;margin-top:.2rem;color:#626592;}
-.application-help-heading h2{margin:0 0 .5rem;font-size:1.2rem;line-height:1.35;}
-.application-help-heading p{margin:.2rem 0;overflow-wrap:anywhere;}
-.application-help-employer{color:#555772;font-size:.9rem;}
-.application-help-reason{margin:1rem 0;white-space:pre-line;overflow-wrap:anywhere;}
-.application-help-popup .button-row{margin-top:1rem;gap:.7rem;}
-.application-help-popup .button{min-height:2.75rem;font-size:1rem;}
-.application-help-footer,.application-help-count{font-size:.875rem;color:#555772;margin:.8rem 0 0;}
-@media(max-width:680px){.application-help-popup{right:1rem;bottom:max(1rem,env(safe-area-inset-bottom));padding:1.1rem;}}
+.application-help-corner{position:fixed;z-index:80;inset-inline-end:1.5rem;inset-block-end:4.75rem;color:#292b43;}
+.application-help-toggle{display:flex;align-items:center;gap:.5rem;min-height:2.75rem;padding:.35rem .48rem .35rem .7rem;border:1px solid #caccdf;border-radius:999px;background:#fff;color:inherit;box-shadow:0 4px 16px #25264023;font:inherit;font-size:.85rem;font-weight:650;cursor:pointer;}
+.application-help-toggle:hover,.application-help-toggle[aria-expanded="true"]{background:#f1f2fa;border-color:#9b9ec2;}
+.application-help-toggle svg{color:#545987;flex-shrink:0;}
+.application-help-badge{min-width:1.45rem;text-align:center;padding:.15rem .38rem;border-radius:999px;background:#343756;color:#fff;font-size:.75rem;font-variant-numeric:tabular-nums;}
+.application-help-popup{position:absolute;inset-inline-end:0;inset-block-end:calc(100% + .55rem);width:min(20rem,calc(100vw - 2rem));max-height:min(19rem,calc(100dvh - 8rem));display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;border:1px solid #caccdf;border-radius:.9rem;background:#fff;box-shadow:0 10px 32px #25264025;font-size:.875rem;line-height:1.45;}
+.application-help-heading{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.45rem .45rem .35rem .8rem;border-bottom:1px solid #e6e7f0;}
+.application-help-heading h2{margin:0;font-size:.9rem;line-height:1.3;}
+.application-help-close{display:grid;place-items:center;flex-shrink:0;width:2.75rem;height:2.75rem;border:0;border-radius:.6rem;background:transparent;color:inherit;cursor:pointer;}
+.application-help-close:hover{background:#eceefa;}
+.application-help-content{overflow:auto;overscroll-behavior:contain;padding:.65rem .8rem .25rem;overflow-wrap:anywhere;}
+.application-help-content p{margin:0 0 .4rem;}
+.application-help-job{font-weight:650;}
+.application-help-employer{color:#555772;}
+.application-help-content .application-help-reason{margin:.55rem 0;white-space:pre-line;}
+.application-help-actions{padding:.45rem .8rem .65rem;gap:.7rem;}
+.application-help-actions .button{min-height:2.75rem;}
+.application-help-actions .text-button{min-height:2.75rem;}
+.app-shell:has(.setup-help-chat) .application-help-corner{visibility:hidden;}
+@media(max-width:700px){
+ .application-help-corner{inset-inline-end:1rem;inset-block-end:calc(max(1rem,env(safe-area-inset-bottom)) + 3.25rem);}
+ .app-shell:has(.sidebar.open) .application-help-corner{visibility:hidden;}
+}
 
 .application-review-window{display:block;min-height:100dvh;padding:clamp(20px,4vw,48px) 20px;}
 .review-window-header,.review-window-content{width:min(100%,820px);margin-inline:auto;}

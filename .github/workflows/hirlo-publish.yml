@@ -57,6 +57,7 @@ jobs:
         run: |
           node node_modules/typescript/bin/tsc --noEmit
           node tests/application-help-popup.mjs
+          node tests/home-dashboard-ui.mjs
           node tests/ai-cv.mjs
           node tests/application-agent.mjs
           node tests/desktop-portal.mjs

@@ -2,7 +2,7 @@ import type {Application,ApplicationSubmission,PortalSession,JobNotification} fr
 import type {ApprovedRun,ApprovedItemState} from './approved-run-model';
 
 export type ApplicationPhase='draft'|'approved'|'queued'|'ready'|'processing'|'attention'|'reported'|'uncertain'|'confirmed';
-export type ApplicationFilter='all'|'drafts'|'sent'|'ready'|'attention'|'queued';
+export type ApplicationFilter='all'|'drafts'|'sent'|'ready'|'attention'|'follow-up'|'queued';
 const priority:Record<ApplicationPhase,number>={draft:0,approved:1,queued:2,ready:3,attention:4,reported:5,processing:6,uncertain:7,confirmed:8};
 const approvedPriority:Record<ApprovedItemState,number>={skipped:0,blocked:1,queued:2,processing:3,unknown:4,submitted:5};
 export const applicationPhaseLabels:Record<ApplicationPhase,string>={draft:'Utkast',approved:'Godkjent – ikke sendt',queued:'Planlagt – ikke sendt',ready:'Klar – trykk send',processing:'Innsending pågår',attention:'Trenger avklaring',reported:'Sendt – registrert av deg',uncertain:'Mottak må avklares',confirmed:'Innsendt – bekreftet'};
@@ -30,5 +30,5 @@ export function applicationProgress(applications:Application[],submissions:Appli
  return {phases,counts,total:Object.keys(phases).length,drafts:counts.draft+counts.approved,sent:counts.confirmed+counts.reported,ready:counts.ready,attention:counts.attention+counts.uncertain,queued:counts.queued+counts.processing};
 }
 export type ApplicationProgress=ReturnType<typeof applicationProgress>;
-export function matchesApplicationFilter(phase:ApplicationPhase,filter:ApplicationFilter){return filter==='all'||filter==='drafts'&&['draft','approved'].includes(phase)||filter==='sent'&&['confirmed','reported'].includes(phase)||filter==='ready'&&phase==='ready'||filter==='attention'&&['attention','uncertain'].includes(phase)||filter==='queued'&&['queued','processing'].includes(phase);}
+export function matchesApplicationFilter(phase:ApplicationPhase,filter:ApplicationFilter){return filter==='all'||filter==='drafts'&&['draft','approved'].includes(phase)||filter==='sent'&&['confirmed','reported'].includes(phase)||filter==='ready'&&phase==='ready'||filter==='attention'&&['attention','uncertain'].includes(phase)||filter==='follow-up'&&['ready','attention','uncertain'].includes(phase)||filter==='queued'&&['queued','processing'].includes(phase);}
 export function applicationPhaseTone(phase:ApplicationPhase){return phase==='confirmed'?'confirmed':phase==='reported'?'reported':['attention','uncertain'].includes(phase)?'attention':'neutral';}

@@ -61,6 +61,7 @@ jobs:
           node tests/employer-discovery-plan.mjs
           node tests/employer-board-embeds.mjs
           node tests/country-selection-ui.mjs
+          node tests/home-dashboard-ui.mjs
           node tests/production-portal-test.mjs
           npm run test:owned-application
           npx --no-install wrangler deploy --config dist/server/wrangler.hirlo-production.json --dry-run

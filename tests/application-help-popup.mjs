@@ -159,6 +159,8 @@ const directReads=[];
 const formFingerprint='a'.repeat(64);
 const requiredLocation='Dette skjemaet krever et eget stedsvalg som integrasjonen ennå ikke støtter.';
 let directBlocked;
+let office;
+const expectedEmployerForm='https://example.recruitee.com/o/controller/c/new';
 const directProfile={...profile,phone:'+12025550111',location:'Oslo',
  experience:[{id:'synthetic',title:'Controller',organization:'Synthetic Employer',period:'',description:''}],
  applicationProfile:{residenceCountry:'NO',workRights:[{country:'NO',authorized:'yes',sponsorship:'no'}],relocation:'discuss',
@@ -171,11 +173,16 @@ globalThis.fetch=async(url,options={})=>{
   assert.equal(options.method,'POST');
   assert.equal(JSON.parse(options.body).jobId,directJob.id);
   directReads.push(url);
-  return Response.json({form:{provider:'recruitee',target:'https://example.recruitee.com',slug:'controller',title:directJob.title,company:directJob.company,phoneRequired:true,fingerprint:formFingerprint,blocked:directBlocked,questions:[{id:'consent',label:'Godtar du vilkårene?',kind:'legal',options:[],required:true}]}});
+  return Response.json({form:{provider:'recruitee',target:'https://example.recruitee.com',slug:'controller',title:directJob.title,company:directJob.company,phoneRequired:true,fingerprint:formFingerprint,blocked:directBlocked,office,questions:office?[]:[{id:'consent',label:'Godtar du vilkårene?',kind:'legal',options:[],required:true}]}});
  }
  const body=options.body?JSON.parse(options.body):null;
  directReads.push(url);
  if(url==='/api/profile'||url==='/api/applications')return Response.json({application});
+ if(url==='/api/submissions/office'){
+  assert.deepEqual(body,{jobId:job.id,locations:['17'],formFingerprint,applicationRevision:application.updatedAt,confirm:true});
+  return Response.json({session:{id:'synthetic-office',jobId:job.id,status:'closed',target:directJob.url,
+   documents:[],recruiteeOffice:true,delivery:{status:'submitted',updatedAt:now,evidence:'synthetic receipt'}}});
+ }
  if(url==='/api/submissions/prepare'){
   assert.deepEqual(body,{jobId:job.id,fields:{consent:true},formFingerprint,applicationRevision:application.updatedAt});
   return Response.json({submission:directPacket});
@@ -213,19 +220,27 @@ const renderDirectReview=()=>app.act(async()=>root.render(app.createElement(app.
 await app.act(async()=>root.render(null));
 directReads.length=0;
 directNotices=[{...notices[0],applicationStatus:'ready',applicationReason:requiredLocation}];
+office={url:expectedEmployerForm,label:'What is your preferred work location?',multiple:true,
+ options:[{value:'17',label:'Rotterdam'},{value:'18',label:'Antwerpen'}]};
 await renderDirectReview();
-const expectedEmployerForm='https://example.recruitee.com/o/controller/c/new';
-const workLocationLink=document.querySelector('.application-follow-up a');
-assert.equal(workLocationLink.href,expectedEmployerForm);
-assert.equal(workLocationLink.target,'_blank');
-assert.match(workLocationLink.textContent,/Åpne søknadsskjema og velg arbeidssted/);
-assert.match(document.querySelector('.application-follow-up').textContent,/Arbeidssted må velges hos arbeidsgiveren.*send søknaden der/s);
-assert.doesNotMatch(document.querySelector('.application-review-window').textContent,/Klar til gjennomgang/);
-assert.match(document.querySelector('.package-only').textContent,/Lag og lagre PDF-pakke/,'a blocked job still offers its PDF package');
+const locations=document.querySelector('#application-direct-form fieldset');
+assert.match(locations.textContent,/Foretrukket arbeidssted/);
+assert.deepEqual([...locations.querySelectorAll('label')].map(label=>label.textContent.trim()),['Rotterdam','Antwerpen']);
+assert.equal(document.querySelector('#application-direct-form a'),null,'supported office selection stays in Hirlo');
 assert.equal(reviewButton('Send søknad'),undefined);
-assert.equal(directReads.length,0,'a known location blocker never starts submission checks or sends');
+assert.deepEqual(directReads,['/api/submissions/form'],'a legacy location notice reads the current form without sending');
+await app.act(async()=>{locations.querySelector('input').click();});
+assert.deepEqual(directReads,['/api/submissions/form'],'location selection does not send');
+const officeSend=reviewButton('Send søknad');
+assert.ok(officeSend);
+await app.act(async()=>{officeSend.click();officeSend.click();});
+assert.equal(directReads.filter(url=>url==='/api/submissions/office').length,1);
+assert.ok(!directReads.includes('/api/submissions/send'),'native location must use the office-aware sender');
+assert.match(document.querySelector('.review-window-content').textContent,/Innsendt – bekreftet/);
 
 await app.act(async()=>root.render(null));
+directReads.length=0;
+office=undefined;
 directNotices=[];
 directBlocked=requiredLocation;
 await renderDirectReview();
@@ -270,4 +285,5 @@ assert.match(document.querySelector('.review-window-content').textContent,/Innse
 await app.act(async()=>root.unmount());
 globalThis.setInterval=realSetInterval;globalThis.clearInterval=realClearInterval;dom.window.close();
 console.log('PASS: collapsed alert badge, close button and Escape, no automatic expansion or focus theft, actual obstacle, exact application, six languages, and explicit send actions with synthetic forms.');
+await import('./recruitee-office.mjs');
 process.exit(0);

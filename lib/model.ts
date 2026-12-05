@@ -30,4 +30,4 @@ export type JobNotification={id:string;jobId:string;title:string;body:string;sum
 export type SubmissionStatus='ready'|'sending'|'submitted'|'failed'|'unknown';
 export type ApplicationSubmission={id:string;jobId:string;applicationId:string;status:SubmissionStatus;hash:string;provider:'recruitee';target:string;jobTitle:string;createdAt:string;updatedAt:string;documents:SavedDocument[];receipt?:{provider:string;reference:string;receivedAt:string};error?:string};
 
-export type PortalSession={id:string;jobId:string;status:'active'|'closed'|'reported';target:string;documents:SavedDocument[];createdAt:string;expiresAt:string;reportedAt?:string;delivery?:{status:'sending'|'submitted'|'unknown';updatedAt:string;evidence?:string;};};
+export type PortalSession={id:string;jobId:string;status:'active'|'closed'|'reported';target:string;documents:SavedDocument[];createdAt:string;expiresAt:string;reportedAt?:string;recruiteeOffice?:boolean;delivery?:{status:'sending'|'submitted'|'unknown';updatedAt:string;evidence?:string;};};

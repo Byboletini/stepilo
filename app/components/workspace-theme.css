@@ -256,6 +256,8 @@
 .app-shell .breadcrumb{font-size:12px;color:#666988;flex-shrink:0}
 .app-shell .breadcrumb strong{color:#2a2b3c;font-weight:600}
 .app-shell .topbar-actions{gap:16px;flex-wrap:wrap;justify-content:flex-end}
+.app-shell .profile-shortcut{min-height:44px;gap:7px;padding:0 10px;white-space:nowrap;font-size:13px;font-weight:600}
+.app-shell .profile-shortcut[aria-current="page"]{background:var(--light);color:var(--ink)}
 .app-shell .language-selector{border-color:#e2e3f0;border-radius:10px}
 .app-shell .content{padding-top:32px}
 .app-shell .page-heading h1{font-size:30px;font-weight:550;letter-spacing:-1.1px}

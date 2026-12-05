@@ -381,7 +381,10 @@ export default function Workspace({user,admin=false,signInUrl,reviewJobId}:{user
   </aside>
   <div className="main-shell"><header className="topbar">
    <div className="breadcrumb"><button className="icon-button mobile-menu" onClick={()=>setMenu(true)} aria-label={i18n.t("Åpne meny")}><Menu size={21}/></button><strong>{i18n.t(titles[view])}</strong></div>
-   <div className="topbar-actions"><button className="icon-button notification-bell" aria-label={i18n.t("Åpne varsler")} onClick={()=>navigate('notifications')}><Bell size={19}/>{notifications.some(n=>!n.readAt)&&<span/>}</button></div>
+   <div className="topbar-actions">
+    <button className="icon-button notification-bell" aria-label={i18n.t("Åpne varsler")} onClick={()=>navigate('notifications')}><Bell size={19}/>{notifications.some(n=>!n.readAt)&&<span/>}</button>
+    <button className="icon-button profile-shortcut" onClick={()=>navigate('profile')} aria-current={view==='profile'?'page':undefined}><UserRound size={18} aria-hidden="true"/>{i18n.t('Min profil')}</button>
+   </div>
   </header>
    <main className="content">
     {!user&&<div className="notice-banner"><ShieldCheck size={18}/><span>{i18n.t("Logg inn for å lagre profilen og søknadene dine sikkert.")}</span><a href={signInUrl} target="_top">{i18n.t("Logg inn ")}<ArrowUpRight size={15}/></a></div>}

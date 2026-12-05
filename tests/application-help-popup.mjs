@@ -165,10 +165,17 @@ const directProfile={...profile,phone:'+12025550111',location:'Oslo',
  experience:[{id:'synthetic',title:'Controller',organization:'Synthetic Employer',period:'',description:''}],
  applicationProfile:{residenceCountry:'NO',workRights:[{country:'NO',authorized:'yes',sponsorship:'no'}],relocation:'discuss',
   availability:'discuss',salaryMode:'discuss',futureRecruitment:'no',genderDisclosure:'decline',reviewedAt:now}};
+const officeDraft={...application,profile:directProfile};
+const documentPrepCalls=[];
+let failOfficeResponse=false;
+const pendingOfficeSession={id:'synthetic-pending-office',jobId:job.id,status:'active',target:directJob.url,
+ documents:[],recruiteeOffice:true,expiresAt:new Date(Date.now()+600000).toISOString(),
+ delivery:{status:'sending',updatedAt:now}};
 const directPacket={id:'synthetic-package',hash:'synthetic-hash',jobId:job.id,jobTitle:job.title,provider:'recruitee',
  target:'https://example.recruitee.com',status:'ready',documents:[]};
 globalThis.fetch=async(url,options={})=>{
- if(url==='/api/workspace')return Response.json({...workspace(),profile:directProfile,jobs:[directJob],notifications:directNotices});
+ if(url==='/api/workspace')return Response.json({...workspace(),profile:directProfile,jobs:[directJob],notifications:directNotices,
+  ...(office?{applications:[officeDraft]}:{})});
  if(url==='/api/submissions/form'){
   assert.equal(options.method,'POST');
   assert.equal(JSON.parse(options.body).jobId,directJob.id);
@@ -178,8 +185,23 @@ globalThis.fetch=async(url,options={})=>{
  const body=options.body?JSON.parse(options.body):null;
  directReads.push(url);
  if(url==='/api/profile'||url==='/api/applications')return Response.json({application});
+ if(url==='/api/submissions/office/prepare'){
+  assert.deepEqual(body,{jobId:job.id,applicationRevision:officeDraft.updatedAt,kind:body.kind});
+  assert.ok(['cv','letter'].includes(body.kind));
+  documentPrepCalls.push(body.kind);
+  return Response.json({document:{id:'synthetic-'+body.kind,kind:body.kind,name:body.kind+'.pdf'}});
+ }
+ if(url==='/api/submissions/office/status'){
+  assert.deepEqual(body,{jobId:job.id});
+  return Response.json({status:'processing',session:pendingOfficeSession});
+ }
+ if(url==='/api/portal'){
+  assert.deepEqual(body,{action:'resume',id:pendingOfficeSession.id});
+  return Response.json({session:pendingOfficeSession});
+ }
  if(url==='/api/submissions/office'){
-  assert.deepEqual(body,{jobId:job.id,locations:['17'],formFingerprint,applicationRevision:application.updatedAt,confirm:true});
+  assert.deepEqual(body,{jobId:job.id,locations:['17'],formFingerprint,applicationRevision:officeDraft.updatedAt,confirm:true});
+  if(failOfficeResponse)return new Response('<html>Worker exceeded resource limits</html>',{status:500});
   return Response.json({session:{id:'synthetic-office',jobId:job.id,status:'closed',target:directJob.url,
    documents:[],recruiteeOffice:true,delivery:{status:'submitted',updatedAt:now,evidence:'synthetic receipt'}}});
  }
@@ -228,15 +250,30 @@ assert.match(locations.textContent,/Foretrukket arbeidssted/);
 assert.deepEqual([...locations.querySelectorAll('label')].map(label=>label.textContent.trim()),['Rotterdam','Antwerpen']);
 assert.equal(document.querySelector('#application-direct-form a'),null,'supported office selection stays in Hirlo');
 assert.equal(reviewButton('Send søknad'),undefined);
-assert.deepEqual(directReads,['/api/submissions/form'],'a legacy location notice reads the current form without sending');
+assert.deepEqual(directReads,['/api/submissions/form','/api/submissions/office/prepare','/api/submissions/office/prepare']);
+assert.deepEqual(documentPrepCalls,['cv','letter'],'opening a saved office application prepares each PDF independently');
+assert.ok(!directReads.includes('/api/submissions/office'),'preparing PDFs never sends');
 await app.act(async()=>{locations.querySelector('input').click();});
-assert.deepEqual(directReads,['/api/submissions/form'],'location selection does not send');
+assert.equal(directReads.length,3,'location selection does not send or rebuild documents');
 const officeSend=reviewButton('Send søknad');
 assert.ok(officeSend);
 await app.act(async()=>{officeSend.click();officeSend.click();});
 assert.equal(directReads.filter(url=>url==='/api/submissions/office').length,1);
 assert.ok(!directReads.includes('/api/submissions/send'),'native location must use the office-aware sender');
+assert.ok(!directReads.includes('/api/applications'),'an unchanged saved draft is sent at its original revision');
+assert.equal(documentPrepCalls.length,2,'sending reuses the already prepared package');
 assert.match(document.querySelector('.review-window-content').textContent,/Innsendt – bekreftet/);
+
+await app.act(async()=>root.render(null));
+directReads.length=0;
+failOfficeResponse=true;
+await renderDirectReview();
+await app.act(async()=>document.querySelector('#application-direct-form fieldset input').click());
+await app.act(async()=>reviewButton('Send søknad').click());
+assert.equal(directReads.filter(url=>url==='/api/submissions/office').length,1);
+assert.equal(directReads.filter(url=>url==='/api/submissions/office/status').length,1,'a lost result triggers a read-only status query');
+assert.ok(reviewButton('Sjekk mottak'),'a saved sending attempt opens receipt checking');
+assert.equal(reviewButton('Send søknad'),undefined,'an ambiguous attempt cannot be sent again');
 
 await app.act(async()=>root.render(null));
 directReads.length=0;
@@ -286,4 +323,6 @@ await app.act(async()=>root.unmount());
 globalThis.setInterval=realSetInterval;globalThis.clearInterval=realClearInterval;dom.window.close();
 console.log('PASS: collapsed alert badge, close button and Escape, no automatic expansion or focus theft, actual obstacle, exact application, six languages, and explicit send actions with synthetic forms.');
 await import('./recruitee-office.mjs');
+await import('./office-application-package.mjs');
+await import('./office-delivery-status.mjs');
 process.exit(0);

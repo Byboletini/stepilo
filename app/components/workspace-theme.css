@@ -386,45 +386,61 @@
 
 /* Focused daily overview: one next step, then outcomes. */
 .app-shell .dashboard-heading{margin-bottom:25px}
-.app-shell .dashboard-heading h1{margin:8px 0 7px}
-.dashboard-next{display:flex;align-items:center;justify-content:space-between;gap:34px;background:#e6eaff;border:1px solid #d4daf5;border-radius:20px;padding:34px 38px;margin-bottom:24px}
-.dashboard-next-copy{max-width:650px;min-width:0}
-.dashboard-next h2{font-size:30px;line-height:1.2;letter-spacing:-.8px;margin:13px 0;font-weight:550;color:#242d42}
-.dashboard-next p{font-size:15px;line-height:1.7;color:#586580;max-width:600px}
-.dashboard-next .button{margin-top:23px}
-.dashboard-mark{object-fit:contain;flex-shrink:0;width:130px;height:160px}
-.dashboard-progress{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}
-.dashboard-metric{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:13px;background:#fff;border:1px solid #dfe4f5;border-radius:15px;padding:20px;min-width:0;box-shadow:0 3px 16px #48589b04}
-.dashboard-metric:hover{border-color:#b5bdeb;background:#fcfcff}
-.dashboard-metric-label{display:flex;gap:8px;align-items:center;font-size:12px;color:#5b6884;font-weight:500;line-height:1.4}
-.dashboard-metric-label svg{color:#7d89c4;flex-shrink:0}
-.dashboard-metric strong{font-size:31px;line-height:1.2;font-weight:550;color:#263249}
-.dashboard-metric small{font-size:11px;line-height:1.6;color:#68758c}
-.dashboard-agent{border:1px solid #dfe4f5;border-radius:13px;background:#ffffff99;margin:20px 0 30px}
-.dashboard-agent summary{padding:17px 20px;cursor:pointer;color:#5f6a88;font-size:13px;line-height:1.5}
-.dashboard-agent>div{padding:0 20px 20px;color:#63718c;font-size:13px;line-height:1.75}
-.dashboard-agent .button-row{margin-top:12px}
-.dashboard-status-note{display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.7;color:#63708c;margin:14px 0}
-.dashboard-status-note svg{flex-shrink:0;margin-top:4px}
-.dashboard-opportunities .section-heading p{font-size:13px;margin-top:6px;line-height:1.65}
-.application-progress-panel{margin-bottom:24px}
-.application-progress-panel>p{font-size:13px;line-height:1.7;color:#606e88;max-width:850px;margin-bottom:18px}
-.application-filters{display:flex;gap:8px;flex-wrap:wrap}
-.application-filters button{display:flex;align-items:center;gap:9px;padding:10px 15px;min-height:43px;border:1px solid #dce2f3;background:#fff;border-radius:11px;color:#5b6886;font-size:13px}
+.app-shell .workspace-heading{margin-bottom:20px}
+.app-shell .workspace-heading h1{margin:0}
+.dashboard-next{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 26px;margin-bottom:14px}
+.dashboard-next h2{margin:0;font-size:1.3rem;line-height:1.3}
+.dashboard-next p{margin:6px 0 0;color:var(--muted);line-height:1.5}
+.dashboard-next .button{flex-shrink:0}
+.dashboard-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.dashboard-stat{display:flex;align-items:flex-start;gap:12px;padding:17px 20px}
+.dashboard-stat svg{margin-top:2px;flex-shrink:0;color:#535b87}
+.dashboard-stat h2{font-size:.875rem;font-weight:550;margin:0;color:var(--muted)}
+.dashboard-stat p{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin:5px 0 0;color:var(--ink);font-size:1rem;font-weight:650}
+.dashboard-stat p span{font-size:.8rem;font-weight:400;color:var(--muted)}
+.workspace-details{border:1px solid #dce2f3;border-radius:12px;background:var(--paper,#fff);margin:0 0 12px}
+.workspace-details>summary{cursor:pointer;padding:13px 16px;color:var(--ink);font-size:.875rem;font-weight:550}
+.workspace-details[open]>summary{border-bottom:1px solid #e6e9f4}
+.dashboard-run-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 30px;padding:0 16px 16px;color:var(--muted);font-size:.85rem;line-height:1.6}
+.dashboard-run-content section{min-width:0;overflow-wrap:anywhere}
+.dashboard-run-content h2{margin:14px 0 5px;font-size:.95rem;color:var(--ink)}
+.dashboard-run-content p{margin:5px 0}
+.dashboard-run-content details{margin:8px 0}
+.dashboard-run-content .text-button{min-height:2.5rem}
+.application-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.application-filters button{display:flex;align-items:center;gap:7px;padding:8px 13px;min-height:44px;border:1px solid #dce2f3;background:#fff;border-radius:10px;color:#5b6886;font-size:13px}
 .application-filters button[aria-pressed=true]{border-color:#aeb8ee;background:#e5eaff;color:#4a58a3;font-weight:600}
 .application-filters button span{font-size:11px;min-width:18px;text-align:center}
-.application-phase{display:inline-block;font-size:12px;line-height:1.5;padding:5px 9px;border:1px solid transparent;border-radius:7px;margin-top:9px}
+.application-tools-content,.workspace-settings-content{padding:12px;display:grid;gap:10px}
+.application-tools-content .application-setup-details,.application-tools-content .application-queue-details{margin:0;border-top:1px solid #dce2f3}
+.application-tools-content details>summary{padding:12px 0;cursor:pointer;font-size:.875rem;color:var(--muted)}
+.application-tools-content .approved-runs{margin-top:0}
+.application-list .job-card{align-items:center;padding:13px 17px;gap:12px}
+.application-list .job-info{min-width:0;overflow-wrap:anywhere}
+.application-list .job-info h3{margin:0}
+.application-list .job-meta{margin:3px 0 0;font-size:.8rem}
+.application-list .button{flex-shrink:0}
+.application-next-step{margin:5px 0 0;font-size:.8rem;color:var(--muted)}
+.application-phase{display:inline-block;font-size:12px;line-height:1.5;padding:4px 8px;border:1px solid transparent;border-radius:7px;margin-top:6px}
 .phase-neutral{color:#58698a;background:#edf0fa;border-color:#dce3f4}
 .phase-confirmed{color:#2d6c4d;background:#edf8f0;border-color:#cbe6d4}
 .phase-reported{color:#516199;background:#edf0ff;border-color:#d4ddf6}
 .phase-attention{color:#8a572a;background:#fff3e7;border-color:#efd6b9}
-.application-filter-empty{padding:30px;font-size:14px;color:#68748c}
-.application-setup-details,.application-queue-details{margin-top:24px;border-top:1px solid #dce2f3}
-.application-setup-details>summary,.application-queue-details>summary{padding:18px 0;cursor:pointer;font-size:14px;color:#596682;line-height:1.6}
-.application-queue-details .approved-runs{margin-top:0}
-@media(max-width:1100px){.dashboard-progress{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-next{padding:28px}.dashboard-mark{width:100px;height:130px}}
-@media(max-width:700px){.dashboard-next{padding:26px 22px;gap:0}.dashboard-next h2{font-size:27px}.dashboard-next p{font-size:14px}.dashboard-mark{display:none}.dashboard-progress{gap:10px}.dashboard-metric{padding:16px;gap:11px}.dashboard-metric-label{font-size:11px;align-items:flex-start}.dashboard-metric strong{font-size:28px}.dashboard-metric small{font-size:11px}.dashboard-heading .date-label{display:none}.application-filters button{padding:9px 12px}.app-shell .dashboard-next .button{white-space:normal;text-align:left;max-width:100%}}
-.application-status-refresh{display:flex;justify-content:flex-end;margin:0 0 8px}
+.application-filter-empty{padding:23px;font-size:.875rem;color:var(--muted)}
+.workspace-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.workspace-shortcut{display:flex;align-items:center;gap:10px;min-height:46px;padding:10px 14px;text-align:left;font:inherit;font-size:.875rem;font-weight:550;color:var(--ink);text-decoration:none;background:var(--paper,#fff);border:1px solid #dce2f3;border-radius:10px;cursor:pointer}
+.workspace-shortcut svg{flex-shrink:0;color:#535b87}
+.workspace-shortcut svg:last-child{margin-inline-start:auto}
+.workspace-shortcut:hover{border-color:#aeb8ee;background:#f2f4ff}
+.workspace-settings-content>*{margin-block:0}
+@media(max-width:700px){
+ .dashboard-next{align-items:flex-start;flex-direction:column;gap:14px;padding:18px}
+ .dashboard-stat{padding:12px;gap:8px}
+ .dashboard-stat h2{font-size:.8rem}
+ .dashboard-run-content{grid-template-columns:1fr}
+ .workspace-shortcuts{grid-template-columns:1fr}
+ .application-list .job-card{padding:11px}
+}
 
 .app-shell .hirlo-brand-mark,.admin-shell .admin-header .hirlo-brand-mark{width:38px;height:38px;object-fit:contain}
 

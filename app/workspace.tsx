@@ -14,7 +14,7 @@ import {applicationCapability} from '@/lib/application-capability';
 import {applicationReadiness} from '@/lib/application-profile';
 import {supportedPortal} from '@/lib/portal-host';
 import {applicationFollowUp} from '@/lib/application-follow-up';
-import {recruiteeApplicationUrl,recruiteeLocationRequired} from '@/lib/recruitee-location';
+import {recruiteeApplicationUrl,recruiteeLocationHandoff,recruiteeLocationRequired} from '@/lib/recruitee-location';
 import {approvalHash} from '@/lib/approval';
 import type {ApprovedItemState} from '@/lib/approved-run-model';
 
@@ -310,7 +310,8 @@ export default function Workspace({user,admin=false,signInUrl,reviewJobId}:{user
     {action==='profile'&&<button className="button primary" onClick={openApplicationProfile}>{i18n.t('Oppdater søknadsprofilen')}</button>}
     {action==='draft'&&<button className="button primary" onClick={()=>focusApplicationSection('application-draft')}>{i18n.t('Gå til søknadsutkastet')}</button>}
     {action==='jobs'&&<button className="button primary" onClick={()=>navigate('jobs')}>{i18n.t('Se stillinger')}</button>}
-    {['location','employer','receipt','retry','portal'].includes(action)&&/^https?:\/\//i.test(url)&&<a className={action==='location'?'button primary':'button secondary'} href={url} target="_blank" rel="noopener noreferrer">{i18n.t(action==='receipt'?'Åpne arbeidsgiverens portal':'Åpne hos arbeidsgiveren')}<ExternalLink size={15}/></a>}
+    {action==='location'&&/^https?:\/\//i.test(url)&&<a className="button primary" href={url} target="_blank" rel="noopener noreferrer">{i18n.t(recruiteeLocationHandoff.button)}<ExternalLink size={15}/></a>}
+    {['employer','receipt','retry','portal'].includes(action)&&/^https?:\/\//i.test(url)&&<a className="button secondary" href={url} target="_blank" rel="noopener noreferrer">{i18n.t(action==='receipt'?'Åpne arbeidsgiverens portal':'Åpne hos arbeidsgiveren')}<ExternalLink size={15}/></a>}
    </div>
   </section>;
  })();

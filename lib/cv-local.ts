@@ -31,16 +31,20 @@ export function docxText(bytes:Uint8Array):string{
  return [...Object.keys(files).filter(k=>k.includes('/header')).sort(),'word/document.xml',...Object.keys(files).filter(k=>k.includes('/footer')).sort()].map(k=>read(files[k])).filter(Boolean).join('\n\n');
 }
 
-export async function pdfText(bytes:Uint8Array,signal?:AbortSignal):Promise<{text:string;emptyPages:number}>{
+export async function openLocalPdf(bytes:Uint8Array,signal?:AbortSignal){
  // Same-origin, version-matched files are prepared by the build; no CDN or AI calls.
  let pdfjs:PdfJs;
  try{pdfjs=await import(/* @vite-ignore */ new URL(pdfModule,window.location.href).href);}
  catch{throw Error('PDF-leseren kunne ikke lastes inn. Oppdater siden og prøv igjen.');}
  abortIfNeeded(signal);pdfjs.GlobalWorkerOptions.workerSrc='/cv-reader/pdf.worker.min.mjs?font-compat=1';
- const task=pdfjs.getDocument({
+ return pdfjs.getDocument({
   data:bytes,useWorkerFetch:false,useSystemFonts:false,disableFontFace:true,
   cMapUrl:'/cv-reader/cmaps/',cMapPacked:true,standardFontDataUrl:'/cv-reader/standard_fonts/',wasmUrl:'/cv-reader/wasm/',
  });
+}
+
+export async function pdfText(bytes:Uint8Array,signal?:AbortSignal):Promise<{text:string;emptyPages:number}>{
+ const task=await openLocalPdf(bytes,signal);
  const cancel=()=>{void task.destroy();};signal?.addEventListener('abort',cancel,{once:true});
  let timedOut=false;const timer=setTimeout(()=>{timedOut=true;cancel();},30_000);
  try{

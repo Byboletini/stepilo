@@ -12,6 +12,13 @@ export type StoredDocument=SavedDocument&{key:string};
 export function bucket(){if(!env.BUCKET)throw new HttpError(503,'Dokumentlagringen er ikke klar ennå. Prøv igjen om litt.');return env.BUCKET;}
 export function publicDocument(doc:StoredDocument):SavedDocument{const {key:_,...safe}=doc;return safe;}
 export async function listDocuments(ownerId:string){const rows=await database().prepare('SELECT data FROM documents WHERE owner_id=? ORDER BY created_at DESC LIMIT 100').bind(ownerId).all<{data:string}>();return rows.results.map(r=>publicDocument(JSON.parse(r.data)));}
+export async function listSavedCvs(ownerId:string){
+ const rows=await database().prepare(`SELECT data FROM documents
+  WHERE owner_id=? AND json_extract(data,'$.kind')='cv' AND json_extract(data,'$.mime')='application/pdf'
+   AND json_extract(data,'$.applicationId') IS NULL
+  ORDER BY created_at DESC, id DESC`).bind(ownerId).all<{data:string}>();
+ return rows.results.map(row=>publicDocument(JSON.parse(row.data)));
+}
 export async function getDocument(ownerId:string,id:string){const row=await database().prepare('SELECT data FROM documents WHERE id=? AND owner_id=?').bind(id,ownerId).first<{data:string}>();if(!row)throw new HttpError(404,'Dokumentet finnes ikke.');return JSON.parse(row.data) as StoredDocument;}
 export async function storeDocument(ownerId:string,input:{name:string;mime:string;bytes:Uint8Array;kind:SavedDocument['kind'];applicationId?:string}){const id=crypto.randomUUID();const createdAt=new Date().toISOString();const key=`private/${encodeURIComponent(ownerId)}/${id}`;const data:StoredDocument={id,key,name:input.name.slice(0,180),mime:input.mime,size:input.bytes.length,kind:input.kind,createdAt,applicationId:input.applicationId};await bucket().put(key,input.bytes,{httpMetadata:{contentType:input.mime}});try{await database().prepare('INSERT INTO documents (id,owner_id,data,created_at) VALUES (?,?,?,?)').bind(id,ownerId,JSON.stringify(data),createdAt).run();}catch(e){await bucket().delete(key);throw e;}return publicDocument(data);}
 export async function applicationPdf(profile:CvProfile,kind:'cv'|'letter',letter='',summary=profile.summary,job?:Job,language:Locale|CvPresentation='nb'){

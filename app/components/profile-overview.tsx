@@ -1,10 +1,12 @@
 'use client';
 import {Tabs} from '@base-ui/react/tabs';
-import {Download,FileText,UserRound} from 'lucide-react';
+import {FileText,UserRound} from 'lucide-react';
 import {useState,type ReactNode} from 'react';
 import {useI18n} from './i18n';
+import ProfileCvPreview from './profile-cv-preview';
 import {countryLabel,selectedCountryCodes,selectedCountryLabel} from '@/lib/europe';
 import {geographyLabel} from '@/lib/geography';
+import {cvLanguage} from '@/lib/profile-text';
 import {selectedRoles} from '@/lib/roles';
 import type {Entry,Profile} from '@/lib/model';
 
@@ -72,11 +74,11 @@ function ApplicationAnswers({profile,onEdit}:{profile:Profile;onEdit:()=>void}){
  </ProfileCard>;
 }
 
-export default function ProfileOverview({profile,preview,preferencesEditor,onEditCv,onEditApplication,onExportCv,dirty}:{
+export default function ProfileOverview({profile,preview,preferencesEditor,onEditCv,onEditApplication,onExportCv,dirty,signedIn}:{
  profile:Profile;preview:ReactNode;preferencesEditor:ReactNode;onEditCv:(section:CvSection)=>void;
- onEditApplication:()=>void;onExportCv:()=>void;dirty:boolean;
+ onEditApplication:()=>void;onExportCv:()=>void;dirty:boolean;signedIn:boolean;
 }){
- const {t,countries}=useI18n();
+ const {t,countries,locale}=useI18n();
  const [editingPreferences,setEditingPreferences]=useState(false);
  const p=profile.preferences;
  const selected=selectedCountryLabel(profile);
@@ -116,14 +118,8 @@ export default function ProfileOverview({profile,preview,preferencesEditor,onEdi
     </div>
    </Tabs.Panel>
    <Tabs.Panel value="cv" className="profile-overview-panel profile-overview-preview">
-    <div className="profile-overview-heading">
-     <h2>{t('Hoved-CV')}</h2>
-     <div className="button-row wrap">
-      <button type="button" className="button secondary" onClick={()=>onEditCv('person')}>{t('Se og rediger CV')}</button>
-      <button type="button" className="button primary" onClick={onExportCv} disabled={!profile.name.trim()}><Download size={16} aria-hidden="true"/>{t('Lagre som PDF')}</button>
-     </div>
-    </div>
-    {preview}
+    <ProfileCvPreview preview={preview} mainLanguage={cvLanguage(profile,locale)} signedIn={signedIn} canExport={!!profile.name.trim()}
+     onEdit={()=>onEditCv('person')} onExport={onExportCv}/>
    </Tabs.Panel>
   </Tabs.Root>
  </>;

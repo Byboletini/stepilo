@@ -31,3 +31,73 @@ for(const market of markets){
 }
 globalThis.fetch=original;
 assert.equal(reads,8);console.log('PASS: eight-market controlled SmartRecruiters shadow forms, official publication identity, correct resume attachment, factual contact/letter fill, no guessed city/dialing code/consent, no navigation or submit, and same-origin tenant/posting isolation. This is not a live submission certification.');
+
+const board='ExampleHotel';
+const primary='744000000000101';
+const alternate='744000000000202';
+const other='744000000000303';
+const publicationId='00000000-0000-4000-8000-000000000401';
+const otherPublication='00000000-0000-4000-8000-000000000402';
+const jobAdId='00000000-0000-4000-8000-000000000403';
+const listingUrl=id=>`https://jobs.smartrecruiters.com/${board}/${id}-director-of-finance`;
+const detailUrl=id=>`https://api.smartrecruiters.com/v1/companies/${board}/postings/${id}`;
+const job={title:'Director of Finance',url:listingUrl(primary)};
+const details={id:primary,uuid:publicationId,jobAdId,company:{identifier:board},name:job.title,
+ active:true,visibility:'PUBLIC',postingUrl:listingUrl(primary)};
+const lookup=(...entries)=>{const replies=new Map(entries);return async(url,init)=>{
+ assert.equal(init.method,'GET');
+ assert.equal(init.redirect,'manual');
+ assert.equal(new Headers(init.headers).get('authorization'),null);
+ assert.ok(replies.has(String(url)),`Unexpected provider request: ${url}`);
+ return Response.json(replies.get(String(url)));
+};};
+try{
+ // The provider may return an alternate ID even though its canonical URL
+ // points back to the saved posting. Verify both before accepting it.
+ const shared={...details,id:alternate};
+ globalThis.fetch=lookup([detailUrl(primary),shared],[detailUrl(alternate),shared]);
+ const pinned=await app.portalRecipient(job);
+ assert.equal(pinned.postingId,primary);
+ assert.equal(pinned.alternatePostingId,alternate);
+ assert.equal(pinned.publicationId,publicationId);
+ // A legacy link can also point forward to a verified canonical page.
+ const updated={...details,id:alternate,postingUrl:listingUrl(alternate)};
+ globalThis.fetch=lookup([detailUrl(primary),{...details,postingUrl:listingUrl(alternate)}],[detailUrl(alternate),updated]);
+ assert.equal((await app.portalRecipient(job)).alternatePostingId,alternate);
+ // Two postings can have the same company and title while belonging to
+ // different locations and publications.
+ globalThis.fetch=lookup([detailUrl(primary),shared],[detailUrl(alternate),{...shared,uuid:otherPublication}]);
+ await assert.rejects(()=>app.portalRecipient(job),error=>error.status===409&&/annen stilling/.test(error.message));
+ globalThis.fetch=lookup([detailUrl(primary),{...shared,postingUrl:listingUrl(other)}]);
+ await assert.rejects(()=>app.portalRecipient(job),error=>error.status===409);
+ globalThis.fetch=lookup([detailUrl(primary),{...details,company:{identifier:'OtherHotel'}}]);
+ await assert.rejects(()=>app.portalRecipient(job),error=>error.status===409&&/annen arbeidsgiver/.test(error.message));
+ globalThis.fetch=lookup([detailUrl(primary),{...details,active:false}]);
+ await assert.rejects(()=>app.portalRecipient(job),error=>error.status===410&&/ikke lenger/.test(error.message));
+ globalThis.fetch=lookup([detailUrl(primary),{...details,visibility:'INTERNAL'}]);
+ await assert.rejects(()=>app.portalRecipient(job),error=>error.status===422&&/ikke offentlig/.test(error.message));
+ globalThis.fetch=lookup([detailUrl(primary),{...details,name:'Changed title'}]);
+ await assert.rejects(()=>app.portalRecipient(job),error=>error.status===409&&/annen tittel/.test(error.message));
+ globalThis.fetch=lookup([detailUrl(primary),{...details,uuid:'a'.repeat(36)}]);
+ await assert.rejects(()=>app.portalRecipient(job),error=>error.status===502);
+ const withoutVisibility={...details,visibility:undefined};
+ const publicUrl=detailUrl('').replace(/\/$/,'')+`?destination=PUBLIC&jobAdId=${jobAdId}&limit=100`;
+ globalThis.fetch=lookup([detailUrl(primary),withoutVisibility],[publicUrl,{content:[withoutVisibility]}]);
+ assert.equal((await app.portalRecipient(job)).publicationId,publicationId);
+ for(const nonmatch of [
+  {...withoutVisibility,uuid:otherPublication},{...withoutVisibility,id:other},
+  {...withoutVisibility,company:{identifier:'OtherHotel'}},{...withoutVisibility,visibility:'INTERNAL'},
+ ]){
+  globalThis.fetch=lookup([detailUrl(primary),withoutVisibility],[publicUrl,{content:[nonmatch]}]);
+  await assert.rejects(()=>app.portalRecipient(job),error=>error.status===422);
+ }
+ const aliasDom=new JSDOM('',{url:listingUrl(alternate),runScripts:'outside-only'});
+ const guard=app.recipientGuard(pinned,'({allowed:true})');
+ assert.equal(aliasDom.window.eval(guard).allowed,true);
+ aliasDom.reconfigure({url:listingUrl(other)});
+ assert.equal(aliasDom.window.eval(guard).allowed,undefined);
+ aliasDom.reconfigure({url:listingUrl(alternate).replace(board,'OtherHotel')});
+ assert.equal(aliasDom.window.eval(guard).allowed,undefined);
+ aliasDom.window.close();
+}finally{globalThis.fetch=original;}
+console.log('PASS: SmartRecruiters aliases require a matching public publication, missing visibility requires an exact public listing, and wrong employer, posting, closed, internal and renamed jobs stay blocked.');

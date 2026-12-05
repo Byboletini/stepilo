@@ -3,6 +3,7 @@ import {hasOutdatedLetterText} from '@/lib/tailored-letter';
 import AuthenticationSettings from './components/authentication-settings';
 import ApprovedRunsPanel from './components/approved-runs';
 import HomeDashboard,{ApplicationProgressBar} from './components/home-dashboard';
+import ProfileOverview from './components/profile-overview';
 import {applicationProgress,applicationPhaseLabels,applicationPhaseTone,approvedStatesFromRuns,matchesApplicationFilter,type ApplicationFilter} from '@/lib/application-progress';
 import type {ApprovedRun} from '@/lib/approved-run-model';
 import ApplicationReport from './components/application-report';
@@ -50,7 +51,7 @@ import JobSourceControls from './components/job-source-controls';
 import {searchFeedback} from '@/lib/search-feedback';
 import {sourceLabel,jobSource} from '@/lib/job-sources';
 import {SearchControls,SearchPreferences,type SearchInfo} from './components/search-controls';
-import {emptyProfile,completion,profileText,type Profile,type Entry,type Job,type Application,type SavedDocument,type ApplicationSubmission,type JobNotification,type PortalSession} from '@/lib/model';
+import {emptyProfile,profileText,type Profile,type Entry,type Job,type Application,type SavedDocument,type ApplicationSubmission,type JobNotification,type PortalSession} from '@/lib/model';
 
 type View='application-profile'|'home'|'profile'|'cv'|'jobs'|'applications'|'settings'|'documents'|'notifications'|'billing';
 const nav=[
@@ -121,7 +122,6 @@ export default function Workspace({user,admin=false,signInUrl,reviewJobId}:{user
  const [menu,setMenu]=useState(false);const [cvTab,setCvTab]=useState('person');const [modal,setModal]=useState<null|'job'|'help'|'delete'|'ai'|'ai-connection'>(null);const [jobForm,setJobForm]=useState(blankJob);const [query,setQuery]=useState('');const [selected,setSelected]=useState<Job|null>(null);const [letter,setLetter]=useState('');const [cvSummary,setCvSummary]=useState('');const [reviewed,setReviewed]=useState(false);const [notes,setNotes]=useState('');const [suggestion,setSuggestion]=useState<{summary?:string;skills?:string;questions:string[]}|null>(null);const [questions,setQuestions]=useState<string[]>([]);const [deleteText,setDeleteText]=useState('');
  useEffect(()=>{setProfile(p=>({...p,preferences:{...p.preferences,uiLanguage:i18n.locale}}));},[i18n.locale]);
  const documentLanguage=cvLanguage(profile,i18n.locale);
- const count=completion(profile);const percent=Math.round(count.done/count.total*100);
  const progress=useMemo(()=>applicationProgress(applications,submissions,portalSessions,approvedStatuses,notifications),[applications,submissions,portalSessions,approvedStatuses,notifications]);
  function followUpFor(job:Job,draft?:Application){
   const phase=progress.phases[job.id];
@@ -392,10 +392,36 @@ export default function Workspace({user,admin=false,signInUrl,reviewJobId}:{user
     {loadError&&<div className="notice-banner error"><Info size={18}/><span>{i18n.t(loadError)}</span><button onClick={()=>load(workspaceLoaded.current)}>{i18n.t("Prøv igjen")}</button></div>}
     {view==='home'&&(!loadError||workspaceLoaded.current)&&<HomeDashboard profile={profile} agent={agent} search={searchInfo} progress={progress} loading={loading} statusReady={applicationStatusReady} statusError={applicationStatusError} onSetup={openApplicationProfile} onJobs={()=>navigate('jobs')} onApplications={filter=>{setApplicationFilter(filter);navigate('applications');}} onPause={()=>void pauseApplicationAgent()}/>}
     {view==='application-profile'&&<OnboardingWizard loginEmail={user?.email} portalAccountsAuthorized={agent?.portalAccountsAuthorized} browserAvailable={agent?.browserAvailable} browserAuthorized={agent?.browserAuthorized} scheduleAvailable={agent?.scheduleAvailable===true} automaticAvailable={agent?.sendingAvailable===true} profile={profile} jobs={jobs} aiReady={aiReady} signedIn={!!user} maxCountries={billing?.countries||250} maxRoles={billing?.roles||40} requestedStep={setupStep} onChange={next=>{setProfile(next);setDirty(true);setSaved(false);}} onSave={saveWizardProfile} onComplete={completeWizardProfile} onDocument={doc=>mergeDocuments([doc])} onNotice={notify}/>}
-    {view==='profile'&&<>
-     <div className="page-heading"><div><div className="eyebrow">{i18n.t("ET GODT UTGANGSPUNKT")}</div><h1>{i18n.t("Din erfaring. Dine ambisjoner.")}</h1><p>{i18n.t("Her samler vi fakta som CV-en og søknadene dine bygger på.")}</p></div><button className="button primary" onClick={saveProfile} disabled={!!busy||loading||!!loadError}><BtnSpinner id="save"/>{busy!=='save'&&<Save size={16}/>}{i18n.t("Lagre profil")}</button></div>
-     <div className="profile-layout"><section className="panel form-panel"><div className="section-heading"><h2>{i18n.t("Dette ser du etter")}</h2><Compass size={21}/></div><div className="form-grid"><RolePicker maxRoles={billing?.roles||40} value={profile.preferences.roles} areas={profile.preferences.areas} onAreasChange={areas=>update({preferences:{...profile.preferences,areas}})} onChange={roles=>update({preferences:{...profile.preferences,roles}})}/><label className="field"><span>{i18n.t("Arbeidssted")}</span><select value={profile.preferences.workplace} onChange={e=>update({preferences:{...profile.preferences,workplace:e.target.value as Profile['preferences']['workplace']}})}>{['Alle','På arbeidsplassen','Hybrid','Hjemmekontor'].map(v=><option key={v} value={v}>{i18n.t(v)}</option>)}</select></label><label className="field"><span>{i18n.t("Stillingsomfang")}</span><select value={profile.preferences.employment} onChange={e=>update({preferences:{...profile.preferences,employment:e.target.value as Profile['preferences']['employment']}})}>{['Alle','Heltid','Deltid'].map(v=><option key={v} value={v}>{i18n.t(v)}</option>)}</select></label><div className="full"><Field label={i18n.t("Andre ønsker eller begrensninger")} value={profile.preferences.notes} onChange={notes=>update({preferences:{...profile.preferences,notes}})} area placeholder={i18n.t("Reisevei, lønnsønske, oppstart eller bransjer du vil unngå.")} maxLength={3000}/></div></div><GeographyPreferences maxCountries={billing?.countries||250} profile={profile} onChange={preferences=>update({preferences})}/><MatchPreferences profile={profile} onChange={preferences=>update({preferences})}/><SearchPreferences profile={profile} onChange={preferences=>update({preferences})}/></section><aside className="panel profile-summary"><span className="big-icon"><UserRound size={25}/></span><h2>{i18n.t("Et tydeligere bilde av deg")}</h2><p>{i18n.t("Jo bedre vi kjenner erfaringen din, jo bedre blir grunnlaget for søknadene.")}</p><div className="progress-label"><span>{i18n.t("Profilen din")}</span><strong>{count.done} {i18n.t(" av ")}{count.total}</strong></div><div className="progress-track"><span style={{width:percent+'%'}}/></div><button className="button secondary" onClick={()=>navigate('cv')}>{i18n.t("Fyll ut CV-profil ")}<ArrowRight size={16}/></button><span className="privacy-line"><ShieldCheck size={14}/>{i18n.t("Opplysningene er private.")}</span></aside></div>
-    </>}
+    {view==='profile'&&!loading&&(!loadError||workspaceLoaded.current)&&<ProfileOverview
+     profile={profile} preview={<CVPaper profile={profile}/>} dirty={dirty}
+     onEditCv={section=>{setCvTab(section);navigate('cv');}} onEditApplication={openApplicationProfile}
+     onExportCv={()=>exportCV()}
+     preferencesEditor={<div className="profile-overview-editor">
+      <div className="form-grid">
+       <RolePicker maxRoles={billing?.roles||40} value={profile.preferences.roles} areas={profile.preferences.areas}
+        onAreasChange={areas=>update({preferences:{...profile.preferences,areas}})}
+        onChange={roles=>update({preferences:{...profile.preferences,roles}})}/>
+       <label className="field"><span>{i18n.t('Arbeidssted')}</span>
+        <select value={profile.preferences.workplace} onChange={e=>update({preferences:{...profile.preferences,workplace:e.target.value as Profile['preferences']['workplace']}})}>
+         {['Alle','På arbeidsplassen','Hybrid','Hjemmekontor'].map(value=><option key={value} value={value}>{i18n.t(value)}</option>)}
+        </select>
+       </label>
+       <label className="field"><span>{i18n.t('Stillingsomfang')}</span>
+        <select value={profile.preferences.employment} onChange={e=>update({preferences:{...profile.preferences,employment:e.target.value as Profile['preferences']['employment']}})}>
+         {['Alle','Heltid','Deltid'].map(value=><option key={value} value={value}>{i18n.t(value)}</option>)}
+        </select>
+       </label>
+       <div className="full"><Field label={i18n.t('Andre ønsker eller begrensninger')} value={profile.preferences.notes}
+        onChange={notes=>update({preferences:{...profile.preferences,notes}})} area
+        placeholder={i18n.t('Reisevei, lønnsønske, oppstart eller bransjer du vil unngå.')} maxLength={3000}/></div>
+      </div>
+      <GeographyPreferences maxCountries={billing?.countries||250} profile={profile} onChange={preferences=>update({preferences})}/>
+      <MatchPreferences profile={profile} onChange={preferences=>update({preferences})}/>
+      <SearchPreferences profile={profile} onChange={preferences=>update({preferences})}/>
+      <button type="button" className="button primary" onClick={saveProfile} disabled={!!busy||!!loadError}>
+       <BtnSpinner id="save"/>{busy!=='save'&&<Save size={16}/>} {i18n.t('Lagre profil')}
+      </button>
+     </div>}/>}
     {view==='cv'&&<>
      <div className="page-heading"><div><div className="eyebrow">{i18n.t("DIN HISTORIE, GODT FORTALT")}</div><h1>{i18n.t("Bygg din neste mulighet.")}</h1><p>{i18n.t("Last opp CV-en du har, eller bygg en ny. Forhåndsvisningen følger deg.")}</p></div><div className="button-row"><button className="button secondary" onClick={()=>exportCV()}><Download size={16}/>{i18n.t("Lagre som PDF")}</button><button className="button primary" onClick={saveProfile} disabled={!!busy||loading||!!loadError}><BtnSpinner id="save"/>{busy!=='save'&&<Save size={16}/>}{i18n.t("Lagre")}</button></div></div>
      {!aiReady&&<div className="inline-note"><Sparkles size={16}/><div><p>{i18n.t("AI-skrivehjelpen venter på en tilkobling med tilgjengelige kreditter.")}</p><button type="button" className="text-button" onClick={()=>setModal('ai-connection')}>{i18n.t("Se status for AI-skrivehjelp")}</button></div></div>}

@@ -1,5 +1,9 @@
 {
   "en": {
+    "Arbeidssted må velges hos arbeidsgiveren": "The work location must be selected on the employer’s site",
+    "Feltet for arbeidssted ligger i arbeidsgiverens skjema. Åpne skjemaet, velg hvilken by eller hvilket kontor du vil jobbe ved, og send søknaden der.": "The work location field is on the employer’s application form. Open the form, choose the city or office where you want to work, and submit there.",
+    "Åpne søknadsskjema og velg arbeidssted": "Open the application form and choose a work location",
+    "Når du trykker «Send søknad», godkjenner du at Hirlo sender søknaden, CV-en og svarene til arbeidsgiveren vist over.": "Selecting “Send application” authorizes Hirlo to send your application, CV and answers to the employer shown above.",
     "Alt klart akkurat nå": "All clear for now",
     "Fullfør søknadsprofilen for å komme i gang.": "Complete your application profile to get started.",
     "Du har søknader i utkast": "You have draft applications",
@@ -518,6 +522,10 @@
     "{0} andre søknader trenger også hjelp.": "{0} other applications also need help."
   },
   "de": {
+    "Arbeidssted må velges hos arbeidsgiveren": "Der Arbeitsort muss beim Arbeitgeber ausgewählt werden",
+    "Feltet for arbeidssted ligger i arbeidsgiverens skjema. Åpne skjemaet, velg hvilken by eller hvilket kontor du vil jobbe ved, og send søknaden der.": "Das Feld für den Arbeitsort befindet sich im Bewerbungsformular des Arbeitgebers. Öffnen Sie das Formular, wählen Sie den gewünschten Ort oder Standort und senden Sie die Bewerbung dort ab.",
+    "Åpne søknadsskjema og velg arbeidssted": "Bewerbungsformular öffnen und Arbeitsort wählen",
+    "Når du trykker «Send søknad», godkjenner du at Hirlo sender søknaden, CV-en og svarene til arbeidsgiveren vist over.": "Mit „Bewerbung senden“ erlauben Sie Hirlo, Ihre Bewerbung, Ihren Lebenslauf und Ihre Antworten an den oben genannten Arbeitgeber zu senden.",
     "Alt klart akkurat nå": "Derzeit alles erledigt",
     "Fullfør søknadsprofilen for å komme i gang.": "Vervollständige dein Bewerbungsprofil, um loszulegen.",
     "Du har søknader i utkast": "Du hast Bewerbungsentwürfe",
@@ -1022,6 +1030,10 @@
     "{0} andre søknader trenger også hjelp.": "{0} weitere Bewerbungen benötigen ebenfalls Hilfe."
   },
   "fr": {
+    "Arbeidssted må velges hos arbeidsgiveren": "Le lieu de travail doit être choisi chez l’employeur",
+    "Feltet for arbeidssted ligger i arbeidsgiverens skjema. Åpne skjemaet, velg hvilken by eller hvilket kontor du vil jobbe ved, og send søknaden der.": "Le champ du lieu de travail se trouve dans le formulaire de l’employeur. Ouvrez ce formulaire, choisissez la ville ou le bureau où vous souhaitez travailler, puis envoyez-y votre candidature.",
+    "Åpne søknadsskjema og velg arbeidssted": "Ouvrir le formulaire et choisir le lieu de travail",
+    "Når du trykker «Send søknad», godkjenner du at Hirlo sender søknaden, CV-en og svarene til arbeidsgiveren vist over.": "En cliquant sur « Envoyer la candidature », vous autorisez Hirlo à envoyer votre candidature, votre CV et vos réponses à l’employeur indiqué ci-dessus.",
     "Alt klart akkurat nå": "Tout est en ordre pour le moment",
     "Fullfør søknadsprofilen for å komme i gang.": "Complétez votre profil de candidature pour commencer.",
     "Du har søknader i utkast": "Vous avez des brouillons de candidature",
@@ -1526,6 +1538,10 @@
     "{0} andre søknader trenger også hjelp.": "{0} autres candidatures nécessitent aussi votre aide."
   },
   "es": {
+    "Arbeidssted må velges hos arbeidsgiveren": "El lugar de trabajo se elige en el formulario de la empresa",
+    "Feltet for arbeidssted ligger i arbeidsgiverens skjema. Åpne skjemaet, velg hvilken by eller hvilket kontor du vil jobbe ved, og send søknaden der.": "El campo del lugar de trabajo está en el formulario de la empresa. Abre el formulario, elige la ciudad u oficina donde quieres trabajar y envía allí tu solicitud.",
+    "Åpne søknadsskjema og velg arbeidssted": "Abrir el formulario y elegir el lugar de trabajo",
+    "Når du trykker «Send søknad», godkjenner du at Hirlo sender søknaden, CV-en og svarene til arbeidsgiveren vist over.": "Al pulsar «Enviar solicitud», autorizas a Hirlo a enviar tu solicitud, tu CV y tus respuestas a la empresa indicada arriba.",
     "Alt klart akkurat nå": "Todo listo por ahora",
     "Fullfør søknadsprofilen for å komme i gang.": "Completa tu perfil de candidatura para empezar.",
     "Du har søknader i utkast": "Tienes borradores de candidaturas",
@@ -2030,6 +2046,10 @@
     "{0} andre søknader trenger også hjelp.": "Otras {0} candidaturas también necesitan ayuda."
   },
   "sq": {
+    "Arbeidssted må velges hos arbeidsgiveren": "Vendi i punës zgjidhet në formularin e punëdhënësit",
+    "Feltet for arbeidssted ligger i arbeidsgiverens skjema. Åpne skjemaet, velg hvilken by eller hvilket kontor du vil jobbe ved, og send søknaden der.": "Fusha për vendin e punës ndodhet në formularin e punëdhënësit. Hape formularin, zgjidh qytetin ose zyrën ku dëshiron të punosh dhe dërgo aplikimin atje.",
+    "Åpne søknadsskjema og velg arbeidssted": "Hap formularin dhe zgjidh vendin e punës",
+    "Når du trykker «Send søknad», godkjenner du at Hirlo sender søknaden, CV-en og svarene til arbeidsgiveren vist over.": "Me «Dërgo aplikimin», autorizon Hirlo të dërgojë aplikimin, CV-në dhe përgjigjet te punëdhënësi i treguar më lart.",
     "Alt klart akkurat nå": "Gjithçka gati për momentin",
     "Fullfør søknadsprofilen for å komme i gang.": "Plotësoni profilin e aplikimit për të filluar.",
     "Du har søknader i utkast": "Keni aplikime në draft",

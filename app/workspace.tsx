@@ -14,6 +14,7 @@ import {applicationCapability} from '@/lib/application-capability';
 import {applicationReadiness} from '@/lib/application-profile';
 import {supportedPortal} from '@/lib/portal-host';
 import {applicationFollowUp} from '@/lib/application-follow-up';
+import {recruiteeApplicationUrl,recruiteeLocationHandoff,recruiteeLocationRequired} from '@/lib/recruitee-location';
 import {approvalHash} from '@/lib/approval';
 import type {ApprovedItemState} from '@/lib/approved-run-model';
 
@@ -128,7 +129,8 @@ export default function Workspace({user,admin=false,signInUrl,reviewJobId}:{user
   if(!phase)return;
   const latest=submissions.find(s=>s.jobId===job.id);
   const latestNotice=notifications.find(n=>n.jobId===job.id&&(n.applicationStatus==='needs_review'||n.applicationStatus==='ready'));
-  return applicationFollowUp({job,profile,phase,message:latest?.status==='failed'&&latest.error||latestNotice?.applicationMessage,
+  const reason=latestNotice?.applicationReason;
+  return applicationFollowUp({job,profile,phase,message:reason?.includes(recruiteeLocationRequired)?reason:latest?.status==='failed'&&latest.error||latestNotice?.applicationMessage,
    failedSubmission:latest?.status==='failed',browserConnected,draftQuestions:draft?.questions});
  }
  function deliveryLabel(jobId:string,approved=false){const phase=progress.phases[jobId];if(!applicationStatusReady&&!['confirmed','reported','uncertain','processing'].includes(phase||''))return i18n.t(applicationStatusError?'Status må oppdateres':'Henter søknadsstatus …');return i18n.t(phase?applicationPhaseLabels[phase]:approved?'Godkjent – ikke sendt':'Utkast');}
@@ -218,7 +220,7 @@ export default function Workspace({user,admin=false,signInUrl,reviewJobId}:{user
  async function saveApplication(approve=false){if(!selected)return;if(answers.some(a=>!a.question.trim()&&a.answer.trim())){notify('Skriv spørsmålet som hører til svaret før du lagrer.',true);return;}setBusy('application');try{await persistProfile();const {application}=await api<{application:Application}>('/api/applications','POST',{jobId:selected.id,language,letter,cvSummary,approve,questions,fit,answers:answers.filter(a=>a.question.trim()||a.answer.trim())});setApplications(prev=>[application,...prev.filter(a=>a.id!==application.id)]);notify(approve?i18n.t("Søknaden er godkjent og lagret. Den er ikke sendt."):i18n.t("Søknadsutkastet er lagret."));}catch(e){notify((e as Error).message,true);}finally{setBusy('');}}
  async function runSearch(){setBusy('search');try{await persistProfile();const result=await api<{search:SearchInfo['lastSearch']}>('/api/search/sync','POST',{});await load(true);const feedback=searchFeedback(result.search);notify(feedback.message,feedback.failed);}catch(e){notify((e as Error).message,true);await load(true);}finally{setBusy('');}}
  function mergeDocuments(docs:SavedDocument[]){setDocuments(prev=>[...docs,...prev.filter(d=>!docs.some(n=>n.id===d.id))]);}
- async function saveForSubmission(){if(!selected)throw Error('Velg en stilling.');if(answers.some(a=>!a.question.trim()&&a.answer.trim()))throw Error('Fyll inn spørsmålet som hører til hvert svar.');await persistProfile();const {application}=await api<{application:Application}>('/api/applications','POST',{jobId:selected.id,language,letter,cvSummary,questions,fit,answers:answers.filter(a=>a.question.trim()||a.answer.trim())});setApplications(prev=>[application,...prev.filter(a=>a.id!==application.id)]);}
+ async function saveForSubmission(){if(!selected)throw Error('Velg en stilling.');if(answers.some(a=>!a.question.trim()&&a.answer.trim()))throw Error('Fyll inn spørsmålet som hører til hvert svar.');await persistProfile();const {application}=await api<{application:Application}>('/api/applications','POST',{jobId:selected.id,language,letter,cvSummary,questions,fit,answers:answers.filter(a=>a.question.trim()||a.answer.trim())});setApplications(prev=>[application,...prev.filter(a=>a.id!==application.id)]);return application;}
  async function readNotifications(ids:string[]){try{await api('/api/notifications','PATCH',{ids});setNotifications(prev=>prev.map(n=>ids.includes(n.id)?{...n,readAt:new Date().toISOString()}:n));}catch(e){notify((e as Error).message,true);}}
  async function openNotification(jobId:string){let job=jobs.find(j=>j.id===jobId);if(!job){try{const data=await api<{jobs:Job[];jobCountryCounts:Record<string,number>;applications:Application[]}>('/api/workspace');setJobs(data.jobs);setJobCountryCounts(data.jobCountryCounts||{});setApplications(data.applications);job=data.jobs.find(j=>j.id===jobId);}catch(e){notify((e as Error).message,true);return;}}if(job)await openJob(job);else notify('Stillingen er ikke lenger aktiv. Se flere treff under Stillinger.',true);}
  function openApplicationReview(jobId:string){
@@ -292,10 +294,11 @@ export default function Workspace({user,admin=false,signInUrl,reviewJobId}:{user
  const followUpPanel=selected&&selectedFollowUp&&(()=>{
   const {title,description,action,fields}=selectedFollowUp;
   const job=selected;
-  const url=job.applicationUrl||job.url;
+  const portalUrl=job.applicationUrl||job.url;
+  const url=action==='location'?recruiteeApplicationUrl(portalUrl)||portalUrl:portalUrl;
   return <section className="panel form-panel application-follow-up" aria-labelledby="application-follow-up-title">
    <h2 id="application-follow-up-title">{i18n.t(reviewJobId&&title==='Klar – trykk send'?'Klar til gjennomgang':title)}</h2>
-   {reviewReason&&reviewReason!==description
+   {action!=='location'&&reviewReason&&reviewReason!==description
     ?<p className="review-window-reason">{reviewReason.split('\n').map(line=>i18n.t(line)).join('\n')}</p>
     :<p>{i18n.t(description)}</p>}
    {!!fields?.length&&<ul>{fields.map((field,index)=><li key={index}>{i18n.t(field)}</li>)}</ul>}
@@ -307,13 +310,14 @@ export default function Workspace({user,admin=false,signInUrl,reviewJobId}:{user
     {action==='profile'&&<button className="button primary" onClick={openApplicationProfile}>{i18n.t('Oppdater søknadsprofilen')}</button>}
     {action==='draft'&&<button className="button primary" onClick={()=>focusApplicationSection('application-draft')}>{i18n.t('Gå til søknadsutkastet')}</button>}
     {action==='jobs'&&<button className="button primary" onClick={()=>navigate('jobs')}>{i18n.t('Se stillinger')}</button>}
+    {action==='location'&&/^https?:\/\//i.test(url)&&<a className="button primary" href={url} target="_blank" rel="noopener noreferrer">{i18n.t(recruiteeLocationHandoff.button)}<ExternalLink size={15}/></a>}
     {['employer','receipt','retry','portal'].includes(action)&&/^https?:\/\//i.test(url)&&<a className="button secondary" href={url} target="_blank" rel="noopener noreferrer">{i18n.t(action==='receipt'?'Åpne arbeidsgiverens portal':'Åpne hos arbeidsgiveren')}<ExternalLink size={15}/></a>}
    </div>
   </section>;
  })();
  const blockedBrowser=selected&&notifications.some(n=>n.jobId===selected.id&&n.applicationStatus==='needs_review'&&needsEmployerBrowser(n.applicationMessage));
- const portalPanel=selected&&!blockedBrowser?<PortalBrowser key={selected.id+'-portal'} job={selected} profile={profile} checkRequest={formCheck?.jobId===selected.id?formCheck.count:0} savedDraft={!!selectedDraft} onSetup={openApplicationProfile} ready={browserConnected} sessions={portalSessions} onSave={saveForSubmission} onSession={session=>setPortalSessions(prev=>[session,...prev.filter(s=>s.id!==session.id)])} onDocuments={mergeDocuments}/>:null;
- const directPanel=selected?<ApplicationSubmit key={selected.id} job={selected} profile={profile} checkRequest={reviewJobId||selectedFollowUp?.action==='form'?checkCount:0} draftReady={reviewJobId?draftReady:undefined} onSetup={openApplicationProfile} highlightMissing={!!reviewJobId} submissions={submissions} documents={documents} draftSignature={JSON.stringify({profile,letter,cvSummary,answers})} onSave={saveForSubmission} onChange={submission=>setSubmissions(prev=>[submission,...prev.filter(s=>s.id!==submission.id)])} onDocuments={mergeDocuments}/>:null;
+ const portalPanel=selected&&!blockedBrowser?<PortalBrowser key={selected.id+'-portal'} job={selected} profile={profile} checkRequest={formCheck?.jobId===selected.id?formCheck.count:0} savedDraft={!!selectedDraft} onSetup={openApplicationProfile} ready={browserConnected} sessions={portalSessions} onSave={async()=>{await saveForSubmission();}} onSession={session=>setPortalSessions(prev=>[session,...prev.filter(s=>s.id!==session.id)])} onDocuments={mergeDocuments}/>:null;
+ const directPanel=selected?<ApplicationSubmit key={selected.id} documentsOnly={selectedFollowUp?.action==='location'} job={selected} profile={profile} checkRequest={reviewJobId||selectedFollowUp?.action==='form'?checkCount:0} draftReady={reviewJobId?draftReady:undefined} onSetup={openApplicationProfile} highlightMissing={!!reviewJobId} submissions={submissions} documents={documents} draftSignature={JSON.stringify({profile,letter,cvSummary,answers})} onSave={saveForSubmission} onChange={submission=>setSubmissions(prev=>[submission,...prev.filter(s=>s.id!==submission.id)])} onDocuments={mergeDocuments}/>:null;
  const writeLetterButton=<button className="button secondary compact" onClick={()=>ai('letter')} disabled={!aiReady||!!busy}><BtnSpinner id="ai"/><Sparkles size={16}/>{i18n.t("Lag AI-forslag")}</button>;
  const draftFields=selected&&<>
   {!aiReady&&<div className="inline-note"><Info size={16}/>{i18n.t("Koble til nøkkelen din i innstillinger for å aktivere generatoren.")}<button className="text-button" onClick={()=>navigate('settings')}>{i18n.t("Koble til →")}</button></div>}<label className="field tone-field"><span>{i18n.t("Skrivestil")}</span><select value={tone} onChange={e=>setTone(e.target.value as typeof tone)}><option value="profesjonell">{i18n.t("Profesjonell og konkret")}</option><option value="personlig">{i18n.t("Personlig og varm")}</option><option value="kort">{i18n.t("Kort og konsis")}</option></select></label><label className="field tone-field"><span>{i18n.t("Språk for søknaden")}</span><select value={language} onChange={e=>setLanguage(e.target.value as Locale)}><option value="nb">{i18n.t("Norsk bokmål")}</option><option value="en">{i18n.t("Engelsk")}</option><option value="de">{i18n.t("Tysk")}</option><option value="fr">{i18n.t("Fransk")}</option><option value="es">{i18n.t("Spansk")}</option><option value="sq">{i18n.t("Albansk")}</option></select></label><Field label={i18n.t("Søknadstekst")} value={letter} onChange={v=>{setLetter(v);setReviewed(false);}} area placeholder={i18n.t("Fortell hvorfor du søker, og hvordan erfaringen din passer til denne stillingen.")} maxLength={12000}/><WritingAssistant profile={profile} ready={aiReady} text={letter} job={selected} tasks={['improve','shorten','proofread','translate']} onApply={v=>{setLetter(v);setReviewed(false);}}/><Field label={i18n.t("CV-profil til denne stillingen")} value={cvSummary} onChange={v=>{setCvSummary(v);setReviewed(false);}} area maxLength={5000}/><WritingAssistant profile={profile} ready={aiReady} text={cvSummary} job={selected} tasks={['improve','shorten','translate']} onApply={v=>{setCvSummary(v.slice(0,5000));setReviewed(false);}}/><section className="application-answers"><div className="section-heading"><h3>{i18n.t("Arbeidsgiverens tilleggsspørsmål")}</h3><span className="small muted">{i18n.t("Valgfritt")}</span></div><p className="small muted">{i18n.t("Legg inn spørsmål fra søknadsskjemaet. Svarene lagres sammen med utkastet.")}</p>{answers.map((a,i)=><div className="answer-item" key={i}><div className="section-heading"><strong>{i18n.t("Spørsmål ")}{i+1}</strong><button type="button" className="icon-button" aria-label={i18n.t("Fjern spørsmål {0}",i+1)} onClick={()=>{setAnswers(prev=>prev.filter((_,n)=>n!==i));setReviewed(false);}}><Trash2 size={15}/></button></div><Field label={i18n.t("Arbeidsgiverens spørsmål")} value={a.question} maxLength={1000} onChange={question=>{setAnswers(prev=>prev.map((v,n)=>n===i?{...v,question}:v));setReviewed(false);}} area/><Field label={i18n.t("Ditt svar")} value={a.answer} maxLength={4000} onChange={answer=>{setAnswers(prev=>prev.map((v,n)=>n===i?{...v,answer}:v));setReviewed(false);}} area/><WritingAssistant profile={profile} ready={aiReady} text={a.answer} job={selected} question={a.question} tasks={['answer','improve','shorten','translate']} onApply={answer=>{setAnswers(prev=>prev.map((v,n)=>n===i?{...v,answer:answer.slice(0,4000)}:v));setReviewed(false);}} compact/></div>)}<button type="button" className="button secondary compact" disabled={answers.length>=12} onClick={()=>{setAnswers(prev=>[...prev,{question:'',answer:''}]);setReviewed(false);}}><Plus size={15}/>{i18n.t("Legg til spørsmål")}</button></section>{fit.length>0&&<div className="fit-evidence"><h3>{i18n.t("Slik er søknaden tilpasset")}</h3>{fit.map((f,i)=><div key={i}><strong>{f.requirement}</strong><p>{f.evidence}</p></div>)}</div>}{questions.length>0&&<div className="questions"><strong>{i18n.t("Kontroller før godkjenning")}</strong><ul>{questions.map((q,i)=><li key={i}>{q}</li>)}</ul></div>}
@@ -340,8 +344,8 @@ export default function Workspace({user,admin=false,signInUrl,reviewJobId}:{user
     :(loading||reviewJob)&&!selected?<p role="status">{i18n.t('Åpner søknaden …')}</p>
     :!selected?<p role="status">{i18n.t('Stillingen er ikke lenger aktiv. Se flere treff under Stillinger.')}</p>
     :<>
-     <p role="status" className="pill neutral">{i18n.t(phase==='ready'?'Klar til gjennomgang':applicationPhaseLabels[phase||'draft'])}</p>
-     {!waiting&&!delivered&&!helpContinuation&&followUpPanel}
+     {!(direct&&phase==='ready')&&<p role="status" className="pill neutral">{i18n.t(phase==='ready'?'Klar til gjennomgang':applicationPhaseLabels[phase||'draft'])}</p>}
+     {!waiting&&!delivered&&!helpContinuation&&!(direct&&phase==='ready'&&action==='form')&&followUpPanel}
      {!waiting&&!delivered&&phase!=='uncertain'&&!helpContinuation&&<>
       {!!missingProfile.length&&<section className="panel form-panel">
        <h2>{i18n.t('Dette mangler i søknadsprofilen')}</h2>
@@ -366,7 +370,7 @@ export default function Workspace({user,admin=false,signInUrl,reviewJobId}:{user
       {portalUrl&&/^https?:\/\//i.test(portalUrl)&&<a className="button secondary" href={portalUrl} target="_blank" rel="noopener noreferrer">{i18n.t('Åpne hos arbeidsgiveren')} <ExternalLink size={15}/></a>}
      </details>}
      {!waiting&&!helpContinuation&&phase!=='confirmed'&&phase!=='uncertain'&&<ApplicationReport key={selected.id+'-report'} job={selected} application={selectedDraft} onRecorded={application=>setApplications(prev=>[application,...prev.filter(a=>a.id!==application.id)])}/>}
-     {!direct&&!delivered&&!waiting&&phase!=='uncertain'&&!helpContinuation&&draftReady&&directPanel}
+     {(!direct||action==='location')&&!delivered&&!waiting&&phase!=='uncertain'&&!helpContinuation&&draftReady&&directPanel}
     </>}
     {notice&&<p className={'inline-note '+(notice.error?'search-error':'')} role={notice.error?'alert':'status'}>{notice.text}</p>}
    </div>

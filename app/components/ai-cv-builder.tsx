@@ -10,7 +10,7 @@ import {readApiJson} from '@/lib/client-response';
 import type {Profile,SavedDocument} from '@/lib/model';
 
 type Quota={used:number;limit:number};
-type Draft={profile:CvProfile;presentation:CvPresentation};
+type Draft={profile:CvProfile;presentation:CvPresentation;preservedEntries:number};
 
 export default function AiCvBuilder({profile,available,onDocument,renderPreview}:{
  profile:Profile;available:boolean;onDocument:(document:SavedDocument)=>void;renderPreview:(profile:Profile,presentation:CvPresentation)=>ReactNode;
@@ -48,9 +48,9 @@ export default function AiCvBuilder({profile,available,onDocument,renderPreview}
   setBusy('generate');setError('');
   try{
    const requested=language==='other'?{name:languageName.trim()}:language;
-   const result=await api<{draft:CvProfile;presentation:CvPresentation;quota:Quota}>({action:'generate',language:requested,profile});
+   const result=await api<{draft:CvProfile;presentation:CvPresentation;preservedEntries:number;quota:Quota}>({action:'generate',language:requested,profile});
    setQuota(result.quota);
-   setDraft({profile:result.draft,presentation:result.presentation});
+   setDraft({profile:result.draft,presentation:result.presentation,preservedEntries:result.preservedEntries});
   }catch(error){setError((error as Error).message);await getQuota();}
   finally{setBusy('');}
  }
@@ -93,6 +93,7 @@ export default function AiCvBuilder({profile,available,onDocument,renderPreview}
    {!available&&<p className="small muted">{i18n.t('Hirlos felles AI-tilkobling er ikke klar.')}</p>}
    {available&&!hasFacts&&<p className="small muted">{i18n.t('Fyll inn navn og erfaring, utdanning eller ferdigheter før du lager CV-en.')}</p>}
   </>:<>
+   {draft.preservedEntries>0&&<p className="inline-note" role="status">{i18n.t('Noen CV-oppføringer er beholdt som i profilen din. Se over teksten før du lagrer PDF-en.')}</p>}
    <div className="ai-cv-draft">
     <div>
      <h3>{i18n.t('Se over AI-utkastet')}</h3>

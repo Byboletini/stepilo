@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 const dom=new JSDOM('<div id="root"></div>',{url:'https://hirlo.example/',pretendToBeVisual:true});
 globalThis.window=dom.window;globalThis.document=dom.window.document;
 globalThis.HTMLElement=window.HTMLElement;
+globalThis.Node=window.Node;
 Object.defineProperty(globalThis,'navigator',{value:window.navigator,configurable:true});
 globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 window.scrollTo=()=>{};
@@ -30,40 +31,87 @@ const second={...first,id:'notice-b',jobId:'job-b',title:'Analyst',body:'Example
 let props={ownerKey:'candidate-a',notifications:[first,second],phases:{},onOpen:async n=>{opened.push(n.jobId);return allowed;}};
 const render=async(locale='nb')=>app.act(async()=>root.render(app.createElement(app.I18nProvider,{key:locale,initialLocale:locale,hasSavedLocale:true},app.createElement('div',null,app.createElement('input',{'aria-label':'Existing editor',defaultValue:'Unsaved candidate text'}),app.createElement(app.Popup,{key:props.ownerKey,...props})))));
 const popup=()=>document.querySelector('.application-help-popup');
+const toggle=()=>document.querySelector('.application-help-toggle');
+const count=()=>toggle()?.querySelector('.application-help-badge').textContent;
 const button=text=>[...popup().querySelectorAll('button')].find(b=>b.textContent===text);
+const expand=()=>app.act(async()=>toggle().click());
 await render();
-assert.match(popup().textContent,/Example Bank/);assert.match(popup().textContent,/sikkerhetskontrollen/);
-assert.match(popup().textContent,/1 andre søknader/);
-assert.equal(opened.length,0);assert.equal(requests.length,0,'showing a notification never opens a portal or sends an application');
+assert.equal(popup(),null,'pending notices start collapsed');
+assert.equal(count(),'2');
+assert.equal(toggle().getAttribute('aria-expanded'),'false');
+assert.equal(opened.length,0);assert.equal(requests.length,0,'showing notices never opens a portal or sends an application');
 const editor=document.querySelector('input');editor.focus();
-await render();assert.equal(document.activeElement,editor,'popup never takes focus from the candidate editor');
+props.notifications=[...props.notifications,...Array.from({length:22},(_,i)=>({...second,id:'bulk-'+i,jobId:'bulk-'+i}))];
+await render();
+assert.equal(count(),'24','a long queue still uses one compact badge');
+assert.equal(popup(),null,'new notifications do not open the panel');
+assert.equal(document.activeElement,editor,'notifications do not move focus away from the editor');
 assert.equal(editor.value,'Unsaved candidate text');
-assert.ok(popup(),'popup has no dismissal timer');
+props.notifications=[first,second];
+await render();
+
+await expand();
+assert.equal(toggle().getAttribute('aria-expanded'),'true');
+assert.match(popup().textContent,/Example Bank/);assert.match(popup().textContent,/sikkerhetskontrollen/);
+await app.act(async()=>popup().querySelector('[aria-label="Lukk varsel"]').click());
+assert.equal(popup(),null,'the close button collapses the panel');
+assert.equal(count(),'2','closing keeps both notifications');
+assert.equal(document.activeElement,toggle());
+await expand();
+await app.act(async()=>popup().dispatchEvent(new window.KeyboardEvent('keydown',{key:'Escape',bubbles:true})));
+assert.equal(popup(),null,'Escape collapses the panel');
+await expand();
+await app.act(async()=>editor.dispatchEvent(new window.Event('pointerdown',{bubbles:true})));
+assert.equal(popup(),null,'clicking elsewhere closes the panel without changing the queue');
+assert.equal(count(),'2');
+await expand();
 await app.act(async()=>button('Senere').click());
-assert.match(popup().textContent,/Example Insurance/);assert.ok(!popup().textContent.includes('sikkerhetskontrollen'),'each popup states the actual reason');
-await render();assert.match(popup().textContent,/Example Insurance/,'polling does not redisplay an acknowledged obstacle');
+assert.equal(popup(),null,'postponing one notice does not immediately show the next');
+assert.equal(count(),'1');
+await render();
+assert.equal(popup(),null,'polling keeps the panel closed');
+await expand();
+assert.match(popup().textContent,/Example Insurance/);
+assert.doesNotMatch(popup().textContent,/sikkerhetskontrollen/);
 allowed=false;
-await app.act(async()=>button('Åpne og fullfør').click());assert.ok(popup(),'failed navigation keeps the notification available');
+await app.act(async()=>button('Åpne og fullfør').click());
+assert.ok(popup(),'failed navigation keeps the notification available');
 allowed=true;
-await app.act(async()=>button('Åpne og fullfør').click());assert.equal(popup(),null);
+await app.act(async()=>button('Åpne og fullfør').click());
+assert.equal(toggle(),null);
 assert.deepEqual(opened,['job-b','job-b'],'the button targets the actual application');
-// A remount keeps the per-account session acknowledgement, while a new obstacle resurfaces.
-await app.act(async()=>root.render(null));await render();assert.equal(popup(),null);
+
+// A remount keeps acknowledgements, and a new obstacle only updates the compact badge.
+await app.act(async()=>root.render(null));
+await render();
+assert.equal(toggle(),null);
 props.notifications=[{...second,applicationUpdatedAt:'2026-12-03T12:02:00Z',applicationReason:'Nytt spørsmål fra arbeidsgiveren.'}];
-await render();assert.match(popup().textContent,/Nytt spørsmål/);
-props.phases={'job-b':'confirmed'};await render();assert.equal(popup(),null,'a receipt suppresses a stale obstacle');
-props.phases={'job-b':'reported'};await render();assert.equal(popup(),null,'an owner report suppresses a stale obstacle');
-props.phases={'job-b':'processing'};await render();assert.equal(popup(),null,'an in-flight application has no retry popup');
-props.phases={};props.notifications=[{...second,readAt:'2026-12-03T12:03:00Z'}];await render();assert.equal(popup(),null);
-props.notifications=[{...second,applicationStatus:'queued'}];await render();assert.equal(popup(),null,'temporary capacity waits do not ask the user to solve a CAPTCHA');
-props.ownerKey='candidate-b';props.notifications=[first];await render();assert.ok(popup(),'another account never inherits dismissals');
-for(const locale of ['en','de','fr','es','sq']){await render(locale);assert.ok(!popup().textContent.includes('Søknaden trenger din hjelp'));assert.ok(!popup().textContent.includes('Åpne og fullfør'));}
+await render();
+assert.equal(count(),'1');
+assert.equal(popup(),null);
+await expand();
+assert.match(popup().textContent,/Nytt spørsmål/);
+props.phases={'job-b':'confirmed'};await render();assert.equal(toggle(),null,'a receipt suppresses a stale obstacle');
+props.phases={'job-b':'reported'};await render();assert.equal(toggle(),null,'an owner report suppresses a stale obstacle');
+props.phases={'job-b':'processing'};await render();assert.equal(toggle(),null,'an in-flight application has no retry badge');
+props.phases={};props.notifications=[{...second,readAt:'2026-12-03T12:03:00Z'}];await render();assert.equal(toggle(),null);
+props.notifications=[{...second,applicationStatus:'queued'}];await render();assert.equal(toggle(),null,'capacity waits are omitted');
+props.ownerKey='candidate-b';props.notifications=[first];await render();assert.ok(toggle(),'another account never inherits dismissals');
+for(const locale of ['en','de','fr','es','sq']){
+ await render(locale);
+ assert.equal(popup(),null);
+ assert.ok(!toggle().textContent.includes('Varsler'));
+ await expand();
+ assert.ok(!popup().textContent.includes('Søknaden trenger din hjelp'));
+ assert.ok(!popup().textContent.includes('Åpne og fullfør'));
+}
 props.notifications=[{...first,applicationStatus:'unknown',applicationUpdatedAt:'2026-12-03T12:04:00Z',applicationReason:undefined,applicationMessage:'Sending er forsøkt, men mottak er ikke bekreftet.'}];
-await render();assert.match(popup().textContent,/Kontroller bekreftelsen før/);
+await render();
+await expand();
+assert.match(popup().textContent,/Kontroller bekreftelsen før/);
 assert.equal(requests.length,0);
 
-// Integration: a new background stop opens the popup on any workspace page,
-// without browser notifications or an employer request; clicking opens the saved draft.
+// A new stop on a workspace page updates the badge. Opening it shows the saved draft.
 await app.act(async()=>root.render(null));
 window.sessionStorage.clear();
 const now=new Date().toISOString();
@@ -86,7 +134,9 @@ const cvButton=[...document.querySelectorAll('nav button')].find(b=>b.textConten
 await app.act(async()=>cvButton.click());
 notices=[{...first,id:'live-notice',jobId:job.id,title:job.title,body:job.company}];
 await app.act(async()=>{window.dispatchEvent(new window.Event('focus'));});
-assert.ok(popup(),'new stops pop up outside the dashboard with push disabled');
+assert.ok(toggle(),'new stops update the badge outside the dashboard with push disabled');
+assert.equal(popup(),null,'background activity leaves the preview closed');
+await expand();
 assert.match(popup().textContent,/Synthetic Employer/);
 const openedReview={opener:window,location:{replace(url){openedReview.url=url;}}};
 window.open=()=>openedReview;
@@ -191,5 +241,5 @@ assert.deepEqual(portalCalls,['resume','continue','send-execute']);
 assert.match(document.querySelector('.review-window-content').textContent,/Innsendt – bekreftet/);
 await app.act(async()=>root.unmount());
 globalThis.setInterval=realSetInterval;globalThis.clearInterval=realClearInterval;dom.window.close();
-console.log('PASS: persistent popup, actual obstacle, exact application, new background stops, no focus theft, per-account deduplication, receipts/queue filtering, six languages, and separate explicit send actions with synthetic forms.');
+console.log('PASS: collapsed alert badge, close button and Escape, no automatic expansion or focus theft, actual obstacle, exact application, six languages, and explicit send actions with synthetic forms.');
 process.exit(0);

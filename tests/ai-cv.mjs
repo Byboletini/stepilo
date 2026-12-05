@@ -62,7 +62,7 @@ globalThis.fetch=async(target,options={})=>{
  assert.equal(body.model,'gpt-6-luna');
  assert.equal(body.text.format.name,'stepilo_cv');
  const {language,facts}=JSON.parse(body.input);
- assert.match(language.name,/French|English|Walloon/);
+ assert.match(language.name,/French|English|Walloon|Norwegian Bokmål/);
  for(const value of [profile.name,profile.email,profile.phone,profile.experience[0].organization,profile.experience[0].period]){
   assert.ok(!body.input.includes(value),'contact and identity fields stay out of the AI request');
  }
@@ -75,14 +75,19 @@ globalThis.fetch=async(target,options={})=>{
  requestLog.push(language);
  if(fail)return Response.json({error:{code:'rate_limit_exceeded'}},{status:429});
  const french=language.tag==='fr';
- const result={presentation:{tag:language.tag||'wa',headings:french?
+ const bokmaal=language.tag==='nb';
+ const result={presentation:{tag:bokmaal?'norwegian bokmål':language.tag||'wa',headings:french?
   {profile:'Profil',experience:'Expérience professionnelle',education:'Formation',skills:'Compétences',languages:'Langues'}:
-  {profile:'Profile',experience:'Work experience',education:'Education',skills:'Skills',languages:'Languages'}},headline:french?'Conseillère en comptabilité':'Accounting adviser',
-  summary:french?'Évaluation de documents et suivi de dossiers.':'Reviewed documentation and followed up cases.',
+  {profile:'Profile',experience:'Work experience',education:'Education',skills:'Skills',languages:'Languages'}},headline:bokmaal?'':french?'Conseillère en comptabilité':'Accounting adviser',
+  summary:bokmaal?'Vurderte dokumentasjon og fulgte opp saker.':french?'Évaluation de documents et suivi de dossiers.':'Reviewed documentation and followed up cases.',
   skills:'Excel',languages:french?'Norvégien – courant':'Norwegian – fluent',
-  experience:malformed?[]:[{title:french?'Conseillère':'Adviser',description:french?'Évaluation des pièces et suivi des dossiers.':'Reviewed documents and followed up cases.'}],
-  education:[{title:french?'Comptabilité':'Accounting',description:french?'Analyse de données budgétaires dans Excel.':'Analysed budget data in Excel.'}]};
- return Response.json({status:'completed',output:[{content:[{type:'output_text',text:JSON.stringify(result)}]}]});
+  experience:bokmaal?[
+   {ref:'experience-3',title:'Kontrollør',description:'Kontrollerte dokumentasjon.'},
+   {ref:'experience-99',title:'Oppdiktet rolle',description:'Skal ignoreres.'},
+   {ref:'experience-1',title:'Saksbehandler',description:'Fulgte opp saker.'},
+  ]:[{ref:'experience-1',title:french?'Conseillère':'Adviser',description:french?'Évaluation des pièces et suivi des dossiers.':'Reviewed documents and followed up cases.'}],
+  education:bokmaal?[]:[{ref:'education-1',title:french?'Comptabilité':'Accounting',description:french?'Analyse de données budgétaires dans Excel.':'Analysed budget data in Excel.'}]};
+ return Response.json({status:'completed',output:[{content:[{type:'output_text',text:malformed?'{':JSON.stringify(result)}]}]});
 };
 
 assert.equal((await app.GET()).status,403);
@@ -161,15 +166,31 @@ assert.equal(pdf.getPageCount(),1);
 assert.equal(pdf.getAuthor(),profile.name);
 if(process.env.HIRLO_TEST_CV_PDF)writeFileSync(process.env.HIRLO_TEST_CV_PDF,bytes);
 
-const [second,third]=await Promise.all([generate({name:'Walloon'}),generate({name:'Walloon'})]);
+const bokmaalProfile={...profile,experience:[
+ ...profile.experience,
+ {id:'retained',title:'Økonomimedarbeider',organization:'Eksempel KF',period:'2018–2020',description:'Avstemte regnskapet.'},
+ {id:'rewritten',title:'Kontormedarbeider',organization:'Eksempel AS',period:'2015–2018',description:'Kontrollerte dokumentasjon.'},
+]};
+const [second,third]=await Promise.all([generate('nb',bokmaalProfile),generate('nb',bokmaalProfile)]);
 assert.deepEqual([second.status,third.status].sort(),[200,429],'concurrent requests cannot exceed the monthly limit');
 const accepted=await (second.ok?second:third).json();
 assert.equal(accepted.draft.experience[0].period,profile.experience[0].period);
 assert.equal(accepted.draft.experience[0].organization,profile.experience[0].organization);
-assert.equal(accepted.draft.experience[0].title,'Adviser');
-assert.deepEqual(requestLog.at(-1),{name:'Walloon'});
-assert.equal(accepted.presentation.tag,'wa');
-assert.equal(paidCalls,4);
+assert.equal(accepted.preservedEntries,2,'a missing experience and education stay in the CV');
+assert.deepEqual(accepted.draft.experience.map(({title})=>title),['Saksbehandler','Økonomimedarbeider','Kontrollør']);
+assert.deepEqual(accepted.draft.experience[1],bokmaalProfile.experience[1]);
+assert.deepEqual(accepted.draft.education,profile.education);
+assert.equal(accepted.presentation.tag,'nb');
+assert.equal(accepted.presentation.headings.experience,'Arbeidserfaring');
+assert.deepEqual(requestLog.at(-1),{tag:'nb',name:'Norwegian Bokmål'});
+const nbExport=await post({action:'pdf',draft:accepted.draft,presentation:accepted.presentation});
+assert.equal(nbExport.status,201);
+const nbDocument=(await nbExport.json()).document;
+assert.match(nbDocument.name,/-nb\.pdf$/);
+const nbRow=db.prepare('SELECT data FROM documents WHERE id=?').get(nbDocument.id);
+const nbPdf=await PDFDocument.load(objects.get(JSON.parse(nbRow.data).key));
+assert.equal(nbPdf.getPageCount(),1);
+assert.equal(paidCalls,4,'the Norwegian PDF export never calls OpenAI');
 assert.deepEqual(await quota(),{used:2,limit:2});
 const scriptCases={
  el:['Προφίλ','Επαγγελματική εμπειρία','Εκπαίδευση','Δεξιότητες','Γλώσσες'],

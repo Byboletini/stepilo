@@ -1,5 +1,8 @@
 {
   "en": {
+    "Lukk varsel": "Close notification",
+    "Noen CV-oppføringer er beholdt som i profilen din. Se over teksten før du lagrer PDF-en.": "Some CV entries are kept as written in your profile. Review the text before saving the PDF.",
+    "AI-svaret kunne ikke brukes til et CV-utkast. Prøv igjen.": "The AI response could not be used for a CV draft. Try again.",
     "Annet språk": "Other language",
     "Språknavn": "Language name",
     "PDF-skriften mangler tegn i denne CV-en. Kontroller tegnene og prøv igjen.": "The PDF font is missing characters in this CV. Check the text and try again.",
@@ -496,6 +499,9 @@
     "{0} andre søknader trenger også hjelp.": "{0} other applications also need help."
   },
   "de": {
+    "Lukk varsel": "Benachrichtigung schließen",
+    "Noen CV-oppføringer er beholdt som i profilen din. Se over teksten før du lagrer PDF-en.": "Einige Einträge wurden aus deinem Profil übernommen. Prüfe den Text, bevor du die PDF speicherst.",
+    "AI-svaret kunne ikke brukes til et CV-utkast. Prøv igjen.": "Die KI-Antwort war für den Lebenslaufentwurf nicht verwendbar. Versuche es erneut.",
     "Annet språk": "Andere Sprache",
     "Språknavn": "Name der Sprache",
     "PDF-skriften mangler tegn i denne CV-en. Kontroller tegnene og prøv igjen.": "Der PDF-Schriftart fehlen Zeichen aus diesem Lebenslauf. Prüfe den Text und versuche es erneut.",
@@ -978,6 +984,9 @@
     "{0} andre søknader trenger også hjelp.": "{0} weitere Bewerbungen benötigen ebenfalls Hilfe."
   },
   "fr": {
+    "Lukk varsel": "Fermer la notification",
+    "Noen CV-oppføringer er beholdt som i profilen din. Se over teksten før du lagrer PDF-en.": "Certaines entrées du CV ont été reprises de votre profil. Relisez le texte avant d’enregistrer le PDF.",
+    "AI-svaret kunne ikke brukes til et CV-utkast. Prøv igjen.": "La réponse de l’IA n’a pas permis de créer un brouillon. Réessayez.",
     "Annet språk": "Autre langue",
     "Språknavn": "Nom de la langue",
     "PDF-skriften mangler tegn i denne CV-en. Kontroller tegnene og prøv igjen.": "La police du PDF ne contient pas certains caractères de ce CV. Vérifiez le texte et réessayez.",
@@ -1460,6 +1469,9 @@
     "{0} andre søknader trenger også hjelp.": "{0} autres candidatures nécessitent aussi votre aide."
   },
   "es": {
+    "Lukk varsel": "Cerrar aviso",
+    "Noen CV-oppføringer er beholdt som i profilen din. Se over teksten før du lagrer PDF-en.": "Algunas entradas del CV se han mantenido tal como aparecen en tu perfil. Revisa el texto antes de guardar el PDF.",
+    "AI-svaret kunne ikke brukes til et CV-utkast. Prøv igjen.": "La respuesta de la IA no se pudo usar para el borrador. Inténtalo de nuevo.",
     "Annet språk": "Otro idioma",
     "Språknavn": "Nombre del idioma",
     "PDF-skriften mangler tegn i denne CV-en. Kontroller tegnene og prøv igjen.": "Faltan caracteres de este CV en la fuente del PDF. Revisa el texto e inténtalo de nuevo.",
@@ -1942,6 +1954,9 @@
     "{0} andre søknader trenger også hjelp.": "Otras {0} candidaturas también necesitan ayuda."
   },
   "sq": {
+    "Lukk varsel": "Mbyll njoftimin",
+    "Noen CV-oppføringer er beholdt som i profilen din. Se over teksten før du lagrer PDF-en.": "Disa pjesë të CV-së mbetën si në profilin tuaj. Rishikojeni tekstin para se të ruani PDF-në.",
+    "AI-svaret kunne ikke brukes til et CV-utkast. Prøv igjen.": "Përgjigjja e IA-së nuk mund të përdorej për draftin e CV-së. Provoni përsëri.",
     "Annet språk": "Gjuhë tjetër",
     "Språknavn": "Emri i gjuhës",
     "PDF-skriften mangler tegn i denne CV-en. Kontroller tegnene og prøv igjen.": "Fontit të PDF-së i mungojnë disa shenja të kësaj CV-je. Kontrolloni tekstin dhe provoni përsëri.",

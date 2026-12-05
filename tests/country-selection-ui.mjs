@@ -28,6 +28,11 @@ await app.act(async()=>nav('Stillinger').click());assert.deepEqual(titles().sort
 await app.act(async()=>nav('Oversikt').click());
 assert.deepEqual([...document.querySelectorAll('nav[aria-label="Hovedmeny"] button span')].map(span=>span.textContent),['Oversikt','Stillinger','Søknader','CV-bygger']);
 assert.ok(document.querySelector('.topbar button[aria-label="Åpne varsler"]'),'notifications remain accessible from the toolbar');
+const profileShortcut=document.querySelector('.topbar .profile-shortcut');
+assert.equal(profileShortcut.textContent.trim(),'Min profil');
+await app.act(async()=>profileShortcut.click());
+assert.equal(profileShortcut.getAttribute('aria-current'),'page');
+assert.ok(document.querySelector('.country-options'),'the toolbar opens the existing profile directly');
 const beforeSettings=requests.length;
 await openSettings();
 assert.deepEqual([...document.querySelectorAll('.workspace-shortcut')].map(b=>b.textContent.trim()),['Min profil','Søknadsprofil','Dokumenter','Planer og priser']);

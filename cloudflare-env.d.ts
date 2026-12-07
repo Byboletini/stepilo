@@ -4,6 +4,7 @@ declare namespace Cloudflare {
     BUCKET?: R2Bucket;
     OPENAI_API_KEY?: string;
     OPENAI_MODEL?: string;
+    HF_TOKEN?: string;
     AI_CV_PILOT_OWNER_ID?: string;
     AGENT_AI_LETTERS_ENABLED?: string;
     AGENT_AI_LETTER_DAILY_LIMIT?: string;

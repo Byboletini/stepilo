@@ -1,0 +1,148 @@
+.bpg {
+  --bpg-accent: #676fc2;
+  --bpg-link: #424b9b;
+  --bpg-border: #dcdff0;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 56px) clamp(12px, 3vw, 32px);
+  color: #262942;
+}
+
+.bpg-intro {
+  max-width: 690px;
+  margin-bottom: 28px;
+}
+
+.bpg-intro h1 {
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  line-height: 1.1;
+  margin: 0 0 14px;
+}
+
+.bpg-intro p, .bpg-card p {
+  font-size: 1rem;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.bpg-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.bpg-filters button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--bpg-border);
+  border-radius: 999px;
+  background: white;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.bpg-filters button[aria-pressed="true"] {
+  border-color: var(--bpg-accent);
+  background: #ebedfc;
+  color: var(--bpg-link);
+}
+
+.bpg-filters span {
+  font-variant-numeric: tabular-nums;
+  margin-inline-start: 4px;
+}
+
+.bpg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 16px;
+}
+
+.bpg-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border: 1px solid var(--bpg-border);
+  border-radius: 14px;
+  padding: 20px;
+  background: #fff;
+}
+
+.bpg-card svg {
+  color: var(--bpg-accent);
+}
+
+.bpg-card h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+
+.bpg-open {
+  align-self: flex-start;
+  margin-top: auto;
+  min-height: 44px;
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--bpg-link);
+  text-decoration: underline;
+  font: inherit;
+  cursor: pointer;
+}
+
+.bpg-drawer {
+  inset: 0 0 0 auto;
+  margin: 0;
+  height: 100%;
+  max-height: 100%;
+  width: min(100%, 34rem);
+  max-width: 100%;
+  padding: 60px clamp(16px, 4vw, 30px) 28px;
+  border: 0;
+  border-left: 1px solid var(--bpg-border);
+  background: #fff;
+  color: inherit;
+}
+
+.bpg-drawer::backdrop {
+  background: rgb(34 36 59 / 45%);
+}
+
+.bpg-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid var(--bpg-border);
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.bpg-drawer table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.bpg-drawer th, .bpg-drawer td {
+  border-top: 1px solid var(--bpg-border);
+  padding: 12px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.bpg-drawer th {
+  width: 33%;
+}
+
+.bpg button:focus-visible {
+  outline: 2px solid var(--bpg-accent);
+  outline-offset: 3px;
+}

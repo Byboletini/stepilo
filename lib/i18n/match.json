@@ -17,7 +17,16 @@
     "Minste matchscore for nye anbefalinger": "Minimum match score for new recommendations",
     "Standard er 60. Nye automatiske treff, varsler og utkast må nå grensen og passe søkefiltrene. Lagre profilen for å bruke valget. Tidligere treff beholdes.": "The default is 60. New automatic matches, alerts and drafts must reach this threshold and meet your filters. Save your profile to apply this setting. Previous matches are retained.",
     "Vis bare anbefalte stillinger": "Show recommended jobs only",
-    "Høyeste matchscore først": "Highest match score first"
+    "Høyeste matchscore først": "Highest match score first",
+    "Finn lignende stillinger": "Find similar jobs",
+    "Søk etter roller med lignende arbeidsoppgaver i verdensutvalget, også når annonsene bruker andre titler eller språk.": "Search the global catalogue for roles with similar duties, even when listings use different titles or languages.",
+    "Velg yrkestittel": "Choose a job title",
+    "Søker etter lignende stillinger …": "Looking for similar jobs …",
+    "Søk etter lignende stillinger": "Search for similar jobs",
+    "Søket kunne ikke fullføres. Prøv igjen.": "The search could not be completed. Please try again.",
+    "Viser treff fra vanlig tittelsøk.": "Showing results from the standard job title search.",
+    "Ingen relevante annonser i verdensutvalget for dette yrket og landet.": "No relevant listings in the global catalogue for this role and country.",
+    "Feltguide": "Field guide"
   },
   "de": {
     "Ønsket rolle": "Gewünschte Rolle",
@@ -37,7 +46,16 @@
     "Minste matchscore for nye anbefalinger": "Minimaler Match-Score für neue Empfehlungen",
     "Standard er 60. Nye automatiske treff, varsler og utkast må nå grensen og passe søkefiltrene. Lagre profilen for å bruke valget. Tidligere treff beholdes.": "Standard ist 60. Neue automatische Treffer, Benachrichtigungen und Entwürfe müssen den Grenzwert und deine Filter erfüllen. Speichere dein Profil, um die Einstellung anzuwenden. Bisherige Treffer bleiben erhalten.",
     "Vis bare anbefalte stillinger": "Nur empfohlene Stellen anzeigen",
-    "Høyeste matchscore først": "Höchster Match-Score zuerst"
+    "Høyeste matchscore først": "Höchster Match-Score zuerst",
+    "Finn lignende stillinger": "Ähnliche Stellen finden",
+    "Søk etter roller med lignende arbeidsoppgaver i verdensutvalget, også når annonsene bruker andre titler eller språk.": "Suchen Sie im weltweiten Stellenkatalog nach ähnlichen Aufgaben, auch wenn Anzeigen andere Titel oder Sprachen verwenden.",
+    "Velg yrkestittel": "Berufsbezeichnung auswählen",
+    "Søker etter lignende stillinger …": "Ähnliche Stellen werden gesucht …",
+    "Søk etter lignende stillinger": "Nach ähnlichen Stellen suchen",
+    "Søket kunne ikke fullføres. Prøv igjen.": "Die Suche konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.",
+    "Viser treff fra vanlig tittelsøk.": "Ergebnisse der normalen Suche nach Berufsbezeichnungen.",
+    "Ingen relevante annonser i verdensutvalget for dette yrket og landet.": "Keine passenden Anzeigen für diesen Beruf und dieses Land im weltweiten Stellenkatalog.",
+    "Feltguide": "Leitfaden"
   },
   "fr": {
     "Ønsket rolle": "Poste souhaité",
@@ -57,7 +75,16 @@
     "Minste matchscore for nye anbefalinger": "Score minimum pour les nouvelles recommandations",
     "Standard er 60. Nye automatiske treff, varsler og utkast må nå grensen og passe søkefiltrene. Lagre profilen for å bruke valget. Tidligere treff beholdes.": "Le seuil par défaut est 60. Les nouvelles offres automatiques, alertes et ébauches doivent atteindre ce seuil et respecter vos filtres. Enregistrez votre profil pour appliquer ce réglage. Les résultats précédents sont conservés.",
     "Vis bare anbefalte stillinger": "Afficher uniquement les offres recommandées",
-    "Høyeste matchscore først": "Meilleur score en premier"
+    "Høyeste matchscore først": "Meilleur score en premier",
+    "Finn lignende stillinger": "Trouver des postes similaires",
+    "Søk etter roller med lignende arbeidsoppgaver i verdensutvalget, også når annonsene bruker andre titler eller språk.": "Recherchez des postes aux missions similaires dans le catalogue mondial, même si les annonces utilisent des titres ou des langues différents.",
+    "Velg yrkestittel": "Choisir un intitulé de poste",
+    "Søker etter lignende stillinger …": "Recherche de postes similaires …",
+    "Søk etter lignende stillinger": "Rechercher des postes similaires",
+    "Søket kunne ikke fullføres. Prøv igjen.": "La recherche a échoué. Réessayez.",
+    "Viser treff fra vanlig tittelsøk.": "Résultats de la recherche classique par intitulé.",
+    "Ingen relevante annonser i verdensutvalget for dette yrket og landet.": "Aucune annonce pertinente dans le catalogue mondial pour ce métier et ce pays.",
+    "Feltguide": "Guide pratique"
   },
   "es": {
     "Ønsket rolle": "Puesto deseado",
@@ -77,7 +104,16 @@
     "Minste matchscore for nye anbefalinger": "Puntuación mínima para nuevas recomendaciones",
     "Standard er 60. Nye automatiske treff, varsler og utkast må nå grensen og passe søkefiltrene. Lagre profilen for å bruke valget. Tidligere treff beholdes.": "El valor predeterminado es 60. Las nuevas ofertas automáticas, alertas y borradores deben alcanzar este umbral y cumplir tus filtros. Guarda tu perfil para aplicar el ajuste. Se conservan los resultados anteriores.",
     "Vis bare anbefalte stillinger": "Mostrar solo ofertas recomendadas",
-    "Høyeste matchscore først": "Mayor puntuación primero"
+    "Høyeste matchscore først": "Mayor puntuación primero",
+    "Finn lignende stillinger": "Encontrar puestos similares",
+    "Søk etter roller med lignende arbeidsoppgaver i verdensutvalget, også når annonsene bruker andre titler eller språk.": "Busca puestos con funciones similares en el catálogo mundial, incluso si los anuncios usan otros títulos o idiomas.",
+    "Velg yrkestittel": "Elige un puesto",
+    "Søker etter lignende stillinger …": "Buscando puestos similares …",
+    "Søk etter lignende stillinger": "Buscar puestos similares",
+    "Søket kunne ikke fullføres. Prøv igjen.": "No se pudo completar la búsqueda. Inténtalo de nuevo.",
+    "Viser treff fra vanlig tittelsøk.": "Se muestran los resultados de la búsqueda habitual por título.",
+    "Ingen relevante annonser i verdensutvalget for dette yrket og landet.": "No hay anuncios relevantes en el catálogo mundial para este puesto y país.",
+    "Feltguide": "Guía práctica"
   },
   "sq": {
     "Ønsket rolle": "Roli i dëshiruar",
@@ -97,6 +133,15 @@
     "Minste matchscore for nye anbefalinger": "Pikët minimale për rekomandime të reja",
     "Standard er 60. Nye automatiske treff, varsler og utkast må nå grensen og passe søkefiltrene. Lagre profilen for å bruke valget. Tidligere treff beholdes.": "Pragu fillestar është 60. Njoftimet, draftet dhe rezultatet e reja automatike duhet të arrijnë pragun dhe të përmbushin filtrat. Ruaj profilin për të zbatuar zgjedhjen. Rezultatet e mëparshme ruhen.",
     "Vis bare anbefalte stillinger": "Shfaq vetëm vendet e rekomanduara",
-    "Høyeste matchscore først": "Pikët më të larta në fillim"
+    "Høyeste matchscore først": "Pikët më të larta në fillim",
+    "Finn lignende stillinger": "Gjej vende të ngjashme pune",
+    "Søk etter roller med lignende arbeidsoppgaver i verdensutvalget, også når annonsene bruker andre titler eller språk.": "Kërko në katalogun botëror punë me detyra të ngjashme, edhe kur njoftimet përdorin tituj ose gjuhë të tjera.",
+    "Velg yrkestittel": "Zgjidh një titull pune",
+    "Søker etter lignende stillinger …": "Po kërkohen vende të ngjashme pune …",
+    "Søk etter lignende stillinger": "Kërko vende të ngjashme pune",
+    "Søket kunne ikke fullføres. Prøv igjen.": "Kërkimi nuk u përfundua. Provo përsëri.",
+    "Viser treff fra vanlig tittelsøk.": "Shfaqen rezultatet e kërkimit të zakonshëm sipas titullit.",
+    "Ingen relevante annonser i verdensutvalget for dette yrket og landet.": "Nuk ka njoftime përkatëse në katalogun botëror për këtë profesion dhe shtet.",
+    "Feltguide": "Udhëzues praktik"
   }
 }

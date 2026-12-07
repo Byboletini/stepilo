@@ -35,6 +35,20 @@ export async function worldCatalog(country=''){
  const dates=countries.flatMap(c=>c.checkedAt?[c.checkedAt]:[]).sort();const summary:WorldCatalogSummary={countries,countriesWithJobs:countries.filter(c=>c.count>0).length,totalJobs:countries.reduce((n,c)=>n+c.count,0),targetCountries:55,checkedAt:dates[0]||null};
  return {summary,country,jobs:values.get(country)?.value.jobs||[]};
 }
+export async function worldCatalogJobSample(countries: readonly string[], limit: number) {
+ const values = await storedCountries();
+ const lists = countries.map(code => values.get(code)?.value.jobs ?? []);
+ const jobs = new Map<string, WorldCatalogJob>();
+ const maxPerCountry = Math.max(0, ...lists.map(list => list.length));
+ for (let index = 0; index < maxPerCountry && jobs.size < limit; index++) {
+  for (const list of lists) {
+   const job = list[index];
+   if (job && !jobs.has(job.id)) jobs.set(job.id, job);
+   if (jobs.size >= limit) break;
+  }
+ }
+ return [...jobs.values()];
+}
 async function writeCountries(countries:WorldCatalogCountry[]){
  for(let n=0;n<countries.length;n+=10){const group=countries.slice(n,n+10),sql='INSERT INTO world_catalog (country,data,checked_at,job_count,last_error) VALUES '+group.map(()=>'(?,?,?,?,NULL)').join(',')+' ON CONFLICT(country) DO UPDATE SET data=excluded.data,checked_at=excluded.checked_at,job_count=excluded.job_count,last_error=NULL WHERE world_catalog.checked_at<=excluded.checked_at';
  await database().prepare(sql).bind(...group.flatMap(c=>[c.code,JSON.stringify(c),c.checkedAt,c.jobs.length])).run();}

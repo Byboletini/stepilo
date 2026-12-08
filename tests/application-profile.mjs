@@ -40,3 +40,20 @@ assert.equal(app.savedApplicationAnswer(noticeSalary,job,'Are you available to s
 assert.equal(app.savedApplicationAnswer({...noticeSalary,applicationProfile:{...noticeSalary.applicationProfile,availability:'immediate'}},job,'Are you available to start immediately?'),true);
 assert.equal(app.savedApplicationAnswer(noticeSalary,job,'What is your salary expectation (gross per month)?'),'20,000 NOK gross per month');
 for(const question of ['Expected salary in PLN per month?','Expected salary gross per year?','Expected net salary per month?'])assert.equal(app.savedApplicationAnswer(noticeSalary,job,question),undefined,'explicit salary units cannot be changed: '+question);
+
+const rotterdam={...job,location:'Rotterdam, NL',workLocations:[{country:'NL'}]};
+const screeningProfile={...noticeSalary,applicationProfile:{...noticeSalary.applicationProfile,
+ workRights:[{country:'NL',authorized:'yes',sponsorship:'no'}],
+ salaryExpectation:'55,000–65,000 EUR gross per year'}};
+const screeningQuestions=[
+ {id:'right',label:'Do you have the legal right to work in Netherlands, or would you require visa sponsorship for this role?'},
+ {id:'notice',label:"What's Your period of notice?"},
+ {id:'salary',label:'What is your expected gross annual salary range (in EUR)?'},
+].map(q=>({...q,kind:'text',options:[],required:true}));
+assert.deepEqual(app.prefillApplicationAnswers(screeningProfile,rotterdam,screeningQuestions),{
+ right:'I have the legal right to work in the Netherlands and do not require visa sponsorship.',
+ notice:'3 months',
+ salary:'55,000–65,000 EUR gross per year',
+});
+assert.deepEqual(app.prefillApplicationAnswers(noticeSalary,rotterdam,screeningQuestions),{notice:'3 months'},'other countries and mismatched salary units stay blank');
+assert.equal(app.savedApplicationAnswer({...screeningProfile,applicationProfile:{...screeningProfile.applicationProfile,workRights:[{country:'NL',authorized:'yes',sponsorship:'yes'}]}},rotterdam,screeningQuestions[0].label),undefined,'inconsistent authorization stays manual');

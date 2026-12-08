@@ -12,12 +12,15 @@ const platforms = [
 
 export default function InstallPage({signedIn,releases={}}:{signedIn:boolean;releases?:AppReleaseLinks}) {
  const i18n=useI18n();
+ const hasNativeRelease=platforms.some(({id})=>!!releases[id]);
+ const webLink=<a className={'button native-download-web '+(hasNativeRelease?'secondary':'primary')} href={signedIn?'/':'/login'}>{i18n.t('Bruk i nettleseren')}<ArrowUpRight size={16}/></a>;
  return <div className="download-page native-download-page">
   <section className="native-download-intro" aria-labelledby="download-title">
    <img src="/icons/app-192.png?v=orbit" width="76" height="76" alt=""/>
    <h1 id="download-title">{i18n.t('Last ned Hirlo')}</h1>
    <p>{i18n.t('Bruk samme konto og se stillinger, CV-er og søknader på enhetene dine.')}</p>
   </section>
+  {!hasNativeRelease&&webLink}
   <div className="native-download-options">
    {platforms.map(({id,name,detail,action,Icon})=>{
     const href=releases[id];
@@ -33,6 +36,6 @@ export default function InstallPage({signedIn,releases={}}:{signedIn:boolean;rel
     </section>;
    })}
   </div>
-  <a className="button secondary native-download-web" href={signedIn?'/':'/login'}>{i18n.t('Bruk i nettleseren')}<ArrowUpRight size={16}/></a>
+  {hasNativeRelease&&webLink}
  </div>;
 }

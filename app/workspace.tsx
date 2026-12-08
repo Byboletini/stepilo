@@ -394,7 +394,7 @@ export default function Workspace({user,admin=false,signInUrl,reviewJobId}:{user
   <aside className={'sidebar '+(menu?'open':'')}>
    <button className="brand" onClick={()=>navigate('home')} aria-label={i18n.t("Hirlo oversikt")}><img className="hirlo-brand-mark" src="/brand/hirlo-orbit-h.png" width="36" height="36" alt=""/><span>hirlo</span></button>
    <nav aria-label={i18n.t("Hovedmeny")}>{nav.map(({id,label,icon:Icon})=><button key={id} className={'nav-item '+(view===id?'active':'')} onClick={()=>{if(id==='applications')setApplicationFilter('all');navigate(id);}} aria-current={view===id?'page':undefined}><Icon size={19}/><span>{i18n.t(label)}</span></button>)}</nav>
-   <div className="sidebar-bottom"><button className={'nav-item '+(view==='settings'?'active':'')} onClick={()=>navigate('settings')} aria-current={view==='settings'?'page':undefined}><Settings2 size={18}/>{i18n.t("Innstillinger")}</button><div className="account"><div className="avatar">{(profile.name||user?.email||'J').slice(0,1).toUpperCase()}</div><div><strong>{profile.name||i18n.t("Ditt arbeidsområde")}</strong><span>{user?i18n.t("Privat konto"):i18n.t("Ikke innlogget")}</span></div>{user?<form action="/auth/logout" method="post" target="_top"><button type="submit" className="icon-button" aria-label={i18n.t("Logg ut")}><LogOut size={16}/></button></form>:<a href={signInUrl} target="_top" aria-label={i18n.t("Logg inn")}><ArrowUpRight size={17}/></a>}</div></div>
+   <div className="sidebar-bottom"><InstallApp variant="nav"/><button className={'nav-item '+(view==='settings'?'active':'')} onClick={()=>navigate('settings')} aria-current={view==='settings'?'page':undefined}><Settings2 size={18}/>{i18n.t("Innstillinger")}</button><div className="account"><div className="avatar">{(profile.name||user?.email||'J').slice(0,1).toUpperCase()}</div><div><strong>{profile.name||i18n.t("Ditt arbeidsområde")}</strong><span>{user?i18n.t("Privat konto"):i18n.t("Ikke innlogget")}</span></div>{user?<form action="/auth/logout" method="post" target="_top"><button type="submit" className="icon-button" aria-label={i18n.t("Logg ut")}><LogOut size={16}/></button></form>:<a href={signInUrl} target="_top" aria-label={i18n.t("Logg inn")}><ArrowUpRight size={17}/></a>}</div></div>
   </aside>
   <div className="main-shell"><header className="topbar">
    <div className="breadcrumb"><button className="icon-button mobile-menu" onClick={()=>setMenu(true)} aria-label={i18n.t("Åpne meny")}><Menu size={21}/></button><strong>{i18n.t(titles[view])}</strong></div>
@@ -499,10 +499,10 @@ export default function Workspace({user,admin=false,signInUrl,reviewJobId}:{user
       <button className="workspace-shortcut" onClick={()=>navigate('billing')}><CreditCard size={18}/>{i18n.t('Planer og priser')}<ChevronRight size={16}/></button>
       {admin&&<a className="workspace-shortcut" href="/admin"><ShieldCheck size={18}/>Administrasjon<ChevronRight size={16}/></a>}
      </nav>
+     <InstallApp variant="card"/>
      <SettingsDisclosure title={i18n.t('App og varsler')}>
       <section className="panel form-panel language-settings"><div className="section-heading"><h2>{i18n.t('Appspråk')}</h2><LanguageSelector signedIn={!!user} onChange={uiLanguage=>setProfile(p=>({...p,preferences:{...p.preferences,uiLanguage}}))}/></div></section>
       <PushSettings ready={pushReady} publicKey={publicPushKey} signedIn={!!user} onNotice={notify}/>
-      <InstallApp variant="card"/>
      </SettingsDisclosure>
      <SettingsDisclosure title={i18n.t('Konto og tilkoblinger')}>
       <AuthenticationSettings/>

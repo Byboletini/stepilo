@@ -75,7 +75,8 @@ export function savedApplicationAnswer(profile:Profile,job:Job,label:string):Sav
  if(/consent|agree|processing|use.{0,30}data|samtykke|przetwarzanie/.test(q)&&/future (recruit|vacanc|opportunit)|including future|fremtidig.{0,25}(rekrutter|stilling)|senere rekrutter/.test(q))return false;
  if(/which gender|your gender|gender do you|gender identity|\bkjonn\b/.test(q))return 'I prefer not to say';
  if(/citizenship|nationality|passport|criminal|disabilit|medical|health|ethnic|religio|statsborger|nasjonalitet/.test(q))return;
- if(/\bor\b|\beller\b|\bnot\b|\bikke\b/.test(q)&&!/\b(now|currently) or in the future\b/.test(q))return;
+ const combinedWorkRight=/^do you have the legal right to work in [a-z -]+,? or (would you require|do you require|do you need) (visa )?sponsorship( for this role)?[? .]*$/.test(q);
+ if(!combinedWorkRight&&/\bor\b|\beller\b|\bnot\b|\bikke\b/.test(q)&&!/\b(now|currently) or in the future\b/.test(q))return;
  const matching=matchingWorkCountries(profile,job);
  const countries=matching.length?matching:applicationCountries(job);
  const mentioned=worldCountries.filter(c=>[c.name,c.enName].some(n=>new RegExp('\\b'+n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i').test(q)));
@@ -85,6 +86,13 @@ export function savedApplicationAnswer(profile:Profile,job:Job,label:string):Sav
  const rights=applicationWorkRights(profile,context);
  const common=(field:'authorized'|'sponsorship')=>rights.length===context.length&&rights[0]?.[field]&&rights.every(r=>r[field]===rights[0][field])?rights[0][field]:undefined;
  const authorized=common('authorized'),sponsorship=common('sponsorship');
+ if(combinedWorkRight){
+  if(!mentioned.length||!code||!authorized||!sponsorship)return;
+  const countryName=code==='NL'?'the Netherlands':mentioned[0].enName;
+  if(authorized==='yes'&&sponsorship==='no')return 'I have the legal right to work in '+countryName+' and do not require visa sponsorship.';
+  if(authorized==='no'&&sponsorship==='yes')return 'I would require visa sponsorship to work in '+countryName+'.';
+  return;
+ }
  const permit=/right to work|legally auth|authori[sz]ed to work|work permit|arbeidstillatelse|rett til a arbeide/.test(q);
  const residence=/\bliv(e|ing)\b|\bresid(e|ing|ent)\b|\bbased\b|\bbor\b|bosatt/.test(q);
  if((permit||residence)&&/without|uten|permanent|at least|minimum|expir|\buntil\b|\d/.test(q))return;
@@ -109,8 +117,8 @@ export function savedApplicationAnswer(profile:Profile,job:Job,label:string):Sav
   if(p.availability==='discuss')return 'To be agreed';
   if(p.availability==='notice'&&p.noticePeriod)return 'After a notice period of '+p.noticePeriod;
  }
- if(/notice period|oppsigelsestid/.test(q)&&p.availability==='notice')return p.noticePeriod;
- if(/salary expectation|expected salary|salary requirement|lønnsønske|lonnsforvent|forventet lonn/.test(q)){
+ if(/notice period|period of notice|oppsigelsestid/.test(q)&&p.availability==='notice')return p.noticePeriod;
+ if(/salary expectation|expected (?:(?:gross|net|annual|monthly|yearly|hourly) +)*salary|salary requirement|lønnsønske|lonnsforvent|forventet lonn/.test(q)){
   // Reuse an amount only with the same explicit period, currency and gross/net
   // meaning. No currency conversion or implied amount is ever introduced.
   const period=(value:string)=>/\b(month|monthly)\b|per maned|i maneden/.test(value)?'month':/\b(year|yearly|annual|annually)\b|per ar/.test(value)?'year':/\b(hour|hourly)\b|per time/.test(value)?'hour':'';

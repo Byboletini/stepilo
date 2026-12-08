@@ -94,5 +94,22 @@ assert.equal((await app.send.POST(req('/api/submissions/send',{id:expiredPacket.
 assert.equal((await app.prepare.POST(req('/api/submissions/prepare',{jobId:'expired-access',fields}))).status,402);assert.equal(posts,sentBeforeExpiry);
 globalThis.__testEnv.BILLING_ENABLED='false';
 console.log('PASS: expired accounts cannot prepare or dispatch through direct submission endpoints.');
+// Old block-capital names must not survive in a newly prepared application.
+const capitalized=seed('capitalized-name');
+const capitalizedDraft={...capitalized.application,profile:{...profile,name:profile.name.toUpperCase()},letter:capitalized.application.letter+'\n\n'+profile.name.toUpperCase()};
+sqlite.prepare('UPDATE applications SET data=? WHERE job_id=?').run(JSON.stringify(capitalizedDraft),capitalized.job.id);
+const namePacket=await app.submissions.prepareSubmission('owner-a',capitalized.job.id,fields,{application:capitalizedDraft});
+mode='success';
+const nameResult=await app.send.POST(req('/api/submissions/send',{id:namePacket.id,hash:namePacket.hash,confirm:true}));
+assert.equal(nameResult.status,200,'the form uses normal name casing even for an older uppercase draft');
+assert.equal((await nameResult.json()).submission.status,'submitted');
+const legacyName=seed('legacy-name-packet');
+const legacyNameDraft={...legacyName.application,profile:{...profile,name:profile.name.toUpperCase()}};
+sqlite.prepare('UPDATE applications SET data=? WHERE job_id=?').run(JSON.stringify(legacyNameDraft),legacyName.job.id);
+const legacyNamePacket=await app.submissions.prepareSubmission('owner-a',legacyName.job.id,fields,{application:legacyNameDraft});
+sqlite.prepare("UPDATE submissions SET data=json_remove(data,'$.presentationVersion') WHERE id=?").run(legacyNamePacket.id);
+const beforeLegacyName=posts;
+assert.equal((await app.send.POST(req('/api/submissions/send',{id:legacyNamePacket.id,hash:legacyNamePacket.hash,confirm:true}))).status,409,'an old uppercase PDF packet needs a fresh preparation');
+assert.equal(posts,beforeLegacyName);
 await app.profileRoute.DELETE(req('/api/profile',{},'DELETE'));assert.equal(files.size,0,'deleting workspace removes private files');assert.equal(sqlite.prepare('SELECT count(*) AS n FROM submissions').get().n,0);globalThis.fetch=originalFetch;
 console.log('PASS: RFC 8291 push encryption round trip, VAPID signature and audience, restricted push destinations, file deletion and submission deletion.');

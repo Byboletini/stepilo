@@ -1,4 +1,5 @@
 import {requireFeatureAccess} from './billing';
+import {personName,personNameInText} from './person-name';
 import {applicationPdf,bucket,findPreparedOfficeDocument,publicDocument,storeDocument,type StoredDocument} from './documents';
 import type {Application,Job} from './model';
 import {sendingProfile} from './onboarding';
@@ -28,16 +29,17 @@ export async function officeApplicationDraft(ownerId:string,input:DraftReference
 
 async function documentInput(application:Application,job:Job,kind:OfficeDocumentKind){
  const isCv=kind==='cv';
- const profile=isCv?sendingProfile(application.profile):application.profile;
+ const original=isCv?sendingProfile(application.profile):application.profile;
+ const profile={...original,name:personName(original.name)};
  const {name,headline,email,phone,location,experience,education,skills,languages}=profile;
  const language=application.language||'nb';
  const summary=isCv?application.cvSummary||profile.summary:'';
- const letter=isCv?'':application.letter;
+ const letter=isCv?'':personNameInText(application.letter,profile.name);
  const entries=(values:typeof experience)=>values.map(({title,organization,period,description})=>[title,organization,period,description]);
  const rendered=isCv?[summary,entries(experience),entries(education),skills,languages]:[job.title,job.company,letter];
  // Fingerprint the actual document inputs. Saving an unchanged draft may
  // create a new application revision, but does not change the PDF.
- const renderKey=await digest(JSON.stringify(['office-pdf-v1',kind,language,name,headline,email,phone,location,rendered]));
+ const renderKey=await digest(JSON.stringify(['office-pdf-v2',kind,language,name,headline,email,phone,location,rendered]));
  return {profile,language,summary,letter,renderKey};
 }
 

@@ -1,4 +1,5 @@
 import {norm,phrases,plainText} from './job-match';
+import {personName} from './person-name';
 import {unionRole} from './onboarding';
 import type {Job,Profile} from './model';
 
@@ -88,7 +89,7 @@ const letterFrame=(profile:Profile,job:Job,language:'nb'|'en')=>{
  return {
   greeting:nb?'Til rekrutteringsteamet,':'Dear Hiring Team,',
   opening:nb?`Jeg søker stillingen som ${role} hos ${company}.`:`I am applying for the ${role} position at ${company}.`,
-  signoff:(nb?'Med vennlig hilsen':'Kind regards,')+'\n'+profile.name.trim()
+  signoff:(nb?'Med vennlig hilsen':'Kind regards,')+'\n'+personName(profile.name)
  };
 };
 

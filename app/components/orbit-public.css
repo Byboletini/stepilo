@@ -204,3 +204,9 @@
 .orbit-landing .orbit-pilot{max-width:620px;font-size:16px;line-height:1.5}
 .orbit-landing .landing-final .button{margin-top:20px}
 @media(max-width:700px){.orbit-landing .landing-steps{grid-template-columns:1fr}}
+
+.orbit-public .public-support{max-width:620px;margin-inline:auto;padding:clamp(54px,9vw,112px) 0}
+.public-support h1{margin:0 0 20px;font-size:clamp(32px,5vw,52px);letter-spacing:-.035em}
+.public-support p:not(.small){max-width:54ch;color:#c4ceec;line-height:1.6}
+.public-support .button{display:inline-flex;margin-top:12px;max-width:100%;overflow-wrap:anywhere}
+.public-support .small{margin-top:14px;color:#a3aec9}

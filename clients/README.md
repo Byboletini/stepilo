@@ -32,3 +32,9 @@ Checks, from `hirlo-source` after `npm ci` in `clients/desktop`:
 Open `clients/ios/Hirlo.xcodeproj` in Xcode 26 or later. Select the Miku AS team for the proposed bundle ID `work.hirlo.ios`. Run on an iPhone or simulator and confirm that the native Jobs and Applications tabs reflect the signed-in workspace. Check WebKit sign-in, account switching, CV import and exported documents. Create the App Store Connect app record for the same bundle ID before uploading the signed archive.
 
 Before App Review, provide the public privacy policy, an in-app account deletion path that deletes the account itself, the App Store privacy disclosures, and a review account that works without private user data. After approval and public availability, set `HIRLO_APP_STORE_URL` to the actual Apple product page.
+
+## Mac App Store
+
+Use the Mac Catalyst destination in the Hirlo Xcode scheme to build the Mac App Store app. It shares the iPhone bundle ID `work.hirlo.ios` and the existing Hirlo record in App Store Connect. The target builds a sandboxed Mac app with outbound network access and access to files the user selects.
+
+The Electron desktop project still builds the direct-download Mac version and the Windows version. Archive and sign the Mac Catalyst app with the Miku AS distribution identity before uploading it to the macOS platform in App Store Connect.

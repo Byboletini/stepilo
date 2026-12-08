@@ -143,7 +143,11 @@ private final class HirloSession: NSObject, ObservableObject, WKNavigationDelega
             return
         }
         decisionHandler(.cancel)
-        if action.navigationType == .linkActivated, url.scheme == "https", url.user == nil, url.password == nil {
+        guard action.navigationType == .linkActivated else { return }
+        if url.scheme == "mailto", let source = action.sourceFrame.request.url,
+           isHirlo(source), source.path == "/support" {
+            UIApplication.shared.open(url)
+        } else if url.scheme == "https", url.user == nil, url.password == nil {
             UIApplication.shared.open(url)
         }
     }

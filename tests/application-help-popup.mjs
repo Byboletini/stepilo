@@ -220,7 +220,8 @@ assert.equal(directReads.length,1,'the separate window loads the direct screenin
 assert.match(document.querySelector('.portal-question-missing').textContent,/Godtar du vilkårene\?/);
 const reviewButton=label=>[...document.querySelectorAll('.application-review-window button')].find(button=>button.textContent.trim()===label);
 assert.equal(reviewButton('Marker som gjennomgått'),undefined);
-assert.equal(reviewButton('Send søknad'),undefined,'a required consent prevents sending');
+assert.equal(reviewButton('Send søknad')?.disabled,true,'a required consent prevents sending');
+assert.equal(document.querySelector('#application-direct-form a')?.href,expectedEmployerForm,'manual handoff uses the inspected employer form');
 assert.doesNotMatch(document.querySelector('#application-direct-form').textContent,/Arbeidsgiveren krever telefonnummer/,'a saved phone satisfies the requirement');
 await app.act(async()=>{
  const select=document.querySelector('.portal-question-missing select');
@@ -249,7 +250,7 @@ const locations=document.querySelector('#application-direct-form fieldset');
 assert.match(locations.textContent,/Foretrukket arbeidssted/);
 assert.deepEqual([...locations.querySelectorAll('label')].map(label=>label.textContent.trim()),['Rotterdam','Antwerpen']);
 assert.equal(document.querySelector('#application-direct-form a'),null,'supported office selection stays in Hirlo');
-assert.equal(reviewButton('Send søknad'),undefined);
+assert.equal(reviewButton('Send søknad')?.disabled,true,'the send action stays disabled until an office is chosen');
 assert.deepEqual(directReads,['/api/submissions/form','/api/submissions/office/prepare','/api/submissions/office/prepare']);
 assert.deepEqual(documentPrepCalls,['cv','letter'],'opening a saved office application prepares each PDF independently');
 assert.ok(!directReads.includes('/api/submissions/office'),'preparing PDFs never sends');

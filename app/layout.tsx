@@ -9,9 +9,9 @@ import {isLocale,translate} from '@/lib/i18n';
 export async function generateMetadata():Promise<Metadata>{
  const selected=(await cookies()).get('jobelai_language')?.value;const locale=isLocale(selected)?selected:'nb';
  return {
-  title: translate(locale,"Hirlo — Ditt neste kapittel"),
+  title: translate(locale,"Hirlo – Hele jobbsøkingen på ett sted"),
   manifest: "/api/manifest?lang="+locale,
-  description: translate(locale,"Nettsted og app for enklere jobbsøking."),
+  description: translate(locale,"Samle stillinger, CV-er og søknader. Skriv søknadsbrev med AI og send med ett klikk på støttede skjemaer."),
   appleWebApp: {capable:true,title:"Hirlo",statusBarStyle:"default"},
   icons: {
     apple: "/icons/apple-touch-icon.png?v=hirlo-1",

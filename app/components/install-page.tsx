@@ -16,7 +16,7 @@ export default function InstallPage({signedIn,releases={}}:{signedIn:boolean;rel
   <section className="native-download-intro" aria-labelledby="download-title">
    <img src="/icons/app-192.png?v=orbit" width="76" height="76" alt=""/>
    <h1 id="download-title">{i18n.t('Last ned Hirlo')}</h1>
-   <p>{i18n.t('Bruk samme konto, CV og søknader på alle enhetene dine.')}</p>
+   <p>{i18n.t('Bruk samme konto og se stillinger, CV-er og søknader på enhetene dine.')}</p>
   </section>
   <div className="native-download-options">
    {platforms.map(({id,name,detail,action,Icon})=>{

@@ -1,4 +1,5 @@
 import {withApplicationAllowance} from './billing';
+import {personName} from './person-name';
 import {sameProfileFacts} from './approval';
 import {sendingProfile} from './onboarding';
 import {digest} from './recruitee';
@@ -20,7 +21,7 @@ function templateLetter(profile:Profile,job:Job,includeBackground:boolean){
   nb?`Jeg søker stillingen ${job.title} hos ${job.company}.`:`I am applying for the ${job.title} position at ${job.company}.`,
   ...evidence,...background,closing,
   nb?'Med vennlig hilsen':'Kind regards,',
-  p.name
+  personName(p.name)
  ].filter(Boolean).join('\n\n').slice(0,12000);
  return {letter,cvSummary:p.summary,questions:[],fit:[]};
 }

@@ -11,9 +11,11 @@ const profile={...app.emptyProfile,name:'Kari Eksempel',email:'candidate@example
 profile.location='Oslo, Norway';profile.applicationProfile={residenceCountry:'NO',workRights:[{country:'NO',authorized:'yes',sponsorship:'no'}],relocation:'discuss',availability:'discuss',startDate:'',noticePeriod:'',salaryMode:'discuss',salaryExpectation:'',futureRecruitment:'no',genderDisclosure:'decline',reviewedAt:new Date().toISOString()};const date=new Date().toISOString();
 function seed(id){const job={id,title:'Controller',company:'Bedrift',location:'Oslo',url:'https://employer.webcruiter.com/jobs/'+id,content:'Arbeid med økonomi, rapportering og analyse.',source:'manual',createdAt:date};const application={id:'app-'+id,jobId:id,profile,letter:'Jeg søker stillingen med min dokumenterte erfaring.',cvSummary:'Analyseerfaring',status:'draft',updatedAt:date};db.prepare('INSERT INTO jobs VALUES (?,?,?,?)').run(id,'operator',JSON.stringify(job),date);db.prepare('INSERT INTO applications VALUES (?,?,?,?,?)').run(application.id,'operator',id,JSON.stringify(application),date);return {job,application};}
 let dom;let registerPosts=0,loginPosts=0,applicationPosts=0;
+const viewportCommands=[];
 function page(html,url='https://employer.webcruiter.com/jobs/job1'){dom?.window.close();dom=new JSDOM(html,{url,runScripts:'outside-only'});Object.defineProperty(dom.window.HTMLElement.prototype,'getClientRects',{value(){return [{}]}});Object.defineProperty(dom.window.crypto,'subtle',{value:crypto.subtle});return dom;}
 globalThis.__testCDP=async()=>({async command(method,params){if(method==='Target.getTargets')return {targetInfos:[{type:'page',targetId:'p',url:dom.window.location.href}]};if(method==='Target.attachToTarget')return {sessionId:'s'};if(method==='Page.navigate')return {};
  if(method==='Cloudflare.getLiveView'){assert.equal(params.mode,'tab');return {devtoolsFrontendUrl:'https://live.browser.run/ui/view?mode=tab&wss=live.browser.run%2Fmock'};}
+ if(method.startsWith('Emulation.')){viewportCommands.push({method,params});return {};}
  if(method==='Runtime.evaluate'){try{return {result:{value:await dom.window.eval(params.expression)}};}catch{return {exceptionDetails:{}};}}throw Error(method);},close(){}});
 const call=async(action,extra={})=>app.portal.POST(req('/api/portal',{action,id:session.id,...extra}));
 const {application}=seed('job1');page('<h1>Career site</h1>');const started=await app.portal.POST(req('/api/portal',{action:'start',jobId:'job1'}));assert.equal(started.status,200);const {session}=await started.json();
@@ -222,6 +224,10 @@ assert.equal((await app.portal.POST(req('/api/portal',{action:'resume',id:cloudR
 globalThis.__testUser={userId:'operator',email:loginEmail};
 const resumedView=await(await app.portal.POST(req('/api/portal',{action:'resume',id:cloudReview.id}))).json();
 assert.equal(resumedView.session?.liveMode,'tab');
+assert.deepEqual(viewportCommands.slice(-2),[
+ {method:'Emulation.setDeviceMetricsOverride',params:{width:1280,height:800,deviceScaleFactor:1,mobile:false}},
+ {method:'Emulation.setPageScaleFactor',params:{pageScaleFactor:1}},
+],'opening or resuming Live View resets remote density and zoom before handing control to the user');
 await app.portal.POST(req('/api/portal',{action:'close',id:cloudReview.id}));
 console.log('PASS: manual approval through Cloudflare without Browserbase, owner-only Live View and no session link in saved data.');
 

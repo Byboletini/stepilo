@@ -7,6 +7,7 @@ import { database,HttpError } from './server';
 import {hasUserApiKey,userApiKey} from './credentials';
 import {ensureApplicationDraft} from './application-draft';
 import { profileSchema,jobSchema,type Profile,type Job } from './model';
+import {personNameInText} from './person-name';
 import {letterLanguageFor} from './letter-language';
 import {scheduleClock} from './onboarding';
 import {applyCvEntryRevisions,cvEntriesForAi,cvPresentationSchema,cvTextSchema,type CvProfile} from './ai-cv-format';
@@ -81,7 +82,7 @@ const request={
 const headers={Authorization:`Bearer ${key}`,'Content-Type':'application/json'};
 if(unattended)await reservePilotAiBudget(request,headers,maxOutputTokens);
 const raw=await requestStructuredResponse(request,headers,input.action,maxOutputTokens,unattended);
-try{return input.action==='writing'?writingResult.parse(JSON.parse(raw)):input.action==='profile'?profileResult.parse(JSON.parse(raw)):letterResult.parse(JSON.parse(raw));}catch{throw new HttpError(502,'AI-svaret hadde feil format. Ingen tekst er erstattet. Prøv igjen.');}}
+try{if(input.action==='writing')return writingResult.parse(JSON.parse(raw));if(input.action==='profile')return profileResult.parse(JSON.parse(raw));const result=letterResult.parse(JSON.parse(raw));return {...result,letter:personNameInText(result.letter,input.profile.name)};}catch{throw new HttpError(502,'AI-svaret hadde feil format. Ingen tekst er erstattet. Prøv igjen.');}}
 // Hirlo's agent sends this letter without the candidate reading it first.
 const unattendedLetterRule='Søknaden sendes uten at kandidaten leser den først. Still spørsmål bare når annonsen har et absolutt krav (autorisasjon, sertifikat, førerkort, språknivå, arbeidstillatelse eller sikkerhetsklarering) som kildene verken bekrefter eller avkrefter; ellers skal questions være tom. Nevn aldri krav kandidaten ikke har dokumentert. Avslutt med en hilsen og kandidatens navn. Ingen plassholdere som [navn] eller XX.';
 // For the application agent: plan access and allowance are checked by the agent itself.

@@ -1,4 +1,5 @@
 import {sendingProfile} from './onboarding';
+import {personName,personNameInText} from './person-name';
 import {translate,type Locale} from './i18n';
 import {env} from 'cloudflare:workers';
 import {PDFDocument,rgb} from 'pdf-lib';
@@ -47,6 +48,8 @@ export async function storeDocument(ownerId:string,input:DocumentInput):Promise<
 
 let fontBytes:Uint8Array|undefined;
 export async function applicationPdf(profile:CvProfile,kind:'cv'|'letter',letter='',summary=profile.summary,job?:Job,language:Locale|CvPresentation='nb'){
+ letter=personNameInText(letter,profile.name);
+ profile={...profile,name:personName(profile.name)};
  const presentation=typeof language==='string'?undefined:language;
  const locale=typeof language==='string'?language:language.tag;
  const t=(text:string)=>presentation?.headings[cvHeadingKeys[text as keyof typeof cvHeadingKeys]]||translate(typeof language==='string'?language:'nb',text);
@@ -87,4 +90,4 @@ export async function applicationPdf(profile:CvProfile,kind:'cv'|'letter',letter
  else{heading(job?`${job.title} - ${job.company}`:'Søknad');text(letter);}
  const pages=pdf.getPages();pages.forEach((p,i)=>p.drawText(`${i+1} / ${pages.length}`,{x:width-margin-35,y:29,font,size:8,color:muted}));return pdf.save();
 }
-export async function buildApplicationDocuments(ownerId:string,application:Application,job:Job){const cv=await applicationPdf(sendingProfile(application.profile),'cv','',application.cvSummary||application.profile.summary,job,application.language||'nb');const letter=await applicationPdf(application.profile,'letter',application.letter,'',job,application.language||'nb');return Promise.all([storeDocument(ownerId,{name:`CV-${application.profile.name}.pdf`,mime:'application/pdf',bytes:cv,kind:'cv',applicationId:application.id}),storeDocument(ownerId,{name:`Soknad-${job.company}.pdf`,mime:'application/pdf',bytes:letter,kind:'letter',applicationId:application.id})]);}
+export async function buildApplicationDocuments(ownerId:string,application:Application,job:Job){const cv=await applicationPdf(sendingProfile(application.profile),'cv','',application.cvSummary||application.profile.summary,job,application.language||'nb');const letter=await applicationPdf(application.profile,'letter',application.letter,'',job,application.language||'nb');return Promise.all([storeDocument(ownerId,{name:`CV-${personName(application.profile.name)}.pdf`,mime:'application/pdf',bytes:cv,kind:'cv',applicationId:application.id}),storeDocument(ownerId,{name:`Soknad-${job.company}.pdf`,mime:'application/pdf',bytes:letter,kind:'letter',applicationId:application.id})]);}

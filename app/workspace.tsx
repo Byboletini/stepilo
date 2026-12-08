@@ -311,14 +311,14 @@ export default function Workspace({user,admin=false,signInUrl,reviewJobId}:{user
   const url=job.applicationUrl||job.url;
   return <section className="panel form-panel application-follow-up" aria-labelledby="application-follow-up-title">
    <h2 id="application-follow-up-title">{i18n.t(reviewJobId&&title==='Klar – trykk send'?'Klar til gjennomgang':title)}</h2>
-   {action!=='location'&&reviewReason&&reviewReason!==description
+   {action!=='location'&&!(action==='portal'&&/sikkerhetskontroll/i.test(title))&&reviewReason&&reviewReason!==description
     ?<p className="review-window-reason">{reviewReason.split('\n').map(line=>i18n.t(line)).join('\n')}</p>
     :<p>{i18n.t(description)}</p>}
    {!!fields?.length&&<ul>{fields.map((field,index)=><li key={index}>{i18n.t(field)}</li>)}</ul>}
    {['portal','employer'].includes(action)&&<DesktopPortalButton job={job} onRecorded={()=>void refreshApplicationStatus()}/>}
    <div className="button-row wrap">
     {action==='retry'&&<button className="button primary" disabled={!!busy} onClick={()=>retryApplication(job)}><BtnSpinner id="retry-application"/>{i18n.t('Godkjenn og prøv igjen')}</button>}
-    {action==='portal'&&<button className="button primary" onClick={()=>openForm(job,'application-portal')}>{i18n.t('Sjekk skjemaet')}</button>}
+    {action==='portal'&&<button className="button primary" onClick={()=>openForm(job,'application-portal')}>{i18n.t(/sikkerhetskontroll/i.test(title)?'Åpne portalvinduet':'Sjekk skjemaet')}</button>}
     {action==='form'&&<button className="button primary" onClick={()=>openForm(job,'application-direct-form')}>{i18n.t('Sjekk skjemaet')}</button>}
     {action==='profile'&&<button className="button primary" onClick={openApplicationProfile}>{i18n.t('Oppdater søknadsprofilen')}</button>}
     {action==='draft'&&<button className="button primary" onClick={()=>focusApplicationSection('application-draft')}>{i18n.t('Gå til søknadsutkastet')}</button>}

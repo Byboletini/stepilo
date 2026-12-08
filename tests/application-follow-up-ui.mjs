@@ -168,8 +168,35 @@ assert.ok(continuation(),'reopening a review recovers a challenge with no attemp
 assert.ok(liveLink());
 assert.equal(officeSends,1,'reopening only resumes the session and never sends again');
 
+// An old DataDome handover must recover the Hirlo tab rather than hide it.
+const smartJob={...jobs[1],id:'smart-verification'};
+const smartDraft={...applications[1],id:'smart-draft',jobId:smartJob.id};
+jobs.push(smartJob);applications.push(smartDraft);
+const legacyVerification='Arbeidsgiverens portal viser en sikkerhetskontroll før skjemaet åpnes. Åpne stillingen direkte hos arbeidsgiveren.';
+const pausedSmart={id:'smart-session',jobId:smartJob.id,target:smartJob.url,status:'active',documents:[],createdAt:now,expiresAt:new Date(Date.now()+240000).toISOString()};
+notifications.push({id:'smart-notice',jobId:smartJob.id,title:smartJob.title,body:'',createdAt:now,readAt:null,applicationStatus:'ready',applicationMessage:'Søknad og CV er klare.',applicationReason:legacyVerification,applicationSessionId:pausedSmart.id,applicationSessionExpiresAt:pausedSmart.expiresAt});
+const officeFetch=globalThis.fetch;let smartContinues=0,smartResumes=0;
+globalThis.fetch=async(url,options={})=>{
+ const body=options.body?JSON.parse(options.body):null;
+ if(url==='/api/portal'&&body.id===pausedSmart.id){
+  if(body.action==='resume'){smartResumes++;return Response.json({session:{...pausedSmart,liveUrl:'https://live.browser.run/ui/smart-synthetic',liveMode:'tab'}});}
+  if(body.action==='inspect')return Response.json({fields:[],message:legacyVerification});
+  if(body.action==='continue'){smartContinues++;assert.equal(body.previewOnly,true);assert.equal(body.confirm,true);return Response.json({session:pausedSmart,plan:{hash:'b'.repeat(64),target:'https://jobs.smartrecruiters.com',fields:[{label:'Name',value:profile.name}]}});}
+  throw Error('Unexpected smart action '+body.action);
+ }
+ return officeFetch(url,options);
+};
+await render(smartJob.id);
+assert.equal(document.querySelector('.review-window-content > [role=status]').textContent,'Trenger avklaring');
+assert.ok(continuation());assert.equal(liveLink().href,'https://live.browser.run/ui/smart-synthetic');
+assert.match(continuation().textContent,/fullfør sikkerhetskontrollen/i);
+assert.equal(smartContinues,0,'opening a challenge only reconnects; it never fills or sends');
+await app.act(async()=>button('.continuation-inline button','Oppdater portalvinduet').click());
+assert.equal(smartResumes,2,'refreshing the link reconnects the same session');
+await app.act(async()=>button('.continuation-inline button','Fortsett utfyllingen').click());
+assert.equal(smartContinues,1);assert.ok(button('.continuation-inline button','Send søknad'),'continuing only prepares a review with a separate send click');
+
 await app.act(async()=>root.unmount());
 window.close();
 console.log('PASS: follow-up and retries require approval; office challenges show the live portal link immediately and after reopening, without resending.');
 process.exit(0);
-

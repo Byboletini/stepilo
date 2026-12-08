@@ -87,21 +87,66 @@ export async function finishEmailAuth(request:Request){const c=requireConfig();r
  const out=response(c.origin+flow.returnTo);out.headers.append('Set-Cookie',cookieHeader(c,token,SESSION_AGE));out.headers.append('Set-Cookie',cookieHeader(c,'',0,true));return out;
 }
 
-export async function emailAuthUser():Promise<StepiloUser|null>{const c=config();if(!c)return null;const token=(await cookies()).get(cookieName(c))?.value;if(!token||!/^[a-f0-9]{64}$/.test(token))return null;
- const db=database(),id=await authHash(token),row=await db.prepare('SELECT * FROM auth_sessions WHERE id=?').bind(id).first<SessionRow>();if(!row||row.expires_at<=Date.now())return null;
- let checked;try{checked=await authenticate(row.sealed,c);}catch{throw new HttpError(503,'Innloggingstjenesten svarer ikke akkurat nå. Prøv igjen om litt.');}
- if(!checked){const lease=Date.now()+30000;const lock=await db.prepare('UPDATE auth_sessions SET refresh_lock=? WHERE id=? AND refresh_lock<? RETURNING id').bind(lease,id,Date.now()).first();
-  if(!lock)throw new HttpError(503,'Innloggingen oppdateres. Prøv igjen om litt.');
-  try{const refreshed=await client(c).userManagement.loadSealedSession({sessionData:row.sealed,cookiePassword:c.password}).refresh();
-   if(!refreshed.authenticated){if(refreshed.retryable)throw new HttpError(503,'Innloggingstjenesten svarer ikke akkurat nå. Økten er beholdt.');await db.prepare('DELETE FROM auth_sessions WHERE id=? AND refresh_lock=?').bind(id,lease).run();return null;}
-   if(!refreshed.sealedSession)return null;checked=await authenticate(refreshed.sealedSession,c);
-   if(!checked||checked.user.id!==row.provider_user_id){await db.prepare('DELETE FROM auth_sessions WHERE id=? AND refresh_lock=?').bind(id,lease).run();return null;}
-   const updated=await db.prepare('UPDATE auth_sessions SET sealed=?,refresh_lock=0 WHERE id=? AND refresh_lock=?').bind(refreshed.sealedSession,id,lease).run();if(!updated.meta?.changes)return null;
-  }catch(error){if(error instanceof HttpError)throw error;throw new HttpError(503,'Innloggingen kunne ikke oppdateres akkurat nå. Prøv igjen om litt.');}
-  finally{await db.prepare('UPDATE auth_sessions SET refresh_lock=0 WHERE id=? AND refresh_lock=?').bind(id,lease).run();}
+async function readSession(id:string){
+ return database().prepare('SELECT * FROM auth_sessions WHERE id=?').bind(id).first<SessionRow>();
+}
+
+async function checkSession(sealed:string,c:Config){
+ try{return await authenticate(sealed,c);}
+ catch{throw new HttpError(503,'Innloggingstjenesten svarer ikke akkurat nå. Prøv igjen om litt.');}
+}
+
+async function waitForSessionRefresh(row:SessionRow,c:Config){
+ // The winning request rotates the provider token. Other requests can use
+ // the persisted result without sending the old refresh token again.
+ for(const delay of [40,80,160,320,640]){
+  await new Promise(resolve=>setTimeout(resolve,delay));
+  const current=await readSession(row.id);
+  if(!current||current.expires_at<=Date.now())return null;
+  if(current.sealed!==row.sealed)return checkSession(current.sealed,c);
+  if(current.refresh_lock<=Date.now())break;
  }
- if(checked.user.id!==row.provider_user_id)return null;
- const identity=await db.prepare('SELECT owner_id FROM auth_identities WHERE provider_user_id=?').bind(checked.user.id).first<{owner_id:string}>();if(identity?.owner_id!==row.owner_id)return null;
+ throw new HttpError(503,'Innloggingen oppdateres. Prøv igjen om litt.');
+}
+
+async function refreshSession(row:SessionRow,c:Config){
+ const db=database(),now=Date.now(),lease=now+30000;
+ const lock=await db.prepare('UPDATE auth_sessions SET refresh_lock=? WHERE id=? AND sealed=? AND expires_at>? AND refresh_lock<? RETURNING id').bind(lease,row.id,row.sealed,now,now).first();
+ if(!lock)return waitForSessionRefresh(row,c);
+ try{
+  const refreshed=await client(c).userManagement.loadSealedSession({sessionData:row.sealed,cookiePassword:c.password}).refresh();
+  if(!refreshed.authenticated){
+   if(refreshed.retryable)throw new HttpError(503,'Innloggingstjenesten svarer ikke akkurat nå. Økten er beholdt.');
+   await db.prepare('DELETE FROM auth_sessions WHERE id=? AND refresh_lock=?').bind(row.id,lease).run();
+   return null;
+  }
+  if(!refreshed.sealedSession)return null;
+  const checked=await authenticate(refreshed.sealedSession,c);
+  if(!checked||checked.user.id!==row.provider_user_id){
+   await db.prepare('DELETE FROM auth_sessions WHERE id=? AND refresh_lock=?').bind(row.id,lease).run();
+   return null;
+  }
+  const updated=await db.prepare('UPDATE auth_sessions SET sealed=?,refresh_lock=0 WHERE id=? AND refresh_lock=? AND expires_at>?').bind(refreshed.sealedSession,row.id,lease,Date.now()).run();
+  return updated.meta?.changes?checked:null;
+ }catch(error){
+  if(error instanceof HttpError)throw error;
+  throw new HttpError(503,'Innloggingen kunne ikke oppdateres akkurat nå. Prøv igjen om litt.');
+ }finally{
+  await db.prepare('UPDATE auth_sessions SET refresh_lock=0 WHERE id=? AND refresh_lock=?').bind(row.id,lease).run();
+ }
+}
+
+export async function emailAuthUser():Promise<StepiloUser|null>{
+ const c=config();
+ if(!c)return null;
+ const token=(await cookies()).get(cookieName(c))?.value;
+ if(!token||!/^[a-f0-9]{64}$/.test(token))return null;
+ const row=await readSession(await authHash(token));
+ if(!row||row.expires_at<=Date.now())return null;
+ const checked=await checkSession(row.sealed,c)||await refreshSession(row,c);
+ if(!checked||checked.user.id!==row.provider_user_id)return null;
+ const identity=await database().prepare('SELECT owner_id FROM auth_identities WHERE provider_user_id=?').bind(checked.user.id).first<{owner_id:string}>();
+ if(identity?.owner_id!==row.owner_id)return null;
  const user=checked.user,name=user.name||[user.firstName,user.lastName].filter(Boolean).join(' ');
  return {userId:row.owner_id,email:user.email,fullName:name||null,displayName:name||user.email,provider:'workos'};
 }

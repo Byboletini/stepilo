@@ -12,9 +12,9 @@ const bundle=await build({stdin:{contents:"export * as auth from './lib/email-au
 const app=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const {privateKey,publicKey}=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']),jwk={...await crypto.subtle.exportKey('jwk',publicKey),kid:'stepilo-test',alg:'RS256',use:'sig'};
 async function signedToken(payload){const data=Buffer.from(JSON.stringify({alg:'RS256',kid:'stepilo-test'})).toString('base64url')+'.'+Buffer.from(JSON.stringify(payload)).toString('base64url');return data+'.'+Buffer.from(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',privateKey,new TextEncoder().encode(data))).toString('base64url');}
-const realFetch=globalThis.fetch;let tokenCalls=0,refreshCalls=0,jwksCalls=0,refreshMode='ok',codeUser='user_A',codeEmail='candidate@example.test',emailVerified=true,tokenClient='client_stepilo_test',tokenIssuer=__authEnv.WORKOS_ISSUER;
+const realFetch=globalThis.fetch;let tokenCalls=0,refreshCalls=0,jwksCalls=0,holdRefresh,refreshMode='ok',codeUser='user_A',codeEmail='candidate@example.test',emailVerified=true,tokenClient='client_stepilo_test',tokenIssuer=__authEnv.WORKOS_ISSUER;
 async function authResponse(userId=codeUser,expired=false){const now=Math.floor(Date.now()/1000);return {user:{object:'user',id:userId,email:codeEmail,email_verified:emailVerified,first_name:'Test',last_name:'Candidate',name:'Test Candidate',profile_picture_url:null,created_at:new Date().toISOString(),updated_at:new Date().toISOString()},access_token:await signedToken({sid:'session_'+userId,client_id:tokenClient,auth_time:now-10,sub:userId,iss:tokenIssuer,iat:now-10,exp:expired?now-5:now+300}),refresh_token:'test-refresh-'+userId,authentication_method:'MagicAuth'};}
-globalThis.fetch=async(input,init={})=>{const u=new URL(typeof input==='string'?input:input instanceof URL?input:input.url);assert.equal(u.hostname,'api.workos.com','No unplanned external calls, including OpenAI');if(u.pathname.includes('jwks')){jwksCalls++;return Response.json({keys:[jwk]});}if(u.pathname==='/user_management/authenticate'){const data=JSON.parse(init.body);tokenCalls++;assert.equal(data.client_id,__authEnv.WORKOS_CLIENT_ID);if(data.grant_type==='refresh_token'){refreshCalls++;if(refreshMode==='outage')return Response.json({message:'Private provider diagnostic must not leak'},{status:503});if(refreshMode==='revoked')return Response.json({error:'invalid_grant',error_description:'revoked'},{status:400});}else{assert.equal(data.grant_type,'authorization_code');assert.ok(data.code_verifier.length>=43,'PKCE verifier included');}return Response.json(await authResponse(codeUser,data.code==='expired'));}throw Error('Unexpected network request '+u.pathname);};
+globalThis.fetch=async(input,init={})=>{const u=new URL(typeof input==='string'?input:input instanceof URL?input:input.url);assert.equal(u.hostname,'api.workos.com','No unplanned external calls, including OpenAI');if(u.pathname.includes('jwks')){jwksCalls++;return Response.json({keys:[jwk]});}if(u.pathname==='/user_management/authenticate'){const data=JSON.parse(init.body);tokenCalls++;assert.equal(data.client_id,__authEnv.WORKOS_CLIENT_ID);if(data.grant_type==='refresh_token'){refreshCalls++;if(holdRefresh)await holdRefresh();if(refreshMode==='outage')return Response.json({message:'Private provider diagnostic must not leak'},{status:503});if(refreshMode==='revoked')return Response.json({error:'invalid_grant',error_description:'revoked'},{status:400});}else{assert.equal(data.grant_type,'authorization_code');assert.ok(data.code_verifier.length>=43,'PKCE verifier included');}return Response.json(await authResponse(codeUser,data.code==='expired'));}throw Error('Unexpected network request '+u.pathname);};
 const req=(path,method='GET',cookie='',origin='https://stepilo.test')=>new Request('https://stepilo.test'+path,{method,headers:{...(method==='POST'?{Origin:origin}:{}),...(cookie?{Cookie:cookie}:{}),'cf-connecting-ip':'192.0.2.11'}});
 const cookieValue=(r,name)=>r.headers.getSetCookie().find(c=>c.startsWith(name+'='))?.split(';')[0].slice(name.length+1);
 const flowCookie='__Host-stepilo_auth_flow',sessionCookie='__Host-stepilo_session';
@@ -38,6 +38,25 @@ const sdk=new WorkOS(__authEnv.WORKOS_API_KEY,{clientId:__authEnv.WORKOS_CLIENT_
 let expired=await sdk.userManagement.authenticateWithCode({clientId:__authEnv.WORKOS_CLIENT_ID,code:'expired',codeVerifier:'a'.repeat(43),session:{sealSession:true,cookiePassword:__authEnv.WORKOS_COOKIE_PASSWORD}});
 sqlite.prepare('UPDATE auth_sessions SET sealed=? WHERE id=?').run(expired.sealedSession,row.id);refreshMode='outage';await assert.rejects(app.server.owner(),e=>e.status===503);assert.equal(sqlite.prepare('SELECT count(*) AS n FROM auth_sessions').get().n,1,'Transient provider failures retain the session');
 refreshMode='ok';assert.equal(await app.server.owner(),'workos:user_A');assert.ok(refreshCalls>=2);assert.notEqual(sqlite.prepare('SELECT sealed FROM auth_sessions').get().sealed,expired.sealedSession);
+// Parallel API calls reuse one rotated session and never replay the stale refresh token.
+sqlite.prepare('UPDATE auth_sessions SET sealed=? WHERE id=?').run(expired.sealedSession,row.id);
+const beforeConcurrentRefresh=refreshCalls;
+let releaseRefresh,markRefreshStarted;
+const refreshStarted=new Promise(resolve=>{markRefreshStarted=resolve;});
+const refreshGate=new Promise(resolve=>{releaseRefresh=resolve;});
+holdRefresh=()=>{markRefreshStarted();return refreshGate;};
+const firstRequest=app.server.owner();
+await refreshStarted;
+const parallelRequests=[app.status.GET(),app.server.owner()];
+const results=Promise.all([firstRequest,...parallelRequests]);
+const releaseTimer=setTimeout(releaseRefresh,100);
+try{
+ const [firstOwner,status,parallelOwner]=await results;
+ assert.equal(firstOwner,'workos:user_A');
+ assert.equal(status.status,200);
+ assert.equal(parallelOwner,firstOwner);
+ assert.equal(refreshCalls,beforeConcurrentRefresh+1,'Only one request refreshes the expired session');
+}finally{clearTimeout(releaseTimer);releaseRefresh();holdRefresh=undefined;}
 // Unverified addresses and a valid token issued to a different application cannot create sessions.
 flow=await begin();emailVerified=false;await assert.rejects(complete(flow),e=>e.status===401);emailVerified=true;flow=await begin();tokenClient='client_other';await assert.rejects(complete(flow),e=>e.status===401);tokenClient=__authEnv.WORKOS_CLIENT_ID;
 flow=await begin();tokenIssuer='https://evil.test';await assert.rejects(complete(flow),e=>e.status===401);tokenIssuer=__authEnv.WORKOS_ISSUER;

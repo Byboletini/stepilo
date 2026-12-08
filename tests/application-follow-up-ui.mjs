@@ -122,7 +122,54 @@ allowRetry=true;
 await app.act(async()=>button('.application-follow-up button','Godkjenn og prøv igjen').click());
 assert.equal(requests.filter(r=>r.url==='/api/applications/quick-apply').length,1);
 
+// A security challenge on a direct Recruitee application must open a continuation,
+// both immediately after Send and when reopening the saved review.
+const officeJob={...jobs[0],id:'office-challenge',title:'Office challenge',url:'https://synthetic.recruitee.com/o/controller'};
+const officeDraft={...applications[0],id:'office-draft',jobId:officeJob.id};
+jobs.push(officeJob);applications.push(officeDraft);
+const challengeMessage='Fullfør sikkerhetskontrollen i vinduet nedenfor, og trykk «Ferdig – fortsett og send».';
+const pausedOffice={id:'office-session',jobId:officeJob.id,target:officeJob.url,status:'active',recruiteeOffice:true,documents:[],createdAt:now,expiresAt:new Date(Date.now()+120000).toISOString()};
+const previousFetch=globalThis.fetch;
+let officePaused=false,officeSends=0;
+globalThis.fetch=async(url,options={})=>{
+ const body=options.body?JSON.parse(options.body):null;
+ if(url==='/api/workspace')return Response.json({profile,jobs,applications,notifications,browserConnected:true,search:{},portalSessions:officePaused?[pausedOffice]:[]});
+ if(url==='/api/submissions/form')return Response.json({form:{provider:'recruitee',title:officeJob.title,company:officeJob.company,target:new URL(officeJob.url).origin,
+  questions:[],fingerprint:'a'.repeat(64),office:{url:officeJob.url+'/c/new',label:'Preferred location',multiple:true,options:[{value:'17',label:'New York'}]}}});
+ if(url==='/api/submissions/office/prepare')return Response.json({document:{id:'office-'+body.kind,kind:body.kind,name:body.kind+'.pdf',mime:'application/pdf',size:100,createdAt:now,applicationId:officeDraft.id}});
+ if(url==='/api/submissions/office'){
+  officeSends++;officePaused=true;
+  notifications.push({id:'office-notice',jobId:officeJob.id,title:officeJob.title,body:'',createdAt:now,readAt:null,applicationStatus:'needs_review',applicationMessage:challengeMessage,
+   applicationSessionId:pausedOffice.id,applicationSessionExpiresAt:pausedOffice.expiresAt});
+  return Response.json({session:pausedOffice,message:challengeMessage});
+ }
+ if(url==='/api/portal'&&body.action==='resume'){
+  assert.equal(body.id,pausedOffice.id);
+  return Response.json({session:{...pausedOffice,liveUrl:'https://live.browser.run/ui/synthetic',liveMode:'tab'}});
+ }
+ return previousFetch(url,options);
+};
+await render(officeJob.id);
+const location=document.querySelector('input[name="recruitee-office"]');
+assert.ok(location,'the office selector is available in the direct review');
+await app.act(async()=>location.click());
+const send=button('.application-send-panel button','Send søknad');
+assert.ok(send);
+await app.act(async()=>send.click());
+const continuation=()=>document.querySelector('.continuation-inline');
+assert.ok(continuation(),'a challenge response displays the continuation instead of a bare error');
+const liveLink=()=>[...continuation().querySelectorAll('a')].find(link=>link.textContent.includes('Åpne skjemaet i portalvinduet'));
+assert.equal(liveLink().href,'https://live.browser.run/ui/synthetic');
+assert.equal(liveLink().target,'_blank');
+assert.equal(officeSends,1);
+await app.act(async()=>root.render(null));
+await render(officeJob.id);
+assert.ok(continuation(),'reopening a review recovers a challenge with no attempted delivery');
+assert.ok(liveLink());
+assert.equal(officeSends,1,'reopening only resumes the session and never sends again');
+
 await app.act(async()=>root.unmount());
 window.close();
-console.log('PASS: application follow-up explains each case, inspects fields without sending or resaving, and retries only after explicit approval.');
+console.log('PASS: follow-up and retries require approval; office challenges show the live portal link immediately and after reopening, without resending.');
 process.exit(0);
+

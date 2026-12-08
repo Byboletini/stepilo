@@ -1,4 +1,5 @@
 import {needsEmployerBrowser} from './portal-challenge';
+import {portalReason} from './portal-outcomes';
 import {applicationQuestionReason,readApplicationForm,validateAnswers} from './recruitee';
 import {recruiteeOfficeReceiptScript,recruiteeOfficeScript,type OfficePacket} from './recruitee-office-dom';
 import {applicationReadiness} from './application-profile';
@@ -34,7 +35,7 @@ async function provider(path:string,c:{key:string;projectId:string},body?:unknow
  try{const data:unknown=await response.json();if(!data||typeof data!=='object'||Array.isArray(data))throw Error();return data as Record<string,unknown>;}catch{throw new HttpError(502,'Browserbase svarte i et ukjent format. Prøv igjen om litt.');}}
 export async function connectBrowser(ownerId:string,data:z.infer<typeof browserConfigSchema>){if(!isOperator(ownerId))throw new HttpError(403,'Bare eieren kan endre portaltilkoblingen.');await provider('/projects/'+data.projectId,data);const encrypted=await encryptCredential(KEY_CONTEXT,JSON.stringify({key:data.key,projectId:data.projectId}));await database().prepare('INSERT INTO service_credentials (id,encrypted,updated_at) VALUES (?,?,?) ON CONFLICT(id) DO UPDATE SET encrypted=excluded.encrypted,updated_at=excluded.updated_at').bind(SERVICE,encrypted,new Date().toISOString()).run();}
 type PendingAction={kind:'account'|'send';hash:string;signature:string;expires:number;accountUpdatedAt?:string;accountKind?:string;scheduledAccount?:boolean;profileHash?:string};
-type StoredSession=PortalSession&{officeUrl?:string;recipient?:PortalRecipient;providerId:string;targetId?:string;browserProvider?:'cloudflare';encryptedConnection?:string;application:Application;approvedCvUpload?:{documentId:string;sha256:string;name:string};pendingAction?:PendingAction;accountAttempt?:{kind:string;at:string};};
+type StoredSession=PortalSession&{officeUrl?:string;officePacket?:OfficePacket;recipient?:PortalRecipient;providerId:string;targetId?:string;browserProvider?:'cloudflare';encryptedConnection?:string;application:Application;approvedCvUpload?:{documentId:string;sha256:string;name:string};pendingAction?:PendingAction;accountAttempt?:{kind:string;at:string};};
 function safe(data:StoredSession):PortalSession{const {id,jobId,status,target,documents,createdAt,expiresAt,reportedAt,delivery}=data;return {id,jobId,status,target,documents,createdAt,expiresAt,reportedAt,delivery,...(data.officeUrl?{recruiteeOffice:true}: {})};}
 export async function portalSessionsFor(ownerId:string){const rows=await database().prepare('SELECT data FROM portal_sessions WHERE owner_id=? ORDER BY created_at DESC LIMIT 100').bind(ownerId).all<{data:string}>();return rows.results.map(r=>safe(JSON.parse(r.data)));}
 async function read(ownerId:string,id:string){const row=await database().prepare('SELECT data FROM portal_sessions WHERE owner_id=? AND id=?').bind(ownerId,id).first<{data:string}>();if(!row)throw new HttpError(404,'Portaløkten finnes ikke.');return JSON.parse(row.data) as StoredSession;}
@@ -174,7 +175,8 @@ export async function performPortalAccount(ownerId:string,id:string,hash:string,
 type BrowserSubmission={guest?:GuestForm;accountEmail?:string;office?:OfficePacket};
 async function submissionPayload(ownerId:string,data:StoredSession,browser?:BrowserSubmission){const cv=data.documents.find(d=>d.kind==='cv');if(!cv)throw new HttpError(400,'CV mangler.');const doc=await getDocument(ownerId,cv.id);const object=await bucket().get(doc.key);if(!object)throw new HttpError(400,'CV-dokumentet mangler.');const bytes=await object.arrayBuffer();const cvDigest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');return {origin:new URL(data.target).origin,cvName:cv.name,cvSize:bytes.byteLength,cvDigest,guest:browser?.guest,email:browser?.accountEmail||data.application.profile.email,name:data.application.profile.name,letter:data.application.letter};}
 async function portalSubmissionScript(ownerId:string,data:StoredSession,mode:'inspect'|'execute',browser?:BrowserSubmission,expected?:string){
- if(browser?.office)return recruiteeOfficeScript({...browser.office,mode,expected});
+ const office=browser?.office||data.officePacket;
+ if(office)return recruiteeOfficeScript({...office,mode,expected});
  return submissionScript({...await submissionPayload(ownerId,data,browser),mode,expected});
 }
 export async function preparePortalSend(ownerId:string,id:string,browser?:BrowserSubmission){return actionLock(ownerId,id,async()=>{const data=await activeSession(ownerId,id);if(data.delivery)throw new HttpError(409,'En innsending er allerede forsøkt i denne økten. Kontroller leveringsstatus.');const locked=await database().prepare('SELECT id FROM sync_state WHERE id=?').bind('submit:'+ownerId+':'+data.jobId).first();if(locked)throw new HttpError(409,'Søknaden er allerede sendt eller venter på avklaring.');const plan=await evaluatePortal(ownerId,data,await portalSubmissionScript(ownerId,data,'inspect',browser));if(plan.blocked)throw new HttpError(422,String(plan.blocked));if(typeof plan.signature!=='string')throw new HttpError(422,'Skjemaet krever manuell sending.');const hash=await digest(JSON.stringify([id,plan.signature,data.application]));data.pendingAction={kind:'send',hash,signature:plan.signature,expires:Date.now()+120000};await storeSession(ownerId,data);return {hash,target:new URL(data.target).origin,fields:plan.fields,label:plan.label};});}
@@ -210,6 +212,16 @@ export async function checkPortalDelivery(ownerId:string,id:string){
  });
 }
 
+async function officeAttachment(ownerId:string,data:StoredSession,kind:'cv'|'letter'){
+ const document=data.documents.find(item=>item.kind===kind);
+ if(!document)throw new HttpError(409,'CV-en eller søknadsbrevet mangler.');
+ const stored=await getDocument(ownerId,document.id),object=await bucket().get(stored.key);
+ if(!object)throw new HttpError(409,'CV-en eller søknadsbrevet mangler.');
+ const bytes=new Uint8Array(await object.arrayBuffer()),hash=await crypto.subtle.digest('SHA-256',bytes);
+ let binary='';for(let offset=0;offset<bytes.length;offset+=8192)binary+=String.fromCharCode(...bytes.subarray(offset,offset+8192));
+ return {name:document.name,digest:Array.from(new Uint8Array(hash),byte=>byte.toString(16).padStart(2,'0')).join(''),bytes:btoa(binary)};
+}
+
 export async function sendRecruiteeOfficeApplication(ownerId:string,input:{jobId:string;applicationRevision:string;formFingerprint:string;locations:string[]}){
  const {job,application}=await officeApplicationDraft(ownerId,input);
  const db=database();
@@ -232,19 +244,13 @@ export async function sendRecruiteeOfficeApplication(ownerId:string,input:{jobId
    if(JSON.stringify(current.application)!==JSON.stringify(application)||!saved||!sameProfileFacts(application.profile,profileSchema.parse(JSON.parse(saved.data))))
     throw new HttpError(409,'Søknaden eller CV-profilen er endret. Kontroller den på nytt.');
   };
-  const attachment=async(kind:'cv'|'letter')=>{
-   const document=data.documents.find(item=>item.kind===kind);
-   if(!document)throw new HttpError(409,'CV-en eller søknadsbrevet mangler.');
-   const stored=await getDocument(ownerId,document.id),object=await bucket().get(stored.key);
-   if(!object)throw new HttpError(409,'CV-en eller søknadsbrevet mangler.');
-   const bytes=new Uint8Array(await object.arrayBuffer()),hash=await crypto.subtle.digest('SHA-256',bytes);
-   let binary='';for(let offset=0;offset<bytes.length;offset+=8192)binary+=String.fromCharCode(...bytes.subarray(offset,offset+8192));
-   return {name:document.name,digest:Array.from(new Uint8Array(hash),byte=>byte.toString(16).padStart(2,'0')).join(''),bytes:btoa(binary)};
-  };
   const {name,email,phone}=application.profile;
-  const [cv,letterFile]=await Promise.all([attachment('cv'),attachment('letter')]);
+   const [cv,letterFile]=await Promise.all([officeAttachment(ownerId,data,'cv'),officeAttachment(ownerId,data,'letter')]);
   const packet:OfficePacket={office:form.office,title:form.title,selected:input.locations,profile:{name,email,phone},letter:application.letter,
    cv:{name:cv.name,digest:cv.digest},letterFile:{name:letterFile.name,digest:letterFile.digest}};
+   // Keep the exact approved locations and document hashes for a manual challenge handoff.
+   data.officePacket=packet;
+   await storeSession(ownerId,data);
   const checkScript=recruiteeOfficeScript({...packet,mode:'check'});
   let checked:Record<string,unknown>={};
   for(let attempt=0;attempt<12;attempt++){
@@ -254,7 +260,7 @@ export async function sendRecruiteeOfficeApplication(ownerId:string,input:{jobId
    if(checked.ready||checked.blocked)break;
    await new Promise(resolve=>setTimeout(resolve,450));
   }
-  if(!checked.ready)throw new HttpError(422,checked.challenge?'Arbeidsgiveren ber om en sikkerhetskontroll før sending.':String(checked.blocked||'Arbeidsgiverens skjema kunne ikke åpnes. Ingen søknad er sendt.'));
+   if(!checked.ready)throw new HttpError(422,String(checked.blocked||(checked.challenge?'Arbeidsgiveren ber om en sikkerhetskontroll før sending.':'Arbeidsgiverens skjema kunne ikke åpnes. Ingen søknad er sendt.')));
   await authorize();
   const filled=await evaluatePortal(ownerId,data,recruiteeOfficeScript({...packet,cv,letterFile,mode:'fill'}));
   if(!filled.filled)throw new HttpError(422,String(filled.blocked||'Arbeidsgiverens skjema er endret. Ingen søknad er sendt.'));
@@ -265,6 +271,11 @@ export async function sendRecruiteeOfficeApplication(ownerId:string,input:{jobId
   return {session:result.session.delivery?.status==='submitted'?await finishPortal(ownerId,session.id,false).catch(()=>result.session):result.session};
  }catch(error){
   const current=await read(ownerId,session.id);
+   if(!current.delivery&&current.officePacket&&error instanceof HttpError&&!needsEmployerBrowser(error.message)&&
+      ['verification','one_time_code'].includes(portalReason(error.message))){
+    await recordApplicationNotice(ownerId,job.id,error.message,'needs_review',safe(current));
+    return {session:safe(current),message:error.message};
+   }
   if(!current.delivery)await finishPortal(ownerId,session.id,false).catch(()=>{});
   throw error;
  }
@@ -395,6 +406,23 @@ export async function continuePortalApplication(ownerId:string,id:string,expecte
  if(await approvalHash(job,profile)!==expectedHash||!sameProfileFacts(data.application.profile,profile))throw new HttpError(409,'Stillingen eller CV-en er endret. Åpne stillingen og godkjenn den oppdaterte søknaden.');
  const key='portal-continue:'+ownerId+':'+data.jobId;const token=crypto.randomUUID();const acquired=await db.prepare("INSERT INTO sync_state (id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data WHERE CAST(json_extract(sync_state.data,'$.until') AS INTEGER)<? RETURNING id").bind(key,JSON.stringify({token,until:Date.now()+90000}),Date.now()).first();if(!acquired)throw new HttpError(409,'Søknaden behandles. Vent på resultatet.');
  try{
+  if(data.officePacket){
+   const packet=data.officePacket;
+   const checked=await evaluatePortal(ownerId,data,recruiteeOfficeScript({...packet,mode:'check'}));
+   if(!checked.ready)throw new HttpError(422,String(checked.blocked||'Fullfør det som mangler i portalvinduet.'));
+   const [cv,letterFile]=await Promise.all([officeAttachment(ownerId,data,'cv'),officeAttachment(ownerId,data,'letter')]);
+   if(cv.digest!==packet.cv.digest||letterFile.digest!==packet.letterFile.digest)
+    throw new HttpError(409,'Vedleggene er endret. Kontroller søknaden på nytt.');
+   const filled=await evaluatePortal(ownerId,data,recruiteeOfficeScript({...packet,cv,letterFile,mode:'fill'}));
+   if(!filled.filled)throw new HttpError(422,String(filled.blocked||'Fullfør det som mangler i portalvinduet.'));
+   const plan=await preparePortalSend(ownerId,id,{office:packet});
+   const pending=await read(ownerId,id);
+   if(pending.pendingAction?.hash!==plan.hash)throw new HttpError(409,'Skjemaet ble endret. Kontroller igjen.');
+   pending.pendingAction.profileHash=expectedHash;
+   await storeSession(ownerId,pending);
+   // Completing a challenge only prepares the review. Sending requires its own click.
+   return {plan,session:safe(data)};
+  }
  const origin=new URL(data.target).origin;const inspect={origin,title:job.title,company:job.company,checkOnly:true};
  const checked=await evaluatePortal(ownerId,data,guestScript({...inspect,userCompleted:true}));if(!checked.ready)throw new HttpError(422,String(checked.blocked||'Fullfør det som mangler i portalvinduet.'));
  const filled=await fillPortal(ownerId,id) as {blocked?:string};if(filled.blocked)throw new HttpError(422,filled.blocked);

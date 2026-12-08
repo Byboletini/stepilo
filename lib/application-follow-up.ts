@@ -3,7 +3,7 @@ import {applicationReadiness} from './application-profile';
 import type {ApplicationPhase} from './application-progress';
 import type {Job,Profile} from './model';
 import {sponsorshipBlock} from './onboarding';
-import {needsEmployerBrowser} from './portal-challenge';
+import {needsEmployerBrowser,portalVerificationRequired} from './portal-challenge';
 import {supportedPortal} from './portal-host';
 import {recruiteeLocationRequired} from './recruitee-location';
 
@@ -22,10 +22,20 @@ export function applicationFollowUp({job,profile,phase,message='',failedSubmissi
   action:'receipt',
  };
  const portalUrl=job.applicationUrl||job.url;
+ if((phase==='ready'||phase==='attention')&&portalVerificationRequired(message)&&browserConnected&&supportedPortal(portalUrl))return {
+  title:'Fullfør sikkerhetskontrollen i Hirlo',
+  description:'Åpne portalvinduet, fullfør kontrollen og fortsett utfyllingen i den samme økten.',
+  action:'portal',
+ };
  if((phase==='ready'||phase==='attention')&&message.includes(recruiteeLocationRequired))return {
   title:'Velg arbeidssted',
   description:'Velg arbeidssted i gjennomgangen før du sender søknaden.',
   action:'location',
+ };
+ if((phase==='ready'||phase==='attention')&&needsEmployerBrowser(message))return {
+  title:'Arbeidsgiverens sikkerhetskontroll stopper Hirlo',
+  description:'Portalen har blokkert nettleserøkten. Du kan fullføre søknaden direkte hos arbeidsgiveren.',
+  action:'employer',
  };
  if(phase==='ready'){
   // Everything is prepared; the candidate finishes the portal step in person.
@@ -53,11 +63,6 @@ export function applicationFollowUp({job,profile,phase,message='',failedSubmissi
   title:'Arbeidsgiveren tilbyr ikke sponsing',
   description:'Med svarene i søknadsprofilen oppfyller du ikke kravet om å kunne jobbe uten sponsing for denne stillingen.',
   action:'jobs',
- };
- if(needsEmployerBrowser(message))return {
-  title:'Arbeidsgiverens sikkerhetskontroll stopper Hirlo',
-  description:'Åpne stillingen direkte hos arbeidsgiveren i nettleseren din for å fullføre manuelt.',
-  action:'employer',
  };
  if(/sikkerhetskontroll/i.test(message))return {
   title:'Arbeidsgiveren ber om en sikkerhetskontroll',

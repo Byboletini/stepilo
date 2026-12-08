@@ -46,7 +46,7 @@ const advanced=await call('advance',{expected:inspected.signature});assert.equal
 inspected=await call('inspect');assert.ok((await call('advance',{expected:inspected.signature})).blocked,'missing required answer blocks');
 const question=inspected.fields[0];assert.equal((await call('fill',{answers:[{key:question.key,label:question.label,value:true}]})).filled,1);
 inspected=await call('inspect');await call('advance',{expected:inspected.signature});assert.equal(posts,0,'question advance never submits');
-inspected=await call('inspect');assert.equal((await call('send',{expected:inspected.signature})).performed,true);assert.equal(posts,1);assert.equal((await call('receipt')).confirmed,true);
+inspected=await call('inspect');const prepared=await call('review');assert.equal(prepared.signature,inspected.signature);assert.equal(posts,0,'review never submits');assert.ok(prepared.fields.some(field=>field.value===candidate.cvName));assert.equal((await call('send',{expected:inspected.signature})).performed,true);assert.equal(posts,1);assert.equal((await call('receipt')).confirmed,true);
 page('<h1>Thank you for applying</h1><button>Submit application</button>');assert.equal((await call('receipt')).confirmed,false,'a success phrase beside a live form is not a receipt');
 page('<h1 hidden>Thank you for applying</h1>');assert.equal((await call('receipt')).confirmed,false,'hidden success template is not a receipt');
 page('<h1>Thank you for applying</h1>','OtherEmployer');assert.ok((await call('receipt')).blocked,'same-origin tenant switch never confirms another employer');
@@ -54,12 +54,14 @@ page('<label>Agree to terms<input type="checkbox" required></label><button>Submi
 page('<p>By clicking Submit you agree to our new terms</p><button>Submit application</button>');inspected=await call('inspect');assert.ok((await call('send',{expected:inspected.signature})).blocked,'implicit click-to-agree terms require review');
 page('<input autocomplete="one-time-code"><button>Next</button>');assert.ok((await call('inspect')).blocked);
 page();const custom=dom.window.document.createElement('qa-challenge');custom.attachShadow({mode:'open'}).innerHTML='<iframe src="https://www.google.com/recaptcha/"></iframe>';dom.window.document.body.append(custom);assert.ok((await call('inspect')).blocked,'shadow-root security checks remain manual');
+custom.shadowRoot.innerHTML+='<textarea hidden name="g-recaptcha-response">synthetic-human-completion</textarea>';
+assert.equal((await call('inspect')).blocked,undefined,'a completed human check may proceed with its token while the widget remains visible');
 page('<input id="unknown" required><button>Submit application</button>');inspected=await call('inspect');assert.ok((await call('fill',{answers:[{key:'old',label:'old',value:'invented'}]})).blocked);assert.ok((await call('send',{expected:inspected.signature})).blocked);
 finalPage(false);inspected=await call('inspect');await call('send',{expected:inspected.signature});assert.equal((await call('receipt')).confirmed,false,'a click without confirmation is not a receipt');
 page('<p>Please enable JS and disable any ad blocker</p><script src="https://ct.captcha-delivery.com/c.js"></script>');
-assert.match((await call('inspect')).blocked,/sikkerhetskontroll før skjemaet/);
+assert.match((await call('inspect')).blocked,/Fullfør sikkerhetskontrollen i portalvinduet/);
 page('<iframe src="https://geo.captcha-delivery.com/captcha/"></iframe>');
-assert.match((await call('fill')).blocked,/sikkerhetskontroll før skjemaet/);
+assert.match((await call('fill')).blocked,/Fullfør sikkerhetskontrollen i portalvinduet/);
 page('<p>We detected unusual activity from your device or network.</p><button>Submit</button>');
 dom.window.document.querySelector('button').onclick=()=>{posts++;};
 const postsBeforeBlock=posts;

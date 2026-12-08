@@ -12,3 +12,6 @@ assert.equal(p.total,7);assert.equal(p.counts.confirmed,1,'duplicate records and
 assert.equal(app.applicationProgress([{jobId:'x',status:'draft',externalDelivery:{reportedAt:'now'}}],[{jobId:'x',status:'unknown'}],[]).phases.x,'uncertain','uncertain receipt must not be hidden by an owner report');
 assert.equal(app.matchesApplicationFilter('approved','sent'),false);assert.equal(app.matchesApplicationFilter('approved','drafts'),true);assert.equal(app.matchesApplicationFilter('uncertain','attention'),true);assert.equal(app.applicationPhaseTone('approved'),'neutral');assert.equal(app.applicationPhaseTone('confirmed'),'confirmed');
 console.log('PASS: evidence-based phases, distinct owner/provider reports, uncertain delivery, unique counts, cancelled/expired queues, filter semantics and safe IDs.');
+
+const blockedNotice={jobId:'challenge',applicationStatus:'ready',applicationMessage:'Søknad og CV er klare.',applicationReason:'Arbeidsgiverens portal viser en sikkerhetskontroll før skjemaet åpnes. Åpne stillingen direkte hos arbeidsgiveren.'};
+assert.equal(app.applicationProgress([{jobId:'challenge',status:'draft'}],[],[],{},[blockedNotice]).phases.challenge,'attention','an old ready handover with an unresolved challenge is never presented as ready to send');

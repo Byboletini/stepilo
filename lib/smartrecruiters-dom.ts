@@ -1,7 +1,7 @@
 import {recipientDOM,type PortalRecipient} from './portal-recipient';
 import {pendingChallenge} from './portal-challenge';
 import type {PortalPrivacyNotice} from './portal-privacy';
-export type SmartRecruitersPayload={recipient:PortalRecipient;mode:'inspect'|'fill'|'advance'|'send'|'receipt';expected?:string;name?:string;email?:string;phone?:string;phoneCountry?:string;location?:string;letter?:string;cv?:string;cvName?:string;cvDigest?:string;cvPreviouslyUploaded?:boolean;privacyNotice?:PortalPrivacyNotice;answers?:{key:string;label:string;value:string|boolean}[]};
+export type SmartRecruitersPayload={recipient:PortalRecipient;mode:'inspect'|'fill'|'advance'|'review'|'send'|'receipt';expected?:string;name?:string;email?:string;phone?:string;phoneCountry?:string;location?:string;letter?:string;cv?:string;cvName?:string;cvDigest?:string;cvPreviouslyUploaded?:boolean;privacyNotice?:PortalPrivacyNotice;answers?:{key:string;label:string;value:string|boolean}[]};
 
 // Serialized with helpers as parameters so the production minifier cannot
 // introduce references to server-only imports inside the employer page.
@@ -18,7 +18,9 @@ export async function smartRecruitersDOM(p:SmartRecruitersPayload,checkRecipient
   const input=e as HTMLInputElement;return norm(Array.from(input.labels||[]).map(l=>text(l)).join(' ')||e.getAttribute('aria-label')||input.name||input.id);
  };
  const fields=elements.filter(e=>/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName)&&visible(e)&&!(e as HTMLInputElement).disabled) as ((HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement)&Element)[];
- if(elements.some(e=>e.tagName==='IFRAME'&&visible(e)&&/recaptcha|hcaptcha|challenges.cloudflare/.test(e.getAttribute('src')||'')))return fail('Skjemaet krever en sikkerhetskontroll som må fullføres av deg.');
+ for(const [provider,response] of [['recaptcha','g-recaptcha-response'],['hcaptcha','h-captcha-response'],['challenges.cloudflare','cf-turnstile-response']]){
+  if(elements.some(e=>e.tagName==='IFRAME'&&visible(e)&&(e.getAttribute('src')||'').includes(provider))&&!elements.some(e=>e.getAttribute('name')===response&&!!(e as HTMLInputElement).value?.trim()))return fail('Fullfør sikkerhetskontrollen i portalvinduet, og trykk «Fortsett utfyllingen».');
+ }
  if(fields.some(e=>e instanceof HTMLInputElement&&e.type==='password'||e.getAttribute('autocomplete')==='one-time-code'))return fail('Innlogging eller engangskode må fullføres av deg.');
  const challenge=checkChallenge();if(challenge)return fail(challenge);
  const buttons=elements.filter(e=>e.tagName==='BUTTON'&&visible(e)&&!(e as HTMLButtonElement).disabled) as HTMLButtonElement[];
@@ -93,7 +95,7 @@ export async function smartRecruitersDOM(p:SmartRecruitersPayload,checkRecipient
   if(p.privacyNotice){const checkboxes=fields.filter(e=>(e as HTMLInputElement).type==='checkbox'&&isReviewedPrivacy(e));if(checkboxes.length>1)return fail('Personvernvalget kan ikke gjenkjennes entydig.');if(checkboxes[0]&&!(checkboxes[0] as HTMLInputElement).checked)(checkboxes[0] as HTMLInputElement).click();}
   return {filled,phase:profile?'profile':'questions',signature};
  }
- if(p.expected!==signature)return fail('Skjemaet eller svarene er endret etter kontrollen.');
+ if(p.mode!=='review'&&p.expected!==signature)return fail('Skjemaet eller svarene er endret etter kontrollen.');
  if(elements.some(e=>visible(e)&&e instanceof HTMLAnchorElement&&/terms (of|and)|terms$|conditions|vilkår|vilkar|warunki|regulamin/.test(norm(text(e)))))return fail('Nye vilkår må gjennomgås i det konkrete skjemaet.');
  if(elements.some(e=>visible(e)&&['P','LABEL','SPL-TYPOGRAPHY-BODY'].includes(e.tagName)&&/by (clicking|submitting).{0,150}(agree|accept)|klikk.{0,80}godtar|akceptuj.{0,80}regulamin/.test(norm(text(e)))))return fail('Sendeknappen innebærer et nytt samtykke eller vilkår som må gjennomgås.');
  if(fields.some(e=>(e as HTMLInputElement).type==='checkbox'&&((e as HTMLInputElement).checked||required(e))&&!isReviewedPrivacy(e)))return fail('Et nytt samtykke eller avkrysningsvalg må gjennomgås.');
@@ -112,6 +114,10 @@ export async function smartRecruitersDOM(p:SmartRecruitersPayload,checkRecipient
   if(p.mode!=='advance'||next.length!==1)return fail('Neste skjemasteg kunne ikke gjenkjennes entydig.');next[0].click();return {advanced:true,phase:'profile'};
  }
  if(p.mode==='advance'){if(next.length!==1||submit.length)return fail('Neste steg kan ikke skilles sikkert fra innsending.');next[0].click();return {advanced:true,phase:'questions'};}
+ if(p.mode==='review'){
+  if(next.length||submit.length!==1)return fail('Fullfør skjemastegene i portalvinduet før du kontrollerer innsendingen.');
+  return {signature,label:'Send søknad',fields:[{label:'Navn',value:p.name||''},{label:'E-post',value:p.email||''},{label:'CV',value:p.cvName||''},...metadata.map(field=>({label:field.label,value:field.kind==='checkbox'?String(field.checked):field.value}))]};
+ }
  if(p.mode==='send'){if(next.length||submit.length!==1)return fail('Den endelige sendeknappen kunne ikke gjenkjennes entydig.');submit[0].click();return {performed:true};}
  return fail('Ukjent portalhandling.');
 }

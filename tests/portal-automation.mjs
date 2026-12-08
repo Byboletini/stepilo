@@ -231,6 +231,49 @@ assert.deepEqual(viewportCommands.slice(-2),[
 await app.portal.POST(req('/api/portal',{action:'close',id:cloudReview.id}));
 console.log('PASS: manual approval through Cloudflare without Browserbase, owner-only Live View and no session link in saved data.');
 
+// Both a general guest portal and SmartRecruiters retain a scheduled challenge.
+db.prepare('UPDATE profiles SET data=? WHERE owner_id=?').run(JSON.stringify(profile),'operator');
+const verificationJob=seed('scheduled-verification').job;
+page('<iframe src="https://geo.captcha-delivery.com/captcha/"></iframe>',verificationJob.url);
+const releasesBeforeChallenge=cloudReleases,acquisitionsBeforeChallenge=cloudAcquisitions,postsBeforeChallenge=applicationPosts;
+const verification=await app.browser.applyAsGuest('operator',verificationJob,async()=>{},undefined,true);
+assert.equal(verification.portalSession.status,'active');assert.match(verification.message,/sikkerhetskontrollen/);
+assert.equal(cloudReleases,releasesBeforeChallenge,'a scheduled human challenge is kept, not released');
+assert.ok(Date.parse(verification.portalSession.expiresAt)-Date.now()>240000,'the handover has five minutes rather than the background timeout');
+const reconnect=await(await app.portal.POST(req('/api/portal',{action:'resume',id:verification.portalSession.id}))).json();
+assert.equal(reconnect.session.id,verification.portalSession.id);assert.equal(cloudAcquisitions,acquisitionsBeforeChallenge+1,'resume reuses the browser');
+resumeForm('',true,verificationJob.url);
+const genericReview=await(await app.portal.POST(req('/api/portal',{action:'continue',id:verification.portalSession.id,hash:await app.approvalHash(verificationJob,profile),confirm:true,previewOnly:true}))).json();
+assert.ok(genericReview.plan,JSON.stringify(genericReview));assert.equal(applicationPosts,postsBeforeChallenge);
+await app.portal.POST(req('/api/portal',{action:'close',id:verification.portalSession.id}));
+
+const smartJob=seed('smart-verification').job;
+smartJob.url='https://jobs.smartrecruiters.com/OwnedQA/12345-controller';
+db.prepare('UPDATE jobs SET data=? WHERE id=?').run(JSON.stringify(smartJob),smartJob.id);
+const smartProfile={...profile,phone:''};
+const smartApplication=JSON.parse(db.prepare('SELECT data FROM applications WHERE job_id=?').get(smartJob.id).data);smartApplication.profile=smartProfile;
+db.prepare('UPDATE applications SET data=? WHERE job_id=?').run(JSON.stringify(smartApplication),smartJob.id);
+db.prepare('UPDATE profiles SET data=? WHERE owner_id=?').run(JSON.stringify(smartProfile),'operator');
+const nativeTestFetch=globalThis.fetch;
+globalThis.fetch=async(url,options)=>String(url)==='https://api.smartrecruiters.com/v1/companies/OwnedQA/postings/12345'?Response.json({id:'12345',uuid:project,name:smartJob.title,company:{identifier:'OwnedQA'},active:true,visibility:'PUBLIC'}):nativeTestFetch(url,options);
+const smartUrl='https://jobs.smartrecruiters.com/oneclick-ui/company/OwnedQA/publication/'+project;
+page('<iframe src="https://geo.captcha-delivery.com/captcha/"></iframe>',smartUrl);
+const smartReleaseCount=cloudReleases;
+const smartPaused=await app.browser.applyAsGuest('operator',smartJob,async()=>{},undefined,true);
+assert.equal(smartPaused.portalSession.status,'active');assert.equal(cloudReleases,smartReleaseCount);assert.match(smartPaused.message,/sikkerhetskontrollen/);
+assert.equal((await app.notices.notificationsFor('operator')).find(n=>n.jobId===smartJob.id).applicationSessionId,smartPaused.portalSession.id,'the saved notice retains the exact session');
+const smartWindow=page('<input id="first-name-input" required><input id="last-name-input" required><input id="email-input" type="email" required><input id="confirm-email-input" type="email" required><textarea id="hiring-manager-message-input"></textarea><oc-resume-upload></oc-resume-upload><button>Next</button>',smartUrl).window;
+Object.defineProperty(smartWindow,'File',{value:File});Object.defineProperty(smartWindow,'DataTransfer',{value:class{files=[];items={add:f=>this.files.push(f)}}});
+const smartCv=smartWindow.document.querySelector('oc-resume-upload').attachShadow({mode:'open'});smartCv.innerHTML='<input type="file">';let smartFiles=[];Object.defineProperty(smartCv.querySelector('input'),'files',{get:()=>smartFiles,set:v=>smartFiles=v});
+smartWindow.document.querySelector('button').onclick=()=>{assert.equal(smartWindow.document.querySelector('#first-name-input').value,'Kari');assert.equal(smartWindow.document.querySelector('#last-name-input').value,'Eksempel');assert.equal(smartFiles.length,1);smartWindow.document.body.innerHTML='<h1>Review application</h1><button>Submit application</button>';smartWindow.document.querySelector('button').onclick=()=>{applicationPosts++;smartWindow.document.body.innerHTML='<h1>Thank you for applying</h1>';};};
+const smartContinue=await app.portal.POST(req('/api/portal',{action:'continue',id:smartPaused.portalSession.id,hash:await app.approvalHash(smartJob,smartProfile),confirm:true,previewOnly:true}));
+const smartReview=await smartContinue.json();assert.equal(smartContinue.status,200,JSON.stringify(smartReview));assert.ok(smartReview.plan);assert.equal(smartReview.session.id,smartPaused.portalSession.id);assert.equal(applicationPosts,postsBeforeChallenge,'continue fills and advances without submitting');
+const smartSend=await app.portal.POST(req('/api/portal',{action:'send-execute',id:smartPaused.portalSession.id,hash:smartReview.plan.hash,confirm:true}));const smartSent=await smartSend.json();assert.equal(smartSend.status,200,JSON.stringify(smartSent));assert.equal(smartSent.session.delivery.status,'submitted');assert.equal(applicationPosts,postsBeforeChallenge+1);
+assert.equal((await app.portal.POST(req('/api/portal',{action:'send-execute',id:smartPaused.portalSession.id,hash:smartReview.plan.hash,confirm:true}))).status,409);
+assert.equal(applicationPosts,postsBeforeChallenge+1,'a repeated click never sends the resumed application twice');
+await app.portal.POST(req('/api/portal',{action:'close',id:smartPaused.portalSession.id}));globalThis.fetch=nativeTestFetch;
+console.log('PASS: scheduled challenges preserve one browser for general and SmartRecruiters portals, exact-CV continuation, five-minute handover and separate reviewed send without duplicates.');
+
 console.log('PASS: scheduled guest application, separate mandate, Cloudflare session reuse, synthetic receipt handling, duplicate protection.');
 dom.window.close();globalThis.fetch=originalFetch;
 console.log('PASS: encrypted per-owner per-host account vault, explicit terms, CSRF and owner checks, no password leaks, cross-origin credential blocking, unique passwords, account and submission double-click locks, reviewed field fingerprints, exact CV content verification, observed receipt, and no retries on unknown delivery.');

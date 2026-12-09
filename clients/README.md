@@ -27,6 +27,12 @@ Checks, from `hirlo-source` after `npm ci` in `clients/desktop`:
 - `clients/desktop/node_modules/.bin/electron clients/desktop/smoke/portal-smoke.cjs <packet.json>` and `smoke/bridge-smoke.cjs` run the real window offline against a synthetic form.
 - `node scripts/check-portal-forms.mjs` opens one real public form per Greenhouse, Lever and Ashby board (read-only, nothing filled or sent) and lists what Hirlo recognises. Run it after each release.
 
+## Microsoft Store
+
+Build the package on Windows. In Microsoft Partner Center, reserve the Hirlo name and copy the Package/Identity Name and Publisher to `HIRLO_WINDOWS_STORE_IDENTITY` and `HIRLO_WINDOWS_STORE_PUBLISHER`. Run `npm ci` and `npm run windows:store` in `clients/desktop`, then upload `dist/Hirlo-Store.appx` for certification. Microsoft signs the app package after certification.
+
+Run `npm run windows:store:preview` for the unsigned test package. The preview uses a test identity. The existing EXE installer remains available through the desktop release process.
+
 ## iPhone
 
 Open `clients/ios/Hirlo.xcodeproj` in Xcode 26 or later. Select the Miku AS team for the proposed bundle ID `work.hirlo.ios`. Run on an iPhone or simulator and confirm that the native Jobs and Applications tabs reflect the signed-in workspace. Check WebKit sign-in, account switching, CV import and exported documents. Create the App Store Connect app record for the same bundle ID before uploading the signed archive.

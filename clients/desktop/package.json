@@ -11,6 +11,8 @@
     "mac": "electron-builder --mac dmg --universal --publish never",
     "windows": "electron-builder --win nsis --x64 --publish never",
     "mac:preview": "npm run mac -- --config.forceCodeSigning=false --config.mac.identity=null --config.mac.hardenedRuntime=false --config.mac.notarize=false",
+    "windows:store": "node package-windows-store.mjs",
+    "windows:store:preview": "node package-windows-store.mjs --preview",
     "windows:preview": "npm run windows -- --config.forceCodeSigning=false"
   },
   "devDependencies": {

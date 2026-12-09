@@ -1,4 +1,5 @@
 import {env} from 'cloudflare:workers';
+import {accountDeletionPending} from './account-deletion-state';
 import {database,HttpError} from './server';
 import {requireFeatureAccess} from './billing';
 import {deliveryHistory} from './delivery-history';
@@ -101,6 +102,7 @@ async function authorize(ownerId:string,id:string,hash:string,item:FrozenItem){
 export async function runApprovedApplications(now=new Date(),budgetMs=120000){
   if(!approvedRunsEnabled())return {enabled:false,processed:0,submitted:0,blocked:0,unknown:0};
   const ownerId=env.APP_OPERATOR_USER_ID!,db=database(),started=Date.now();
+  if(await accountDeletionPending(ownerId))return {enabled:true,processed:0,submitted:0,blocked:0,unknown:0};
   const rows=await db.prepare("SELECT data FROM sync_state WHERE id LIKE ? AND json_extract(data,'$.ownerId')=? AND json_extract(data,'$.state') IN ('queued','running') AND json_extract(data,'$.runAt')<=? ORDER BY json_extract(data,'$.runAt') LIMIT 1").bind(PREFIX+'%',ownerId,now.toISOString()).all<{data:string}>();
   const result={enabled:true,processed:0,submitted:0,blocked:0,unknown:0};
   for(const row of rows.results){

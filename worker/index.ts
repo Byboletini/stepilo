@@ -39,6 +39,15 @@ const worker = {
       const checkedAt = new Date(controller.scheduledTime).toISOString();
       await env.DB.prepare("INSERT INTO sync_state (id, data) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET data = excluded.data")
         .bind("agent:scheduler:health", JSON.stringify({ checkedAt, mode: "health", source: "cloudflare" })).run();
+      if (env.WORKOS_AUTH_ENABLED === "true") {
+        // Give an unsuccessful deletion its own retry without interrupting other maintenance.
+        try {
+          const { runAccountDeletions } = await import("../lib/account-deletion");
+          await runAccountDeletions();
+        } catch {
+          console.error("Hirlo account deletion maintenance could not run.");
+        }
+      }
     }
 
     if ((controller.cron === "9 * * * *" || controller.cron === "7 3 * * *") && env.HIRLO_SCHEDULED_SEARCH_ENABLED === "true") {

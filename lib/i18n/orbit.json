@@ -35,7 +35,19 @@
     "Automatisk jobbsøk, på dine vilkår.": "Automatic job search, on your terms.",
     "Hirlo søker daglig på jobbportaler og bedriftenes egne karrieresider. Du velger land, roller og tidspunkt.": "Hirlo searches job boards and employers’ own careers pages every day. You choose countries, roles, and timing.",
     "Med fullmakt kan Hirlo sende automatisk via støttede Recruitee-skjemaer.": "With your authorization, Hirlo can apply automatically through supported Recruitee forms.",
-    "Du velger om Hirlo skal lagre utkast eller sende automatisk via støttede Recruitee-skjemaer. Hirlo viser når arbeidsgiveren har bekreftet mottak.": "Choose whether Hirlo saves drafts or applies automatically through supported Recruitee forms. Hirlo shows when the employer confirms receipt."
+    "Du velger om Hirlo skal lagre utkast eller sende automatisk via støttede Recruitee-skjemaer. Hirlo viser når arbeidsgiveren har bekreftet mottak.": "Choose whether Hirlo saves drafts or applies automatically through supported Recruitee forms. Hirlo shows when the employer confirms receipt.",
+    "Slett kontoen min": "Delete my account",
+    "Kontoen, CV-ene, søknadene og innstillingene dine slettes permanent. Hirlo stopper planlagte kjøringer og avslutter et eventuelt abonnement.": "Your account, CVs, applications and settings will be permanently deleted. Hirlo will stop scheduled runs and cancel any Hirlo subscription.",
+    "Søknader arbeidsgivere allerede har mottatt, må du eventuelt trekke hos arbeidsgiveren.": "Contact the employer to withdraw an application they have already received.",
+    "Jeg bekrefter permanent sletting av Hirlo-kontoen min.": "I confirm permanent deletion of my Hirlo account.",
+    "Bekreft med ny innlogging": "Sign in again to confirm",
+    "Hirlo-kontoen din er slettet": "Your Hirlo account has been deleted",
+    "Sletting av Hirlo-kontoen er startet": "Hirlo account deletion has started",
+    "Sletting av Hirlo-konto": "Hirlo account deletion",
+    "Hirlo behandler slettingen i bakgrunnen. Det tar vanligvis under en time. Du kan komme tilbake til denne siden i samme nettleser for å se status.": "Hirlo is working on the deletion. It usually takes under an hour. Return to this page in the same browser to check the status.",
+    "Oppdater status": "Refresh status",
+    "Slettingen kunne ikke bekreftes. Åpne innstillingene og prøv igjen.": "Deletion could not be confirmed. Open settings and try again.",
+    "Du finner valget for å slette kontoen under Konto og tilkoblinger i Hirlo.": "You can delete your account under Account and connections in Hirlo."
   },
   "de": {
     "Hele jobbsøkingen på ett sted.": "Deine ganze Jobsuche an einem Ort.",
@@ -73,7 +85,19 @@
     "Automatisk jobbsøk, på dine vilkår.": "Automatische Jobsuche nach deinen Vorgaben.",
     "Hirlo søker daglig på jobbportaler og bedriftenes egne karrieresider. Du velger land, roller og tidspunkt.": "Hirlo durchsucht täglich Jobportale und die Karriereseiten von Arbeitgebern. Du wählst Länder, Rollen und Uhrzeit.",
     "Med fullmakt kan Hirlo sende automatisk via støttede Recruitee-skjemaer.": "Mit deiner Freigabe kann Hirlo Bewerbungen über unterstützte Recruitee-Formulare automatisch absenden.",
-    "Du velger om Hirlo skal lagre utkast eller sende automatisk via støttede Recruitee-skjemaer. Hirlo viser når arbeidsgiveren har bekreftet mottak.": "Du entscheidest, ob Hirlo Entwürfe speichert oder Bewerbungen über unterstützte Recruitee-Formulare automatisch absendet. Hirlo zeigt dir die Eingangsbestätigung des Arbeitgebers."
+    "Du velger om Hirlo skal lagre utkast eller sende automatisk via støttede Recruitee-skjemaer. Hirlo viser når arbeidsgiveren har bekreftet mottak.": "Du entscheidest, ob Hirlo Entwürfe speichert oder Bewerbungen über unterstützte Recruitee-Formulare automatisch absendet. Hirlo zeigt dir die Eingangsbestätigung des Arbeitgebers.",
+    "Slett kontoen min": "Mein Konto löschen",
+    "Kontoen, CV-ene, søknadene og innstillingene dine slettes permanent. Hirlo stopper planlagte kjøringer og avslutter et eventuelt abonnement.": "Dein Konto, deine Lebensläufe, Bewerbungen und Einstellungen werden dauerhaft gelöscht. Hirlo stoppt geplante Abläufe und kündigt ein gegebenenfalls bestehendes Hirlo-Abonnement.",
+    "Søknader arbeidsgivere allerede har mottatt, må du eventuelt trekke hos arbeidsgiveren.": "Wende dich an den Arbeitgeber, um eine bereits eingegangene Bewerbung zurückzuziehen.",
+    "Jeg bekrefter permanent sletting av Hirlo-kontoen min.": "Ich bestätige die dauerhafte Löschung meines Hirlo-Kontos.",
+    "Bekreft med ny innlogging": "Zum Bestätigen erneut anmelden",
+    "Hirlo-kontoen din er slettet": "Dein Hirlo-Konto wurde gelöscht",
+    "Sletting av Hirlo-kontoen er startet": "Die Löschung deines Hirlo-Kontos wurde gestartet",
+    "Sletting av Hirlo-konto": "Löschung des Hirlo-Kontos",
+    "Hirlo behandler slettingen i bakgrunnen. Det tar vanligvis under en time. Du kan komme tilbake til denne siden i samme nettleser for å se status.": "Hirlo bearbeitet die Löschung im Hintergrund. Das dauert in der Regel weniger als eine Stunde. Rufe diese Seite im selben Browser erneut auf, um den Status zu prüfen.",
+    "Oppdater status": "Status aktualisieren",
+    "Slettingen kunne ikke bekreftes. Åpne innstillingene og prøv igjen.": "Die Löschung konnte nicht bestätigt werden. Öffne die Einstellungen und versuche es erneut.",
+    "Du finner valget for å slette kontoen under Konto og tilkoblinger i Hirlo.": "Du findest die Kontolöschung unter Konto und Verbindungen in Hirlo."
   },
   "fr": {
     "Hele jobbsøkingen på ett sted.": "Toute votre recherche d’emploi au même endroit.",
@@ -111,7 +135,19 @@
     "Automatisk jobbsøk, på dine vilkår.": "Une recherche d’emploi automatique, à votre rythme.",
     "Hirlo søker daglig på jobbportaler og bedriftenes egne karrieresider. Du velger land, roller og tidspunkt.": "Hirlo consulte chaque jour les sites d’emploi et les pages carrières des entreprises. Vous choisissez les pays, les postes et l’heure.",
     "Med fullmakt kan Hirlo sende automatisk via støttede Recruitee-skjemaer.": "Avec votre autorisation, Hirlo peut postuler automatiquement via les formulaires Recruitee compatibles.",
-    "Du velger om Hirlo skal lagre utkast eller sende automatisk via støttede Recruitee-skjemaer. Hirlo viser når arbeidsgiveren har bekreftet mottak.": "Choisissez si Hirlo enregistre les brouillons ou postule automatiquement via les formulaires Recruitee compatibles. Hirlo vous indique quand l’employeur confirme la réception."
+    "Du velger om Hirlo skal lagre utkast eller sende automatisk via støttede Recruitee-skjemaer. Hirlo viser når arbeidsgiveren har bekreftet mottak.": "Choisissez si Hirlo enregistre les brouillons ou postule automatiquement via les formulaires Recruitee compatibles. Hirlo vous indique quand l’employeur confirme la réception.",
+    "Slett kontoen min": "Supprimer mon compte",
+    "Kontoen, CV-ene, søknadene og innstillingene dine slettes permanent. Hirlo stopper planlagte kjøringer og avslutter et eventuelt abonnement.": "Votre compte, vos CV, vos candidatures et vos paramètres seront définitivement supprimés. Hirlo arrêtera les tâches planifiées et résiliera votre éventuel abonnement Hirlo.",
+    "Søknader arbeidsgivere allerede har mottatt, må du eventuelt trekke hos arbeidsgiveren.": "Pour retirer une candidature déjà reçue, adressez-vous à l’employeur.",
+    "Jeg bekrefter permanent sletting av Hirlo-kontoen min.": "Je confirme la suppression définitive de mon compte Hirlo.",
+    "Bekreft med ny innlogging": "Reconnectez-vous pour confirmer",
+    "Hirlo-kontoen din er slettet": "Votre compte Hirlo a été supprimé",
+    "Sletting av Hirlo-kontoen er startet": "La suppression de votre compte Hirlo est en cours",
+    "Sletting av Hirlo-konto": "Suppression du compte Hirlo",
+    "Hirlo behandler slettingen i bakgrunnen. Det tar vanligvis under en time. Du kan komme tilbake til denne siden i samme nettleser for å se status.": "Hirlo traite la suppression en arrière-plan. Cela prend généralement moins d’une heure. Revenez sur cette page dans le même navigateur pour vérifier le statut.",
+    "Oppdater status": "Actualiser le statut",
+    "Slettingen kunne ikke bekreftes. Åpne innstillingene og prøv igjen.": "La suppression n’a pas pu être confirmée. Ouvrez les paramètres et réessayez.",
+    "Du finner valget for å slette kontoen under Konto og tilkoblinger i Hirlo.": "Vous pouvez supprimer votre compte dans Compte et connexions dans Hirlo."
   },
   "es": {
     "Hele jobbsøkingen på ett sted.": "Toda tu búsqueda de empleo en un solo lugar.",
@@ -149,7 +185,19 @@
     "Automatisk jobbsøk, på dine vilkår.": "Búsqueda de empleo automática, a tu medida.",
     "Hirlo søker daglig på jobbportaler og bedriftenes egne karrieresider. Du velger land, roller og tidspunkt.": "Hirlo busca cada día en portales de empleo y en las páginas de empleo de las empresas. Tú eliges países, puestos y horario.",
     "Med fullmakt kan Hirlo sende automatisk via støttede Recruitee-skjemaer.": "Con tu autorización, Hirlo puede postular automáticamente mediante formularios compatibles de Recruitee.",
-    "Du velger om Hirlo skal lagre utkast eller sende automatisk via støttede Recruitee-skjemaer. Hirlo viser når arbeidsgiveren har bekreftet mottak.": "Tú decides si Hirlo guarda borradores o envía candidaturas automáticamente mediante formularios compatibles de Recruitee. Hirlo te muestra cuándo la empresa confirma la recepción."
+    "Du velger om Hirlo skal lagre utkast eller sende automatisk via støttede Recruitee-skjemaer. Hirlo viser når arbeidsgiveren har bekreftet mottak.": "Tú decides si Hirlo guarda borradores o envía candidaturas automáticamente mediante formularios compatibles de Recruitee. Hirlo te muestra cuándo la empresa confirma la recepción.",
+    "Slett kontoen min": "Eliminar mi cuenta",
+    "Kontoen, CV-ene, søknadene og innstillingene dine slettes permanent. Hirlo stopper planlagte kjøringer og avslutter et eventuelt abonnement.": "Tu cuenta, currículums, candidaturas y ajustes se eliminarán de forma permanente. Hirlo detendrá las tareas programadas y cancelará cualquier suscripción a Hirlo.",
+    "Søknader arbeidsgivere allerede har mottatt, må du eventuelt trekke hos arbeidsgiveren.": "Contacta con la empresa para retirar una candidatura que ya haya recibido.",
+    "Jeg bekrefter permanent sletting av Hirlo-kontoen min.": "Confirmo que quiero eliminar permanentemente mi cuenta de Hirlo.",
+    "Bekreft med ny innlogging": "Vuelve a iniciar sesión para confirmar",
+    "Hirlo-kontoen din er slettet": "Tu cuenta de Hirlo se ha eliminado",
+    "Sletting av Hirlo-kontoen er startet": "Se ha iniciado la eliminación de tu cuenta de Hirlo",
+    "Sletting av Hirlo-konto": "Eliminación de la cuenta de Hirlo",
+    "Hirlo behandler slettingen i bakgrunnen. Det tar vanligvis under en time. Du kan komme tilbake til denne siden i samme nettleser for å se status.": "Hirlo está procesando la eliminación. Normalmente tarda menos de una hora. Vuelve a esta página en el mismo navegador para consultar el estado.",
+    "Oppdater status": "Actualizar estado",
+    "Slettingen kunne ikke bekreftes. Åpne innstillingene og prøv igjen.": "No se pudo confirmar la eliminación. Abre los ajustes e inténtalo de nuevo.",
+    "Du finner valget for å slette kontoen under Konto og tilkoblinger i Hirlo.": "Puedes eliminar tu cuenta en Cuenta y conexiones, dentro de Hirlo."
   },
   "sq": {
     "Hele jobbsøkingen på ett sted.": "I gjithë kërkimi i punës në një vend.",
@@ -187,6 +235,18 @@
     "Automatisk jobbsøk, på dine vilkår.": "Kërkim automatik pune, sipas zgjedhjeve të tua.",
     "Hirlo søker daglig på jobbportaler og bedriftenes egne karrieresider. Du velger land, roller og tidspunkt.": "Hirlo kërkon çdo ditë në portalet e punës dhe në faqet e karrierës së punëdhënësve. Ti zgjedh shtetet, rolet dhe orarin.",
     "Med fullmakt kan Hirlo sende automatisk via støttede Recruitee-skjemaer.": "Me autorizimin tënd, Hirlo mund të aplikojë automatikisht përmes formularëve të mbështetur të Recruitee.",
-    "Du velger om Hirlo skal lagre utkast eller sende automatisk via støttede Recruitee-skjemaer. Hirlo viser når arbeidsgiveren har bekreftet mottak.": "Ti zgjedh nëse Hirlo ruan draftet apo aplikon automatikisht përmes formularëve të mbështetur të Recruitee. Hirlo tregon kur punëdhënësi konfirmon marrjen."
+    "Du velger om Hirlo skal lagre utkast eller sende automatisk via støttede Recruitee-skjemaer. Hirlo viser når arbeidsgiveren har bekreftet mottak.": "Ti zgjedh nëse Hirlo ruan draftet apo aplikon automatikisht përmes formularëve të mbështetur të Recruitee. Hirlo tregon kur punëdhënësi konfirmon marrjen.",
+    "Slett kontoen min": "Fshi llogarinë time",
+    "Kontoen, CV-ene, søknadene og innstillingene dine slettes permanent. Hirlo stopper planlagte kjøringer og avslutter et eventuelt abonnement.": "Llogaria, CV-të, aplikimet dhe cilësimet e tua do të fshihen përgjithmonë. Hirlo do t’i ndalë detyrat e planifikuara dhe do ta anulojë çdo abonim në Hirlo.",
+    "Søknader arbeidsgivere allerede har mottatt, må du eventuelt trekke hos arbeidsgiveren.": "Kontakto punëdhënësin për të tërhequr një aplikim që ai e ka marrë.",
+    "Jeg bekrefter permanent sletting av Hirlo-kontoen min.": "Konfirmoj fshirjen e përhershme të llogarisë sime në Hirlo.",
+    "Bekreft med ny innlogging": "Hyr përsëri për të konfirmuar",
+    "Hirlo-kontoen din er slettet": "Llogaria jote në Hirlo është fshirë",
+    "Sletting av Hirlo-kontoen er startet": "Ka nisur fshirja e llogarisë sate në Hirlo",
+    "Sletting av Hirlo-konto": "Fshirja e llogarisë në Hirlo",
+    "Hirlo behandler slettingen i bakgrunnen. Det tar vanligvis under en time. Du kan komme tilbake til denne siden i samme nettleser for å se status.": "Hirlo po përpunon fshirjen. Zakonisht zgjat më pak se një orë. Kthehu në këtë faqe në të njëjtin shfletues për të parë statusin.",
+    "Oppdater status": "Përditëso statusin",
+    "Slettingen kunne ikke bekreftes. Åpne innstillingene og prøv igjen.": "Fshirja nuk u konfirmua. Hap cilësimet dhe provo përsëri.",
+    "Du finner valget for å slette kontoen under Konto og tilkoblinger i Hirlo.": "Mund ta fshish llogarinë te Llogaria dhe lidhjet në Hirlo."
   }
 }

@@ -71,7 +71,7 @@ export async function syncScheduled({maxProfiles=10,scanLimit=100}={}){
  // cannot permanently hide users beyond the first page.
  const position=await stored<{after:string}>('scheduler:profiles');
  let after=typeof position?.after==='string'?position.after:'';
- const page=()=>database().prepare('SELECT owner_id,data FROM profiles WHERE owner_id>? ORDER BY owner_id LIMIT ?').bind(after,scanLimit).all<{owner_id:string;data:string}>();
+ const page=()=>database().prepare("SELECT owner_id,data FROM profiles p WHERE owner_id>? AND NOT EXISTS (SELECT 1 FROM sync_state WHERE id='account:delete:' || p.owner_id) ORDER BY owner_id LIMIT ?").bind(after,scanLimit).all<{owner_id:string;data:string}>();
  let rows=await page();
  if(!rows.results.length&&after){after='';rows=await page();}
  const monitored=rows.results.flatMap(row=>{try{const p=profileSchema.safeParse(JSON.parse(row.data));return p.success&&p.data.preferences.monitoring&&hasSearchPreferences(p.data)?[{id:row.owner_id,profile:p.data}]:[];}catch{return [];}});

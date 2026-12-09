@@ -41,7 +41,7 @@ The Electron desktop project still builds the direct-download Mac version and th
 
 ### Built-in demo
 
-On the signed-out Jobs tab, choose **Try demo**. Open Financial Analyst, choose **Open demo application**, select Oslo or Bergen, and send the demo application to see a local receipt. In Workspace, generate an English or Norwegian sample CV, edit it, and export it as a PDF. Exiting the demo discards its working state. Include these steps in the App Review notes and describe the sample drafts and on-device simulation.
+On the Jobs tab, choose **Try demo** in the toolbar. Open Financial Analyst, choose **Open demo application**, select Oslo or Bergen, and send the demo application to see a local receipt. In Workspace, generate an English or Norwegian sample CV, edit it, and export it as a PDF. Exiting the demo discards its working state. Include these steps in the App Review notes and describe the sample drafts and on-device simulation.
 
 Run the demo state checks from the repository root.
 

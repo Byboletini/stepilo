@@ -223,7 +223,12 @@ private struct HirloTabs: View {
                     }
                 }
                 .navigationTitle("Jobs")
-                .toolbar { Button("Search settings") { showWorkspace("/?view=jobs") } }
+                .toolbar {
+                    ToolbarItemGroup(placement: .topBarTrailing) {
+                        demoButton
+                        Button("Search settings") { showWorkspace("/?view=jobs") }
+                    }
+                }
             }
             .tabItem { Label("Jobs", systemImage: "magnifyingglass") }
             .tag(Tab.jobs)
@@ -273,25 +278,19 @@ private struct HirloTabs: View {
     @ViewBuilder
     private func overviewContent<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         switch session.status {
-        case .loading:
-            VStack(spacing: 20) {
-                ProgressView()
-                demoButton
-            }
+        case .loading: ProgressView()
         case .connected: content()
         case .signedOut:
             ContentUnavailableView {
                 Label("Sign in to Hirlo", systemImage: "person.crop.circle")
             } actions: {
                 Button("Sign in") { showWorkspace("/login") }.buttonStyle(.borderedProminent)
-                demoButton
             }
         case .unavailable:
             ContentUnavailableView {
                 Label("Could not load Hirlo", systemImage: "wifi.exclamationmark")
             } actions: {
                 Button("Try again") { Task { await session.refresh() } }
-                demoButton
             }
         }
     }

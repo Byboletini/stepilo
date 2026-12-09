@@ -259,6 +259,7 @@ private struct HirloDemoApplication: View {
 private struct HirloDemoCV: View {
     let name: String
     @Binding var text: String
+    @State private var document = HirloDemoPDF(data: Data())
     @State private var export = false
     @State private var exportFailed = false
 
@@ -273,7 +274,10 @@ private struct HirloDemoCV: View {
         }
         .navigationTitle("Demo CV")
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            Button("Export demo CV as PDF") { export = true }
+            Button("Export demo CV as PDF") {
+                document = HirloDemoPDF(name: name, text: text)
+                export = true
+            }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
                 .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -284,7 +288,7 @@ private struct HirloDemoCV: View {
         }
         .fileExporter(
             isPresented: $export,
-            document: export ? HirloDemoPDF(name: name, text: text) : nil,
+            document: document,
             contentType: .pdf,
             defaultFilename: "Hirlo Demo CV.pdf"
         ) { result in
@@ -299,6 +303,10 @@ private struct HirloDemoCV: View {
 private struct HirloDemoPDF: FileDocument {
     static var readableContentTypes: [UTType] { [.pdf] }
     let data: Data
+
+    init(data: Data) {
+        self.data = data
+    }
 
     init(name: String, text: String) {
         let page = CGRect(x: 0, y: 0, width: 595.28, height: 841.89)

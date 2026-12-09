@@ -7,7 +7,22 @@ private let hirloURL = URL(string: "https://hirlo.work/")!
 @main
 struct HirloApp: App {
     var body: some Scene {
-        WindowGroup { HirloTabs() }
+        WindowGroup { HirloHome() }
+    }
+}
+
+private struct HirloHome: View {
+    @State private var showingDemo = false
+
+    var body: some View {
+        Group {
+            if showingDemo {
+                HirloDemoView { showingDemo = false }
+            } else {
+                HirloTabs { showingDemo = true }
+            }
+        }
+        .tint(Color(red: 0.36, green: 0.31, blue: 0.72))
     }
 }
 
@@ -168,6 +183,7 @@ private struct WorkspaceView: UIViewRepresentable {
 
 private struct HirloTabs: View {
     enum Tab: Hashable { case jobs, applications, workspace }
+    let openDemo: () -> Void
     @StateObject private var session = HirloSession()
     @State private var tab = Tab.jobs
     @State private var search = ""
@@ -207,7 +223,12 @@ private struct HirloTabs: View {
                     }
                 }
                 .navigationTitle("Jobs")
-                .toolbar { Button("Search settings") { showWorkspace("/?view=jobs") } }
+                .toolbar {
+                    ToolbarItemGroup(placement: .topBarTrailing) {
+                        demoButton
+                        Button("Search settings") { showWorkspace("/?view=jobs") }
+                    }
+                }
             }
             .tabItem { Label("Jobs", systemImage: "magnifyingglass") }
             .tag(Tab.jobs)
@@ -249,7 +270,6 @@ private struct HirloTabs: View {
                 .tabItem { Label("Workspace", systemImage: "square.grid.2x2") }
                 .tag(Tab.workspace)
         }
-        .tint(Color(red: 0.36, green: 0.31, blue: 0.72))
         .onChange(of: tab) { _, newTab in
             if newTab != .workspace { Task { await session.refresh() } }
         }
@@ -273,6 +293,12 @@ private struct HirloTabs: View {
                 Button("Try again") { Task { await session.refresh() } }
             }
         }
+    }
+
+    private var demoButton: some View {
+        Button("Try demo", action: openDemo)
+            .buttonStyle(.bordered)
+            .accessibilityIdentifier("hirlo.demo.open")
     }
 
     private func showWorkspace(_ path: String) {

@@ -1,4 +1,6 @@
 import CoreText
+import CoreTransferable
+import PDFKit
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
@@ -259,9 +261,7 @@ private struct HirloDemoApplication: View {
 private struct HirloDemoCV: View {
     let name: String
     @Binding var text: String
-    @State private var document = HirloDemoPDF(data: Data())
-    @State private var export = false
-    @State private var exportFailed = false
+    @State private var document: HirloDemoPDF?
 
     var body: some View {
         Form {
@@ -276,7 +276,6 @@ private struct HirloDemoCV: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             Button("Export demo CV as PDF") {
                 document = HirloDemoPDF(name: name, text: text)
-                export = true
             }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
@@ -286,27 +285,77 @@ private struct HirloDemoCV: View {
                 .frame(maxWidth: .infinity)
                 .background(.bar)
         }
-        .fileExporter(
-            isPresented: $export,
-            document: document,
-            contentType: .pdf,
-            defaultFilename: "Hirlo Demo CV.pdf"
-        ) { result in
-            if case .failure = result { exportFailed = true }
-        }
-        .alert("Could not save the demo CV", isPresented: $exportFailed) {
-            Button("OK", role: .cancel) {}
+        .sheet(item: $document) { pdf in
+            HirloDemoPDFSheet(pdf: pdf)
         }
     }
 }
 
-private struct HirloDemoPDF: FileDocument {
-    static var readableContentTypes: [UTType] { [.pdf] }
+private struct HirloDemoPDFSheet: View {
+    let pdf: HirloDemoPDF
+    @Environment(\.dismiss) private var dismiss
+    #if targetEnvironment(macCatalyst)
+    @State private var save = false
+    @State private var saveFailed = false
+    #endif
+
+    var body: some View {
+        NavigationStack {
+            HirloDemoPDFPreview(data: pdf.data)
+                .accessibilityIdentifier("hirlo.demo.cv.pdf")
+                .navigationTitle("Demo CV PDF")
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Done") { dismiss() }
+                    }
+                    ToolbarItemGroup(placement: .primaryAction) {
+                        #if targetEnvironment(macCatalyst)
+                        Button("Save PDF") { save = true }
+                        #endif
+                        ShareLink(item: pdf, preview: SharePreview(Text("Demo CV PDF"))) {
+                            Label("Share PDF", systemImage: "square.and.arrow.up")
+                        }
+                        .accessibilityIdentifier("hirlo.demo.cv.share")
+                    }
+                }
+        }
+        #if targetEnvironment(macCatalyst)
+        .fileExporter(
+            isPresented: $save,
+            document: pdf,
+            contentType: .pdf,
+            defaultFilename: "Hirlo Demo CV.pdf"
+        ) { result in
+            if case .failure = result { saveFailed = true }
+        }
+        .alert("Could not save the demo CV", isPresented: $saveFailed) {
+            Button("OK", role: .cancel) {}
+        }
+        #endif
+    }
+}
+
+private struct HirloDemoPDFPreview: UIViewRepresentable {
     let data: Data
 
-    init(data: Data) {
-        self.data = data
+    func makeUIView(context: Context) -> PDFView {
+        let view = PDFView()
+        view.document = PDFDocument(data: data)
+        view.autoScales = true
+        return view
     }
+
+    func updateUIView(_ view: PDFView, context: Context) {}
+}
+
+private struct HirloDemoPDF: FileDocument, Transferable, Identifiable {
+    static var readableContentTypes: [UTType] { [.pdf] }
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .pdf) { $0.data }
+            .suggestedFileName("Hirlo Demo CV.pdf")
+    }
+    let id = UUID()
+    let data: Data
 
     init(name: String, text: String) {
         let page = CGRect(x: 0, y: 0, width: 595.28, height: 841.89)

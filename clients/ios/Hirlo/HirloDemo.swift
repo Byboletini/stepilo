@@ -26,18 +26,6 @@ struct HirloDemoView: View {
                 .tag(Tab.workspace)
                 .tabItem { Label("Workspace", systemImage: "square.grid.2x2") }
         }
-        .safeAreaInset(edge: .top, spacing: 0) {
-            HStack {
-                Label("Demo mode", systemImage: "person.text.rectangle")
-                    .font(.subheadline.weight(.semibold))
-                Spacer()
-                Button("Exit demo", action: onExit)
-                    .accessibilityIdentifier("hirlo.demo.exit")
-            }
-            .padding(.horizontal)
-            .padding(.vertical, 8)
-            .background(.bar)
-        }
     }
 
     private var jobs: some View {
@@ -62,6 +50,8 @@ struct HirloDemoView: View {
                         }
                         .accessibilityIdentifier("hirlo.demo.job.\(job.id)")
                     }
+                } header: {
+                    Text("Demo mode")
                 } footer: {
                     Text("Example jobs and documents are kept on this device for this session.")
                 }
@@ -73,6 +63,7 @@ struct HirloDemoView: View {
             }
             .navigationTitle("Jobs")
             .searchable(text: $search)
+            .modifier(HirloDemoToolbar(onExit: onExit))
         }
     }
 
@@ -92,6 +83,7 @@ struct HirloDemoView: View {
             }
         }
         .navigationTitle(job.title)
+        .modifier(HirloDemoToolbar(onExit: onExit))
     }
 
     private var applications: some View {
@@ -119,8 +111,10 @@ struct HirloDemoView: View {
                         cv: workspace.selectedCV,
                         name: workspace.profile.name
                     )
+                    .modifier(HirloDemoToolbar(onExit: onExit))
                 }
             }
+            .modifier(HirloDemoToolbar(onExit: onExit))
         }
     }
 
@@ -157,12 +151,27 @@ struct HirloDemoView: View {
                                     set: { workspace.cvDrafts[language] = $0 }
                                 )
                             )
+                            .modifier(HirloDemoToolbar(onExit: onExit))
                         }
                         .accessibilityIdentifier("hirlo.demo.cv.preview")
                     }
                 }
             }
             .navigationTitle("Workspace")
+            .modifier(HirloDemoToolbar(onExit: onExit))
+        }
+    }
+}
+
+private struct HirloDemoToolbar: ViewModifier {
+    let onExit: () -> Void
+
+    func body(content: Content) -> some View {
+        content.toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Exit demo", action: onExit)
+                    .accessibilityIdentifier("hirlo.demo.exit")
+            }
         }
     }
 }
@@ -219,16 +228,31 @@ private struct HirloDemoApplication: View {
                         }
                     }
                 }
-                Section {
-                    Button("Send demo application") { draft.send(for: job, cv: cv) }
-                        .disabled(!draft.canSend(for: job, cv: cv))
-                        .accessibilityIdentifier("hirlo.demo.application.send")
-                } footer: {
-                    Text("Sending a demo application creates a receipt on this device.")
-                }
             }
         }
         .navigationTitle("Review application")
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if draft.receiptDate == nil {
+                VStack(spacing: 6) {
+                    Button {
+                        draft.send(for: job, cv: cv)
+                    } label: {
+                        Text("Send demo application").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .disabled(!draft.canSend(for: job, cv: cv))
+                    .accessibilityIdentifier("hirlo.demo.application.send")
+                    Text("Sending a demo application creates a receipt on this device.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                .background(.bar)
+            }
+        }
     }
 }
 
@@ -246,13 +270,18 @@ private struct HirloDemoCV: View {
                     .frame(minHeight: 300)
                     .accessibilityLabel("Edit demo CV")
             }
-            Section {
-                Button("Export demo CV as PDF") { export = true }
-                    .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                    .accessibilityIdentifier("hirlo.demo.cv.export")
-            }
         }
         .navigationTitle("Demo CV")
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            Button("Export demo CV as PDF") { export = true }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                .accessibilityIdentifier("hirlo.demo.cv.export")
+                .padding(8)
+                .frame(maxWidth: .infinity)
+                .background(.bar)
+        }
         .fileExporter(
             isPresented: $export,
             document: export ? HirloDemoPDF(name: name, text: text) : nil,

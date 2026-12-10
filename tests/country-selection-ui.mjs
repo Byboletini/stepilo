@@ -15,8 +15,12 @@ profile.skills='Excel og SQL';profile.languages='Norsk C1';
 const job=(id,country,location=country)=>({id,title:'Controller '+id,company:'Fixture',location,source:'manual',content:'Financial controller with reporting and accounting duties. Full-time.',createdAt:new Date().toISOString(),url:'https://employer.example/jobs/'+id,workLocations:[{country}]});
 const jobs=[job('norway','NO','Oslo'),job('sweden','SE','Stockholm'),job('germany','DE','Berlin'),job('switzerland','CH','Zürich'),{...job('remote-sweden','SE','Remote'),remote:true},{...job('multiple','NO','Oslo / Stockholm'),workLocations:[{country:'NO'},{country:'SE'}]},job('misleading','SE','Norge'),{...job('manual-oslo','NO','Oslo'),workLocations:undefined}];
 const application={id:'draft-se',jobId:'sweden',letter:'My saved application draft.',cvSummary:'',questions:[],fit:[],profile:structuredClone(profile),updatedAt:new Date().toISOString(),status:'draft',approvedAt:null};
+const savedCvs=[
+ {id:'cv-nb',name:'CV-Test User-nb.pdf',mime:'application/pdf',kind:'cv',size:1043,createdAt:'2026-12-05T12:00:00Z'},
+ {id:'cv-en',name:'CV-Test User-en.pdf',mime:'application/pdf',kind:'cv',size:1043,createdAt:'2026-12-04T12:00:00Z'},
+];
 let workspaceFailures=0;
-const requests=[];globalThis.fetch=async(url,options={})=>{requests.push({url,...options});if(url==='/api/approved-runs')return Response.json({available:false,runs:[]});if(url==='/api/workspace'&&workspaceFailures>0){workspaceFailures--;return new Response('<!DOCTYPE html><title>Service unavailable</title>',{status:503,headers:{'Content-Type':'text/html'}});}if(url==='/api/workspace')return Response.json({profile,jobs,applications:[application],documents:[],notifications:[],submissions:[],portalSessions:[],jobCountryCounts:{NO:3,SE:4,DE:1,CH:1},search:{lastSearch:null,source:null}});if(url==='/api/profile'&&options.method==='PUT'){profile=JSON.parse(options.body);return Response.json({saved:true});}if(url==='/api/employers')return Response.json({proposals:[]});return Response.json({preferences:{enabled:false,email:''},accounts:[],notifications:[]});};
+const requests=[];globalThis.fetch=async(url,options={})=>{requests.push({url,...options});if(url==='/api/approved-runs')return Response.json({available:false,runs:[]});if(url==='/api/cv/saved')return Response.json({documents:savedCvs});if(url==='/api/documents/cv-nb')return new Response(null,{status:503});if(url==='/api/workspace'&&workspaceFailures>0){workspaceFailures--;return new Response('<!DOCTYPE html><title>Service unavailable</title>',{status:503,headers:{'Content-Type':'text/html'}});}if(url==='/api/workspace')return Response.json({profile,jobs,applications:[application],documents:[],notifications:[],submissions:[],portalSessions:[],jobCountryCounts:{NO:3,SE:4,DE:1,CH:1},search:{lastSearch:null,source:null}});if(url==='/api/profile'&&options.method==='PUT'){profile=JSON.parse(options.body);return Response.json({saved:true});}if(url==='/api/employers')return Response.json({proposals:[]});return Response.json({preferences:{enabled:false,email:''},accounts:[],notifications:[]});};
 const root=app.createRoot(document.getElementById('root'));
 let generation=0;const render=()=>app.createElement(app.I18nProvider,{initialLocale:'nb',hasSavedLocale:true,key:generation},app.createElement(app.AppInstallProvider,null,app.createElement(app.Workspace,{user:{name:profile.name,email:profile.email},signInUrl:'/login'})));
 const nav=label=>[...document.querySelectorAll('nav[aria-label="Hovedmeny"] button')].find(b=>b.querySelector('span')?.textContent.trim()===label);
@@ -59,7 +63,17 @@ assert.equal(profileTabs[1].getAttribute('aria-selected'),'true');
 const preview=document.querySelector('main [aria-label="Forhåndsvisning av CV"]');
 assert.match(preview.textContent,/Test User.*Fixture Finance.*Bachelor i økonomi/s);
 assert.doesNotMatch(preview.textContent,/Valgte land|Søknadsprofil/);
-assert.equal(requests.length,beforePreview,'preview reads the profile already loaded in the workspace');
+assert.deepEqual(requests.slice(beforePreview).map(r=>[r.url,r.method||'GET']),[['/api/cv/saved','GET']]);
+const cvSelect=document.querySelector('.profile-cv-controls select');
+assert.deepEqual([...cvSelect.options].map(option=>option.value),['main','cv-nb','cv-en']);
+assert.match(cvSelect.options[1].textContent,/norsk bokmål/i);
+assert.match(cvSelect.options[2].textContent,/engelsk/i);
+await app.act(async()=>{cvSelect.value='cv-nb';cvSelect.dispatchEvent(new window.Event('change',{bubbles:true}));});
+assert.equal(document.querySelector('.profile-cv-controls a[download]').getAttribute('href'),'/api/documents/cv-nb?download=1');
+assert.equal(document.querySelector('.profile-overview-preview .cv-paper'),null,'the saved PDF replaces the main CV preview');
+await app.act(async()=>{cvSelect.value='main';cvSelect.dispatchEvent(new window.Event('change',{bubbles:true}));});
+assert.ok(document.querySelector('.profile-overview-preview .cv-paper'),'switching back restores the main CV');
+assert.ok(requests.slice(beforePreview).every(r=>!r.method||r.method==='GET'),'selecting saved CVs does not create or regenerate anything');
 await app.act(async()=>profileTabs[0].click());
 const beforeSettings=requests.length;
 await openSettings();

@@ -410,7 +410,7 @@ export default function Workspace({user,admin=false,signInUrl,reviewJobId}:{user
     {view==='home'&&(!loadError||workspaceLoaded.current)&&<HomeDashboard profile={profile} agent={agent} search={searchInfo} progress={progress} loading={loading} statusReady={applicationStatusReady} statusError={applicationStatusError} onSetup={openApplicationProfile} onJobs={()=>navigate('jobs')} onApplications={filter=>{setApplicationFilter(filter);navigate('applications');}} onPause={()=>void pauseApplicationAgent()}/>}
     {view==='application-profile'&&<OnboardingWizard loginEmail={user?.email} portalAccountsAuthorized={agent?.portalAccountsAuthorized} browserAvailable={agent?.browserAvailable} browserAuthorized={agent?.browserAuthorized} scheduleAvailable={agent?.scheduleAvailable===true} automaticAvailable={agent?.sendingAvailable===true} profile={profile} jobs={jobs} aiReady={aiReady} signedIn={!!user} maxCountries={billing?.countries||250} maxRoles={billing?.roles||40} requestedStep={setupStep} onChange={next=>{setProfile(next);setDirty(true);setSaved(false);}} onSave={saveWizardProfile} onComplete={completeWizardProfile} onDocument={doc=>mergeDocuments([doc])} onNotice={notify}/>}
     {view==='profile'&&!loading&&(!loadError||workspaceLoaded.current)&&<ProfileOverview
-     profile={profile} preview={<CVPaper profile={profile}/>} dirty={dirty}
+     profile={profile} preview={<CVPaper profile={profile}/>} dirty={dirty} signedIn={!!user}
      onEditCv={section=>{setCvTab(section);navigate('cv');}} onEditApplication={openApplicationProfile}
      onExportCv={()=>exportCV()}
      preferencesEditor={<div className="profile-overview-editor">

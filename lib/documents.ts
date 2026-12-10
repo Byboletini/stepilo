@@ -13,6 +13,13 @@ export type StoredDocument=SavedDocument&{key:string;officeRenderKey?:string};
 export function bucket(){if(!env.BUCKET)throw new HttpError(503,'Dokumentlagringen er ikke klar ennå. Prøv igjen om litt.');return env.BUCKET;}
 export function publicDocument(doc:StoredDocument):SavedDocument{const {key:_,officeRenderKey:__,...safe}=doc;return safe;}
 export async function listDocuments(ownerId:string){const rows=await database().prepare('SELECT data FROM documents WHERE owner_id=? ORDER BY created_at DESC LIMIT 100').bind(ownerId).all<{data:string}>();return rows.results.map(r=>publicDocument(JSON.parse(r.data)));}
+export async function listSavedCvs(ownerId:string){
+ const rows=await database().prepare(`SELECT data FROM documents
+  WHERE owner_id=? AND json_extract(data,'$.kind')='cv' AND json_extract(data,'$.mime')='application/pdf'
+   AND json_extract(data,'$.applicationId') IS NULL
+  ORDER BY created_at DESC, id DESC`).bind(ownerId).all<{data:string}>();
+ return rows.results.map(row=>publicDocument(JSON.parse(row.data)));
+}
 export async function getDocument(ownerId:string,id:string){const row=await database().prepare('SELECT data FROM documents WHERE id=? AND owner_id=?').bind(id,ownerId).first<{data:string}>();if(!row)throw new HttpError(404,'Dokumentet finnes ikke.');return JSON.parse(row.data) as StoredDocument;}
 const preparedIdentity="owner_id=? AND json_extract(data,'$.applicationId')=? AND json_extract(data,'$.kind')=? AND json_extract(data,'$.officeRenderKey')=?";
 export async function findPreparedOfficeDocument(ownerId:string,applicationId:string,kind:SavedDocument['kind'],renderKey:string){

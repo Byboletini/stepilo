@@ -1,5 +1,14 @@
 {
   "en": {
+    "Velg CV": "Choose CV",
+    "Laster lagrede CV-er …": "Loading saved CVs …",
+    "Kunne ikke hente lagrede CV-er.": "Could not load saved CVs.",
+    "Laster forhåndsvisningen …": "Loading preview …",
+    "Forhåndsvisningen kunne ikke åpnes.": "Could not open the preview.",
+    "Side {0} av {1}": "Page {0} of {1}",
+    "Forrige side": "Previous page",
+    "Neste side": "Next page",
+    "Åpne PDF": "Open PDF",
     "Ingen opplysninger ennå.": "No details yet.",
     "Rediger {0}": "Edit {0}",
     "Rediger": "Edit",
@@ -97,6 +106,15 @@
     "Pause agenten": "Pause the agent"
   },
   "de": {
+    "Velg CV": "Lebenslauf auswählen",
+    "Laster lagrede CV-er …": "Gespeicherte Lebensläufe werden geladen …",
+    "Kunne ikke hente lagrede CV-er.": "Gespeicherte Lebensläufe konnten nicht geladen werden.",
+    "Laster forhåndsvisningen …": "Vorschau wird geladen …",
+    "Forhåndsvisningen kunne ikke åpnes.": "Die Vorschau konnte nicht geöffnet werden.",
+    "Side {0} av {1}": "Seite {0} von {1}",
+    "Forrige side": "Vorherige Seite",
+    "Neste side": "Nächste Seite",
+    "Åpne PDF": "PDF öffnen",
     "Ingen opplysninger ennå.": "Noch keine Angaben.",
     "Rediger {0}": "{0} bearbeiten",
     "Rediger": "Bearbeiten",
@@ -194,6 +212,15 @@
     "Pause agenten": "Agent pausieren"
   },
   "fr": {
+    "Velg CV": "Choisir un CV",
+    "Laster lagrede CV-er …": "Chargement des CV enregistrés…",
+    "Kunne ikke hente lagrede CV-er.": "Impossible de charger les CV enregistrés.",
+    "Laster forhåndsvisningen …": "Chargement de l’aperçu…",
+    "Forhåndsvisningen kunne ikke åpnes.": "Impossible d’ouvrir l’aperçu.",
+    "Side {0} av {1}": "Page {0} sur {1}",
+    "Forrige side": "Page précédente",
+    "Neste side": "Page suivante",
+    "Åpne PDF": "Ouvrir le PDF",
     "Ingen opplysninger ennå.": "Aucune information pour le moment.",
     "Rediger {0}": "Modifier {0}",
     "Rediger": "Modifier",
@@ -291,6 +318,15 @@
     "Pause agenten": "Mettre l’agent en pause"
   },
   "es": {
+    "Velg CV": "Elegir CV",
+    "Laster lagrede CV-er …": "Cargando los CV guardados…",
+    "Kunne ikke hente lagrede CV-er.": "No se pudieron cargar los CV guardados.",
+    "Laster forhåndsvisningen …": "Cargando la vista previa…",
+    "Forhåndsvisningen kunne ikke åpnes.": "No se pudo abrir la vista previa.",
+    "Side {0} av {1}": "Página {0} de {1}",
+    "Forrige side": "Página anterior",
+    "Neste side": "Página siguiente",
+    "Åpne PDF": "Abrir PDF",
     "Ingen opplysninger ennå.": "Todavía no hay datos.",
     "Rediger {0}": "Editar {0}",
     "Rediger": "Editar",
@@ -388,6 +424,15 @@
     "Pause agenten": "Pausar el agente"
   },
   "sq": {
+    "Velg CV": "Zgjidh CV-në",
+    "Laster lagrede CV-er …": "Po ngarkohen CV-të e ruajtura…",
+    "Kunne ikke hente lagrede CV-er.": "CV-të e ruajtura nuk u ngarkuan.",
+    "Laster forhåndsvisningen …": "Po ngarkohet pamja paraprake…",
+    "Forhåndsvisningen kunne ikke åpnes.": "Pamja paraprake nuk u hap.",
+    "Side {0} av {1}": "Faqja {0} nga {1}",
+    "Forrige side": "Faqja e mëparshme",
+    "Neste side": "Faqja tjetër",
+    "Åpne PDF": "Hap PDF-në",
     "Ingen opplysninger ennå.": "Nuk ka ende të dhëna.",
     "Rediger {0}": "Ndrysho {0}",
     "Rediger": "Ndrysho",

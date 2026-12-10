@@ -11,7 +11,7 @@ const objects=new Map();
 globalThis.__cvEnv={APP_OPERATOR_USER_ID:'administrator',AI_CV_PILOT_OWNER_ID:'operator',OPENAI_API_KEY:'synthetic-key',
  DB:{prepare(query){
   let values=[];
-  return {bind(...args){values=args;return this;},async first(){return db.prepare(query).get(...values)||null;},async run(){return {meta:{changes:Number(db.prepare(query).run(...values).changes)}};}};
+  return {bind(...args){values=args;return this;},async first(){return db.prepare(query).get(...values)||null;},async all(){return {results:db.prepare(query).all(...values)};},async run(){return {meta:{changes:Number(db.prepare(query).run(...values).changes)}};}};
  }},
  BUCKET:{async put(key,bytes){objects.set(key,bytes);},async delete(key){objects.delete(key);}},
 };
@@ -23,6 +23,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 
 const built=await build({stdin:{contents:`
  export {GET,POST} from './app/api/cv/ai/route';
+ export {GET as savedCvs} from './app/api/cv/saved/route';
  export {applicationPdf} from './lib/documents';
  export {europeanCvLanguages,cvPresentationDirection} from './lib/ai-cv-languages';
  export {emptyProfile} from './lib/model';
@@ -160,6 +161,24 @@ assert.equal(db.prepare('SELECT COUNT(*) AS n FROM profiles').get().n,0,'the mai
 const row=db.prepare('SELECT owner_id,data FROM documents WHERE id=?').get(stored.id);
 assert.equal(row.owner_id,'operator');
 const bytes=objects.get(JSON.parse(row.data).key);
+const insertLibraryDocument=db.prepare('INSERT INTO documents (id,owner_id,data,created_at) VALUES (?,?,?,?)');
+const insertCv=(id,ownerId,changes)=>{
+ const createdAt='2099-01-01T00:00:00.000Z';
+ insertLibraryDocument.run(id,ownerId,JSON.stringify({...stored,id,key:'private/test/'+id,createdAt,...changes}),createdAt);
+};
+for(let n=0;n<101;n++)insertCv('application-cv-'+n,'operator',{applicationId:'job-'+n});
+insertCv('original-attachment','operator',{kind:'attachment'});
+insertCv('other-cv','other',{name:'CV-Other-nb.pdf'});
+const callsBeforeLibrary=paidCalls;
+const savedCvResponse=await app.savedCvs();
+assert.equal(savedCvResponse.headers.get('Cache-Control'),'private, no-store');
+assert.deepEqual((await savedCvResponse.json()).documents,[stored],'standalone PDFs remain visible behind newer application attachments');
+assert.equal(paidCalls,callsBeforeLibrary,'reading the saved CV list does not use AI');
+globalThis.__cvUser={userId:'other'};
+assert.deepEqual((await (await app.savedCvs()).json()).documents.map(doc=>doc.id),['other-cv'],'the library only exposes the signed-in owner’s PDFs');
+globalThis.__cvUser=null;
+assert.equal((await app.savedCvs()).status,401);
+globalThis.__cvUser={userId:'operator'};
 assert.equal(Buffer.from(bytes).subarray(0,5).toString(),'%PDF-');
 const pdf=await PDFDocument.load(bytes);
 assert.equal(pdf.getPageCount(),1);

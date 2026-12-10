@@ -422,6 +422,14 @@
 .profile-overview-editor>.button{margin-top:16px}
 .profile-overview-preview{max-width:760px;margin-inline:auto}
 .profile-overview-preview .cv-paper{overflow-wrap:anywhere}
+.profile-cv-controls{align-items:flex-end}
+.profile-cv-controls .field{min-width:0;flex:1 1 230px}
+.profile-cv-controls .field select{width:100%;min-width:0}
+.profile-cv-controls .button-row{min-width:0}
+.profile-cv-viewer{display:grid;gap:12px;justify-items:center}
+.profile-cv-pagination{display:flex;align-items:center;gap:12px}
+.profile-cv-pagination .button{min-width:44px;min-height:44px}
+.profile-cv-paper:not([hidden]){display:block;width:100%;height:auto;border-radius:10px;background:#fff;box-shadow:0 2px 12px #20264612}
 @media(max-width:850px){.profile-overview-grid{grid-template-columns:minmax(0,1fr)}}
 .dashboard-run-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 30px;padding:0 16px 16px;color:var(--muted);font-size:.85rem;line-height:1.6}
 .dashboard-run-content section{min-width:0;overflow-wrap:anywhere}

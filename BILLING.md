@@ -1,5 +1,13 @@
 # Stepilo authentication and subscription billing
 
+## App Store subscriptions
+
+The iPhone and Mac apps offer Basic and Pro through the native Apple purchase sheet. App Store Connect group `22693776` owns `work.hirlo.basic.monthly`, `work.hirlo.basic.yearly`, `work.hirlo.pro.monthly`, and `work.hirlo.pro.yearly`. Every purchase uses an account token issued for the signed-in Hirlo owner. The server reads the current subscription from the authenticated App Store Server API and checks the bundle, subscription group, product, environment, and account token before granting the corresponding allowance. The app finishes the transaction after Hirlo confirms it. Restore purchases can finish an interrupted confirmation. Access checks refresh Apple state and preserve the last confirmed paid period if Apple's API is temporarily unavailable.
+
+The `APPLE_BILLING_MODE` variable supports `sandbox` (the Hirlo operator only, no paid entitlement) and `production` (requires `BILLING_ENABLED=true`). Leave it unset until configuration is ready. Set `APPLE_BILLING_ISSUER_ID`, `APPLE_BILLING_KEY_ID` and the multiline `APPLE_BILLING_PRIVATE_KEY` in the server environment using the In-App Purchase key for Miku AS. Never include the key in an app build. For an Apple subscription, cancellation and refunds are handled through the customer's Apple account.
+
+Before rollout, activate Miku AS's Paid Apps Agreement, complete Apple's pricing and availability, and place both Pro products above both Basic products. Match month and year at each plan's level. Verify a sandbox purchase, restoration, renewal and revocation against the deployed server with both Apple-platform builds. Add the subscriptions to the first review submission that includes them. Run `node tests/apple-billing.mjs` for simulated server validation without live transactions.
+
 ## Shipped app behavior
 
 - `/login`, `/register`, and `/pricing` provide branded pages in Norwegian, English, German, French, Spanish and Albanian. Sites' trusted ChatGPT sign-in remains supported. Independent WorkOS email login is enabled against its separate free staging environment for live testing; see `AUTHENTICATION.md` for verification status. Stepilo has no customer password store.

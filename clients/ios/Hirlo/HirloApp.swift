@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import WebKit
+import StoreKit
 
 private let hirloURL = URL(string: "https://hirlo.work/")!
 
@@ -69,11 +70,13 @@ private final class HirloSession: NSObject, ObservableObject, WKNavigationDelega
     let webView: WKWebView
     @Published private(set) var status: Status = .loading
     @Published private(set) var overview: Overview?
+    @Published var showingSubscriptions = false
     private var refreshNumber = 0
 
     override init() {
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .default()
+        configuration.applicationNameForUserAgent = "HirloNativeApp"
         webView = WKWebView(frame: .zero, configuration: configuration)
         super.init()
         webView.navigationDelegate = self
@@ -98,6 +101,39 @@ private final class HirloSession: NSObject, ObservableObject, WKNavigationDelega
               url.port == nil || url.port == 443 else { return false }
         return url.host == "clever-gold-16.authkit.app" ||
             (url.host == "api.workos.com" && url.path.hasPrefix("/user_management/"))
+    }
+
+    func applePurchaseOptions() async throws -> HirloApplePurchaseOptions {
+        try JSONDecoder().decode(HirloApplePurchaseOptions.self, from: await appleBillingRequest())
+    }
+
+    func syncApplePurchase(_ transaction: StoreKit.Transaction) async throws -> HirloApplePurchaseResult {
+        let data = try await appleBillingRequest(originalTransactionID: String(transaction.originalID))
+        let result = try JSONDecoder().decode(HirloApplePurchaseResult.self, from: data)
+        await transaction.finish()
+        return result
+    }
+
+    private func appleBillingRequest(originalTransactionID: String? = nil) async throws -> Data {
+        guard let url = webView.url, isHirlo(url), !webView.isLoading else { throw HirloPurchaseError.signIn }
+        let response = try await webView.callAsyncJavaScript("""
+            if (window.location.origin !== 'https://hirlo.work') return null;
+            const options = { cache: 'no-store', credentials: 'same-origin', redirect: 'error' };
+            if (transactionID) {
+                options.method = 'POST';
+                options.headers = { 'Content-Type': 'application/json' };
+                options.body = JSON.stringify({ originalTransactionId: transactionID });
+            }
+            const result = await fetch('/api/billing/apple', options);
+            return JSON.stringify({ status: result.status, body: await result.text() });
+            """, arguments: ["transactionID": originalTransactionID.map { $0 as Any } ?? NSNull()],
+            in: nil, contentWorld: .defaultClient)
+        struct Response: Decodable { let status: Int; let body: String }
+        guard let text = response as? String, let activeURL = webView.url, isHirlo(activeURL) else { throw HirloPurchaseError.signIn }
+        let message = try JSONDecoder().decode(Response.self, from: Data(text.utf8))
+        if message.status == 401 { throw HirloPurchaseError.signIn }
+        guard message.status == 200 else { throw HirloPurchaseError.unavailable }
+        return Data(message.body.utf8)
     }
 
     func refresh() async {
@@ -153,12 +189,18 @@ private final class HirloSession: NSObject, ObservableObject, WKNavigationDelega
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         guard let url = action.request.url else { decisionHandler(.cancel); return }
+        if isHirlo(url), url.path == "/pricing", action.targetFrame?.isMainFrame != false {
+            showingSubscriptions = true
+            decisionHandler(.cancel)
+            return
+        }
         if isTrusted(url) || action.targetFrame?.isMainFrame == false {
             decisionHandler(.allow)
             return
         }
         decisionHandler(.cancel)
         guard action.navigationType == .linkActivated else { return }
+        if ["checkout.stripe.com", "billing.stripe.com"].contains(url.host) { return }
         if url.scheme == "mailto", let source = action.sourceFrame.request.url,
            isHirlo(source), source.path == "/support" {
             UIApplication.shared.open(url)
@@ -170,7 +212,8 @@ private final class HirloSession: NSObject, ObservableObject, WKNavigationDelega
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
                  for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
         guard action.targetFrame == nil, let url = action.request.url, isTrusted(url) else { return nil }
-        webView.load(action.request)
+        if isHirlo(url), url.path == "/pricing" { showingSubscriptions = true }
+        else { webView.load(action.request) }
         return nil
     }
 }
@@ -226,6 +269,7 @@ private struct HirloTabs: View {
                 .toolbar {
                     ToolbarItemGroup(placement: .topBarTrailing) {
                         demoButton
+                        Button("Subscriptions") { session.showingSubscriptions = true }
                         Button("Search settings") { showWorkspace("/?view=jobs") }
                     }
                 }
@@ -272,6 +316,18 @@ private struct HirloTabs: View {
         }
         .onChange(of: tab) { _, newTab in
             if newTab != .workspace { Task { await session.refresh() } }
+        }
+        .sheet(isPresented: $session.showingSubscriptions) {
+            HirloSubscriptionView(loadOptions: session.applePurchaseOptions, syncPurchase: session.syncApplePurchase) {
+                session.showingSubscriptions = false
+                showWorkspace("/login")
+            }
+        }
+        .task {
+            for await result in StoreKit.Transaction.updates {
+                guard case .verified(let transaction) = result, transaction.appAccountToken != nil else { continue }
+                _ = try? await session.syncApplePurchase(transaction)
+            }
         }
     }
 

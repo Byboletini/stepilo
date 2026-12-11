@@ -1,4 +1,4 @@
-import {accountAccess,billingAccount,billingAdmin,requireFeatureAccess} from './billing';
+import {accountAccess,billingAccount,billingAdmin,effectiveBillingAccount,requireFeatureAccess} from './billing';
 import {plans} from './plans';
 import {database,HttpError} from './server';
 
@@ -6,7 +6,7 @@ import {database,HttpError} from './server';
 // reservation too, so retries cannot create unbounded, untracked browser costs.
 export async function reserveBrowserSession(ownerId:string){
  await requireFeatureAccess(ownerId);
- const access=accountAccess(await billingAccount(ownerId),billingAdmin(ownerId));
+ const access=accountAccess(await effectiveBillingAccount(ownerId,await billingAccount(ownerId)),billingAdmin(ownerId));
  const plan=access.plan?plans[access.plan]:null;
  if(!plan)throw new HttpError(402,'Velg en plan for å bruke portalnettleseren.');
  const maximum=Math.ceil(plan.applications*1.2);

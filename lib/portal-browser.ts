@@ -415,9 +415,56 @@ export async function openPortalContinuation(ownerId:string,id:string){
   throw error;
  }
 }
-export async function continuePortalApplication(ownerId:string,id:string,expectedHash:string,previewOnly=false){
+type ReviewRequest={revision:string;login:(profile:Application['profile'])=>Promise<string|undefined>};
+
+// Navigation and filling are isolated from dispatch. A saved account can only
+// be used under a still-current login grant. Never register from this path.
+async function prepareGuestReview(ownerId:string,data:StoredSession,job:Job,hash:string,request:ReviewRequest){
+ const url=new URL(data.target);
+ const guest={origin:url.origin,title:job.title,company:job.company,postingPath:hostedPostingPath(job),
+  userCompleted:true,allowCvOnly:true,prepareReview:true};
+ let navigated=false,loginAttempted=!!data.accountAttempt;
+ for(let i=0;i<5;i++){
+  if(i)await new Promise(resolve=>setTimeout(resolve,650));
+  const current=await activeSession(ownerId,data.id);
+  if(current.delivery||current.application.updatedAt!==request.revision)throw new HttpError(409,'Søknaden er endret. Oppdater siden.');
+  await verifyContinuationApproval(ownerId,current,hash);
+  const page=await evaluatePortal(ownerId,current,guestScript({...guest,checkOnly:navigated}));
+  if(page.ready){
+   const result=await fillPortal(ownerId,data.id,guest) as {blocked?:string;filled:number;files:number};
+   if(result.blocked)throw new HttpError(422,result.blocked);
+   // Previously populated fields also qualify if the exact submission validates.
+   return !!(result.filled||result.files);
+  }
+  if(page.navigated){navigated=true;continue;}
+  if(page.accountRequired){
+   const email=page.jobVerified&&!loginAttempted?await request.login(current.application.profile).catch(()=>undefined):undefined;
+   if(!email)throw new HttpError(422,'Logg inn i portalvinduet for å fortsette.');
+   const authorize=async()=>{
+    await verifyContinuationApproval(ownerId,current,hash);
+    if(await request.login(current.application.profile)!==email)throw new HttpError(409,'Kontofullmakten er endret.');
+   };
+   const action={intent:'login' as const,email,authorize};
+   const plan=await preparePortalAccount(ownerId,current.id,action);
+   if(plan.kind!=='login'||plan.terms||!Array.isArray(plan.links)||plan.links.length)throw new HttpError(422,'Fullfør innloggingen i portalvinduet.');
+   await performPortalAccount(ownerId,current.id,plan.hash,action);
+   loginAttempted=true;
+   continue;
+  }
+  const reason=String(page.blocked||'Åpne søknadsskjemaet i portalvinduet.');
+  if(/Ingen entydig støttet vei|kunne ikke gjenkjennes/.test(reason)){
+   if(i<4)continue;
+   throw new HttpError(422,'Åpne søknadsskjemaet i portalvinduet. Hirlo fortsetter når skjemaet er klart.');
+  }
+  throw new HttpError(422,reason.replace('Ferdig – fortsett og send','Fortsett utfyllingen'));
+ }
+ throw new HttpError(422,'Åpne søknadsskjemaet i portalvinduet for å fortsette.');
+}
+
+export async function continuePortalApplication(ownerId:string,id:string,expectedHash:string,previewOnly=false,review?:ReviewRequest){
  const data=await activeSession(ownerId,id);
  if(data.delivery)return {session:safe(data)};
+ if(review&&(!previewOnly||review.revision!==data.application.updatedAt))throw new HttpError(409,'Start på nytt med siste versjon av søknaden.');
  const db=database();const row=await db.prepare('SELECT data FROM jobs WHERE id=? AND owner_id=?').bind(data.jobId,ownerId).first<{data:string}>();if(!row)throw new HttpError(404,'Stillingen finnes ikke.');const job=JSON.parse(row.data) as Job;
  const saved=await db.prepare('SELECT data FROM profiles WHERE owner_id=?').bind(ownerId).first<{data:string}>();if(!saved)throw new HttpError(409,'Lagre CV-profilen før du fortsetter.');const profile=profileSchema.parse(JSON.parse(saved.data));
  if(await approvalHash(job,profile)!==expectedHash||!sameProfileFacts(data.application.profile,profile))throw new HttpError(409,'Stillingen eller CV-en er endret. Åpne stillingen og godkjenn den oppdaterte søknaden.');
@@ -447,6 +494,22 @@ export async function continuePortalApplication(ownerId:string,id:string,expecte
    await storeSession(ownerId,pending);
    // Completing a challenge only prepares the review. Sending requires its own click.
    return {plan,session:safe(data)};
+  }
+ if(review){
+   if(await deliveryHistory(ownerId,job.id))throw new HttpError(409,'Søknaden er allerede sendt eller venter på avklaring.');
+   const changed=await prepareGuestReview(ownerId,data,job,expectedHash,review);
+   try{
+    const plan=await preparePortalSend(ownerId,id);
+    const pending=await read(ownerId,id);
+    if(pending.pendingAction?.hash!==plan.hash)throw new HttpError(409,'Skjemaet ble endret. Kontroller igjen.');
+    pending.pendingAction.profileHash=expectedHash;
+    await storeSession(ownerId,pending);
+    return {plan,session:safe(pending)};
+   }catch(error){
+    if(!changed&&error instanceof HttpError&&error.status===422)
+     throw new HttpError(422,'Ingen nye felt ble fylt ut. '+error.message);
+    throw error;
+   }
   }
  const origin=new URL(data.target).origin;const inspect={origin,title:job.title,company:job.company,checkOnly:true};
  const checked=await evaluatePortal(ownerId,data,guestScript({...inspect,userCompleted:true}));if(!checked.ready)throw new HttpError(422,String(checked.blocked||'Fullfør det som mangler i portalvinduet.'));

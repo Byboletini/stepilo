@@ -320,6 +320,61 @@ assert.ok(reviewButton('Send søknad'));
 await app.act(async()=>reviewButton('Send søknad').click());
 assert.deepEqual(portalCalls,['resume','continue','send-execute']);
 assert.match(document.querySelector('.review-window-content').textContent,/Innsendt – bekreftet/);
+// Existing application, ordinary workspace, one preparation action and one final approval.
+for(const [direct,fresh] of [[true,false],[false,false],[true,true],[false,true]]){
+ await app.act(async()=>root.render(null));
+ const current=direct?directJob:{...portalJob,url:'https://candidate.webcruiter.com/jobs/test'};
+ const approved={...officeDraft,status:'approved',approvedAt:now,questions:['Check your background']};
+ const actions=[];
+ const recorded={...session,target:current.url,liveMode:'tab',liveUrl:'https://example.test/preview'};
+ globalThis.fetch=async(url,options={})=>{
+  if(url==='/api/workspace')return Response.json({...workspace(),jobs:[current],profile:directProfile,applications:fresh?[]:[approved],aiReady:true,browserConnected:true});
+  if(url==='/api/approved-runs')return Response.json({available:false,runs:[]});
+  if(url==='/api/notifications')return Response.json({notifications:[]});
+  if(url==='/api/agent')return Response.json({enabled:false});
+  const body=JSON.parse(options.body);
+  actions.push(body.action||url);
+  if(url==='/api/profile')return Response.json({saved:true});
+  if(url==='/api/ai')return Response.json({result:{letter:'New tailored text',cvSummary:'New profile',questions:['Check facts'],fit:[]}});
+  if(url==='/api/applications'){
+   assert.equal(body.letter,'New tailored text');
+   return Response.json({application:{...approved,...body,status:'draft',approvedAt:null}});
+  }
+  if(url==='/api/submissions/form')return Response.json({form:{title:current.title,company:current.company,target:current.url,questions:[],fingerprint:formFingerprint}});
+  if(url==='/api/submissions/prepare'){assert.equal(body.applicationRevision,now);return Response.json({submission:directPacket});}
+  if(url==='/api/submissions/send')return Response.json({submission:{...directPacket,status:'submitted',receipt:{reference:'example',receivedAt:now}}});
+  if(body.action==='start')return Response.json({session:recorded});
+  if(body.action==='prepare-review'){
+   assert.equal(body.revision,now);assert.equal(body.consent,true);
+   assert.equal(body.confirm,undefined);
+   if(fresh&&actions.filter(a=>a==='prepare-review').length===1)return Response.json({error:'Fullfør sikkerhetskontrollen.'},{status:422});
+   return Response.json({plan:{hash:'plan',target:current.url,fields:[{label:'Email',value:profile.email}]}});
+  }
+  if(body.action==='send-execute'&&body.hash==='plan'&&body.confirm)return Response.json({session:{...recorded,delivery:{status:'submitted'}}});
+  throw Error('Unexpected request '+url);
+ };
+ window.history.replaceState(null,'','/?view=jobs');
+ await app.act(async()=>root.render(app.createElement(app.I18nProvider,{initialLocale:'nb',hasSavedLocale:true},app.createElement(app.AppInstallProvider,null,app.createElement(app.Workspace,{user:directProfile,signInUrl:'/login'})))));
+ const clickAction=async label=>{
+  const button=[...document.querySelectorAll('button')].find(el=>el.textContent.trim()===label);
+  assert.ok(button,document.body.textContent.slice(-1100));
+  await app.act(async()=>{button.click();button.click();});
+ };
+ await clickAction('Søk med Hirlo');
+ if(fresh)assert.deepEqual(actions.splice(0,3),['/api/profile','letter','/api/applications']);
+ assert.deepEqual(actions,direct?['/api/submissions/form']:['start','prepare-review']);
+ if(fresh&&!direct){
+  assert.equal(document.querySelector('.portal-approval'),null);
+  await app.act(async()=>document.dispatchEvent(new window.Event('visibilitychange')));
+  assert.deepEqual(actions,['start','prepare-review','prepare-review']);
+  actions.pop();
+ }
+ assert.ok(!document.body.textContent.includes('Marker som gjennomgått'));
+ assert.ok(document.querySelector('.guided-preview').textContent.includes(fresh?'New tailored text':approved.letter));
+ await clickAction('Godkjenn og send');
+ assert.deepEqual(actions,direct?['/api/submissions/form','/api/submissions/prepare','/api/submissions/send']:['start','prepare-review','send-execute']);
+ assert.ok(!document.body.textContent.includes('Godkjenn og send'));
+}
 await app.act(async()=>root.unmount());
 globalThis.setInterval=realSetInterval;globalThis.clearInterval=realClearInterval;dom.window.close();
 console.log('PASS: collapsed alert badge, close button and Escape, no automatic expansion or focus theft, actual obstacle, exact application, six languages, and explicit send actions with synthetic forms.');

@@ -2,7 +2,7 @@ import {portalLanguage} from './portal-language';
 import {pendingChallenge} from './portal-challenge';
 import {fieldLabel} from './application-autofill';
 
-export type GuestForm={origin:string;title:string;company:string;postingPath?:string;checkOnly?:boolean;userCompleted?:boolean;allowCvOnly?:boolean;screening?:'inspect'|{label:string;value:string|boolean}[]};
+export type GuestForm={origin:string;title:string;company:string;postingPath?:string;prepareReview?:boolean;checkOnly?:boolean;userCompleted?:boolean;allowCvOnly?:boolean;screening?:'inspect'|{label:string;value:string|boolean}[]};
 
 export function screeningMatches(e:HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement,value:string|boolean){
  const type=e instanceof HTMLInputElement?e.type:'text';
@@ -51,6 +51,10 @@ export function guestDOM(p:GuestForm,words:ReturnType<typeof portalLanguage>,cha
  }
 
  return {ready:true,screening};}
+
+ // A review may follow a posting link, never a submit button or an ambiguous form.
+ if(p.prepareReview&&Array.from(document.querySelectorAll('input[type=password]')).some(visible))
+  return {accountRequired:true,jobVerified:matchesJob,blocked:'Logg inn i portalvinduet for å fortsette.'};
  if(p.checkOnly)return fail('Søknadsskjemaet kunne ikke gjenkjennes. Fullfør i portalvinduet.');
  const {guest,apply}=words;
  const choices=Array.from(document.querySelectorAll('a,button')).filter(e=>visible(e)&&!(e as HTMLButtonElement).disabled&&!e.closest('form')&&((e instanceof HTMLAnchorElement)||e.getAttribute('type')==='button'));
@@ -61,6 +65,16 @@ export function guestDOM(p:GuestForm,words:ReturnType<typeof portalLanguage>,cha
   return fail('Ingen entydig støttet vei til gjestesøknaden ble funnet. Fullfør selv i portalvinduet.');
  }
  const e=next[0];
+ if(p.prepareReview){
+  if(!matchesJob||!(e instanceof HTMLAnchorElement)||!e.hasAttribute('href')||e.hasAttribute('download')||
+    Array.from(document.querySelectorAll('input[type=email],input[type=file],textarea')).some(visible))
+   return fail('Åpne søknadsskjemaet i portalvinduet. Hirlo fortsetter når skjemaet er klart.');
+  const url=new URL(e.href);
+  if(url.protocol!=='https:'||url.origin!==p.origin||url.username||url.password||url.href===location.href||
+    p.postingPath&&!words.samePosting(url.pathname,p.postingPath))return fail('Kontroller lenken til søknadsskjemaet i portalvinduet.');
+  location.assign(url.href);
+  return {navigated:true,jobVerified:true};
+ }
  if(e instanceof HTMLAnchorElement){
   const to=new URL(e.href);
   if(to.origin!==p.origin||p.postingPath&&!words.samePosting(to.pathname,p.postingPath))return fail('Gjestevalget går til en annen adresse. Kontroller mottakeren selv.');

@@ -62,7 +62,30 @@ let obstacle=await continueCall();assert.equal(obstacle.status,422);assert.equal
 db.prepare('UPDATE notifications SET read_at=? WHERE id=?').run(date,pausedNotice.id);await continueCall();assert.equal((await app.notices.notificationsFor('operator')).find(n=>n.id===pausedNotice.id).readAt,date,'same obstacle does not repeatedly mark an alert unread');
 globalThis.__testUser={userId:'other'};assert.equal((await app.portal.POST(req('/api/portal',{action:'resume',id:pausedId}))).status,404);globalThis.__testUser={userId:'operator'};
 const reopened=await(await app.portal.POST(req('/api/portal',{action:'resume',id:pausedId}))).json();assert.equal(reopened.session.id,pausedId);assert.ok(reopened.session.liveUrl);assert.ok(!JSON.stringify(reopened).includes('encryptedConnection'));
-captchaToken.value='synthetic-human-completion';const continued=await(await continueCall()).json();assert.equal(continued.session?.delivery?.status,'submitted',JSON.stringify(continued));assert.equal(applicationPosts,beforeContinue+1);await continueCall();assert.equal(applicationPosts,beforeContinue+1,'resuming never duplicates delivery');await app.portal.POST(req('/api/portal',{action:'close',id:pausedId}));
+const inspectOnly=(values={})=>app.portal.POST(req('/api/portal',{
+ action:'prepare-review',id:pausedId,hash:appHash,consent:true,revision:date,...values
+}));
+assert.equal((await inspectOnly({consent:false})).status,400);
+assert.equal((await inspectOnly({revision:'changed'})).status,409);
+assert.equal((await inspectOnly()).status,422,'the check still requires human verification');
+captchaToken.value='synthetic-human-completion';
+const mandatory=w.document.createElement('input');
+mandatory.required=true;mandatory.setAttribute('aria-label','Specific qualification');
+w.document.querySelector('form').append(mandatory);
+const missingField=await inspectOnly();
+assert.equal(missingField.status,422);
+assert.match(await missingField.text(),/Specific qualification/);
+assert.equal(applicationPosts,beforeContinue);
+mandatory.value='Synthetic answer';
+const preparedReview=await(await inspectOnly()).json();
+assert.ok(preparedReview.plan?.hash,JSON.stringify(preparedReview));
+assert.equal(w.document.querySelector('[name=email]').value,profile.email);
+assert.equal(w.document.querySelector('[type=file]').files.length,1);
+assert.equal(applicationPosts,beforeContinue,'guided preparation never submits');
+assert.ok((await(await inspectOnly()).json()).plan,'already filled fields are verified, not re-uploaded');
+assert.equal(applicationPosts,beforeContinue);
+mandatory.remove();
+const continued=await(await continueCall()).json();assert.equal(continued.session?.delivery?.status,'submitted',JSON.stringify(continued));assert.equal(applicationPosts,beforeContinue+1);await continueCall();assert.equal(applicationPosts,beforeContinue+1,'resuming never duplicates delivery');await app.portal.POST(req('/api/portal',{action:'close',id:pausedId}));
 // User answers and consent are reviewed once; changes invalidate the send approval.
 const extraJob=seed('resume-answers').job;await app.notices.notifyMatch('operator',extraJob);const ew=resumeForm('<label>Work permit<input name=permit required></label><label><input name=consent type=checkbox required>Privacy consent</label>');const extraHash=await app.approvalHash(extraJob,profile);const extraPaused=await(await app.quick.POST(req('/api/applications/quick-apply',{jobId:extraJob.id,hash:extraHash,confirm:true}))).json();assert.equal(extraPaused.needsReview,true);const extraId=extraPaused.portalSession.id;ew.document.querySelector('[name=permit]').value='Yes';ew.document.querySelector('[name=consent]').checked=true;
 let review=await(await app.portal.POST(req('/api/portal',{action:'continue',id:extraId,hash:extraHash,confirm:true}))).json();assert.ok(review.plan);assert.equal(applicationPosts,beforeContinue+1,'new answers are not silently sent');assert.ok(review.plan.fields.some(f=>f.value==='Yes'));

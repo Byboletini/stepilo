@@ -23,7 +23,7 @@ import {recordApplicationNotice,notifyMatch} from './notifications';
 export const applicationScheduleEnabled=()=>env.APPLICATION_SCHEDULE_ENABLED==='true';
 export const applicationSendingEnabled=()=>env.APPLICATION_SENDING_ENABLED==='true';
 const automaticConsentVersion=1;
-const browserSendingEnabled=()=>env.HIRLO_BROWSER?env.APPLICATION_BROWSER_SENDING_ENABLED!=='false':env.APPLICATION_BROWSER_SENDING_ENABLED==='true';
+export const browserSendingEnabled=()=>env.HIRLO_BROWSER?env.APPLICATION_BROWSER_SENDING_ENABLED!=='false':env.APPLICATION_BROWSER_SENDING_ENABLED==='true';
 const browserSendingAvailable=async()=>applicationSendingEnabled()&&browserSendingEnabled()&&(!!env.HIRLO_BROWSER||await browserReady());
 type Mandate={enabled:boolean;fingerprint:string;approvedAt:string;mode:'drafts'|'automatic';automaticConsentVersion?:number;browserAuthorized?:boolean;portalAccountEmail?:string};
 const hasCurrentConsent=(mandate:Mandate)=>mandate.mode==='drafts'||mandate.automaticConsentVersion===automaticConsentVersion;

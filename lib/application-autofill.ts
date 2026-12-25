@@ -31,6 +31,7 @@ function fillDOM(p:FillPayload,words:ReturnType<typeof portalLanguage>,recipient
   if(['password','checkbox','hidden','submit','button'].includes(type))continue;
   const key=readLabel(element),guestField=p.guest?.scheduled?words.applicantField(element):undefined;
   if(type==='file'){
+   if((element as HTMLInputElement).files?.length)continue;
    let resume=false;if(smart){let node=element as unknown as Element|null;for(let n=0;n<10&&node;n++){if(node.tagName==='OC-RESUME-UPLOAD'){resume=true;break;}node=node.parentElement||((node.getRootNode() as ShadowRoot).host||null);}}if((p.guest?.scheduled?guestField==='cv':words.cv.test(key)||resume)&&p.cv){const bytes=Uint8Array.from(atob(p.cv),c=>c.charCodeAt(0)),transfer=new DataTransfer();transfer.items.add(new File([bytes],p.cvName,{type:'application/pdf'}));(element as HTMLInputElement).files=transfer.files;change(element);files++;}continue;
   }
   const saved=p.answers?.find(a=>a.label===key)?.value;

@@ -99,3 +99,14 @@
 .application-follow-up h2{margin-bottom:8px}
 .application-follow-up .button-row{margin-top:16px}
 .application-section-target{scroll-margin-top:96px}
+
+.guided-application{max-width:780px;margin:0 auto;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.guided-application .panel{margin:0;min-width:0}
+.guided-preview p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
+.guided-preview details,.guided-preview h2{margin-bottom:12px}
+.guided-preview summary,.guided-application summary{cursor:pointer}
+.draft-edit-fields{border:0;padding:0;margin:16px 0 0;min-width:0}
+.job-apply-actions,.hirlo-prepare{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.job-apply-actions{max-width:230px}
+.hirlo-prepare small{color:var(--muted);font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+@media(max-width:680px){.job-apply-actions{max-width:none;grid-column:1/-1}.hirlo-prepare,.hirlo-prepare .button{width:100%}.guided-application .button{white-space:normal;max-width:100%}}

@@ -1,6 +1,6 @@
 import {z} from 'zod';
 import {personNameInText} from '@/lib/person-name';
-import {applicationForReview} from '@/lib/application-draft';
+import {applicationForReview,ensureTemplateDraft} from '@/lib/application-draft';
 import type {Job} from '@/lib/model';
 import {withApplicationAllowance} from '@/lib/billing';
 import {applicationInput,emptyProfile,profileSchema} from '@/lib/model';
@@ -21,8 +21,13 @@ export async function POST(request:Request){try{
 export async function PATCH(request:Request){try{
  sameOrigin(request);
  const id=await owner();
- const {jobId}=z.object({jobId:z.string().min(1).max(120)}).parse(await jsonBody(request));
+ const {jobId,create}=z.object({jobId:z.string().min(1).max(250),create:z.literal(true).optional()}).parse(await jsonBody(request));
  const row=await database().prepare('SELECT data FROM jobs WHERE id=? AND owner_id=?').bind(jobId,id).first<{data:string}>();
  if(!row)throw new HttpError(404,'Stillingen finnes ikke i ditt arbeidsområde.');
+ if(create){
+  const saved=await database().prepare('SELECT data FROM profiles WHERE owner_id=?').bind(id).first<{data:string}>();
+  if(!saved)throw new HttpError(400,'Lagre CV-profilen din først.');
+  return json(await ensureTemplateDraft(id,profileSchema.parse(JSON.parse(saved.data)),JSON.parse(row.data) as Job));
+ }
  return json({application:await applicationForReview(id,JSON.parse(row.data) as Job)});
 }catch(error){return failure(error);}}

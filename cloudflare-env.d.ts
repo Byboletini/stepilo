@@ -30,6 +30,10 @@ declare namespace Cloudflare {
     HIRLO_WINDOWS_RELEASE?: string;
     HIRLO_APP_STORE_URL?: string;
     BILLING_ENABLED?: string;
+    APPLE_BILLING_MODE?: string;
+    APPLE_BILLING_KEY_ID?: string;
+    APPLE_BILLING_ISSUER_ID?: string;
+    APPLE_BILLING_PRIVATE_KEY?: string;
     APPLICATION_SENDING_ENABLED?: string;
     HIRLO_BROWSER?: Fetcher;
     APPLICATION_BROWSER_SENDING_ENABLED?: string;

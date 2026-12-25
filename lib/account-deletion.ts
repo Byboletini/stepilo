@@ -9,13 +9,13 @@ const byOwner = [
   'profiles', 'jobs', 'applications', 'documents', 'submissions', 'credentials',
   'notifications', 'push_subscriptions', 'employer_sources', 'portal_sessions',
   'portal_accounts', 'portal_preferences', 'agent_queue', 'application_usage',
-  'delivery_usage', 'billing_accounts', 'auth_sessions', 'auth_identities',
+  'delivery_usage', 'apple_subscriptions', 'apple_billing_accounts', 'billing_accounts', 'auth_sessions', 'auth_identities',
 ];
 const stateKeys = [
   'agent:mandate:', 'agent:last:', 'agent:lock:', 'search:', 'seen:', 'eu-progress:',
   'search-lock:', 'search-timing:', 'employer-discovery:', 'employer-discovery-lock:',
   'employer-check:', 'agent:approved-active:', 'billing:complimentary:',
-  'billing-session:', 'billing-checkout:',
+  'billing-session:', 'billing-checkout:', 'apple-billing-check:', 'apple-billing-submit:',
 ];
 const statePrefixes = [
   'agent:job:', 'agent:run:', 'agent-letter:tried:', 'career-progress:', 'submit:',

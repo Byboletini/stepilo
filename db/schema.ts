@@ -28,6 +28,15 @@ export const portalPreferences=sqliteTable('portal_preferences',{ownerId:text('o
 export const portalAccounts=sqliteTable('portal_accounts',{id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),host:text('host').notNull(),email:text('email').notNull(),encrypted:text('encrypted').notNull(),generated:integer('generated').notNull().default(0),createdAt:text('created_at').notNull(),updatedAt:text('updated_at').notNull()},(t)=>[uniqueIndex('portal_accounts_owner_host').on(t.ownerId,t.host)]);
 
 export const billingAccounts=sqliteTable('billing_accounts',{ownerId:text('owner_id').primaryKey(),customerId:text('customer_id'),subscriptionId:text('subscription_id'),plan:text('plan'),status:text('status').notNull().default('inactive'),trialStartedAt:text('trial_started_at'),trialEndsAt:text('trial_ends_at'),periodStart:text('period_start'),periodEnd:text('period_end'),billingInterval:text('billing_interval').notNull().default('month'),cancelAtPeriodEnd:integer('cancel_at_period_end').notNull().default(0),updatedAt:text('updated_at').notNull()},t=>[uniqueIndex('billing_customer_unique').on(t.customerId),uniqueIndex('billing_subscription_unique').on(t.subscriptionId)]);
+export const appleBillingAccounts=sqliteTable('apple_billing_accounts',{
+ ownerId:text('owner_id').primaryKey(),accountToken:text('account_token').notNull().unique(),
+});
+export const appleSubscriptions=sqliteTable('apple_subscriptions',{
+ id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),environment:text('environment').notNull(),
+ originalTransactionId:text('original_transaction_id').notNull(),productId:text('product_id').notNull(),
+ status:text('status').notNull(),periodStart:integer('period_start').notNull(),periodEnd:integer('period_end').notNull(),
+ cancelAtPeriodEnd:integer('cancel_at_period_end').notNull(),checkedAt:integer('checked_at').notNull(),
+},t=>[index('apple_subscriptions_owner_environment').on(t.ownerId,t.environment)]);
 export const applicationUsage=sqliteTable('application_usage',{id:text('id').primaryKey(),ownerId:text('owner_id').notNull(),jobId:text('job_id').notNull(),period:text('period').notNull(),state:text('state').notNull(),reservedAt:text('reserved_at').notNull()});
 export const billingEvents=sqliteTable('billing_events',{id:text('id').primaryKey(),type:text('type').notNull(),state:text('state').notNull(),startedAt:text('started_at').notNull(),processedAt:text('processed_at'),customerId:text('customer_id'),subscriptionId:text('subscription_id'),requiresReview:integer('requires_review').notNull().default(0)});
 

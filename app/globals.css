@@ -110,3 +110,11 @@
 .job-apply-actions{max-width:230px}
 .hirlo-prepare small{color:var(--muted);font-size:13px;line-height:1.45;overflow-wrap:anywhere}
 @media(max-width:680px){.job-apply-actions{max-width:none;grid-column:1/-1}.hirlo-prepare,.hirlo-prepare .button{width:100%}.guided-application .button{white-space:normal;max-width:100%}}
+
+.portal-local{display:grid;gap:8px;margin:12px 0;color:var(--muted);overflow-wrap:anywhere}
+.portal-local small{line-height:1.5}
+.job-search-settings,.found-jobs{margin-bottom:16px}
+.job-search-settings>summary{padding:12px 0;cursor:pointer;font-weight:600}
+.continuation-inline .review-window-reason,.continuation-dialog .review-window-reason{display:block;overflow-wrap:anywhere;white-space:pre-line}
+.continuation-inline>.text-button,.continuation-dialog>.text-button{display:block;min-height:44px;margin:4px 0}
+@media(max-width:680px){.found-jobs,.portal-local .button{width:100%;white-space:normal}}

@@ -300,6 +300,15 @@ export async function sendRecruiteeOfficeApplication(ownerId:string,input:{jobId
 function hostedPostingPath(job:Job){
  if(job.source!=='employer')return;
  const listing=new URL(job.url),target=new URL(job.applicationUrl||job.url);
+ // A hosted Greenhouse job may show only the brand instead of the legal company name.
+ // Require the exact board and posting from the employer feed as well as a matching heading.
+ if(['job-boards.greenhouse.io','job-boards.eu.greenhouse.io'].includes(listing.hostname)){
+  const posting=/^\/([a-zA-Z0-9_-]{1,100})\/jobs\/(\d{1,20})\/?$/.exec(listing.pathname);
+  if(!posting||listing.protocol!=='https:'||listing.port||listing.origin!==target.origin||
+     job.sourceId!=='greenhouse:'+posting[1]+':'+posting[2]||target.pathname!==listing.pathname||
+     [listing,target].some(u=>u.username||u.password||[...u.searchParams.keys()].some(k=>!/^utm_|^gh_src$/i.test(k))))return;
+  return listing.pathname.replace(/\/$/,'').toLowerCase();
+ }
  const provider=listing.hostname==='jobs.ashbyhq.com'?'ashby':['jobs.lever.co','jobs.eu.lever.co'].includes(listing.hostname)?'lever':undefined;
  if(!provider||listing.origin!==target.origin)return;
  const match=listing.pathname.match(/^\/([a-z0-9_-]{1,100})\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})\/?$/i);

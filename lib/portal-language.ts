@@ -11,7 +11,7 @@ export function portalLanguage(){
   if(!['text','email','tel'].includes(type))return;
   if(aliases('email','emailaddress','epost','epostadresse','courriel','correoelectronico'))return 'email';
   if(aliases('phone','phonenumber','telephone','telefon','telefonnummer','mobile','mobilnummer'))return 'phone';
-  if(aliases('firstname','givenname','fornavn','fornamn','prenom','voornaam','nombredepila'))return 'firstName';
+  if(aliases('firstname','givenname','fornavn','vorname','fornamn','prenom','voornaam','nombredepila'))return 'firstName';
   if(aliases('lastname','familyname','surname','etternavn','efternamn','nachname','apellido','achternaam'))return 'lastName';
   if(aliases('name','fullname','navn','fulltnavn','nomcomplet','nombrecompleto','volledigenaam'))return 'name';
  };

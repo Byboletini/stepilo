@@ -353,18 +353,28 @@ for(const [direct,fresh] of [[true,false],[false,false],[true,true],[false,true]
   if(body.action==='send-execute'&&body.hash==='plan'&&body.confirm)return Response.json({session:{...recorded,delivery:{status:'submitted'}}});
   throw Error('Unexpected request '+url);
  };
- window.history.replaceState(null,'','/?view=jobs');
+ window.history.replaceState(null,'',fresh?'/':'/?view=jobs');
  await app.act(async()=>root.render(app.createElement(app.I18nProvider,{initialLocale:'nb',hasSavedLocale:true},app.createElement(app.AppInstallProvider,null,app.createElement(app.Workspace,{user:directProfile,signInUrl:'/login'})))));
  const clickAction=async label=>{
   const button=[...document.querySelectorAll('button')].find(el=>el.textContent.trim()===label);
   assert.ok(button,document.body.textContent.slice(-1100));
   await app.act(async()=>{button.click();button.click();});
  };
- await clickAction('Søk med Hirlo');
+ if(fresh){
+  assert.equal(actions.length,0);
+  const start=window.hirloStartJob;
+  assert.equal(start(current.id,current.title,'Other',current.url),false);
+  assert.equal(start(current.id,current.title,current.company,'https://wrong.example/'),false);
+  await app.act(async()=>{
+   assert.equal(start(current.id,current.title,current.company,current.applicationUrl||current.url),true);
+   assert.equal(start(current.id,current.title,current.company,current.applicationUrl||current.url),false);
+  });
+ }else await clickAction('Søk med Hirlo');
  if(fresh)assert.deepEqual(actions.splice(0,3),['/api/profile','letter','/api/applications']);
  assert.deepEqual(actions,direct?['/api/submissions/form']:['start','prepare-review']);
  if(fresh&&!direct){
   assert.equal(document.querySelector('.portal-approval'),null);
+  assert.equal(document.querySelector('.portal-local a')?.href,current.url);
   await app.act(async()=>document.dispatchEvent(new window.Event('visibilitychange')));
   assert.deepEqual(actions,['start','prepare-review','prepare-review']);
   actions.pop();

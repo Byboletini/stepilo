@@ -297,7 +297,7 @@ export async function sendRecruiteeOfficeApplication(ownerId:string,input:{jobId
 // Called only after the signed-in per-job quick-apply approval, never maintenance.
 // Only feed-backed postings may identify their employer by the exact ATS board
 // and posting ID when the application page shows a title but no employer text.
-function hostedPostingPath(job:Job){
+export function hostedPostingPath(job:Job){
  if(job.source!=='employer')return;
  const listing=new URL(job.url),target=new URL(job.applicationUrl||job.url);
  // A hosted Greenhouse job may show only the brand instead of the legal company name.

@@ -11,7 +11,7 @@ export function portalLanguage(){
   if(!['text','email','tel'].includes(type))return;
   if(aliases('email','emailaddress','epost','epostadresse','courriel','correoelectronico'))return 'email';
   if(aliases('phone','phonenumber','telephone','telefon','telefonnummer','mobile','mobilnummer'))return 'phone';
-  if(aliases('firstname','givenname','fornavn','fornamn','prenom','voornaam','nombredepila'))return 'firstName';
+  if(aliases('firstname','givenname','fornavn','vorname','fornamn','prenom','voornaam','nombredepila'))return 'firstName';
   if(aliases('lastname','familyname','surname','etternavn','efternamn','nachname','apellido','achternaam'))return 'lastName';
   if(aliases('name','fullname','navn','fulltnavn','nomcomplet','nombrecompleto','volledigenaam'))return 'name';
  };
@@ -32,7 +32,7 @@ export function portalLanguage(){
   fieldVisible:(element:Pick<Element,'getClientRects'>)=>!!element.getClientRects().length||(element instanceof HTMLInputElement&&element.type==='file'&&Array.from(element.labels||[]).some(label=>!!label.getClientRects().length)),
   email:/e.?mail|correo electrónico|courriel|endereço de e-mail|邮箱|メールアドレス|이메일|البريد الإلكتروني/i,
   phone:/phone|telefon|mobile|mobil|téléphone|teléfono|telefone|手机号|電話番号|전화번호|رقم الهاتف/i,
-  firstName:/first.?name|given.?name|fornavn|förnamn|prénom|nombre de pila|nome próprio|voornaam|imię|\bимя\b/i,
+  firstName:/first.?name|given.?name|fornavn|vorname|förnamn|prénom|nombre de pila|nome próprio|voornaam|imię|\bимя\b/i,
   lastName:/surname|last.?name|family.?name|etternavn|efternamn|efternavn|nachname|nom de famille|\bapellido[s]?\b|sobrenome|apelido|achternaam|nazwisko|фамилия/i,
   completeName:/full.?name|fullname|fullt navn|vor- und nachname|nombre completo|nome completo|volledige naam|imię i nazwisko|полное имя|氏名|姓名|성명|الاسم الكامل/i,
   fullName:/full.?name|fullname|\bname\b|\bnavn\b|\bnamn\b|vor- und nachname|nombre completo|\bnombre\b|nome completo|\bnome\b|\bnom\b|volledige naam|imię i nazwisko|полное имя|氏名|姓名|성명|الاسم الكامل/i,

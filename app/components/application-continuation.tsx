@@ -47,7 +47,7 @@ export default function ApplicationContinuation({job,profile,sessionId,message,u
  {!status&&!plan&&['verification','one_time_code','login'].some(reason=>[message,error].some(text=>portalReason(text)===reason))&&
    <p><a href="/botbeskyttelse" target="_blank" rel="noopener noreferrer">{i18n.t('Hjelp med verifisering')}</a></p>}
 
- {!useEmployerBrowser&&(plan?<><p>{i18n.t("Sendes til ")}<strong>{new URL(plan.target).hostname}</strong></p><dl className="portal-field-review">{plan.fields?.map((field,i)=><div key={i}><dt>{field.label||i18n.t("Felt")}</dt><dd>{field.value||i18n.t("Ikke utfylt")}</dd></div>)}</dl></>:session?.liveUrl&&<PortalLiveView {...session}/>)}
+ {!useEmployerBrowser&&(plan?<><p>{i18n.t("Sendes til ")}<strong>{new URL(plan.target).hostname}</strong></p><dl className="portal-field-review">{plan.fields?.map((field,i)=><div key={i}><dt>{field.label||i18n.t("Felt")}</dt><dd>{field.value||i18n.t("Ikke utfylt")}</dd></div>)}</dl></>:session&&<PortalLiveView {...session} employerUrl={status?undefined:employerUrl}/>)}
  {!expired&&!useEmployerBrowser&&session&&<p className="small muted">{new URL(session.target).hostname} {i18n.t(" · Økten varer til ")}{i18n.date(new Date(session.expiresAt),{hour:'2-digit',minute:'2-digit'})}{i18n.t(". Du løser sikkerhetskontroller selv.")}</p>}
  </>}
  {!busy&&!expired&&!useEmployerBrowser&&session&&!plan&&status!=='submitted'&&<button className="text-button" onClick={()=>{void (async()=>{setBusy('open');setError('');try{const result=await api({action:'resume',id:sessionId});if(result.session)setSession(result.session);}catch(e){setError((e as Error).message);}finally{setBusy('');}})();}}>{i18n.t('Oppdater portalvinduet')}</button>}

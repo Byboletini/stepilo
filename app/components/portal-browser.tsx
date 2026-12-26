@@ -134,7 +134,7 @@ export default function PortalBrowser({job,profile,onSetup,ready,sessions,onSave
   <button className="text-button" disabled={!!busy} onClick={()=>run('inspect',()=>checkFields(session.id))}>{i18n.t('Oppdater feltene fra skjemaet')}</button>
  </div>}
  {!busy&&!delivery&&!send&&<>
-  <PortalLiveView {...session}/>
+  <PortalLiveView {...session} employerUrl={applicationUrl}/>
   {!account&&<div className="portal-action-block">
    {!prepare&&<p>{i18n.t('Fyller inn CV, søknad og profilsvar hos {0}. Du godkjenner før sending.',new URL(session.target).hostname)}</p>}
    <button className="button primary" disabled={!revision} onClick={fill}><FileText size={16}/>{i18n.t("Fortsett utfyllingen")}</button>

@@ -1,0 +1,20 @@
+name: Hirlo iPhone build
+on:
+  pull_request:
+    paths: ['clients/ios/**']
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile for iPhone Simulator
+        run: xcodebuild -project clients/ios/Hirlo.xcodeproj -target Hirlo -configuration Release -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO build
+      - name: Verify demo
+        run: |
+          xcrun swiftc clients/ios/Hirlo/HirloDemoData.swift clients/ios/tests/demo-smoke.swift -o /tmp/hirlo-demo-smoke
+          /tmp/hirlo-demo-smoke

@@ -1,0 +1,54 @@
+name: Hirlo Microsoft Store package
+
+on:
+  pull_request:
+    paths:
+      - 'clients/desktop/**'
+      - '.github/workflows/hirlo-windows-store.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-store-preview:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: clients/desktop
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: npm ci
+      - name: Build the unsigned test package
+        run: npm run windows:store:preview
+      - name: Verify the package manifest
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $archive = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path 'dist/Hirlo-Store-Preview.appx'))
+          try {
+            $entry = $archive.GetEntry('AppxManifest.xml')
+            if (!$entry) { throw 'The AppX manifest is missing' }
+            $reader = [System.IO.StreamReader]::new($entry.Open())
+            try { [xml]$manifest = $reader.ReadToEnd() } finally { $reader.Dispose() }
+            $identity = $manifest.Package.Identity
+            if ($identity.Name -ne 'Hirlo.Preflight' -or $identity.Publisher -ne 'CN=Hirlo AppX Preflight' -or $identity.ProcessorArchitecture -ne 'x64') {
+              throw 'Unexpected preview package identity'
+            }
+            if (!$archive.GetEntry('app/Hirlo.exe')) { throw 'The Hirlo executable is missing' }
+            if (!$archive.GetEntry('assets/StoreLogo.png')) { throw 'The Hirlo Store logo is missing' }
+          } finally {
+            $archive.Dispose()
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Hirlo-Microsoft-Store-unsigned-preview
+          path: clients/desktop/dist/Hirlo-Store-Preview.appx
+          if-no-files-found: error
+          retention-days: 3

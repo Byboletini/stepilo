@@ -1,5 +1,14 @@
 {
   "en": {
+    "SmartRecruiters ga ikke nok opplysninger til å bekrefte annonsen. Prøv igjen senere.": "SmartRecruiters provided too little information to verify the posting. Try again later.",
+    "Annonselenken peker til en annen stilling hos SmartRecruiters. Kontroller annonsen før du fortsetter.": "The link points to another job in SmartRecruiters. Review the posting before continuing.",
+    "Stillingen tar ikke lenger imot søknader hos SmartRecruiters. Utkastet ligger i Hirlo.": "This job is no longer accepting applications in SmartRecruiters. Your draft is saved in Hirlo.",
+    "Hirlo fikk ikke kontakt med SmartRecruiters. Prøv igjen senere.": "Hirlo could not reach SmartRecruiters. Try again later.",
+    "Hirlo fikk ikke bekreftet annonsen hos SmartRecruiters. Prøv igjen senere.": "Hirlo could not verify the posting with SmartRecruiters. Try again later.",
+    "Annonsen tilhører en annen arbeidsgiver hos SmartRecruiters. Kontroller mottakeren før du fortsetter.": "This posting belongs to a different employer in SmartRecruiters. Verify the recipient before continuing.",
+    "Stillingen har en annen tittel hos SmartRecruiters. Åpne annonsen og kontroller at du har riktig stilling.": "The job has a different title in SmartRecruiters. Open the posting and check that it is the right job.",
+    "Annonsen er ikke offentlig tilgjengelig hos SmartRecruiters. Utkastet ligger i Hirlo.": "The posting is not public in SmartRecruiters. Your draft is saved in Hirlo.",
+    "SmartRecruiters bekreftet ikke at denne annonsen er offentlig. Utkastet ligger i Hirlo.": "SmartRecruiters did not confirm that the posting is public. Your draft is saved in Hirlo.",
     "Velg arbeidssted": "Choose a work location",
     "Velg arbeidssted i gjennomgangen før du sender søknaden.": "Choose a work location during review before submitting.",
     "Foretrukket arbeidssted": "Preferred work location",
@@ -527,6 +536,15 @@
     "{0} andre søknader trenger også hjelp.": "{0} other applications also need help."
   },
   "de": {
+    "SmartRecruiters ga ikke nok opplysninger til å bekrefte annonsen. Prøv igjen senere.": "SmartRecruiters hat zu wenige Angaben zur Prüfung der Anzeige geliefert. Versuche es später erneut.",
+    "Annonselenken peker til en annen stilling hos SmartRecruiters. Kontroller annonsen før du fortsetter.": "Der Link führt zu einer anderen Stelle in SmartRecruiters. Prüfe die Anzeige, bevor du fortfährst.",
+    "Stillingen tar ikke lenger imot søknader hos SmartRecruiters. Utkastet ligger i Hirlo.": "Für diese Stelle werden in SmartRecruiters keine Bewerbungen mehr angenommen. Dein Entwurf ist in Hirlo gespeichert.",
+    "Hirlo fikk ikke kontakt med SmartRecruiters. Prøv igjen senere.": "Hirlo konnte SmartRecruiters nicht erreichen. Versuche es später erneut.",
+    "Hirlo fikk ikke bekreftet annonsen hos SmartRecruiters. Prøv igjen senere.": "Hirlo konnte die Anzeige bei SmartRecruiters nicht bestätigen. Versuche es später erneut.",
+    "Annonsen tilhører en annen arbeidsgiver hos SmartRecruiters. Kontroller mottakeren før du fortsetter.": "Die Anzeige gehört in SmartRecruiters zu einem anderen Arbeitgeber. Prüfe den Empfänger, bevor du fortfährst.",
+    "Stillingen har en annen tittel hos SmartRecruiters. Åpne annonsen og kontroller at du har riktig stilling.": "Die Stelle hat in SmartRecruiters einen anderen Titel. Öffne die Anzeige und prüfe, ob es die richtige Stelle ist.",
+    "Annonsen er ikke offentlig tilgjengelig hos SmartRecruiters. Utkastet ligger i Hirlo.": "Die Anzeige ist in SmartRecruiters nicht öffentlich. Dein Entwurf ist in Hirlo gespeichert.",
+    "SmartRecruiters bekreftet ikke at denne annonsen er offentlig. Utkastet ligger i Hirlo.": "SmartRecruiters hat nicht bestätigt, dass die Anzeige öffentlich ist. Dein Entwurf ist in Hirlo gespeichert.",
     "Velg arbeidssted": "Arbeitsort wählen",
     "Velg arbeidssted i gjennomgangen før du sender søknaden.": "Wähle bei der Prüfung einen Arbeitsort, bevor du die Bewerbung absendest.",
     "Foretrukket arbeidssted": "Bevorzugter Arbeitsort",
@@ -1040,6 +1058,15 @@
     "{0} andre søknader trenger også hjelp.": "{0} weitere Bewerbungen benötigen ebenfalls Hilfe."
   },
   "fr": {
+    "SmartRecruiters ga ikke nok opplysninger til å bekrefte annonsen. Prøv igjen senere.": "SmartRecruiters a fourni trop peu d’informations pour vérifier l’annonce. Réessaie plus tard.",
+    "Annonselenken peker til en annen stilling hos SmartRecruiters. Kontroller annonsen før du fortsetter.": "Ce lien mène à un autre poste dans SmartRecruiters. Vérifie l’annonce avant de continuer.",
+    "Stillingen tar ikke lenger imot søknader hos SmartRecruiters. Utkastet ligger i Hirlo.": "Ce poste n’accepte plus de candidatures dans SmartRecruiters. Ton brouillon est enregistré dans Hirlo.",
+    "Hirlo fikk ikke kontakt med SmartRecruiters. Prøv igjen senere.": "Hirlo n’a pas pu joindre SmartRecruiters. Réessaie plus tard.",
+    "Hirlo fikk ikke bekreftet annonsen hos SmartRecruiters. Prøv igjen senere.": "Hirlo n’a pas pu vérifier l’annonce auprès de SmartRecruiters. Réessaie plus tard.",
+    "Annonsen tilhører en annen arbeidsgiver hos SmartRecruiters. Kontroller mottakeren før du fortsetter.": "Cette annonce appartient à un autre employeur dans SmartRecruiters. Vérifie le destinataire avant de continuer.",
+    "Stillingen har en annen tittel hos SmartRecruiters. Åpne annonsen og kontroller at du har riktig stilling.": "Le poste a un autre intitulé dans SmartRecruiters. Ouvre l’annonce et vérifie qu’il s’agit du bon poste.",
+    "Annonsen er ikke offentlig tilgjengelig hos SmartRecruiters. Utkastet ligger i Hirlo.": "Cette annonce n’est pas publique dans SmartRecruiters. Ton brouillon est enregistré dans Hirlo.",
+    "SmartRecruiters bekreftet ikke at denne annonsen er offentlig. Utkastet ligger i Hirlo.": "SmartRecruiters n’a pas confirmé que l’annonce est publique. Ton brouillon est enregistré dans Hirlo.",
     "Velg arbeidssted": "Choisir un lieu de travail",
     "Velg arbeidssted i gjennomgangen før du sender søknaden.": "Choisis un lieu de travail lors de la vérification avant d’envoyer la candidature.",
     "Foretrukket arbeidssted": "Lieu de travail souhaité",
@@ -1553,6 +1580,15 @@
     "{0} andre søknader trenger også hjelp.": "{0} autres candidatures nécessitent aussi votre aide."
   },
   "es": {
+    "SmartRecruiters ga ikke nok opplysninger til å bekrefte annonsen. Prøv igjen senere.": "SmartRecruiters proporcionó muy poca información para verificar la oferta. Inténtalo más tarde.",
+    "Annonselenken peker til en annen stilling hos SmartRecruiters. Kontroller annonsen før du fortsetter.": "El enlace lleva a otro puesto en SmartRecruiters. Revisa la oferta antes de continuar.",
+    "Stillingen tar ikke lenger imot søknader hos SmartRecruiters. Utkastet ligger i Hirlo.": "Este puesto ya no acepta solicitudes en SmartRecruiters. Tu borrador está guardado en Hirlo.",
+    "Hirlo fikk ikke kontakt med SmartRecruiters. Prøv igjen senere.": "Hirlo no pudo conectarse con SmartRecruiters. Inténtalo más tarde.",
+    "Hirlo fikk ikke bekreftet annonsen hos SmartRecruiters. Prøv igjen senere.": "Hirlo no pudo verificar la oferta con SmartRecruiters. Inténtalo más tarde.",
+    "Annonsen tilhører en annen arbeidsgiver hos SmartRecruiters. Kontroller mottakeren før du fortsetter.": "La oferta pertenece a otra empresa en SmartRecruiters. Verifica el destinatario antes de continuar.",
+    "Stillingen har en annen tittel hos SmartRecruiters. Åpne annonsen og kontroller at du har riktig stilling.": "El puesto tiene otro título en SmartRecruiters. Abre la oferta y comprueba que sea el puesto correcto.",
+    "Annonsen er ikke offentlig tilgjengelig hos SmartRecruiters. Utkastet ligger i Hirlo.": "La oferta no es pública en SmartRecruiters. Tu borrador está guardado en Hirlo.",
+    "SmartRecruiters bekreftet ikke at denne annonsen er offentlig. Utkastet ligger i Hirlo.": "SmartRecruiters no confirmó que la oferta sea pública. Tu borrador está guardado en Hirlo.",
     "Velg arbeidssted": "Elegir un lugar de trabajo",
     "Velg arbeidssted i gjennomgangen før du sender søknaden.": "Elige un lugar de trabajo durante la revisión antes de enviar la solicitud.",
     "Foretrukket arbeidssted": "Lugar de trabajo preferido",
@@ -2066,6 +2102,15 @@
     "{0} andre søknader trenger også hjelp.": "Otras {0} candidaturas también necesitan ayuda."
   },
   "sq": {
+    "SmartRecruiters ga ikke nok opplysninger til å bekrefte annonsen. Prøv igjen senere.": "SmartRecruiters dha shumë pak informacion për të verifikuar shpalljen. Provo përsëri më vonë.",
+    "Annonselenken peker til en annen stilling hos SmartRecruiters. Kontroller annonsen før du fortsetter.": "Kjo lidhje të çon te një pozicion tjetër në SmartRecruiters. Kontrollo shpalljen para se të vazhdosh.",
+    "Stillingen tar ikke lenger imot søknader hos SmartRecruiters. Utkastet ligger i Hirlo.": "Ky pozicion nuk pranon më aplikime në SmartRecruiters. Drafti yt është ruajtur në Hirlo.",
+    "Hirlo fikk ikke kontakt med SmartRecruiters. Prøv igjen senere.": "Hirlo nuk mundi të lidhej me SmartRecruiters. Provo përsëri më vonë.",
+    "Hirlo fikk ikke bekreftet annonsen hos SmartRecruiters. Prøv igjen senere.": "Hirlo nuk mundi ta verifikonte shpalljen me SmartRecruiters. Provo përsëri më vonë.",
+    "Annonsen tilhører en annen arbeidsgiver hos SmartRecruiters. Kontroller mottakeren før du fortsetter.": "Shpallja i përket një punëdhënësi tjetër në SmartRecruiters. Verifiko marrësin para se të vazhdosh.",
+    "Stillingen har en annen tittel hos SmartRecruiters. Åpne annonsen og kontroller at du har riktig stilling.": "Pozicioni ka një titull tjetër në SmartRecruiters. Hape shpalljen dhe kontrollo që është pozicioni i duhur.",
+    "Annonsen er ikke offentlig tilgjengelig hos SmartRecruiters. Utkastet ligger i Hirlo.": "Shpallja nuk është publike në SmartRecruiters. Drafti yt është ruajtur në Hirlo.",
+    "SmartRecruiters bekreftet ikke at denne annonsen er offentlig. Utkastet ligger i Hirlo.": "SmartRecruiters nuk konfirmoi që shpallja është publike. Drafti yt është ruajtur në Hirlo.",
     "Velg arbeidssted": "Zgjidh vendin e punës",
     "Velg arbeidssted i gjennomgangen før du sender søknaden.": "Zgjidh vendin e punës gjatë shqyrtimit para se të dërgosh aplikimin.",
     "Foretrukket arbeidssted": "Vendi i preferuar i punës",

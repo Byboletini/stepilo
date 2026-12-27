@@ -1,0 +1,46 @@
+name: Hirlo native build checks
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'clients/**'
+      - '.github/workflows/hirlo-native.yml'
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile Hirlo for iPhone Simulator
+        run: xcodebuild -project clients/ios/Hirlo.xcodeproj -target Hirlo -configuration Release -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO build
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-26
+            platform: mac
+            file: Hirlo-mac.dmg
+          - runner: windows-latest
+            platform: windows
+            file: Hirlo-Setup.exe
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: clients/desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run ${{ matrix.platform }}:preview
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Hirlo-${{ matrix.platform }}-unsigned-preview
+          path: clients/desktop/dist/${{ matrix.file }}
+          if-no-files-found: error
+          retention-days: 3

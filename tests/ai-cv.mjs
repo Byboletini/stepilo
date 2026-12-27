@@ -23,6 +23,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 
 const built=await build({stdin:{contents:`
  export {GET,POST} from './app/api/cv/ai/route';
+ export {POST as createCv} from './app/api/cv/create/route';
  export {applicationPdf} from './lib/documents';
  export {europeanCvLanguages,cvPresentationDirection} from './lib/ai-cv-languages';
  export {emptyProfile} from './lib/model';
@@ -211,6 +212,14 @@ for(const [tag,[profileTitle,experience,education,skills,languages]] of Object.e
  assert.equal(document.getPageCount(),1,tag);
  if(process.env.HIRLO_TEST_CV_PDF)writeFileSync(process.env.HIRLO_TEST_CV_PDF.replace(/\.pdf$/,'-'+tag+'.pdf'),bytes);
 }
+globalThis.__cvUser={userId:'other'};
+const manualCv=(profile,from=origin)=>app.createCv(new Request(origin+'/api/cv/create',{method:'POST',headers:{Origin:from},body:JSON.stringify({profile,language:'nb'})}));
+assert.equal((await manualCv(app.emptyProfile)).status,400);
+assert.equal((await manualCv(profile,'https://other.test')).status,403);
+const created=await manualCv({...app.emptyProfile,name:'Kari Nordmann',skills:'Excel'});
+assert.equal(created.status,201);
+assert.equal((await created.json()).document.kind,'cv');
+assert.ok((await PDFDocument.load([...objects.values()].at(-1))).getPageCount()>0);
 await app.act(async()=>root.unmount());
 dom.window.close();
 console.log('PASS: explicitly configured pilot-only access, source facts and private contact exclusion, selected language, PDF download, monthly quota under concurrency and shared daily budget. All provider responses are simulated.');

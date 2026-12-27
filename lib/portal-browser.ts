@@ -625,3 +625,44 @@ async function runSmartRecruiters(ownerId:string,job:Job,application:Application
   return {state:'blocked' as const,message:error instanceof HttpError?error.message:'Portalskjemaet kunne ikke fullføres. Åpne søknaden for gjennomgang.'};
  }
 }
+
+import {mobileScript,type MobileEdit} from './mobile-form';
+export async function mobilePortal(ownerId:string,id:string,signature:string|undefined,changes:{index:number;text?:string;documentId?:string;file?:{name:string;data:string}}[]){
+ return actionLock(ownerId,id,async()=>{
+  const data=await activeSession(ownerId,id);
+  if(data.delivery||data.officeUrl||data.officePacket)throw new HttpError(409,'Denne økten kan ikke redigeres.');
+  const row=await database().prepare('SELECT data FROM jobs WHERE id=? AND owner_id=?').bind(data.jobId,ownerId).first<{data:string}>();
+  if(!row)throw new HttpError(404,'Stillingen mangler.');
+  const job=JSON.parse(row.data) as Job;
+  const edits:MobileEdit[]=[];
+  let total=0;
+  for(const change of changes){
+   const {index,text,documentId}=change;
+   if(text!==undefined){edits.push({index,text});continue;}
+   let file=change.file;
+   if(documentId){
+    if(!data.documents.some(doc=>doc.id===documentId))throw new HttpError(403,'Velg et vedlegg fra denne søknaden.');
+    const doc=await getDocument(ownerId,documentId);
+    if(doc.mime!=='application/pdf'||doc.size>3000000)throw new HttpError(400,'Velg en PDF på maks 3 MB.');
+    const object=await bucket().get(doc.key);
+    if(!object)throw new HttpError(404,'Dokumentet mangler.');
+    const bytes=new Uint8Array(await object.arrayBuffer());
+    let encoded='';for(let i=0;i<bytes.length;i+=8192)encoded+=String.fromCharCode(...bytes.slice(i,i+8192));
+    file={name:doc.name,data:btoa(encoded)};
+   }
+   if(!file||!file.data.startsWith('JVBERi0')||!/^[-\w. ()\p{L}]+\.pdf$/iu.test(file.name)||file.data.length%4!==0)throw new HttpError(400,'Velg en gyldig PDF.');
+   total+=file.data.length;
+   if(total>4000000)throw new HttpError(413,'Overfør maks 3 MB med vedlegg om gangen.');
+   edits.push({index,file});
+  }
+  if(edits.length){
+   if(!signature)throw new HttpError(409,'Hent feltene på nytt.');
+   delete data.pendingAction;
+   if(edits.some(edit=>edit.file))delete data.approvedCvUpload;
+   await storeSession(ownerId,data);
+  }
+  const result=await evaluatePortal(ownerId,data,mobileScript({target:data.target,title:job.title,company:job.company,postingPath:hostedPostingPath(job),guarded:!!data.recipient,signature,edits}));
+  if(result.blocked||!(edits.length?result.count===edits.length:Array.isArray(result.fields)&&result.signature))throw new HttpError(422,typeof result.blocked==='string'?result.blocked:'Kontroller skjemaet i portalvinduet.');
+  return edits.length?{count:result.count}:{fields:result.fields,signature:result.signature};
+ });
+}

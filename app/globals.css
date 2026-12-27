@@ -118,3 +118,16 @@
 .continuation-inline .review-window-reason,.continuation-dialog .review-window-reason{display:block;overflow-wrap:anywhere;white-space:pre-line}
 .continuation-inline>.text-button,.continuation-dialog>.text-button{display:block;min-height:44px;margin:4px 0}
 @media(max-width:680px){.found-jobs,.portal-local .button{width:100%;white-space:normal}}
+.mobile-fields{margin:14px 0;overflow-wrap:anywhere}
+.mobile-fields fieldset,.cv-start{display:grid;gap:14px;min-width:0;border:1px solid var(--line);border-radius:14px;padding:16px}
+.mobile-fields legend{font-weight:650}
+.mobile-fields :is(input,textarea,select),.cv-start :is(input,textarea){display:block;min-width:0;width:100%;max-width:100%;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+.mobile-fields .button,.cv-start .button{width:100%;white-space:normal}
+.mobile-fields [role=alert]{color:#a73024}
+.cv-start{margin-bottom:18px;background:var(--paper)}
+.cv-start{display:block;scroll-margin-top:90px;overflow-wrap:anywhere}
+.cv-start>summary{font-weight:650;cursor:pointer;padding:6px 0;color:var(--ink)}
+.cv-start[open]>*+*,.cv-start fieldset>*+*{margin-top:14px}
+.cv-start fieldset{min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px}
+.cv-start article{white-space:pre-wrap;padding:18px;background:white;border:1px solid var(--line)}
+.mobile-docs{display:grid;gap:10px;padding:10px 0;text-decoration:underline}

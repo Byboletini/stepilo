@@ -131,3 +131,47 @@
 .cv-start fieldset{min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px}
 .cv-start article{white-space:pre-wrap;padding:18px;background:white;border:1px solid var(--line)}
 .mobile-docs{display:grid;gap:10px;padding:10px 0;text-decoration:underline}
+
+/* Job discovery and in-app editing */
+.quick-nav{display:none}
+.first-search{max-width:680px;margin:auto}
+.first-search fieldset{display:grid;gap:18px;border:0;min-width:0;padding:0;margin:18px 0}
+.first-search summary,.cv-option>summary,.guided-application details>summary{cursor:pointer;font-weight:600;line-height:1.5;padding:10px 0}
+.first-search .text-button{margin-right:16px;min-height:44px}
+.first-search summary svg{vertical-align:middle}
+.cv-option{margin:14px 0 22px}
+.job-feed{margin-bottom:26px}
+.job-feed h1{font-size:clamp(23px,3vw,32px);line-height:1.2;margin:0}
+.job-feed .section-heading{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+.job-feed+.workspace-heading{display:none}
+.content .simple-search{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:18px 0}
+.simple-search .search-field{flex:1 1 255px}
+.simple-search select{max-width:100%;min-width:0;width:auto;border-radius:10px;padding:10px;border:1px solid var(--line);background:white;color:var(--ink)}
+.simple-search .check-field{margin:0;min-height:40px}
+.continuation-inline>.text-button,.continuation-dialog>.text-button{min-height:44px;display:block;margin:5px 0}
+.continuation-inline .review-window-reason,.continuation-instruction{display:block;max-height:none;overflow:visible;white-space:pre-line;overflow-wrap:anywhere}
+.mobile-fields fieldset .field{display:grid;gap:6px;min-width:0}
+.mobile-fields input,.mobile-fields select,.mobile-fields textarea{max-width:100%;width:100%;min-width:0}
+@media(max-width:680px){
+ .quick-nav{display:flex;background:white;border-bottom:1px solid var(--line);padding:3px 12px;gap:4px}
+ .quick-nav button{display:flex;align-items:center;justify-content:center;gap:5px;flex:1;min-height:44px;font-size:14px;color:var(--ink);border-radius:9px}
+ .quick-nav button[aria-current]{background:#eeefff;color:#4943ac;font-weight:650}
+ .app-shell .setup-help:not(:has(.setup-help-chat)),.app-shell .application-help-corner:not(:has(.application-help-popup)){position:static;display:none}
+ .app-shell:has(.quick-nav){display:block}
+ .app-shell .setup-help:not(:has(.setup-help-chat)){display:block;text-align:center;padding-bottom:20px}
+ .content .simple-search .search-field{width:100%;flex-basis:100%}
+ .simple-search select,.simple-search .source-filter{width:100%;font-size:16px}
+ .simple-search .source-filter select{width:100%}
+ .first-search input,.mobile-fields :is(input,textarea,select),.cv-start :is(input,textarea){font-size:16px}
+ .content .job-card .job-apply-actions{display:grid;gap:8px;width:100%}
+ .content .job-card .job-apply-actions .button{min-height:44px;width:100%}
+ .job-card .match-reasons{display:none}
+ .app-shell .job-card{padding:16px}
+ .continuation-inline .portal-local,.continuation-dialog .portal-local{margin-block:12px}
+}
+@media(max-width:360px){.quick-nav svg{display:none}}
+
+.follow-link{margin-bottom:18px}
+.content .cv-start[open]~.cv-layout,.content .cv-start[open]~.cv-option{display:none}
+.content .cv-start[open] .text-button{min-height:44px}
+.content:has(>.cv-start[open])>.page-heading .button-row{display:none}

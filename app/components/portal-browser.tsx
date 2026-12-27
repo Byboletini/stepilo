@@ -18,6 +18,7 @@ export default function PortalBrowser({job,profile,onSetup,ready,sessions,onSave
  const lastCheck=useRef(0);
  const lastAttempt=useRef(0);
  const running=useRef(false);
+ const [editingFields,setEditingFields]=useState(false);
  const [paused,setPaused]=useState(false);
  const [stale,setStale]=useState<PortalSession|null>(null);
  const mounted=useRef(true);
@@ -84,14 +85,14 @@ export default function PortalBrowser({job,profile,onSetup,ready,sessions,onSave
  },[prepare?.attempt,revision,usable]);
  // A return from the external live view can resume preparation, never submission.
  useEffect(()=>{
-  if(!paused||!session||session.liveMode!=='tab'||busy||account||send||!prepare||prior||stale)return;
+  if(editingFields||!paused||!session||session.liveMode!=='tab'||busy||account||send||!prepare||prior||stale)return;
   const resume=()=>{
    if(document.visibilityState==='visible'&&Date.parse(session.expiresAt)>Date.now())
     void run('fill',()=>prepareReview(session));
   };
   document.addEventListener('visibilitychange',resume);
   return ()=>document.removeEventListener('visibilitychange',resume);
- },[paused,session,busy,prepare,prior,account,send,stale]);
+ },[editingFields,paused,session,busy,prepare,prior,account,send,stale]);
  async function fill(){
   if(!session||prior||session.delivery)return;
   await run('fill',()=>prepareReview(session));
@@ -114,7 +115,7 @@ export default function PortalBrowser({job,profile,onSetup,ready,sessions,onSave
   <p role="status">{i18n.t(employerBrowserBlock)}</p>
   <div className="button-row wrap">
    <a className="button secondary" href={applicationUrl} target="_blank" rel="noopener noreferrer">{i18n.t('Åpne hos arbeidsgiveren')}<ArrowUpRight size={16}/></a>
-   {session&&<button className="text-button" onClick={()=>end()} disabled={!!busy}>{i18n.t('Avslutt økten')}</button>}
+   {session&&<button className="text-button" onClick={()=>end()} disabled={!!busy||editingFields}>{i18n.t('Avslutt økten')}</button>}
   </div>
  </section>;
  return <section id="application-portal" tabIndex={-1} className="panel portal-browser-panel application-section-target"><div className="section-heading"><h2><Monitor size={20}/>{i18n.t("Fullfør i Hirlo")}</h2><span className={'pill '+(usable?'green':'neutral')}>{usable?i18n.t("Portalnettleser"):i18n.t("Arbeidsgiverens skjema")}</span></div>
@@ -127,7 +128,7 @@ export default function PortalBrowser({job,profile,onSetup,ready,sessions,onSave
  {!session?<div className="button-row wrap">
   {!delivery&&prior?.status!=='reported'&&usable&&!busy&&!stale&&<button className="button primary" onClick={()=>start(false,!!prepare)} disabled={!!busy}>{busy==='start'?<LoaderCircle size={16} className="spin"/>:<Monitor size={16}/>}{i18n.t(readiness.ready?prepare?'Prøv igjen':'Åpne skjemaet i Hirlo':'Gå til søknadsprofilen')}</button>}
   {!delivery&&prior?.status!=='reported'&&/^https?:\/\//i.test(applicationUrl)&&<a className="button secondary" href={applicationUrl} target="_blank" rel="noopener noreferrer">{i18n.t('Åpne hos arbeidsgiveren')}<ArrowUpRight size={16}/></a>}
- </div>:<><div className="portal-session-head"><strong>{new URL(session.target).hostname}</strong><button className="text-button" onClick={()=>end()} disabled={!!busy}><X size={14}/>{i18n.t("Avslutt økten")}</button></div>
+ </div>:<><div className="portal-session-head"><strong>{new URL(session.target).hostname}</strong><button className="text-button" onClick={()=>end()} disabled={!!busy||editingFields}><X size={14}/>{i18n.t("Avslutt økten")}</button></div>
  {!prepare&&new URL(session.target).hostname==='jobs.smartrecruiters.com'&&<div className="portal-action-block" role="status">
   <h3>{i18n.t('Dette viser skjemaet nå')}</h3>
   {pending?.fields.length?<><p>{i18n.t('Disse obligatoriske feltene står tomme på dette trinnet. Fyll inn søknadspakken eller besvar dem i portalvinduet.')}</p><ul>{pending.fields.map(field=><li key={field}>{field}</li>)}</ul></>
@@ -135,9 +136,9 @@ export default function PortalBrowser({job,profile,onSetup,ready,sessions,onSave
   <button className="text-button" disabled={!!busy} onClick={()=>run('inspect',()=>checkFields(session.id))}>{i18n.t('Oppdater feltene fra skjemaet')}</button>
  </div>}
  {!busy&&!delivery&&!send&&<>
-  {!account&&<MobileFields key={session.id} session={session}/>}
-  <PortalLiveView {...session} employerUrl={applicationUrl}/>
-  {!account&&<div className="portal-action-block">
+  {!account&&<MobileFields onEdit={setEditingFields} key={session.id} session={session}/>}
+  {!editingFields&&<PortalLiveView {...session} employerUrl={applicationUrl}/>}
+  {!account&&!editingFields&&<div className="portal-action-block">
    {!prepare&&<p>{i18n.t('Fyller inn CV, søknad og profilsvar hos {0}. Du godkjenner før sending.',new URL(session.target).hostname)}</p>}
    <button className="button primary" disabled={!revision} onClick={fill}><FileText size={16}/>{i18n.t("Fortsett utfyllingen")}</button>
    <details><summary>{i18n.t('Flere valg')}</summary><div className="button-row wrap">

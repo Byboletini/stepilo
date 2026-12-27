@@ -4,7 +4,7 @@ import {useI18n} from './i18n';
 import type {Profile,SavedDocument} from '@/lib/model';
 import {readApiJson} from '@/lib/client-response';
 
-export default function CvStart({profile,onChange,onDocument}:{profile:Profile;onChange:(patch:Partial<Profile>)=>void;onDocument:(doc:SavedDocument)=>void}){
+export default function CvStart({profile,onChange,onDocument,onSave}:{onSave?:()=>Promise<void>;profile:Profile;onChange:(patch:Partial<Profile>)=>void;onDocument:(doc:SavedDocument)=>void}){
  const {t,locale}=useI18n();
  const [step,setStep]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [result,setResult]=useState<{doc:SavedDocument;source:string}>();
@@ -34,6 +34,7 @@ export default function CvStart({profile,onChange,onDocument}:{profile:Profile;o
   if(lock.current)return;
   lock.current=true;setBusy(true);setError('');
   try{
+   await onSave?.();
    const {document}=await readApiJson<{document:SavedDocument}>(await fetch('/api/cv/create',{method:'POST',headers:{'Content-Type':'application/json'},body:source}),'Kunne ikke lage PDF.');
    setResult({doc:document,source});onDocument(document);
   }catch(e){setError((e as Error).message);}
@@ -41,7 +42,7 @@ export default function CvStart({profile,onChange,onDocument}:{profile:Profile;o
  }
  return <details className="cv-start" ref={top}>
   <summary>{t('Lag CV fra bunnen')}</summary>
-  <p>{t('Du trenger ingen fil. Svarene oppdaterer CV-utkastet ditt. Lagre profilen for å beholde endringene.')}</p>
+  <p>{onSave?t('Du trenger ingen fil. Lagre profilen og CV-en i siste steg.'):t('Du trenger ingen fil. Svarene oppdaterer CV-utkastet ditt. Lagre profilen for å beholde endringene.')}</p>
   <h3>{step+1}/5 · {t(titles[step])}</h3>
   {step===0&&<>{field('name','Fullt navn',160)}{field('headline','Yrke eller fagområde',200)}{field('email','E-post',254)}{field('phone','Telefon',80)}{field('location','Bosted',160)}</>}
   {step===1&&entries('experience')}{step===2&&entries('education')}
@@ -52,7 +53,7 @@ export default function CvStart({profile,onChange,onDocument}:{profile:Profile;o
   {error&&<p role="alert">{t(error)}</p>}
   {step<4?<button type="button" className="button primary" onClick={()=>move(step+1)}>{t(step===3?'Forhåndsvis CV':'Neste')}</button>:
    current?<a className="button primary" href={'/api/documents/'+current.id} target="_blank" rel="noopener noreferrer">{t('Åpne CV som PDF')}</a>:
-   <button type="button" className="button primary" disabled={busy} onClick={create}>{t(busy?'Lager PDF …':'Lagre som PDF')}</button>}
+   <button type="button" className="button primary" disabled={busy} onClick={create}>{t(busy?'Lager PDF …':onSave?'Lagre profil og lag PDF':'Lagre som PDF')}</button>}
   {step>0&&<button type="button" className="text-button" disabled={busy} onClick={()=>move(step-1)}>{t('Tilbake')}</button>}
  </details>;
 }

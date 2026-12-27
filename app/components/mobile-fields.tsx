@@ -13,7 +13,7 @@ async function pdf(file:File){
  if(!raw.startsWith('%PDF-'))throw Error('Velg en gyldig PDF.');
  return {name:file.name.replace(/[^-\w. ()\p{L}]/gu,'_'),data:btoa(raw)};
 }
-export default function MobileFields({session}:{session:PortalSession}){
+export default function MobileFields({session,onEdit}:{session:PortalSession;onEdit?:(active:boolean)=>void}){
  const {t}=useI18n();
  const [snapshot,setSnapshot]=useState<Snapshot>(),[values,setValues]=useState<Record<number,string|File>>({});
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
@@ -23,7 +23,7 @@ export default function MobileFields({session}:{session:PortalSession}){
  const changes=snapshot?.fields.filter(f=>!!values[f.index])||[];
  async function run(save:boolean){
   if(running.current||save&&!changes.length)return;
-  running.current=true;setBusy(true);setNotice('');setError('');
+  running.current=true;onEdit?.(true);setBusy(true);setNotice('');setError('');
   try{
    const edits=[];
    if(save)for(const {index,type} of changes){
@@ -33,20 +33,20 @@ export default function MobileFields({session}:{session:PortalSession}){
    const data=await readApiJson<Snapshot&{count?:number}>(await fetch('/api/portal/fields',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:session.id,consent:save?true:undefined,signature:save?snapshot?.signature:undefined,edits})}),'Kunne ikke åpne feltene.');
    if(save){
     if(data.count!==edits.length)throw Error('Kontroller feltene i portalen før du fortsetter.');
-    setNotice('Feltene er oppdatert i portaløkten. Kontroller vedleggene før du sender.');setSnapshot(undefined);
+    setNotice('Feltene er oppdatert i portaløkten. Kontroller vedleggene før du sender.');setSnapshot(undefined);onEdit?.(false);
    }else{
     if(!data.fields?.length)throw Error('Ingen felt funnet.');
     setSnapshot(data);
    }
    setValues({});
-  }catch(e){setError((e as Error).message);}
+  }catch(e){if(!snapshot)onEdit?.(false);setError((e as Error).message);}
   finally{running.current=false;setBusy(false);}
  }
  return <div className="mobile-fields">
   {!snapshot&&<button type="button" className="button primary" disabled={busy} onClick={()=>run(false)}>{t(busy?'Henter felt …':'Skriv og legg ved filer her')}</button>}
   {snapshot&&<fieldset disabled={busy}><legend>{t('Fyll ut i Hirlo')}</legend>
    <p>{t('Tomme felt beholder det som står i portalen. Velg bare det du vil endre.')}</p>
-   {snapshot.fields.map(({index,label,type,options,filled,required})=>{
+   {[...snapshot.fields].sort((a,b)=>Number(a.filled)-Number(b.filled)||Number(b.required)-Number(a.required)).map(({index,label,type,options,filled,required})=>{
     const value=values[index];
     const props={value:typeof value==='string'?value:'',onChange:(e:React.ChangeEvent<HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement>)=>set(index,e.target.value)};
     return <div key={index}><label className="field"><span>{label}{required&&!label.includes('*')?' *':''}{filled?' · '+t('Allerede fylt ut'):''}</span>
@@ -61,7 +61,7 @@ export default function MobileFields({session}:{session:PortalSession}){
    })}
    <small>{t('Valgte opplysninger og vedlegg deles med {0}. Søknaden sendes ikke.',new URL(session.target).hostname)}</small>
    <button type="button" className="button primary" disabled={!changes.length} onClick={()=>run(true)}>{t(busy?'Overfører …':'Overfør til skjemaet')}</button>
-   <button type="button" className="text-button" onClick={()=>{setSnapshot(undefined);setValues({});setError('');}}>{t('Avbryt')}</button>
+   <button type="button" className="text-button" onClick={()=>{setSnapshot(undefined);onEdit?.(false);setValues({});setError('');}}>{t('Avbryt')}</button>
   </fieldset>}
   {error&&docs.length>0&&<div className="mobile-docs">{docs.map(d=><a href={'/api/documents/'+d.id} key={d.id} target="_blank" rel="noopener noreferrer">{d.name}</a>)}</div>}
   {notice&&<p role="status">{t(notice)}</p>}{error&&<p role="alert">{t(error)}</p>}

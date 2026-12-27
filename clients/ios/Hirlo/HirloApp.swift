@@ -330,6 +330,7 @@ private struct HirloTabs: View {
                 .toolbar {
                     ToolbarItemGroup(placement: .topBarTrailing) {
                         demoButton
+                        Button("CV") { showWorkspace("/?view=cv") }
                         Button("Search settings") { showWorkspace("/?view=jobs&settings=1") }
                     }
                 }
